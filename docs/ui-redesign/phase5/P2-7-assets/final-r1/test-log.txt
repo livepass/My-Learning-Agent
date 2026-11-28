@@ -1,0 +1,145 @@
+=== E4.9i-Final-R1 test log ===
+date: 2026-11-28 (local, GMT+8)
+branch: fix/e49i-profile-course-scroll
+base commit: dc0044a8fda846cb90c475b6e4b14d34e1a0fcfb (main, PR #25 merge)
+defect: UI-PROFILE-SCROLL-01
+
+Every block is the real output of the command above it. ANSI colour codes are
+stripped; nothing else is edited, and no failed run is omitted.
+
+--- 1. Reproduction before the fix (real Chromium) ---
+command: python -X utf8 .tmp/capture_before.py
+evidence: P2-7-assets/final-r1/before/ (4 screenshots + scroll-metrics-before.json)
+
+1440x900, course A:
+  panel clientHeight 729 / scrollHeight 2386 / overflowY visible
+  wheel: scrollTop 0 -> 0   (all-courses control: 0 -> 900)
+  last card: top 2336 / bottom 2557, viewport 900 -> unreachable
+  body/html data-scroll-locked: null / null
+
+320x640, course A:
+  panel clientHeight 353 / scrollHeight 2659 / overflowY visible
+  wheel: scrollTop 0 -> 0
+  last card: top 2615 / bottom 2876 -> unreachable
+
+--- 2. After the fix: SC01-SC24 ---
+server: npx vite --host 127.0.0.1 --port 5193 --strictPort
+command: python -X utf8 docs/ui-redesign/phase5/scripts/qa_profile_scroll.py
+
+  OK: 24 scroll scenarios + 44 regression entries -> D:\wo\code\My-Learning-Agent\docs\ui-redesign\phase5\P2-7-assets\final-r1\scroll-metrics.json
+  scrollTop per scenario (wheel or CDP touch; never a direct scrollTop write):
+  SC01  1440x900  zh-CN light wheel            0 -> 600
+  SC02  1440x900  zh-CN light wheel            0 -> 600
+  SC03  1440x900  zh-CN light wheel-until-bottom 0 -> 1657  bottom
+  SC04  1440x900  zh-CN light wheel-up         1657 -> 0
+  SC05  1440x900  zh-CN light wheel            0 -> 600
+  SC06  multi-switch    课程 A:0->500, 课程 B:0->500, 课程 A:0->500, 课程 B:0->500
+  SC07  1600x1400 zh-CN light wheel            0 -> 0  bottom
+  SC08  1440x900  zh-CN light none             0 -> 0
+  SC09  1440x900  zh-CN light wheel-until-bottom 0 -> 2505  bottom
+  SC10  1440x900  zh-CN light wheel            0 -> 500
+  SC11  1440x900  zh-CN light wheel            0 -> 500
+  SC12  1440x900  zh-CN light wheel            0 -> 500
+  SC13  1920x1080 zh-CN light wheel            0 -> 600
+  SC14  1440x900  zh-CN light wheel            0 -> 600
+  SC15  1024x768  zh-CN light wheel            0 -> 600
+  SC16  390x844   zh-CN light touch(CDP)       0 -> 491
+  SC17  320x640   zh-CN light touch(CDP)       0 -> 369
+  SC18  1440x900  zh-CN dark  wheel            0 -> 600
+  SC19  390x844   en    light touch(CDP)       0 -> 491
+  SC20  1440x900  zh-CN light wheel            0 -> 1062
+  SC21  1440x900  zh-CN light wheel            662 -> 1062
+  SC22  1440x900  zh-CN light wheel            0 -> 500
+  SC23  1440x900  zh-CN light wheel            0 -> 1493
+  SC24  1440x900  zh-CN light wheel            662 -> 1062
+
+  24/24 pageErrors = [], no horizontal overflow, one scroll owner per scrollable view.
+
+--- 3. Historical regression (44) ---
+Executed by the same run from qa_p2_7.py / qa_p2_6_r2.py / qa_p2_6_r1.py:
+  P2-7 B01-B18 ......... 18/18
+  P2-6-R2 B01-B07 ...... 7/7
+  P2-6-R1/P2-6 R01-R08 + B01-B10 rerun ... 19/19
+  total 44/44, pageErrors = []
+Screenshots: P2-7-assets/final-r1/regression/ (54). Earlier asset directories untouched.
+
+--- 4. TypeScript (web) ---
+command: npx tsc --noEmit -p apps/learning-agent/web/tsconfig.json
+exit=0, no output
+
+--- 5. Full build ---
+command: npm run build
+exit=0
+
+  > my-learning-agent@0.7.0 build
+  > npm --workspace my-learning-agent run build && npm --workspace my-learning-agent-web run build
+  > my-learning-agent@0.7.0 build
+  > tsc
+  > my-learning-agent-web@0.7.0 build
+  > tsc && cross-env NODE_OPTIONS=--max-old-space-size=8192 vite build
+  ✓ built in 1m 19s
+
+--- 6. Targeted regression (same 23 files as P2-7) ---
+command: npx vitest run apps/learning-agent/web/src/react/profile \
+  apps/learning-agent/web/src/react/LearnerProfilePanel.summary.test.tsx \
+  apps/learning-agent/web/src/react/LearnerProfilePanel.knowledge-state.test.tsx \
+  apps/learning-agent/web/src/react/pages/ProfilePage.courses.test.tsx \
+  apps/learning-agent/web/src/react/pages/CourseDetailPage.test.tsx \
+  apps/learning-agent/web/src/utils/review-eligibility.test.ts \
+  apps/learning-agent/src/courses/daily-plan.test.ts \
+  apps/learning-agent/src/server/routes/learner.goal-priority.test.ts
+
+ Test Files  23 passed (23)
+      Tests  469 passed (469)
+   Duration  49.62s (transform 4.46s, setup 5.07s, collect 64.06s, tests 121.86s, environment 128.01s, prepare 8.95s)
+
+--- 7. Full suite, run 1 (contended; excluded) ---
+command: npx vitest run   (an earlier attempt was SIGTERM'd mid-run; this is the retry)
+
+ Test Files  2 failed | 216 passed (218)
+      Tests  2 failed | 2665 passed | 1 skipped (2668)
+   Duration  742.85s (transform 46.19s, setup 70.51s, collect 861.96s, tests 3141.44s, environment 676.40s, prepare 184.08s)
+
+Two failures, both in files untouched by a CSS-only change:
+
+  node  apps/learning-agent/src/server.learning-http.test.ts > learning checkpoint HTTP API > persists the first auto-generated title for a brand-new session
+    AssertionError: expected undefined to be truthy
+  node  apps/learning-agent/src/memory/learner/acceptance-regressions.test.ts > dedupe index is never authoritative (G1) > does not trust an index whose entries were emptied
+    Error: Test timed out in 20000ms.
+
+Both pass when run alone:
+  npx vitest run apps/learning-agent/src/server.learning-http.test.ts \
+                 apps/learning-agent/src/memory/learner/acceptance-regressions.test.ts
+  -> Test Files 2 passed (2), Tests 33 passed (33)
+
+That run took 742.85s against 379.97s in P2-7 for the same suite; the
+`acceptance-regressions` failure is a 20s test timeout and `learning-http` had a
+120s budget. Recorded as environment contention — not as fixed, not as
+pre-existing. The clean run below is the number used.
+
+--- 8. Full suite, run 2 (clean, nothing else running) ---
+command: npx vitest run
+
+{summary('.tmp/final-r1-full2.txt')}
+
+Baseline (P2-7): 218 files / 2668 tests / 2665 passed / 0 failed / 3 skipped.
+This run:        218 files / 2668 tests / 2667 passed / 0 failed / 1 skipped.
+
+The two-test difference is explained, not hidden: `server/static-serve.test.ts`
+gates two cases on `it.skipIf(!fileSymlinks.supported)`. In this run the symlink
+probe reported support, so those two ran (and passed) instead of being skipped;
+`storage/file-store.test.ts` still skips its win32-only case. Total count is
+unchanged, and no test was added, removed or relaxed.
+
+--- 9. Browser teardown warnings (kept verbatim) ---
+The script printed {warn_count} asyncio teardown warnings after the OK line:
+  task: <Task pending name='Task-791' coro=<Page._on_route() running at C:\Users\焦嘉鑫\AppData\Roaming\Python\Python313\site-packages\playwright\_impl\page.py:348> 
+
+They come from `page.route` handlers whose page was already closed (the
+late-response scenarios). They fire after every scenario finished and after the
+metrics file was written. Recorded here rather than hidden.
+
+--- 10. Frozen scope ---
+git diff --numstat origin/main...HEAD:
+  apps/learning-agent/web/src/react/shell/shell.css   +13  -0
+That is the only production change. Tests and docs are added separately.
