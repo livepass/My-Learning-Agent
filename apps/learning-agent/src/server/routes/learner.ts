@@ -16,11 +16,24 @@ import type {
 import type { RuntimePaths } from "../../runtime.js";
 import { nextManualStamp } from "../../memory/learner/projection.js";
 import { buildRecommendationSnapshot } from "../../learning/recommendations.js";
+import {
+	LearningActionIntentError,
+	parseLearningActionIntent,
+	resolveLearningAction,
+} from "../../learning/action-context.js";
+import type { CourseStore } from "../../courses/course-store.js";
 import { json, matchRoute, readBody } from "../http-helpers.js";
 
 export interface LearnerRouteContext {
 	capabilities?: EffectiveCapabilities;
 	paths: RuntimePaths;
+	/**
+	 * E5.1: the course store is the only authority for a recommendation's course
+	 * title/status. Optional so route tests and deployments without the course
+	 * domain still work; a course-owned concept then reports `course_unavailable`
+	 * instead of guessing.
+	 */
+	courseStore?: CourseStore;
 }
 
 // ---------------------------------------------------------------------------
@@ -113,6 +126,37 @@ export async function handleLearnerRoutes(
 				limit,
 				...(conceptId ? { conceptId } : {}),
 			}));
+			return true;
+		}
+
+		// --- E5.1: resolve one recommendation-driven learning action ---
+		// Read-only preparation for the confirmation screen. The rules are
+		// re-evaluated at the server's instant and the course identity comes from
+		// the stored knowledge state; the client's snapshot never becomes fact.
+		// Nothing here writes evidence, creates a session or calls a model.
+		if (method === "POST" && parsedUrl.pathname === "/api/learner/action-context") {
+			let intent;
+			try {
+				intent = parseLearningActionIntent(await readBody(req));
+			} catch (err) {
+				json(res, 400, {
+					error: "invalid_intent",
+					message: err instanceof LearningActionIntentError ? err.message : "行动意图不合法",
+				});
+				return true;
+			}
+			const profile = await loadProfile(dataDir);
+			const evaluatedAt = new Date();
+			const resolution = await resolveLearningAction({
+				profile,
+				courseStore: ctx.courseStore,
+				now: evaluatedAt,
+			}, intent);
+			json(res, 200, {
+				...resolution,
+				as_of: evaluatedAt.toISOString(),
+				profile_version: profile.version,
+			});
 			return true;
 		}
 

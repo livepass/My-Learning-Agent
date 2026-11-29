@@ -51,6 +51,16 @@ export interface RecommendationEvidenceBasis {
 
 export interface LearningRecommendation {
 	concept_id: string;
+	/**
+	 * E5.1: the course that owns this knowledge state, copied from the stored
+	 * `KnowledgeState.course_id`.
+	 *
+	 * Absent means 「未归类」: the state's first evidence was recorded before
+	 * E4.1a or outside any course, and the system must not guess a course for
+	 * it. The recommendation itself stays a read-only decision — this field is
+	 * the attribution the action entry needs, not a new ownership claim.
+	 */
+	course_id?: string;
 	/** Absent when the stored name is a machine identity; the UI asks the learner to confirm. */
 	concept_name?: string;
 	/** Machine-readable companion to `concept_name` being absent. */
@@ -227,10 +237,12 @@ function candidateFor(
 	};
 	const name = trustedName(state);
 	const { action, suggested_kind: suggestedKind } = actionFor(reason);
+	const courseId = typeof state.course_id === "string" ? state.course_id.trim() : "";
 
 	return {
 		recommendation: {
 			concept_id: conceptId,
+			...(courseId ? { course_id: courseId } : {}),
 			...(name ? { concept_name: name } : {}),
 			name_available: Boolean(name),
 			action,

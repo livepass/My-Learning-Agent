@@ -99,6 +99,11 @@ export function TodayPage() {
 		for (const plan of courseState.daily?.courses ?? []) map.set(plan.course_id, plan);
 		return map;
 	}, [courseState.daily]);
+	/** E5.1: recommendation cards name the course they belong to. */
+	const courseTitleById = useMemo(
+		() => new Map(courseState.courses.map((course) => [course.course_id, course.title])),
+		[courseState.courses],
+	);
 	// Tier order lives in `selectPrimaryCourse`: in-progress work first, then any
 	// next task, then other active courses, and only then paused/completed
 	// records. `updated_at` only orders courses inside the same tier.
@@ -192,22 +197,52 @@ export function TodayPage() {
 		void sessionsStore.openSession(id, { historyMode: "none" });
 	};
 
-	const startReview = (conceptId: string) => {
+	const startReview = (conceptId: string, courseId?: string) => {
 		// Navigation only: the practice page re-reads the L1 profile and refuses a
 		// stale concept before any model call. No session is created here.
 		navigate("practice", {
 			history: "push",
 			session: currentSessionId ?? null,
-			review: { conceptId },
+			review: { conceptId, ...(courseId ? { courseId } : {}) },
 		});
 		if (currentSessionId) void sessionsStore.openSession(currentSessionId, { historyMode: "none" });
 	};
 
 	const openRecommendation = (item: LearningRecommendation) => {
-		// Navigation only. Opening AI learning must not call the model on its own.
-		if (item.action === "learn") navigate("learn", { history: "push" });
-		else if (item.action === "review") startReview(item.concept_id);
-		else navigate("practice", { history: "push" });
+		// E5.1: navigation only — the target page re-reads the L1 profile and
+		// refuses a stale card before any model call or question generation.
+		if (item.action === "learn") {
+			navigate("learn", {
+				history: "push",
+				learn: { courseId: item.course_id ?? null, session: null },
+				actionIntent: {
+					action: "learn",
+					conceptId: item.concept_id,
+					...(item.course_id ? { courseId: item.course_id } : {}),
+					reasonCode: item.reason_code,
+				},
+			});
+		} else if (item.action === "review") {
+			navigate("practice", {
+				history: "push",
+				session: currentSessionId ?? null,
+				review: {
+					conceptId: item.concept_id,
+					...(item.course_id ? { courseId: item.course_id } : {}),
+				},
+			});
+			if (currentSessionId) void sessionsStore.openSession(currentSessionId, { historyMode: "none" });
+		} else {
+			navigate("practice", {
+				history: "push",
+				actionIntent: {
+					action: item.action,
+					conceptId: item.concept_id,
+					...(item.course_id ? { courseId: item.course_id } : {}),
+					reasonCode: item.reason_code,
+				},
+			});
+		}
 	};
 
 	/** Start or resume the bound AI session, then show it. Never the reverse. */
@@ -430,6 +465,7 @@ export function TodayPage() {
 					snapshot={recommendations}
 					loading={recommendationsLoading}
 					error={recommendationsError}
+					courseTitleById={courseTitleById}
 					onOpen={openRecommendation}
 				/>
 

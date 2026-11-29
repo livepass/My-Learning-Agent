@@ -1550,7 +1550,9 @@
       "suggestedKind": "建议题型：{{kind}}",
       "nameUnavailable": "知识点名称无法可靠显示，去练习时需要重新确认主题。",
       "goLearn": "前往 AI 学习",
-      "goPractice": "前往练习页"
+      "goPractice": "前往练习页",
+      "courseUnknown": "课程暂不可用",
+      "courseUnclassified": "未归类"
     },
     "reviews": {
       "title": "到期复习",
@@ -1973,5 +1975,51 @@
         "title": "发送"
       }
     }
+  },
+  "actionIntent": {
+    "title": "推荐学习行动",
+    "subtitle": "已按当前学习档案重新核对这次建议",
+    "loading": "正在核对学习档案…",
+    "loadFailed": "无法核对这条学习建议。",
+    "course": "课程",
+    "courseUnclassified": "未归类知识点",
+    "courseUnclassifiedHint": "这个知识点还没有课程归属。选择一门课程后会在该课程中执行，但不会改变它的归属。",
+    "concept": "知识点",
+    "conceptPending": "名称待确认",
+    "conceptConfirm": "学习档案里没有可信的知识点名称，请先确认主题：",
+    "conceptConfirmed": "我已确认这个名称",
+    "syntheticName": "系统生成的标识不能作为知识点名称。",
+    "reason": "推荐原因",
+    "method": "学习方式",
+    "evidence": "证据依据",
+    "evidenceCount": "可追溯证据 {{count}} 条",
+    "misconceptions": "已记录的误区",
+    "noMisconceptions": "没有记录到活跃误区；教学会先确认你的理解。",
+    "startLearn": "开始针对性学习",
+    "startPractice": "生成练习",
+    "cancel": "取消",
+    "back": "返回今日学习",
+    "preparing": "正在准备会话…",
+    "prepareFailed": "无法开始这次学习，请重试。",
+    "staleTitle": "这条建议已经更新",
+    "staleBody": "学习档案已变化，请按最新建议重新进入。",
+    "reload": "重新读取建议",
+    "coursePaused": "课程已暂停。",
+    "courseArchived": "课程已归档。",
+    "courseCompleted": "课程已完成。",
+    "resumeCourse": "继续课程",
+    "sessionMismatchTitle": "需要切换到这门课程的会话",
+    "sessionMismatchBody": "当前会话属于另一门课程，不能在这里执行这次学习。",
+    "createSession": "在《{{title}}》新建练习会话",
+    "creatingSession": "正在新建会话…",
+    "existingQuestionTitle": "当前会话已有未完成练习",
+    "existingQuestionBody": "请先完成当前题目，再开始这一次推荐练习。",
+    "unclassifiedCoursePick": "选择执行课程",
+    "selectCourse": "请选择课程",
+    "learnPromptMisconception": "我的学习档案里记录了一条误区：{{description}}。",
+    "openTeaching": "进入 AI 学习",
+    "actionUnavailable": "这条建议当前不能执行。",
+    "learnPrompt": "请针对「{{concept}}」做一次针对性学习。{{misconception}}请先确认我现在的理解，再用反例或对比帮我纠正，最后给我一道需要我自己作答的检查题。",
+    "conceptCourseMismatch": "这个知识点属于另一门课程，这条链接已经过期。"
   }
 }

@@ -45,6 +45,7 @@ import {
 import { WORKSPACE_IGNORES } from "../file-helpers.js";
 import { json, matchRoute, readBody } from "../http-helpers.js";
 import { refuseChatWrite } from "../chat-write-guard.js";
+import { buildChatLearningActionContext } from "../learning-action-channel.js";
 import type { CourseStore } from "../../courses/course-store.js";
 import type {
 	SessionChannel,
@@ -514,6 +515,45 @@ async function refusesChatWrite(
 	return true;
 }
 
+/**
+ * E5.1 — resolve the optional `learning_action` of a chat turn.
+ *
+ * Returns the model-visible block, `""` when the request carries no action, or
+ * `null` when a refusal was already written (the caller must stop).
+ */
+async function chatLearningActionText(
+	ctx: ChatRouteContext,
+	req: HttpReq,
+	res: ServerResponse,
+	raw: unknown,
+	requestedSessionId: string | null,
+): Promise<string | null> {
+	if (raw === undefined || raw === null) return "";
+	if (!requestedSessionId) {
+		json(res, 400, {
+			error: "learning_action_requires_session",
+			message: "推荐学习行动必须指定会话，不能写入运行时当前会话。",
+		});
+		return null;
+	}
+	const resolved = await buildChatLearningActionContext({
+		paths: ctx.paths,
+		courseStore: ctx.courseStore,
+		sessionId: requestedSessionId,
+		raw,
+	});
+	if (!resolved.ok) {
+		json(res, resolved.refusal.status, resolved.refusal.body);
+		return null;
+	}
+	return resolved.text;
+}
+
+/** Compose the model-visible context blocks in a stable order. */
+function composeModelContext(...blocks: Array<string | undefined>): string {
+	return blocks.filter((block): block is string => Boolean(block)).join("\n\n");
+}
+
 export async function handleChatRoutes(
 	req: HttpReq,
 	res: ServerResponse,
@@ -579,6 +619,17 @@ export async function handleChatRoutes(
 		}
 		const imageSessionId = requestedSessionId || getCurrentSessionId();
 		if (imageSessionId && await refusesChatWrite(ctx, imageSessionId, res)) return true;
+		// E5.1: a recommendation-driven turn is validated before any model call.
+		// It must name its conversation explicitly: the runtime's "current"
+		// session is not a target a course-scoped action may rely on.
+		const learningActionText = await chatLearningActionText(
+			ctx,
+			req,
+			res,
+			body.learning_action,
+			requestedSessionId,
+		);
+		if (learningActionText === null) return true;
 		const imageWorkspaceId = workspaceRegistry.getSessionWorkspaceId(imageSessionId);
 		const imageWorkspaceRoot = workspaceRegistry.resolveWorkspaceDir(imageWorkspaceId) ?? paths.workspaceDir;
 		const imagePaths = persistInlineImages(images, imageWorkspaceRoot);
@@ -597,7 +648,10 @@ export async function handleChatRoutes(
 		// via transformContext only).
 		const parsedAttachments = parseChatAttachments(body.attachments);
 		const attachments = parsedAttachments ? validateChatAttachments(parsedAttachments, imageWorkspaceRoot) : null;
-		const attachmentContext = attachments ? buildAttachmentContext(attachments) : "";
+		const attachmentContext = composeModelContext(
+			attachments ? buildAttachmentContext(attachments) : "",
+			learningActionText,
+		);
 		if (attachments) {
 			recordSessionAttachments(dataDir, imageSessionId, {
 				promptContent: prompt,
@@ -836,6 +890,17 @@ export async function handleChatRoutes(
 			return true;
 		}
 		if (await refusesChatWrite(ctx, requestedSessionId, res)) return true;
+		// E5.1: the action is validated against this session's course and the
+		// stored L1 state before a stream turn exists, so a stale card or a
+		// cross-course action never reaches the model.
+		const streamLearningActionText = await chatLearningActionText(
+			ctx,
+			req,
+			res,
+			body.learning_action,
+			requestedSessionId,
+		);
+		if (streamLearningActionText === null) return true;
 		const streamWorkspaceId = workspaceRegistry.getSessionWorkspaceId(requestedSessionId);
 		const streamWorkspaceRoot = workspaceRegistry.resolveWorkspaceDir(streamWorkspaceId);
 		if (!streamWorkspaceRoot) {
@@ -866,7 +931,10 @@ export async function handleChatRoutes(
 		const streamAttachments = parsedStreamAttachments
 			? validateChatAttachments(parsedStreamAttachments, streamWorkspaceRoot)
 			: null;
-		const attachmentContext = streamAttachments ? buildAttachmentContext(streamAttachments) : "";
+		const attachmentContext = composeModelContext(
+			streamAttachments ? buildAttachmentContext(streamAttachments) : "",
+			streamLearningActionText,
+		);
 		const baseline = readSessionBaseline(parseSessionFile, sessionRevision, targetSessionPath);
 		let state: SessionStreamState;
 		try {

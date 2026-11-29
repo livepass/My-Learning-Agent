@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appStore } from "../../stores/app-store.js";
 import { learningStore } from "../../stores/learning-store.js";
 import { sessionsStore } from "../../stores/sessions-store.js";
 import { coursesStore } from "../../stores/courses-store.js";
+import { chatStore } from "../../stores/chat-store.js";
 import { learnWorkbenchStore } from "../../stores/learn-workbench-store.js";
 import { useStoreSnapshot } from "../hooks.js";
 import { Button, Dialog, Input } from "../ui/index.js";
@@ -13,11 +14,15 @@ import { navigate } from "../shell/navigation.js";
 import type { SessionMeta } from "../../api/sessions.js";
 import { isDailyVisible } from "../../utils/session-visibility.js";
 import { useCourseErrorText } from "../courses/use-course-error-text.js";
+import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
+import { looksLikeSyntheticConceptLabel } from "../../utils/concept-label.js";
+import { useLearningActionContext } from "../learning/use-learning-action-context.js";
 import { LearnContextSheet } from "./learn/LearnContextSheet.js";
 import { LearnCourseBar, type LearnCourseBarCourse } from "./learn/LearnCourseBar.js";
 import { LearnHistoryRail } from "./learn/LearnHistoryRail.js";
 import { LearnSessionRow } from "./learn/LearnSessionRow.js";
 import { LearnStartPanel } from "./learn/LearnStartPanel.js";
+import { LearnActionPanel } from "./learn/LearnActionPanel.js";
 
 /**
  * E4.8b — AI learning home is a conversation-style welcome page.
@@ -91,6 +96,32 @@ export function LearnPage() {
 	 * be offered on a cached binding alone.
 	 */
 	const [contextSettledFor, setContextSettledFor] = useState<string | null>(null);
+	/**
+	 * E5.1 — a `learn` recommendation entry.
+	 *
+	 * The URL only names the claim. The server context decides whether it is
+	 * still current and which course/concept it belongs to; confirming creates
+	 * the course conversation and sends the first teaching turn explicitly.
+	 */
+	const [learnAction, setLearnAction] = useState<ActionIntentLink | null>(() => {
+		const parsed = actionIntentFromLocation();
+		return parsed?.action === "learn" ? parsed : null;
+	});
+	const [actionName, setActionName] = useState("");
+	const [actionNameConfirmed, setActionNameConfirmed] = useState(false);
+	const [actionBusy, setActionBusy] = useState(false);
+	const [actionError, setActionError] = useState<string | null>(null);
+	const actionLaunchToken = useRef(0);
+	const actionContextInput = learnAction?.reasonCode
+		? {
+			concept_id: learnAction.conceptId,
+			action: "learn" as const,
+			reason_code: learnAction.reasonCode,
+			...(learnAction.courseId ? { course_id: learnAction.courseId } : {}),
+		}
+		: null;
+	const actionContext = useLearningActionContext(actionContextInput);
+	const actionData = actionContext.data?.status === "ok" ? actionContext.data : null;
 
 	const { currentSessionId, sessions, openingSessionId } = sessionState;
 	/** P2-4-1: visible only for the conversation it was opened on. */
@@ -117,6 +148,35 @@ export function LearnPage() {
 		window.addEventListener("popstate", apply);
 		return () => window.removeEventListener("popstate", apply);
 	}, []);
+
+	// E5.1: the learn entry re-reads the URL on Back/Forward, and a card that
+	// left the screen must not survive as local state.
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const onPopState = () => {
+			const parsed = actionIntentFromLocation();
+			setLearnAction(parsed?.action === "learn" ? parsed : null);
+			setActionError(null);
+		};
+		window.addEventListener("popstate", onPopState);
+		return () => window.removeEventListener("popstate", onPopState);
+	}, []);
+
+	useEffect(() => () => {
+		// Leaving the page invalidates a pending launch before it can send.
+		actionLaunchToken.current += 1;
+	}, []);
+
+	useEffect(() => {
+		if (!learnAction) return;
+		setActionName(actionData?.concept.name ?? "");
+		setActionNameConfirmed(false);
+	}, [actionData?.concept.concept_id, actionData?.concept.name]);
+
+	useEffect(() => {
+		if (!learnAction) return;
+		if (coursesStore.courses.length === 0 && !coursesStore.coursesLoading) void coursesStore.loadCourses();
+	}, [learnAction]);
 
 	// A conversation's course comes from its server binding — never from the
 	// dropdown that happened to be selected when it was opened.
@@ -636,6 +696,103 @@ export function LearnPage() {
 	/** The composer only unlocks for a course that can actually start now. */
 	const composerActive = welcomeCourse?.status === "in_progress";
 
+	/**
+	 * The action card belongs to the address: a course switch, a new
+	 * conversation or Back that removed the parameters also removes the card.
+	 */
+	useEffect(() => {
+		if (!learnAction) return;
+		if (actionIntentFromLocation()?.action === "learn") return;
+		setLearnAction(null);
+		setActionError(null);
+	}, [courseId, currentSessionId, learnAction]);
+
+	const chooseActionCourse = (targetCourseId: string) => {
+		if (!learnAction) return;
+		const next = { ...learnAction, courseId: targetCourseId };
+		setLearnAction(next);
+		navigate("learn", {
+			history: "replace",
+			learn: { courseId: targetCourseId, session: null },
+			actionIntent: next,
+		});
+		learnWorkbenchStore.applyLocation();
+	};
+
+	const cancelLearnAction = () => {
+		actionLaunchToken.current += 1;
+		setLearnAction(null);
+		setActionName("");
+		setActionNameConfirmed(false);
+		setActionError(null);
+		navigate("learn", {
+			history: "replace",
+			learn: { courseId: actionData?.course?.course_id ?? learnWorkbenchStore.courseId, session: null },
+		});
+	};
+
+	/**
+	 * Start the course conversation, then send the first teaching turn.
+	 *
+	 * Both writes are explicit and sequential: `learning/start` binds the
+	 * session to the course and creates its B2 record, and only then may the
+	 * prompt leave. The server re-validates the action and injects its own
+	 * block; cancelling before this click sends no prompt and writes nothing.
+	 */
+	const startLearnAction = async () => {
+		const data = actionData;
+		if (!data?.course) return;
+		const label = (data.concept.name ?? actionName).trim();
+		if (!label || looksLikeSyntheticConceptLabel(label)) return;
+		if (!data.concept.name_available && !actionNameConfirmed) return;
+		if (chatStore.isSending) {
+			setActionError(t("actionIntent.prepareFailed"));
+			return;
+		}
+		const courseId = data.course.course_id;
+		const token = ++actionLaunchToken.current;
+		setActionBusy(true);
+		setActionError(null);
+		try {
+			const started = await coursesStore.startLearning(courseId, null);
+			if (token !== actionLaunchToken.current) return;
+			if (!started) {
+				setActionError(coursesStore.feedback?.message ?? t("actionIntent.prepareFailed"));
+				return;
+			}
+			// A course switch while `learning/start` was running means the
+			// learner already moved on; the created conversation stays valid but
+			// this turn must not pull them back into it.
+			if (learnWorkbenchStore.courseId !== courseId) return;
+			const sessionId = started.session.session_id;
+			await sessionsStore.openSession(sessionId, { historyMode: "replace" });
+			await coursesStore.loadSessionContext(sessionId);
+			if (token !== actionLaunchToken.current) return;
+			const misconception = data.misconceptions[0]?.description;
+			const prompt = t("actionIntent.learnPrompt", {
+				concept: label,
+				misconception: misconception
+					? t("actionIntent.learnPromptMisconception", { description: misconception })
+					: "",
+			});
+			await chatStore.send(prompt, undefined, sessionId, undefined, undefined, {
+				concept_id: data.concept.concept_id,
+				action: "learn",
+				reason_code: data.recommendation.reason_code,
+				course_id: courseId,
+			});
+			setLearnAction(null);
+			setActionName("");
+			setActionNameConfirmed(false);
+		} catch (err) {
+			if (token === actionLaunchToken.current) {
+				setActionError(err instanceof Error ? err.message : t("actionIntent.prepareFailed"));
+			}
+		} finally {
+			if (token === actionLaunchToken.current) setActionBusy(false);
+		}
+	};
+
 	const welcomeContent = (
 		<LearnStartPanel
 			mode="welcome"
@@ -691,11 +848,30 @@ export function LearnPage() {
 						creating={workbench.creating}
 						createError={workbench.error}
 						createConversation={() => learnWorkbenchStore.ensureConversation()}
-						welcome={welcomeContent}
-						composerPlaceholder={welcomeCourse
-							? t("learn.welcome.composerPlaceholder", { title: welcomeCourse.title })
-							: t("learn.welcome.composerDisabledPlaceholder")}
-						composerDisabled={!composerActive}
+						welcome={learnAction ? (
+							<div className="mla-review-prep">
+								<LearnActionPanel
+									intent={learnAction}
+									state={actionContext}
+									busy={actionBusy}
+									actionError={actionError}
+									nameValue={actionName}
+									nameConfirmed={actionNameConfirmed}
+									onNameChange={setActionName}
+									onNameConfirmedChange={setActionNameConfirmed}
+									onChooseCourse={chooseActionCourse}
+									onStart={() => void startLearnAction()}
+									onCancel={cancelLearnAction}
+									courseOptions={activeCourses.filter((course) => course.status === "in_progress")}
+								/>
+							</div>
+						) : welcomeContent}
+						composerPlaceholder={learnAction
+							? t("actionIntent.title")
+							: welcomeCourse
+								? t("learn.welcome.composerPlaceholder", { title: welcomeCourse.title })
+								: t("learn.welcome.composerDisabledPlaceholder")}
+						composerDisabled={!composerActive || Boolean(learnAction)}
 					/>
 				</section>
 				{createDialog}

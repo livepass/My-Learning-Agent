@@ -1,0 +1,372 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PracticePage } from "./PracticePage.js";
+import { sessionsStore } from "../../stores/sessions-store.js";
+import { learningStore } from "../../stores/learning-store.js";
+import { learnerStore } from "../../stores/learner-store.js";
+import { coursesStore } from "../../stores/courses-store.js";
+import type { LearningActionContext } from "../../types/learner.js";
+import type { SessionMeta } from "../../api/sessions.js";
+
+/**
+ * E5.1 — a practice-family recommendation must arrive with its course, concept,
+ * reason and suggested kind, and must not generate anything before the learner
+ * confirms. A stale card or a wrong-course session is a sentence, not a
+ * disabled button with no explanation.
+ */
+
+const nav = vi.hoisted(() => ({ navigate: vi.fn() }));
+vi.mock("../shell/navigation.js", () => ({ navigate: nav.navigate }));
+
+const learnerApi = vi.hoisted(() => ({
+	getLearningRecommendations: vi.fn(),
+	getLearnerProfile: vi.fn(),
+	getLearningActionContext: vi.fn(),
+}));
+vi.mock("../../api/learner.js", async () => {
+	const actual = await vi.importActual<typeof import("../../api/learner.js")>("../../api/learner.js");
+	return { ...actual, ...learnerApi };
+});
+
+const api = vi.hoisted(() => ({
+	getLearningState: vi.fn(),
+	initLearning: vi.fn(),
+	generateLearningQuestion: vi.fn(),
+	submitAnswer: vi.fn(),
+	evaluateAnswer: vi.fn(),
+	finalizeAttempt: vi.fn(),
+	pauseLearning: vi.fn(),
+	resumeLearning: vi.fn(),
+}));
+vi.mock("../../api/learning.js", async () => {
+	const actual = await vi.importActual<typeof import("../../api/learning.js")>("../../api/learning.js");
+	return { ...actual, ...api };
+});
+
+const checkpoint = (revision: number, overrides: Record<string, unknown> = {}) => ({
+	revision, status: "active" as const, step: "conversation" as const,
+	updated_at: "2026-11-02T00:00:00.000Z", ...overrides,
+});
+
+function session(boundCourseId: string | null): SessionMeta {
+	return {
+		id: "s1.jsonl",
+		name: "英语练习",
+		createdAt: "2026-11-01T00:00:00.000Z",
+		updatedAt: "2026-11-02T00:00:00.000Z",
+		messageCount: 2,
+		preview: "…",
+		channels: ["web"],
+		...(boundCourseId
+			? {
+				course: {
+					course_id: boundCourseId,
+					title: boundCourseId === "course_b" ? "英语同义替换" : "高等数学",
+					status: "in_progress",
+					archived: false,
+				},
+			}
+			: { course: null }),
+	};
+}
+
+function actionContext(overrides: Partial<Record<string, unknown>> = {}): Extract<LearningActionContext, { status: "ok" }> {
+	return {
+		status: "ok",
+		as_of: "2026-11-29T08:00:00.000Z",
+		profile_version: 9,
+		concept: {
+			concept_id: "concept_a",
+			name: "significant 与 important 的语境区别",
+			name_available: true,
+			course_id: "course_b",
+		},
+		course: { course_id: "course_b", title: "英语同义替换", status: "in_progress" },
+		recommendation: {
+			concept_id: "concept_a",
+			course_id: "course_b",
+			concept_name: "significant 与 important 的语境区别",
+			name_available: true,
+			action: "practice",
+			suggested_kind: "application",
+			reason_code: "fragile_evidence",
+			reason: "最近的证据显示这个知识点还不稳定，建议用一道应用题做轻度变式练习。",
+			also_matches: [],
+			evidence_basis: {
+				state_label: "fragile",
+				evidence_count: 2,
+				has_active_misconception: false,
+				provenance_limited: false,
+				exposure_only: false,
+			},
+		},
+		misconceptions: [],
+		unclassified: false,
+		...overrides,
+	} as Extract<LearningActionContext, { status: "ok" }>;
+}
+
+function openActionUrl(query = "action=practice"): void {
+	window.history.replaceState(
+		null,
+		"",
+		`/?page=practice&intent=action&${query}&action_concept_id=concept_a&action_course_id=course_b&action_reason=fragile_evidence`,
+	);
+}
+
+beforeEach(() => {
+	vi.clearAllMocks();
+	vi.spyOn(sessionsStore, "load").mockResolvedValue(undefined);
+	vi.spyOn(learnerStore, "load").mockResolvedValue(undefined);
+	vi.spyOn(learnerStore, "loadRecommendations").mockResolvedValue(undefined);
+	vi.spyOn(learnerStore, "loadConceptRecommendation").mockResolvedValue(undefined);
+	vi.spyOn(coursesStore, "loadCourses").mockResolvedValue(undefined);
+	vi.spyOn(coursesStore, "loadSessionContext").mockResolvedValue(undefined);
+	coursesStore.courses = [];
+	coursesStore.coursesLoading = false;
+	coursesStore.coursesError = null;
+	coursesStore.feedback = null;
+	learnerStore.profile = null;
+	learnerStore.conceptRecommendation = null;
+	sessionsStore.currentSessionId = "s1.jsonl";
+	sessionsStore.sessions = [session("course_b")];
+	learningStore.clear();
+	learningStore.sessionId = "s1.jsonl";
+	api.getLearningState.mockResolvedValue({ exists: true, checkpoint: checkpoint(1), questions: [] });
+	learnerApi.getLearningActionContext.mockResolvedValue(actionContext());
+	api.generateLearningQuestion.mockResolvedValue({
+		created: true,
+		question: {
+			question_id: "q_new", question_version: "1", concept_id: "concept_a",
+			prompt: "新生成的推荐练习", kind: "application",
+		},
+		checkpoint: checkpoint(2, {
+			step: "awaiting_answer",
+			question: { question_id: "q_new", question_version: "1" },
+		}),
+		knowledge: { kind: "model_knowledge" },
+	});
+});
+
+afterEach(() => {
+	cleanup();
+	vi.restoreAllMocks();
+	sessionsStore.currentSessionId = null;
+	window.history.replaceState(null, "", "/");
+});
+
+describe("practice action entry", () => {
+	it("shows the verified course, concept, reason and kind, and generates only after confirmation", async () => {
+		openActionUrl();
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText("significant 与 important 的语境区别")).toBeTruthy());
+		expect(screen.getByText("英语同义替换")).toBeTruthy();
+		expect(screen.getByText(/最近的证据显示这个知识点还不稳定/)).toBeTruthy();
+		expect(screen.getByText("建议题型：应用题")).toBeTruthy();
+		expect(learnerApi.getLearningActionContext).toHaveBeenCalledWith({
+			concept_id: "concept_a",
+			action: "practice",
+			reason_code: "fragile_evidence",
+			course_id: "course_b",
+		});
+		// Opening the entry is not a generation.
+		expect(api.generateLearningQuestion).not.toHaveBeenCalled();
+
+		fireEvent.click(screen.getByRole("button", { name: /生成练习/ }));
+
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		expect(api.generateLearningQuestion.mock.calls[0]![1]).toMatchObject({
+			concept: "significant 与 important 的语境区别",
+			concept_id: "concept_a",
+			kind: "application",
+		});
+	});
+
+	it("keeps the transfer kind for a stable-transfer recommendation", async () => {
+		learnerApi.getLearningActionContext.mockResolvedValue(actionContext({
+			recommendation: {
+				...actionContext().recommendation,
+				action: "transfer",
+				reason_code: "stable_transfer",
+				suggested_kind: "transfer",
+			},
+		}));
+		openActionUrl("action=transfer");
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /生成练习/ }));
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		expect(api.generateLearningQuestion.mock.calls[0]![1]).toMatchObject({
+			concept_id: "concept_a",
+			kind: "transfer",
+		});
+	});
+
+
+	it("keeps the diagnose goal and uses free recall without calling the learner unable", async () => {
+		learnerApi.getLearningActionContext.mockResolvedValue(actionContext({
+			recommendation: {
+				...actionContext().recommendation,
+				action: "diagnose",
+				reason_code: "learning_needs_diagnosis",
+				suggested_kind: "free_recall",
+			},
+		}));
+		openActionUrl("action=diagnose");
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText("补充诊断")).toBeTruthy());
+		expect(screen.getByText(/证据还不充分/)).toBeTruthy();
+		expect(screen.queryByText(/不会/)).toBeNull();
+		fireEvent.click(screen.getByRole("button", { name: /生成练习/ }));
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		expect(api.generateLearningQuestion.mock.calls[0]![1]).toMatchObject({
+			concept_id: "concept_a",
+			kind: "free_recall",
+		});
+	});
+
+
+	it("cancelling the action only leaves the page: no question, no model call", async () => {
+		openActionUrl();
+		render(<PracticePage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: "取消" })).toBeTruthy());
+
+		fireEvent.click(screen.getByRole("button", { name: "取消" }));
+
+		expect(api.generateLearningQuestion).not.toHaveBeenCalled();
+		expect(nav.navigate).toHaveBeenCalledWith("practice", { history: "replace", session: "s1.jsonl" });
+	});
+
+	it("a double click pays for one generation, not two", async () => {
+		openActionUrl();
+		render(<PracticePage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习/ })).toBeTruthy());
+
+		const start = screen.getByRole("button", { name: /生成练习/ });
+		fireEvent.click(start);
+		fireEvent.click(start);
+
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+	});
+
+	it("refuses a wrong-course session and offers a conversation in the target course", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		openActionUrl();
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText(/当前会话属于另一门课程/)).toBeTruthy());
+		const create = screen.getByRole("button", { name: /新建练习会话/ });
+		expect((screen.getByRole("button", { name: /生成练习/ }) as HTMLButtonElement).disabled).toBe(true);
+		expect(api.generateLearningQuestion).not.toHaveBeenCalled();
+
+		const started = {
+			request_id: "r1",
+			session: { session_id: "s2.jsonl", active: true, created: true, resumed: false },
+			course: { course_id: "course_b", title: "英语同义替换", status: "in_progress" as const },
+			task: null,
+			goal_id: null,
+			learning: { created: true, checkpoint: null },
+			context_ready: true,
+			warnings: [],
+		};
+		const startSpy = vi.spyOn(coursesStore, "startLearning").mockResolvedValue(started);
+		const openSpy = vi.spyOn(sessionsStore, "openSession").mockResolvedValue(undefined);
+		fireEvent.click(create);
+
+		await waitFor(() => expect(startSpy).toHaveBeenCalledWith("course_b", null));
+		expect(openSpy).toHaveBeenCalledWith("s2.jsonl", { historyMode: "replace" });
+	});
+
+	it("shows a stale card instead of preparing a question", async () => {
+		learnerApi.getLearningActionContext.mockResolvedValue({
+			status: "stale",
+			code: "recommendation_changed",
+			message: "学习建议已经更新，请按最新建议重新确认。",
+			as_of: "2026-11-29T08:00:00.000Z",
+			profile_version: 10,
+			current: { ...actionContext().recommendation, action: "transfer", reason_code: "stable_transfer" },
+		});
+		openActionUrl();
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText("这条建议已经更新")).toBeTruthy());
+		expect(screen.getByText(/学习建议已经更新/)).toBeTruthy();
+		expect(screen.queryByRole("button", { name: /生成练习/ })).toBeNull();
+		expect(api.generateLearningQuestion).not.toHaveBeenCalled();
+	});
+
+	it("asks the learner to confirm a name the profile cannot supply", async () => {
+		learnerApi.getLearningActionContext.mockResolvedValue(actionContext({
+			concept: { concept_id: "concept_a", name_available: false, course_id: "course_b" },
+			recommendation: { ...actionContext().recommendation, concept_name: undefined, name_available: false },
+		}));
+		openActionUrl();
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByLabelText(/请先确认主题/)).toBeTruthy());
+		const start = screen.getByRole("button", { name: /生成练习/ }) as HTMLButtonElement;
+		expect(start.disabled).toBe(true);
+		expect(screen.queryByText("concept_a")).toBeNull();
+
+		fireEvent.change(screen.getByLabelText(/请先确认主题/), { target: { value: "自定义知识点" } });
+		fireEvent.click(screen.getByLabelText("我已确认这个名称"));
+		fireEvent.click(screen.getByRole("button", { name: /生成练习/ }));
+
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		expect(api.generateLearningQuestion.mock.calls[0]![1]).toMatchObject({
+			concept: "自定义知识点",
+			concept_id: "concept_a",
+		});
+	});
+
+	it("never overwrites an unfinished question in the open conversation", async () => {
+		api.getLearningState.mockResolvedValue({
+			exists: true,
+			checkpoint: checkpoint(3, {
+				step: "awaiting_answer",
+				question: { question_id: "q_open", question_version: "1" },
+			}),
+			questions: [{
+				question_id: "q_open", question_version: "1", concept_id: "concept_other",
+				prompt: "尚未完成的旧题", kind: "free_recall",
+			}],
+		});
+		openActionUrl();
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText("尚未完成的旧题")).toBeTruthy());
+		expect(screen.queryByText("推荐学习行动")).toBeNull();
+		expect(api.generateLearningQuestion).not.toHaveBeenCalled();
+	});
+});
+
+describe("review entry with a course", () => {
+	beforeEach(() => {
+		window.history.replaceState(
+			null,
+			"",
+			"/?page=practice&intent=review&review_concept_id=concept_a&review_course_id=course_b&session=s1.jsonl",
+		);
+		learnerApi.getLearningRecommendations.mockResolvedValue({
+			as_of: "2026-11-29T08:00:00.000Z",
+			generated_at: "2026-11-29T08:00:00.000Z",
+			profile_version: 9,
+			recommendations: [actionContext().recommendation],
+			status: "ok",
+			limit: 3,
+			concept_id: "concept_a",
+		});
+	});
+
+	it("blocks generation when the open conversation belongs to a different course", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText(/当前会话属于另一门课程/)).toBeTruthy());
+		expect((screen.getByRole("button", { name: /生成复习题/ }) as HTMLButtonElement).disabled).toBe(true);
+		expect(nav.navigate).not.toHaveBeenCalled();
+	});
+});

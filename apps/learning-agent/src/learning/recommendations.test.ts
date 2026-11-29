@@ -374,3 +374,29 @@ describe("concept-scoped reads", () => {
 		expect(recommendNextLearningActions(four(), AS_OF, { conceptId: "  " })).toEqual([]);
 	});
 });
+
+describe("E5.1 course attribution", () => {
+	it("copies the stored course id so an action can stay inside that course", () => {
+		const [item] = recommendNextLearningActions(
+			profile([state({ concept_id: "concept_course", course_id: "course_english" })]),
+			AS_OF,
+		);
+		expect(item.course_id).toBe("course_english");
+	});
+
+	it("omits the course for a legacy unclassified state instead of guessing one", () => {
+		const [item] = recommendNextLearningActions(
+			profile([state({ concept_id: "concept_legacy", course_id: undefined })]),
+			AS_OF,
+		);
+		expect(item.course_id).toBeUndefined();
+	});
+
+	it("does not let a tampered/blank course id leak into the public snapshot", () => {
+		const [item] = recommendNextLearningActions(
+			profile([state({ concept_id: "concept_blank", course_id: "   " })]),
+			AS_OF,
+		);
+		expect(item.course_id).toBeUndefined();
+	});
+});

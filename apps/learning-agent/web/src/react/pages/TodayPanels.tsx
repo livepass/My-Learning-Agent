@@ -77,11 +77,14 @@ export function TodayAdvice({
 	snapshot,
 	loading,
 	error,
+	courseTitleById,
 	onOpen,
 }: {
 	snapshot: RecommendationSnapshot | null;
 	loading: boolean;
 	error: string | null;
+	/** E5.1: course title for each recommendation's `course_id` (absent = 未归类). */
+	courseTitleById?: Map<string, string>;
 	onOpen: (item: LearningRecommendation) => void;
 }) {
 	const { t } = useTranslation();
@@ -89,6 +92,10 @@ export function TodayAdvice({
 	const items = snapshot?.recommendations ?? [];
 	const first = items[0];
 	const extra = items.slice(1);
+	/** The stored course title, or the explicit 「未归类」 label — never a guess. */
+	const courseLabel = (item: LearningRecommendation) => item.course_id
+		? courseTitleById?.get(item.course_id) ?? t("today.recommendations.courseUnknown")
+		: t("today.recommendations.courseUnclassified");
 
 	useEffect(() => {
 		if (items.length <= 1) setExpanded(false);
@@ -124,6 +131,7 @@ export function TodayAdvice({
 								<div className="mla-today-advice-line">
 									<strong>{first.name_available && first.concept_name ? first.concept_name : t("today.conceptNamePending")}</strong>
 									<Badge tone="accent">{t(ACTION_LABEL_KEY[first.action])}</Badge>
+									<Badge>{courseLabel(first)}</Badge>
 									{first.suggested_kind ? (
 										<Badge>{t("today.recommendations.suggestedKind", { kind: t(KIND_LABEL_KEY[first.suggested_kind]) })}</Badge>
 									) : null}
@@ -163,6 +171,7 @@ export function TodayAdvice({
 											<div className="mla-today-advice-line">
 												<strong>{item.name_available && item.concept_name ? item.concept_name : t("today.conceptNamePending")}</strong>
 												<Badge tone="accent">{t(ACTION_LABEL_KEY[item.action])}</Badge>
+												<Badge>{courseLabel(item)}</Badge>
 											</div>
 											<p className="mla-today-advice-reason">{recommendationReasonText(t, item)}</p>
 										</div>
@@ -189,7 +198,7 @@ export function TodayReviews({
 	onKnowledge,
 }: {
 	reviews: KnowledgeState[];
-	onReview: (conceptId: string) => void;
+	onReview: (conceptId: string, courseId?: string) => void;
 	onKnowledge: () => void;
 }) {
 	const { t } = useTranslation();
@@ -225,7 +234,7 @@ export function TodayReviews({
 								<p>{state.diagnosis || t("today.reviews.noDiagnosis")}</p>
 								<span>{t("today.reviews.dueOn", { date: formatTodayDate(state.review_due_at) })}</span>
 							</div>
-							<Button size="xs" onClick={() => onReview(state.concept_id)}>{t("today.startReview")}</Button>
+							<Button size="xs" onClick={() => onReview(state.concept_id, state.course_id)}>{t("today.startReview")}</Button>
 						</div>
 					))}
 				</div>

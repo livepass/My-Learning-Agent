@@ -114,7 +114,15 @@ describe("today page recommendations (C4-B)", () => {
 		await waitFor(() => expect(screen.getByText("学习与澄清")).toBeTruthy());
 		fireEvent.click(screen.getByRole("button", { name: /前往 AI 学习/ }));
 
-		expect(nav.navigate).toHaveBeenCalledWith("learn", { history: "push" });
+		expect(nav.navigate).toHaveBeenCalledWith("learn", {
+			history: "push",
+			learn: { courseId: null, session: null },
+			actionIntent: {
+				action: "learn",
+				conceptId: "concept_a",
+				reasonCode: "active_misconception",
+			},
+		});
 	});
 
 	it("renders the explicit empty state when there is no reliable evidence", async () => {

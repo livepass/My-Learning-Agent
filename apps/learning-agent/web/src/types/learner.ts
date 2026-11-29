@@ -107,6 +107,11 @@ export interface RecommendationEvidenceBasis {
 
 export interface LearningRecommendation {
 	concept_id: string;
+	/**
+	 * E5.1: the course that owns this knowledge state. Absent = 「未归类」; the
+	 * action entry must not guess a course for it.
+	 */
+	course_id?: string;
 	/** Absent when the stored name is a machine identity. */
 	concept_name?: string;
 	name_available: boolean;
@@ -130,3 +135,68 @@ export interface RecommendationSnapshot {
 	/** Echo of a concept-scoped read; absent for the global list. */
 	concept_id?: string;
 }
+
+/**
+ * E5.1 — the server's answer for one recommendation-driven action.
+ *
+ * Read-only: it re-evaluates the rules and returns the stored identity of the
+ * course/concept. `status` is `ok` only when the card still matches the profile
+ * and the course can accept a learning write.
+ */
+export interface LearningActionCourse {
+	course_id: string;
+	title: string;
+	status: "in_progress" | "paused" | "completed" | "archived";
+}
+
+export interface LearningActionConcept {
+	concept_id: string;
+	name?: string;
+	name_available: boolean;
+	/** `null` for a legacy state that belongs to no course. */
+	course_id: string | null;
+}
+
+export interface LearningActionMisconception {
+	misconception_id: string;
+	description: string;
+	severity?: number;
+}
+
+export interface LearningActionIntentInput {
+	concept_id: string;
+	action: LearningRecommendationAction;
+	reason_code: LearningRecommendationReason;
+	course_id?: string;
+}
+
+interface ActionContextEnvelope {
+	as_of: string;
+	profile_version: number;
+}
+
+export type LearningActionContext =
+	| (ActionContextEnvelope & {
+		status: "ok";
+		concept: LearningActionConcept;
+		course: LearningActionCourse | null;
+		recommendation: LearningRecommendation;
+		misconceptions: LearningActionMisconception[];
+		unclassified: boolean;
+	})
+	| (ActionContextEnvelope & {
+		status: "stale" | "rejected";
+		code:
+			| "concept_not_found"
+			| "no_recommendation"
+			| "recommendation_changed"
+			| "concept_course_mismatch"
+			| "course_required"
+			| "course_not_found"
+			| "course_not_active"
+			| "course_unavailable";
+		message: string;
+		concept?: LearningActionConcept;
+		course?: LearningActionCourse | null;
+		current?: LearningRecommendation;
+	});
