@@ -48,6 +48,7 @@ BASE = q7.BASE
 PHASE = q7.PHASE
 ASSETS = PHASE / "P2-7-assets" / "final-r1"
 SHOTS = ASSETS / "after"
+SUPPLEMENT = ASSETS / "evidence-supplement"
 REGRESSION = ASSETS / "regression"
 METRICS = ASSETS / "scroll-metrics.json"
 
@@ -762,11 +763,91 @@ def sc24(browser, out):
     page.close()
 
 
+#: Last-card geometry, for the mobile bottom-reachability supplement.
+CARD_PROBE = """() => {
+  const round = (n) => Math.round(n * 10) / 10;
+  const panel = document.querySelector('.mla-profile-body > *');
+  if (!panel) return null;
+  const cards = [...panel.querySelectorAll('section, .mla-card')];
+  const last = cards.length ? cards[cards.length - 1] : null;
+  if (!last) return null;
+  const pb = panel.getBoundingClientRect();
+  const lb = last.getBoundingClientRect();
+  const clipped = [];
+  for (let n = last.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+    const b = n.getBoundingClientRect();
+    if (b.width <= 0) continue;
+    if (lb.left < b.left - 1 || lb.right > b.right + 1
+        || lb.top < b.top - 1 || lb.bottom > b.bottom + 1) {
+      clipped.push({cls: (n.className || '').toString().slice(0, 50)});
+    }
+  }
+  return {
+    panel: {top: round(pb.top), bottom: round(pb.bottom), height: round(pb.height)},
+    card: {top: round(lb.top), bottom: round(lb.bottom), height: round(lb.height),
+           left: round(lb.left), right: round(lb.right)},
+    insideScrollport: lb.top >= pb.top - 1 && lb.bottom <= pb.bottom + 1,
+    clippedBy: clipped,
+    text: (last.textContent || '').trim().slice(0, 40),
+  };
+}"""
+
+
+def mobile_bottom(browser, out, *, scenario: str, width: int, height: int):
+    """SC25/SC26: reach the bottom with repeated touch swipes, not `scrollTop`."""
+    page, errors, holder, requests = q7.open_page(browser, width=width, height=height)
+    open_profile(page)
+    select_scope(page, "课程 A")
+    start = probe(page)
+    ensure(start["panel"]["scrollHeight"] > start["panel"]["clientHeight"] + 1,
+           f"{scenario}: fixture is not scrollable at {width}x{height}")
+
+    swipes = 0
+    last = -1
+    for _ in range(14):
+        touch_swipe(page, distance=int(height * 0.6))
+        swipes += 1
+        current = probe(page)["panel"]["scrollTop"]
+        if abs(current - last) < 1:
+            break
+        last = current
+
+    data = probe(page)
+    card = page.evaluate(CARD_PROBE)
+    ensure(card is not None, f"{scenario}: no last card")
+    panel = data["panel"]
+    ensure(abs(panel["scrollHeight"] - panel["clientHeight"] - panel["scrollTop"]) <= 2,
+           f"{scenario}: not at max scroll ({panel['scrollTop']} of "
+           f"{panel['scrollHeight'] - panel['clientHeight']})")
+    ensure(card["insideScrollport"], f"{scenario}: last card outside the scrollport: {card}")
+    ensure(not card["clippedBy"], f"{scenario}: last card clipped by {card['clippedBy']}")
+    ensure(len(data["scrollers"]) == 1, f"{scenario}: {len(data['scrollers'])} scroll owners")
+    ensure(not data["docOverflowX"] and not data["panelOverflowX"],
+           f"{scenario}: horizontal overflow")
+    name = f"{scenario.lower()}-{width}-bottom.png"
+    SUPPLEMENT.mkdir(parents=True, exist_ok=True)
+    page.screenshot(path=str(SUPPLEMENT / name))
+    out.append(record(name, data, scenario=scenario, viewport=f"{width}x{height}",
+                      lang="zh-CN", theme="light", scope="课程 A",
+                      method=f"touch(CDP) x{swipes}",
+                      before_top=start["panel"]["scrollTop"],
+                      after_top=panel["scrollTop"], errors=errors,
+                      extra={"touchSwipes": swipes, "lastCard": card,
+                             "maxScroll": panel["scrollHeight"] - panel["clientHeight"],
+                             "reachable": True}))
+    ensure(not errors, f"{scenario}: page errors {errors}")
+    page.close()
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
 SCENARIOS = {
+    "sc25": lambda b, o: mobile_bottom(b, o, scenario="SC25", width=390, height=844),
+    "sc26": lambda b, o: mobile_bottom(b, o, scenario="SC26", width=320, height=640),
     "sc01": sc01, "sc02": sc02, "sc03": sc03, "sc04": sc04, "sc05": sc05, "sc06": sc06,
     "sc07": sc07, "sc08": sc08, "sc09": sc09, "sc10": sc10, "sc11": sc11, "sc12": sc12,
     "sc20": sc20, "sc21": sc21, "sc22": sc22, "sc23": sc23, "sc24": sc24,

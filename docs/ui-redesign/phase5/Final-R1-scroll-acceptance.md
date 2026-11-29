@@ -116,7 +116,7 @@
 
 ---
 
-## 5. 滚动断言（SC01–SC24）
+## 5. 滚动断言（SC01–SC26）
 
 脚本：`docs/ui-redesign/phase5/scripts/qa_profile_scroll.py`。
 桌面用真实 `mouse.wheel`，移动端用 CDP `Input.dispatchTouchEvent` 触摸手势（非直接改 `scrollTop`）。
@@ -172,6 +172,19 @@
 - `.mla-main--flush` 与 `.mla-shell` 保持 `overflow: hidden`（脚本逐场景断言）；
 - SC07 的短内容课程为 **0 个**，即没有无意义的滚动区域。
 
+### 5.5 移动端到底补证（SC25–SC26）
+
+SC16/SC17/SC19 只证明"触摸手势能改变 `scrollTop`"；补证场景要求**连续触摸直到真正的底部**。
+
+| 编号 | 视口 | 触摸次数 | `clientHeight` / `scrollHeight` | `scrollTop` | 最大滚动 | 底部卡片 |
+| --- | --- | ---: | --- | --- | --- | --- |
+| SC25 | 390×844 | 6 | 557 / 2587 | 0 → **2030** | 2030 | 教学偏好，完整在滚动容器内，无祖先裁剪 |
+| SC26 | 320×640 | 8 | 353 / 2659 | 0 → **2306** | 2306 | 教学偏好，完整在滚动容器内，无祖先裁剪 |
+
+两者都满足 `scrollHeight − clientHeight − scrollTop = 0`，可滚动容器 1 个，无横向溢出，
+`pageErrors = []`。方法是重复 CDP `Input.dispatchTouchEvent` 滑动，**没有直接写 `scrollTop`**。
+证据：`final-r1/evidence-supplement/`（指标 + 两张截图）。
+
 ---
 
 ## 6. 历史回归（44 个场景）
@@ -185,9 +198,18 @@
 
 截图写入 `P2-7-assets/final-r1/regression/`（54 张），P1–P2-7 的原始证据目录未被写入。
 
----
+### 6.1 累计证据（分开执行，不是一次运行）
 
-## 7. 测试与构建
+| 组 | 数量 | 执行方式 |
+| --- | ---: | --- |
+| Final-R1 滚动场景 SC01–SC24 | 24 | 一次脚本运行 |
+| 移动端到底补证 SC25–SC26 | 2 | 单独补证运行 |
+| 历史回归（P2-7 / P2-6-R2 / P2-6-R1） | 44 | 与 24 场景同一次运行 |
+| **累计独立场景** | **70** | 24 + 2 + 44，分两次运行 |
+
+这 70 个场景**不是**在同一次运行中执行的，报告不据此声称"一次性跑完 70 个"。
+
+---
 
 ## 7. 测试与构建
 
@@ -208,7 +230,7 @@
 | 失败 | 0 | 0 |
 | 跳过 | 3 | 1 |
 | 定向回归 | 469/469 | 469/469 |
-| 浏览器 | 44/44 | 24 新增 + 44 回归 |
+| 浏览器 | 44/44 | 24 + 2 补证 + 44 回归（累计 70） |
 
 **+2 通过 / −2 跳过的原因（已核实，不是删改测试）**：`server/static-serve.test.ts` 有两个用例
 以 `it.skipIf(!fileSymlinks.supported)` 为门；本次运行符号链接探测返回支持，两条用例实际执行并通过，
@@ -223,8 +245,11 @@
 - `memory/learner/acceptance-regressions.test.ts > does not trust an index whose entries were emptied`
   （20s 超时）
 
-两者都在本轮未触碰的文件里；单独运行这两个文件为 **33/33 通过**。判定为环境竞争，不作为结论，
-也未把它们写成"已修复"。第二次干净运行的 2667/2668 才是本报告采用的数字。
+两者都在本轮未触碰的文件里；单独运行这两个文件为 **33/33 通过**。
+该次运行用时 742.85s（P2-7 同套件 379.97s），形态与资源等待一致，但**没有采集 CPU/内存实测数据**，
+因此只记录"资源竞争是**可能**原因，不是已确认的根因"。不作为结论，也不写成"已修复"。
+两项独立登记为 **K-04 | OBSERVED_NOT_REPRODUCED**（`final-r1/known-issues-supplement.md`），
+不并入 K-03。第二次干净运行的 2667/2668 才是本报告采用的数字。
 
 ### 7.3 浏览器清理警告
 
@@ -267,12 +292,15 @@ apps/learning-agent/web/src/react/shell/shell.css   +13  -0
 | K-01 | 320px 折叠态目标卡片内容列 18px | 既有，独立任务，本轮不顺带修 |
 | K-02 | 客户端与服务端复习资格逻辑重复 | 独立架构优化 |
 | K-03 | `server.e48-workbench.test.ts` 历史偶发失败 | 持续观察，不声称已修复 |
+| K-04 | Final-R1 首次全量运行的两项失败（`learning-http` 断言、`acceptance-regressions` 超时） | **OBSERVED_NOT_REPRODUCED**，独立登记，未改代码 |
 | L-01 | 浏览器采用模拟 API | 证据边界说明；服务端规则由 Vitest 证明 |
 | L-02 | 课程范围由前端 Store 管理 | 既有架构约束 |
 
 另外：`qa_profile_scroll.py` 退出时仍会打印 asyncio "Task was destroyed but it is pending"
-清理警告（来自已关闭页面上的 route handler）。它发生在全部场景结束、指标写入之后，
-不影响任何结果；原始警告已记入 `test-log.txt`，不隐藏。
+清理警告（来自已关闭页面上的 route handler）。它发生在解释器退出阶段：`main()` 已返回、
+24 + 44 个场景已结束、指标文件已写入。重定向文件里这两条警告出现在 OK 行**之前**，是
+stdout 有缓冲、stderr 无缓冲造成的顺序假象，不代表警告先于场景完成。原始两段文本已逐字记入
+`test-log.txt` §9，不隐藏，也不声称警告已修复。
 
 ---
 
@@ -282,7 +310,9 @@ apps/learning-agent/web/src/react/shell/shell.css   +13  -0
 | --- | --- |
 | 分支 | `fix/e49i-profile-course-scroll` |
 | 开发基准 | `main@dc0044a8fda846cb90c475b6e4b14d34e1a0fcfb` |
-| 功能提交 | 见 `git log -1`（本文件随该提交一起推送，无法写入自身哈希） |
+| 补正前 HEAD | `19ac08b5a42f9b5c80fefd685bbe82d237c76de5`（独立终审核查的提交） |
+| 补正提交 | 见 `git log -1`（本文件随该提交一起推送，无法写入自身哈希） |
+| 生产代码差异 | `git diff 19ac08b...HEAD -- apps/` **为空**（本轮只改文档与证据） |
 | PR | 待创建（本环境 `gh` 未登录，见 §11） |
 
 ---

@@ -1,0 +1,1007 @@
+=== Final-R1 full Vitest output (restored) ===
+command: npx vitest run
+repo: D:/wo/code/My-Learning-Agent
+working tree: the code that became commit 19ac08b (only docs were added after)
+environment: Windows, Vite stopped, no Playwright browser running
+started: 22:03:12 local
+exit status: 0 (recorded by the launching shell)
+duration: 741.69s (also in the summary below)
+note: ANSI colour codes stripped; otherwise verbatim. This is the run whose
+      summary is quoted in test-log.txt section 8.
+
+--- raw output ---
+
+ RUN  v3.2.4 D:/wo/code/My-Learning-Agent
+
+ ✓  node  apps/learning-agent/src/server.recommendations.test.ts (1 test) 116486ms
+   ✓ recommends from the latest real L1 evidence without writing anything  64914ms
+ ✓  node  apps/learning-agent/src/server.learning-generate.test.ts (5 tests) 117997ms
+   ✓ generates, persists and restores one question with its knowledge basis  7409ms
+   ✓ replays a repeated request without generating a second question  2554ms
+   ✓ rejects a stale revision and an invalid payload  2791ms
+   ✓ restores the same question after a server restart  46259ms
+   ✓ keeps the same concept name apart in two courses and freezes each course on its question  7162ms
+ ✓  node  apps/learning-agent/src/server.course-learning.test.ts (14 tests) 125266ms
+   ✓ creates two courses with one active task each  1578ms
+   ✓ starts a task session, binds it and moves the task to in_progress  2904ms
+   ✓ refuses a manual bind that would give one task a second session  2486ms
+   ✓ collapses two concurrent starts of one task into one session  2262ms
+   ✓ never leaks a task or a session into the other course  3269ms
+   ✓ opens free chat without adopting a task  3194ms
+   ✓ keeps an unconfirmed draft out of learning records over HTTP (E4.6-R1)  6916ms
+   ✓ refuses draft task progress over HTTP and keeps state unchanged (E4.6-R2)  1101ms
+   ✓ keeps working after a restart and resumes the same sessions  42427ms
+   ✓ removes a deleted session's binding and never keeps a dangling task reference  2136ms
+   ✓ reports a legacy duplicate task binding and continues the oldest session  5335ms
+ ✓  node  apps/learning-agent/src/server.course-plans.test.ts (11 tests) 150785ms
+   ✓ creates two courses and ingests their own material  2061ms
+   ✓ generates a Python draft grounded only in Python material  2045ms
+   ✓ confirms a draft, protects the active plan and keeps it across a restart  47496ms
+   ✓ still reads a legacy course task that has none of the new fields  816ms
+   ✓ still supports a manual plan when the model endpoint is unreachable  46498ms
+ ✓  node  apps/learning-agent/src/server.session-archive.test.ts (3 tests) 167948ms
+   ✓ validates archive and unarchive ids, is idempotent and never writes a ghost entry  3937ms
+   ✓ brings a restored zero-message session back into the daily list  51669ms
+   ✓ archives and restores without touching chat, B2 or L1 bytes  61098ms
+ ✓  node  apps/learning-agent/src/server.session-delete-audit.test.ts (9 tests) 177662ms
+   ✓ deleting the active session switches to an existing conversation instead of creating one  14943ms
+   ✓ does not treat a hidden blank session as a replacement  8896ms
+   ✓ refuses to delete the only session: 409, no file, no B2/L1 change  6123ms
+   ✓ deleting a non-active session does not move the runtime or the view  4919ms
+   ✓ never falls back to the runtime's current session for an explicit deleted id  12114ms
+   ✓ does not recreate a deleted session's metadata when a late title lands  5614ms
+   ✓ refuses to delete a session with a live stream, and the file survives  4119ms
+   ✓ deletes B2 but leaves L1 evidence intact when the active session has C3 history  8805ms
+   ✓ keeps the deleted id gone after a restart and the replacement usable  60186ms
+ ✓  node  apps/learning-agent/src/server.learning-answer.test.ts (6 tests) 236817ms
+   ✓ saves an answer, scores it, and never leaks the reference answer  8096ms
+   ✓ replays a repeated submit and evaluate without a second write  3589ms
+   ✓ restores a saved answer after a server restart  48151ms
+   ✓ recovers the assessment after a restart and does not re-score on a plain read  63335ms
+   ✓ a failed score can be explicitly retried and then succeeds  6675ms
+   ✓ C3 end-to-end: finalizes evaluated attempt, updates L1 profile and survives restart  55117ms
+ ✓  node  apps/learning-agent/src/server.learning-continuation.test.ts (1 test) 118561ms
+   ✓ completes two different questions in one session, survives a restart, and replays idempotently  64483ms
+ ✓  node  apps/learning-agent/src/server.review-loop.test.ts (1 test) 113303ms
+   ✓ completes a due review through the real C2/C3 path and updates L1 exactly once  64234ms
+ ✓  node  apps/learning-agent/src/server.course-archive.test.ts (15 tests) 128339ms
+   ✓ starts a course session that the daily list can show  8582ms
+   ✓ archives and restores a session through the existing API  523ms
+   ✓ hides a session with its archived course without rewriting its own flag  535ms
+   ✓ refuses to restore the child session while the course is archived  349ms
+   ✓ restores the course to paused and brings unarchived sessions back  707ms
+   ✓ keeps a manually archived session hidden after the course is restored  4770ms
+   ✓ keeps the derived state and the paused course across a restart  45871ms
+   ✓ E4.7-R1c — two independent archive states > leaves a free conversation governed only by its own flag  4023ms
+   ✓ E4.7-R1 final — resume, archive-centre delete and history-only sessions > resumes a restored course explicitly and starts nothing  409ms
+   ✓ E4.7-R1 final — resume, archive-centre delete and history-only sessions > deletes an archived course that never held learning history  402ms
+   ✓ E4.7-R1 final — resume, archive-centre delete and history-only sessions > deletes an archived course together with its learning session (E4.8d)  823ms
+   ✓ E4.7-R1 final — resume, archive-centre delete and history-only sessions > keeps a manually archived session readable but refuses every learning write  3112ms
+   ✓ E4.7-R2a — unreadable B2 is a hard refusal > returns 503 for both preview and delete when a bound learning record is corrupt  4478ms
+ ✓  node  apps/learning-agent/src/server.e48-workbench.test.ts (9 tests) 107094ms
+   ✓ E4.8 — a course owns several free conversations > creates two independent conversations, both bound with no task  13324ms
+   ✓ E4.8 — a course owns several free conversations > returns the same conversation when a create is retried with its request id  5074ms
+   ✓ E4.8 — a new Web conversation needs a course > refuses the first turn of an unbound session, without calling the model  3784ms
+   ✓ E4.8 — a new Web conversation needs a course > refuses a new conversation in a paused, archived or completed course  8899ms
+   ✓ E4.8a — course status gates chat writes > allows an in_progress course to continue chatting  5467ms
+   ✓ E4.8a — course status gates chat writes > refuses paused, archived and completed courses on both endpoints, writing nothing  9654ms
+   ✓ E4.8a — course status gates chat writes > fails closed with 503 when the course state cannot be read  3194ms
+   ✓ E4.8a — unclassified Web history is read-only > stays readable, cannot continue, cannot be edited and is not rebound  6234ms
+   ✓ E4.8a — unclassified Web history is read-only > leaves course-bound conversations of A and B working  10015ms
+ ✓  node  apps/learning-agent/src/server.courses.test.ts (2 tests) 98713ms
+   ✓ keeps course ownership explicit across a restart and never infers it from a title  46719ms
+   ✓ keeps L1/L2/L3/B2 scoped to the persisted course of a session  2041ms
+ ✓  node  apps/learning-agent/src/server.session-branch.test.ts (9 tests) 101653ms
+   ✓ branches before an edited user turn and never reuses the abandoned answer  10813ms
+   ✓ rejects an entry that is no longer on the active branch  6433ms
+   ✓ refuses the branch when B2 already holds formal evidence, leaving chat/B2/L1 untouched  4916ms
+   ✓ refuses the branch while an answer is still pending or being evaluated  4732ms
+   ✓ refuses a real saved answer produced by the learning API  6113ms
+   ✓ refuses the branch when evidence lands after the client's own pre-check  4921ms
+   ✓ appends the replacement only while the branch marker is still the head  5413ms
+   ✓ rejects a replacement whose branch was replaced by another request  3799ms
+   ✓ rejects a stale branch marker on the streaming path used by the editor  4367ms
+ ✓  node  apps/learning-agent/src/server.course-plans-r1.test.ts (12 tests) 51689ms
+   ✓ sets up a course, goal and material  3099ms
+   ✓ generates a baseline draft  3859ms
+   ✓ single-flights concurrent identical requests  809ms
+   ✓ refuses to delete a task bound to a learning session  2950ms
+ ✓  node  apps/learning-agent/src/server.course-daily.test.ts (5 tests) 51411ms
+   ✓ builds one real evidence-backed concept inside a Python course  11807ms
+   ✓ offers a review suggestion, rejects a stale apply and persists only after confirmation  367ms
+ ✓  node  apps/learning-agent/src/server.e48d-course-delete.test.ts (5 tests) 67098ms
+   ✓ E4.8d — archived course delete > 1. deletes an archived course that never held history  4000ms
+   ✓ E4.8d — archived course delete > 2. deletes an archived course with several conversations and tasks  11219ms
+   ✓ E4.8d — archived course delete > 3. does not refuse a confirmed delete because of formal B2/L1 history  5127ms
+   ✓ E4.8d — archived course delete > 4. leaves another course, shared material and shared memory untouched  6058ms
+   ✓ E4.8d — archived course delete > 5. refuses with 503 and removes nothing when B2 cannot be read  2491ms
+ ✓  node  apps/learning-agent/src/server.learning.test.ts (3 tests) 47669ms
+   ✓ returns one effective policy and rejects direct disabled APIs before initialization  1308ms
+   ✓ cannot create a preset workspace or reopen a disabled plugin through settings  3011ms
+   ✓ supports real local-provider chat, session replacements and configuration saves without widening the profile  5836ms
+(node:21528) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/server.course-sources.test.ts (1 test) 83406ms
+   ✓ keeps two courses' material isolated from upload through retrieval  45176ms
+ ✓  node  apps/learning-agent/src/memory/learner/profile-store.test.ts (21 tests) 41506ms
+   ✓ loadRecentEvents > returns the last N events in order  4088ms
+   ✓ loadRecentEvents > returns everything when fewer than N events exist  1741ms
+   ✓ loadRecentEvents > returns [] when no events have been recorded  1041ms
+   ✓ loadRecentEvents > still sees the tail after the active segment is rotated  4988ms
+   ✓ durable deduplication (S2-G1) > records a retried write once  1481ms
+   ✓ durable deduplication (S2-G1) > serializes concurrent duplicate writes inside one process  1504ms
+   ✓ durable deduplication (S2-G1) > keeps the key valid across two real rotations  5680ms
+   ✓ durable deduplication (S2-G1) > rebuilds from history when the cache file is deleted  1812ms
+   ✓ durable deduplication (S2-G1) > rejects a different answer under the same key without overwriting the original  1008ms
+   ✓ durable deduplication (S2-G1) > allows the same attempt id in another learner or session  1341ms
+   ✓ durable deduplication (S2-G1) > scores an accepted answer once even when the same write is retried  369ms
+   ✓ ledger integrity (S2-G5) > keeps a provably uncommitted tail out of the ledger and preserves its bytes  1173ms
+   ✓ ledger integrity (S2-G5) > stops writing when a committed ledger line is corrupt  1195ms
+   ✓ ledger integrity (S2-G5) > refuses to continue when a sealed archive is missing  3546ms
+   ✓ ledger integrity (S2-G5) > rejects an unsupported manifest schema instead of guessing  1125ms
+   ✓ ledger integrity (S2-G5) > stops writing and preserves the original bytes when profile.json is corrupt  855ms
+   ✓ inspectEvidenceProjection > reports a fully projected event as projected  1256ms
+   ✓ inspectEvidenceProjection > closes a 16/15 cursor gap through the existing owner recovery path  4660ms
+   ✓ inspectEvidenceProjection > reports a missing event instead of assuming it exists  1431ms
+   ✓ inspectEvidenceProjection > rejects a seq that holds a different event identity  445ms
+   ✓ inspectEvidenceProjection > finds an event by identity when no seq was recorded  752ms
+ ✓  node  apps/learning-agent/src/memory/learner/projection-recovery.test.ts (7 tests) 27127ms
+   ✓ cross-process idempotency (S2-G1) > does not record or score the same answer twice after a real restart  6817ms
+   ✓ projection recovery (S2-G2) > projects an event that was committed before the profile, without a resubmission  3438ms
+   ✓ projection recovery (S2-G2) > survives two interrupted writes and still applies each event once  7356ms
+   ✓ projection recovery (S2-G2) > keeps manual fields while repairing the projection  3366ms
+   ✓ projection recovery (S2-G2) > replays a profile write that never landed exactly once  1016ms
+   ✓ projection recovery (S2-G2) > refuses a cursor that is ahead of the ledger instead of inventing history  1052ms
+   ✓ projection recovery (S2-G2) > projects an event committed after the empty profile was initialised  4075ms
+ ✓  node  apps/learning-agent/src/learning/question-service.test.ts (38 tests) 41743ms
+   ✓ model-knowledge generation > saves a complete question and advances the checkpoint once  923ms
+   ✓ L2 knowledge grounding > prefers a document the user named and stores the excerpt  540ms
+   ✓ L2 knowledge grounding > uses retrieval when nothing is designated  1218ms
+   ✓ L2 knowledge grounding > refuses a designation owned by another course  793ms
+   ✓ L2 knowledge grounding > pushes the course scope into the search rather than filtering its results  1347ms
+   ✓ L2 knowledge grounding > does not pretend a missing designation was used  938ms
+   ✓ L2 knowledge grounding > reports broken retrieval instead of calling the knowledge base empty  1356ms
+   ✓ L2 knowledge grounding > falls back to model knowledge when retrieval is empty and fallback is allowed  757ms
+   ✓ L2 knowledge grounding > refuses to answer when nothing is available and fallback is off  328ms
+   ✓ L2 read safety > never reads a page that escapes the L2 directory  713ms
+   ✓ L2 read safety > reports a symlink escape as unavailable, not a readable source  951ms
+   ✓ idempotency and concurrency > replays a committed request without calling the model or writing again  333ms
+   ✓ idempotency and concurrency > rejects the same request id with a different payload  852ms
+   ✓ idempotency and concurrency > rejects a stale revision before spending a model call  400ms
+   ✓ idempotency and concurrency > produces exactly one question when two generations run at once  863ms
+   ✓ failure and races leave the record untouched > writes nothing on not ready  427ms
+   ✓ failure and races leave the record untouched > writes nothing on timeout  667ms
+   ✓ failure and races leave the record untouched > writes nothing on provider error  470ms
+   ✓ model identity binding > persists the identity of the model that actually served the reply  480ms
+   ✓ restart recovery > reads the same question and knowledge after a fresh store instance  726ms
+   ✓ real L2 retrieval through the singleton > indexes a real page and grounds the question on it  525ms
+   ✓ real L2 retrieval through the singleton > reports a genuinely empty index as empty, not unavailable  488ms
+   ✓ real L2 retrieval through the singleton > does not conflate an un-synced index with an empty one  370ms
+   ✓ C4 continuation after a completed question > generates the next question bound to the completed attempt and keeps history intact  2634ms
+   ✓ C4 continuation after a completed question > refuses to continue without naming the completed attempt, before spending a model call  2736ms
+   ✓ C4 continuation after a completed question > refuses an attempt that is not the checkpoint's last completed one  2024ms
+   ✓ C4 continuation after a completed question > leaves the feedback checkpoint untouched when the continuation model call fails  2398ms
+   ✓ C4 continuation after a completed question > saves one question when the same continuation request runs twice at once  3208ms
+   ✓ C4 continuation after a completed question > rejects the same request id used with a different after_attempt_id  2691ms
+   ✓ C4 continuation after a completed question > returns the current checkpoint when an older generation request is replayed  2014ms
+   ✓ C4 continuation after a completed question > refuses while an answer is still pending, even with a valid attempt id  734ms
+   ✓ E4.1a course provenance > freezes the course on the question, the evidence event and the L1 state  2695ms
+   ✓ E4.1a course provenance > keeps a question generated without a course unclassified  2945ms
+ ✓  node  apps/learning-agent/src/learning/evidence-recovery.test.ts (12 tests) 32667ms
+   ✓ crash windows across B2 and L1 > window A: nothing recorded yet — writes one event, projects it, advances  3301ms
+   ✓ crash windows across B2 and L1 > window A2: the ledger holds the event but the projection never covered it — replay repairs the cursor  2756ms
+   ✓ crash windows across B2 and L1 > window B/C: L1 already holds the event but B2 is still evaluated — dedupes, never double-writes  2838ms
+   ✓ crash windows across B2 and L1 > window D: B2 at evidence_recorded with a lagging L1 cursor is repaired by the L1 owner  2403ms
+   ✓ crash windows across B2 and L1 > window E: B2 at profile_projected with the checkpoint not yet advanced — completes it  2867ms
+   ✓ crash windows across B2 and L1 > window F: a completed attempt replays without another L1 write  3044ms
+   ✓ crash windows across B2 and L1 > a process that died mid-evidence recovers on restart without duplicating mastery  2175ms
+   ✓ concurrent finalize and deletion > two concurrent finalizes produce exactly one evidence event and one mastery delta  2614ms
+   ✓ concurrent finalize and deletion > losing the race to a session delete never resurrects the learning record  1953ms
+   ✓ P4 checkpoint boundary > refuses to mark an attempt completed when the checkpoint cannot advance  3949ms
+   ✓ non-atomic cross-store policy > a failure after the L1 append leaves B2 at evaluated, and recovery is re-execution  2371ms
+   ✓ non-atomic cross-store policy > a failure after the B2 evidence write is repaired by the projection check  2386ms
+ ✓  node  apps/learning-agent/src/learning/record-store.test.ts (57 tests) 28401ms
+   ✓ LearningRecordStore > creates a new record and writes the projection after the authoritative file  319ms
+   ✓ LearningRecordStore > rejects a stale revision without touching the authoritative file  405ms
+   ✓ LearningRecordStore > survives a process restart and continues the revision sequence  704ms
+   ✓ LearningRecordStore > rebuilds a stale projection from the authoritative record on restart  327ms
+   ✓ LearningRecordStore > serializes concurrent updates without losing the winning revision  2253ms
+   ✓ LearningRecordStore > pauses and resumes without a stale write clobbering the transition  369ms
+   ✓ LearningRecordStore > removes the authoritative record and its projection  674ms
+   ✓ LearningRecordStore > refuses to write after close and drains in-flight writes  355ms
+   ✓ LearningRecordStore > refuses to write while another process owns the data directory  2907ms
+   ✓ LearningRecordStore > create is idempotent: an existing record is returned unchanged  595ms
+   ✓ LearningRecordStore > concurrent create calls yield exactly one record  472ms
+   ✓ LearningRecordStore > recoverState returns a public state without private material and derives a recovery action  338ms
+   ✓ LearningRecordStore > rejects a concurrent write that starts after close begins  496ms
+   ✓ LearningRecordStore > pause/resume are idempotent and never bump the revision twice  955ms
+   ✓ LearningRecordStore > public checkpoint carries the current question ref without private material  391ms
+   ✓ commitQuestion > rejects a stale revision for a different request without writing  348ms
+   ✓ commitQuestion > refuses a paused, completed or already-questioned checkpoint  889ms
+   ✓ commitQuestion > never creates a missing record and respects a concurrent delete  404ms
+   ✓ commitQuestion > lets exactly one of two concurrent generations win  801ms
+   ✓ commitAttempt and evaluation transitions > commits an attempt, sets pending_attempt_id and advances once  689ms
+   ✓ commitAttempt and evaluation transitions > replays an identical attempt without a second append  802ms
+   ✓ commitAttempt and evaluation transitions > rejects a different answer under the same attempt id  410ms
+   ✓ commitAttempt and evaluation transitions > walks answer_saved → evaluating → evaluated  394ms
+   ✓ commitAttempt and evaluation transitions > records an evaluation failure for a retry  1834ms
+   ✓ commitAttempt and evaluation transitions > rolls back an evaluation without consuming attempts when model call aborts  1850ms
+   ✓ commitAttempt and evaluation transitions > rejects rollback when evaluation_run_id does not match  960ms
+   ✓ commitAttempt and evaluation transitions > rejects rollback on an attempt that is not evaluating  610ms
+   ✓ commitAttempt and evaluation transitions > rejects completing an evaluation that never began  527ms
+   ✓ commitAttempt and evaluation transitions > executes C3 stage transitions: recordEvidence -> recordProfileProjected -> completeAttempt  801ms
+   ✓ LearningRecordStore.withRecordLock (E1.1) > serializes the decision with every writer on the same record  360ms
+   ✓ LearningRecordStore.withRecordLock (E1.1) > hands the authoritative record to the callback and supports a refusing callback  301ms
+ ✓  node  apps/learning-agent/src/memory/learner/rebuild-profile.test.ts (8 tests) 19062ms
+   ✓ full rebuild (S2-G3) > replays two archives plus the active segment and preserves manual fields  4082ms
+   ✓ full rebuild (S2-G3) > is idempotent: a second rebuild writes nothing  2120ms
+   ✓ full rebuild (S2-G3) > applies a correction to the effective evidence instead of adding a second attempt  1579ms
+   ✓ full rebuild (S2-G3) > replays a stored correction chain without double-scoring it  1792ms
+   ✓ full rebuild (S2-G3) > rejects an ambiguous second correction before it reaches the ledger  2954ms
+   ✓ full rebuild (S2-G3) > rejects a correction that references unknown evidence  1270ms
+   ✓ full rebuild (S2-G3) > refuses to rebuild and leaves the profile untouched when an archive is missing  4696ms
+   ✓ full rebuild (S2-G3) > refuses to overwrite a corrupt profile with a rebuild result  564ms
+ ✓  node  apps/learning-agent/src/courses/course-store.integrity.test.ts (20 tests) 16973ms
+   ✓ generation idempotency > returns the stored plan without bumping the file revision or adding tasks  328ms
+   ✓ generation idempotency > reports a request-id conflict for a different fingerprint and rejects unbound goals  355ms
+   ✓ draft id uniqueness > rejects duplicate stage and task ids without changing the plan  342ms
+   ✓ cross-plan task move > bumps both plans, keeps both orders dense and checks the source revision  782ms
+   ✓ E4.6-R2b: moving progress into a draft plan > refuses to move an in_progress task into a draft and writes nothing  1138ms
+   ✓ E4.6-R2b: moving progress into a draft plan > refuses to move a completed task into a draft  861ms
+   ✓ E4.6-R2b: moving progress into a draft plan > refuses to move a pending task that already owns a session into a draft  735ms
+   ✓ E4.6-R2b: moving progress into a draft plan > still lets an unstarted task move into a draft for planning  591ms
+   ✓ E4.6-R2b: moving progress into a draft plan > still allows a started task to move between executable plans  1752ms
+   ✓ bound task protection > refuses to delete a task referenced by a session binding  1449ms
+   ✓ bound task protection > refuses a draft replacement that omits a bound task  588ms
+   ✓ E4.6-R2: draft tasks cannot carry progress > refuses to create a task directly in in_progress or completed  501ms
+   ✓ E4.6-R2: draft tasks cannot carry progress > refuses a status patch on a draft plan's task and writes nothing  755ms
+   ✓ E4.6-R2: draft tasks cannot carry progress > refuses a non-pending status in a draft replace payload  1023ms
+   ✓ E4.6-R2: draft tasks cannot carry progress > allows progress once the plan is active, and freezes it once archived  2128ms
+   ✓ E4.6-R2: draft tasks cannot carry progress > still moves a plan-less task, which is free learning  1049ms
+   ✓ goal binding > refuses a plan goal that is not bound to the course  1069ms
+   ✓ adjustment no-ops > refuses deferring an already-last task and duplicate support tasks  719ms
+   ✓ draft edit preservation > keeps omitted concepts, sources and citations when only the title changes  509ms
+ ✓  node  apps/learning-agent/src/server/routes/learner.goal-priority.test.ts (12 tests) 14123ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — priority ownership > a title-only PATCH leaves manual.priority and the stored priority untouched  2049ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — priority ownership > a status-only PATCH leaves manual.priority untouched  1223ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — priority ownership > an explicit priority PATCH does refresh manual.priority and stores the value  1805ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — priority ownership > an anomalous stored priority survives a title-only PATCH  1783ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — priority ownership > a negative stored priority survives a status-only PATCH  903ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — priority ownership > an endpoint value chosen explicitly is stored and re-stamped  1849ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — priority ownership > a goal with no priority field at all is not given one by a title-only PATCH  733ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — partial updates stay partial > a priority-only PATCH leaves the title, status, type and criteria untouched  793ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — partial updates stay partial > a title-only PATCH leaves the status, priority and criteria untouched  798ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — partial updates stay partial > a status-only PATCH leaves the title and priority untouched  969ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — partial updates stay partial > a criteria-only PATCH leaves the stored type and the sibling stamps untouched  832ms
+   ✓ PATCH /api/learner/profile/goals/:goalId — partial updates stay partial > a type-only PATCH changes the type without claiming any other field  373ms
+ ✓  node  apps/learning-agent/src/learning/answer-service.test.ts (34 tests) 40343ms
+   ✓ save answer > saves the answer and marks the attempt pending  1262ms
+   ✓ save answer > replays an identical submission without a second write  976ms
+   ✓ save answer > rejects the same attempt id with a different answer  1009ms
+   ✓ save answer > rejects a submission when no question is pending  405ms
+   ✓ save answer > rejects a malformed submission as a bad request  303ms
+   ✓ evaluate answer > scores a saved answer and persists the assessment  1037ms
+   ✓ evaluate answer > records a timeout as a retryable failure without scoring  411ms
+   ✓ evaluate answer > records an invalid model reply as an invalid assessment  582ms
+   ✓ evaluate answer > replays without a model call when the evaluation is already running in this process  519ms
+   ✓ evaluate answer > re-evaluates a dead process's running evaluation  597ms
+   ✓ evaluate answer > does not auto-retry a saved failure when merely asked to evaluate  1054ms
+   ✓ evaluate answer > enforces the retry budget  1498ms
+   ✓ failure and races > leaves the record untouched when submission validation fails  547ms
+   ✓ failure and races > refuses to commit when the session is deleted mid-submission  513ms
+   ✓ P1-2 explicit re-scoring > does not auto-retry a saved failure on a plain evaluate  1319ms
+   ✓ P1-2 explicit re-scoring > re-scores on an explicit retry without changing the answer or creating a new attempt  1565ms
+   ✓ P1-2 explicit re-scoring > a retry past the budget is refused  2572ms
+   ✓ P1-3 not-ready does not consume the retry budget > returns model_not_ready without starting an evaluation  605ms
+   ✓ P1-3 not-ready does not consume the retry budget > a real failure still consumes a retry (contrast case)  861ms
+   ✓ P1-3 not-ready does not consume the retry budget > keeps retry attempts unchanged when pre-check is ready but actual model returns not_ready  549ms
+   ✓ P1-3 not-ready does not consume the retry budget > keeps retry attempts unchanged when an explicit re-score encounters not_ready race  540ms
+   ✓ P1-4 pause during evaluation does not strand the attempt > completes a score that finished while the checkpoint was paused  633ms
+   ✓ P1-1 public attempt view > exposes the answer, stage and failure with retryability, never private material  1069ms
+   ✓ P1-1 public attempt view > exposes unknown_reason on an evaluated assessment  1611ms
+   ✓ finalizeAttempt > rejects missing session or attempt  552ms
+   ✓ finalizeAttempt > rejects un-evaluated attempt (stage answer_saved)  1717ms
+   ✓ finalizeAttempt > rejects stale revision for uncompleted attempt  2444ms
+   ✓ finalizeAttempt > converts evaluated attempt into formal L1 evidence and completes checkpoint (Windows A, B, C)  2808ms
+   ✓ finalizeAttempt > recovers at Window D (already evidence_recorded)  3740ms
+   ✓ finalizeAttempt > recovers at Window E (already profile_projected)  1345ms
+   ✓ finalizeAttempt > maps LearnerStoreError LEARNING_RECORD_CONFLICT to 409 conflict  1590ms
+   ✓ finalizeAttempt > refuses to project when the evidence seq 16 is not covered by profile cursor 15  1381ms
+   ✓ finalizeAttempt > refuses to project when the ledger does not hold the recorded event  1471ms
+   ✓ finalizeAttempt > refuses to project when the cursor comes from a stale projection rule  1247ms
+ ✓  node  apps/learning-agent/src/server/routes/courses.lifecycle.test.ts (20 tests) 29587ms
+   ✓ course delete over HTTP > deletes an archived empty course and the homepage list reflects it  2738ms
+   ✓ course delete over HTTP > deletes a course whose only plan is an AI draft, keeping the shared material  2304ms
+   ✓ course delete over HTTP > refuses a course that is not archived, with a readable reason  1862ms
+   ✓ course delete over HTTP > refuses a course whose session already holds formal B2 evidence  3856ms
+   ✓ course delete over HTTP > names each blocking task and classifies evidence without guessing (E4.7-R2)  1739ms
+   ✓ course delete over HTTP > reports course-scoped L1 mastery separately from task status  1373ms
+   ✓ course delete over HTTP > is safe to repeat: the second delete reports 404 without touching other courses  1376ms
+   ✓ course delete over HTTP > keeps L1/L2/L3/B2 files identical when a history-free course is deleted  1933ms
+   ✓ plan delete over HTTP > deletes a draft plan without touching the other plan  582ms
+   ✓ plan delete over HTTP > allows deleting a confirmed plan that never started and refreshes today's tasks  1327ms
+   ✓ plan delete over HTTP > refuses a plan whose task owns a session  1388ms
+   ✓ plan delete over HTTP > archives a plan with real records and keeps them readable  1688ms
+   ✓ plan delete over HTTP > returns 404 for an unknown plan and 400 for an unsafe id  402ms
+   ✓ archive vs delete for a course with history > archives a course, keeps the records viewable, then deletes it with its history  1956ms
+   ✓ E4.7-R1 — archived courses are read-only for learning progress > refuses learning/start, manual binding and task progress without creating anything  515ms
+   ✓ E4.7-R1 final — paused resume and archive gates > resumes a restored course through its own endpoint, without a session  610ms
+   ✓ E4.7-R1 final — paused resume and archive gates > refuses to start learning while the course is paused  367ms
+   ✓ E4.7-R1 final — paused resume and archive gates > does not let a status patch bypass the restore flow  835ms
+   ✓ E4.7-R2a — B2 read failures stay fail-closed > returns 503 for the preview and the delete, and removes nothing  1209ms
+   ✓ E4.7-R2a — course preview names every blocking conversation > annotates pending-task and course-level sessions with archive state and B2 counts  1499ms
+ ✓  node  apps/learning-agent/src/courses/course-store.test.ts (23 tests) 14522ms
+   ✓ course entity > creates, reads, updates and archives a course with server-owned timestamps  622ms
+   ✓ legacy data > refuses to treat a corrupt file as empty (that would erase courses on the next write)  388ms
+   ✓ legacy data > refuses a structurally unsupported state file  374ms
+   ✓ bindings > binds goals idempotently and keeps two courses able to share one goal  1547ms
+   ✓ bindings > binds a session once and never moves it to another course  1613ms
+   ✓ bindings > lets a task adopt a session that had none, but never replace an existing task  964ms
+   ✓ bindings > refuses a task id that belongs to another course  698ms
+   ✓ bindings > drops a binding only when the session itself is gone  652ms
+   ✓ bindings > binds the same L2 source to two courses with one explicit record each  824ms
+   ✓ bindings > detaches a source as a status change and reactivates the same binding  883ms
+   ✓ bindings > resolves a session context from one snapshot with active sources only  965ms
+   ✓ plans and tasks > forces an agent-suggested plan to draft until the learner confirms it  639ms
+   ✓ plans and tasks > refuses a task whose plan belongs to another course  449ms
+   ✓ plans and tasks > keeps task fields the caller did not change and normalizes id lists  525ms
+   ✓ persistence > survives a fresh store instance (restart) and keeps one revision counter  377ms
+   ✓ persistence > serializes concurrent mutations in one process  1384ms
+   ✓ persistence > returns one consistent snapshot whose counts match its lists  800ms
+ ✓  node  apps/learning-agent/src/storage/writer-lock.test.ts (7 tests) 14261ms
+   ✓ single writer process (S2-G5) > refuses a second process, including an alias of the data directory  3642ms
+   ✓ single writer process (S2-G5) > takes over after the owning process is killed  4438ms
+   ✓ single writer process (S2-G5) > stops writing after the lock is removed underneath the owner  552ms
+   ✓ same-process acquisition and release (S2-G5) > orders the last release against a concurrent acquire  347ms
+   ✓ cross-process stale reclaim (S2-G5) > lets only one concurrent reclaimer commit the record  4981ms
+ ✓  node  apps/learning-agent/src/courses/learning-start.test.ts (20 tests) 24367ms
+   ✓ learning start idempotency > reopens the task's existing session instead of creating a second one  1739ms
+   ✓ learning start idempotency > replays the same request id without creating another session  1979ms
+   ✓ learning start idempotency > collapses concurrent starts of one task into a single session  1880ms
+   ✓ learning start idempotency > rejects a request id reused for another task  1632ms
+   ✓ learning start validation > refuses a completed task and never creates a session  793ms
+   ✓ learning start validation > refuses a task from another course without confirming it exists  839ms
+   ✓ learning start validation > refuses a task whose plan is still a draft  612ms
+   ✓ learning start degradation > discards the new session when the course binding cannot be written  904ms
+   ✓ learning start degradation > reports a partial start without failing when the B2 record cannot be opened  1450ms
+   ✓ learning start degradation > heals a binding whose session file disappeared  1473ms
+   ✓ learning start degradation > recovers a session created by an earlier attempt of the same request  1026ms
+   ✓ learning start context > opens free chat without a task and without inventing task state  633ms
+   ✓ learning start context > opens B2 with the plan's bound goal  1126ms
+   ✓ learning start context > does not attach a goal the course does not bind  835ms
+   ✓ legacy duplicate task sessions > skips a vanished oldest duplicate and continues the next live session  522ms
+   ✓ legacy duplicate task sessions > converges on the winning session when another process binds first  2182ms
+   ✓ E4.7-R1 — reservation hygiene and archived courses > drops the reservation when the chat queue refuses to create a session  698ms
+   ✓ E4.7-R1 — reservation hygiene and archived courses > refuses to start learning in an archived course without creating anything  2264ms
+   ✓ E4.7-R1 final — paused courses do not start learning > refuses a paused course with a clear code and creates nothing  1519ms
+ ✓  node  apps/learning-agent/src/courses/course-store.lifecycle.test.ts (27 tests) 20151ms
+   ✓ course deletion > deletes an archived course with no plans and leaves every other course untouched  996ms
+   ✓ course deletion > deletes a course whose only plan is an unconfirmed AI draft  1192ms
+   ✓ course deletion > deletes an archived course with a session after its owner cleans it (E4.8d)  735ms
+   ✓ course deletion > refuses to delete rows while conversations are still bound (no fake cleanup)  691ms
+   ✓ course deletion > keeps a course when cleanup did not cover every bound conversation  710ms
+   ✓ course deletion > refuses an archived course with an unfinished learning start  727ms
+   ✓ course deletion > reports what a delete would remove before anything is deleted  585ms
+   ✓ course deletion > names each started task with its plan, stage and session binding (E4.7-R2)  473ms
+   ✓ course deletion > keeps unstarted tasks out of the detail list  487ms
+   ✓ course deletion > is idempotent in its failure: a repeated delete reports not found, never a half state  645ms
+   ✓ plan deletion > deletes a draft plan without touching the other plan  436ms
+   ✓ plan deletion > allows deleting a confirmed plan that has not started  512ms
+   ✓ plan deletion > refuses a plan whose task owns a session  553ms
+   ✓ plan deletion > refuses a plan with a started task and a completed plan  770ms
+   ✓ plan deletion > refuses a plan with an unfinished learning start for one of its tasks  433ms
+   ✓ plan deletion > keeps a plan's learning history readable after archiving it  1000ms
+   ✓ plan deletion > reports plan counts without mutating, and 404s for an unknown plan  623ms
+   ✓ concurrency > never leaves a session binding behind when a delete races a learning start  1636ms
+   ✓ E4.7-R1 — stale reservations and archived courses > ignores a sessionless start older than the in-flight window and cleans it up  1014ms
+   ✓ E4.7-R1 — stale reservations and archived courses > keeps blocking when the reservation already names a session  738ms
+   ✓ E4.7-R1 — stale reservations and archived courses > freezes learning progress in an archived course but still allows planning and cleanup  2061ms
+   ✓ E4.7-R1 final — resuming a paused course > moves paused to in_progress and creates no session, binding or record  1067ms
+   ✓ E4.7-R1 final — resuming a paused course > refuses a generic status patch that would leave the archive  809ms
+   ✓ E4.7-R2a — blocking session details > lists pending-task and course-level sessions that started_task_details misses  684ms
+(node:528) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/shared/session-meta-store.test.ts (27 tests) 17768ms
+   ✓ SessionMetaStore > keeps the learning projection when the title changes  501ms
+   ✓ SessionMetaStore > keeps the title when the learning projection is replaced, not merged  584ms
+   ✓ SessionMetaStore > preserves unknown legacy fields across a patch  479ms
+   ✓ SessionMetaStore > refuses a late title write once the session is gone  511ms
+   ✓ SessionMetaStore > serializes concurrent title and learning writes without dropping either field  4193ms
+   ✓ SessionMetaStore > reloads after a restart and continues the revision sequence  933ms
+   ✓ SessionMetaStore > rejects a stale expectedRev without touching the file  505ms
+   ✓ SessionMetaStore > removes one entry and leaves the file untouched for an unknown id  321ms
+   ✓ SessionMetaStore > refuses to write while another process owns the data directory  3181ms
+   ✓ SessionMetaStore > explicit null deletes the projection while undefined leaves it untouched  340ms
+   ✓ SessionMetaStore > whole-replace removes fields omitted from the new checkpoint  317ms
+   ✓ SessionMetaStore > a write enqueued on another instance drains before close releases the lock  435ms
+   ✓ SessionMetaStore > setAutoTopic applies only when the title is still auto-generated  497ms
+   ✓ SessionMetaStore > setAutoTopic creates the first auto title for a brand-new session  311ms
+   ✓ SessionMetaStore > an unrelated learning projection write does not block a legal auto title  302ms
+   ✓ SessionMetaStore > a write started before close finishes even when close is in-flight  389ms
+   ✓ SessionMetaStore > onlyIfNewerLearningRevision never lets an older projection roll back a newer one  1127ms
+   ✓ SessionMetaStore > a learning-only entry still gets its first auto title, keeping the projection  576ms
+   ✓ SessionMetaStore > an existing auto preview can be upgraded, and only once  331ms
+ ✓  node  apps/learning-agent/src/agent/course-learning-context.test.ts (6 tests) 15612ms
+   ✓ course learning context > injects course, task, L1, L2 and L3 with no cross-course content  3764ms
+   ✓ course learning context > returns no course section for an unclassified session  1966ms
+   ✓ course learning context > keeps the turn usable and injects nothing when the course store is unreadable  1893ms
+   ✓ course learning context > bounds the number of L1 states and material snippets  2032ms
+   ✓ course learning context > explains an empty course instead of borrowing material  2997ms
+   ✓ course learning context > labels L3 states instead of pretending there is no history  2950ms
+ ✓  node  apps/learning-agent/src/memory/l2/l2-tools.test.ts (15 tests) 11488ms
+   ✓ l2_archive > writes traceable raw, extracted, manifest, and wiki records  760ms
+   ✓ l2_archive > deduplicates repeated content by hash  573ms
+   ✓ l2_archive > re-ingests indexed content when a recorded wiki page is missing  665ms
+   ✓ l2_archive > re-ingests indexed content when raw and extracted provenance are missing  798ms
+   ✓ l2_archive > discovers a linked concept near the end of a long source without a model  590ms
+   ✓ l2_archive > downgrades excess wikilinks instead of persisting broken links  2660ms
+   ✓ l2_archive > resumes an incomplete manifest record instead of duplicating the source  523ms
+   ✓ l2_archive > records a partial rich write as retryable after source/index metadata has been updated  547ms
+   ✓ l2_archive > returns rich-ingest warnings and review counts to the caller  440ms
+   ✓ l2_archive > adds a deterministic ingest log when rich generation omits wiki/log.md  420ms
+   ✓ l2_archive > does not register a missing rich source fallback in the manifest  374ms
+   ✓ l2_archive > resolves relative files against the active session workspace  517ms
+   ✓ l2_archive > serializes concurrent archives that target the same L2 directory  724ms
+   ✓ l2_archive > keeps post-completeness retrieval index failures non-critical and continues the archive queue  871ms
+   ✓ l2_archive > does not serialize archives that target different L2 directories  1018ms
+ ✓  node  apps/learning-agent/src/courses/course-store.binding.test.ts (12 tests) 8460ms
+   ✓ task session uniqueness > rejects a second session for the same task without writing anything  813ms
+   ✓ task session uniqueness > keeps a repeated bind of the same session idempotent  711ms
+   ✓ task session uniqueness > refuses to adopt a task that another session already owns  744ms
+   ✓ task session uniqueness > lets exactly one of two concurrent binds win  859ms
+   ✓ task session uniqueness > still allows another course to bind its own session to its own task  952ms
+   ✓ E4.6-R1: an unconfirmed plan owns no learning session > refuses to bind a session to a draft plan's task and writes nothing  669ms
+   ✓ E4.6-R1: an unconfirmed plan owns no learning session > refuses to let a free session adopt a draft plan's task  808ms
+   ✓ E4.6-R1: an unconfirmed plan owns no learning session > binds the same task once its plan is confirmed, and keeps the record when archived  1019ms
+   ✓ E4.6-R1: an unconfirmed plan owns no learning session > still binds a plan-less task (free learning) without a plan check  528ms
+   ✓ legacy duplicate task sessions > reports duplicates oldest-first and preserves both bindings  406ms
+   ✓ legacy duplicate task sessions > removes only the deleted session's binding and leaves the other intact  685ms
+ ✓  node  apps/learning-agent/src/memory/l2/course-ingest.test.ts (8 tests) 9139ms
+   ✓ course document ingest > stores, chunks and indexes a markdown document with section locators  843ms
+   ✓ course document ingest > deduplicates identical content without adding a second manifest row  897ms
+   ✓ course document ingest > retries an existing source without duplicating it  637ms
+   ✓ course document ingest > keeps a TXT upload searchable and exposes no page locator  487ms
+   ✓ PDF ingest > parses a real PDF and records the parser's page number  5608ms
+   ✓ DOCX ingest > extracts DOCX text in-process without LibreOffice and invents no page number  634ms
+(node:25068) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/memory/l3/l3.test.ts (23 tests) 2800ms
+ ✓  node  apps/learning-agent/web/src/stores/chat-store.test.ts (20 tests) 2566ms
+   ✓ ChatStore stream ownership > re-arms an exhausted recovery when the page resumes  1835ms
+ ✓  node  apps/learning-agent/src/courses/course-store.plan.test.ts (13 tests) 6803ms
+   ✓ legacy plan/task compatibility > loads a pre-E4.3 file and keeps the original created_at order  337ms
+   ✓ atomic plan creation > creates the plan, phases and tasks in one write with dense task order  450ms
+   ✓ atomic plan creation > writes nothing when one task is invalid  332ms
+   ✓ generated drafts > saves as draft and is idempotent by request id and fingerprint  748ms
+   ✓ draft editing and confirmation > replaces the draft atomically and preserves row identity  1098ms
+   ✓ draft editing and confirmation > keeps a legacy completed row's status when a draft is replaced  446ms
+   ✓ draft editing and confirmation > refuses to bypass confirmation and handles the active-plan conflict  628ms
+   ✓ draft editing and confirmation > refuses whole-plan replacement once the plan is active  359ms
+   ✓ task ordering and adjustments > reorders only with the complete task list and bumps the plan revision  482ms
+   ✓ task ordering and adjustments > applies one confirmed adjustment, records its basis and refuses a stale revision  455ms
+   ✓ task ordering and adjustments > replaces stage titles and order without deleting tasks  489ms
+   ✓ task ordering and adjustments > deletes a task and closes the order gap  381ms
+   ✓ study settings > stores one daily budget per course and validates it  584ms
+ ✓  node  apps/learning-agent/src/server/routes/courses.test.ts (9 tests) 5274ms
+   ✓ course CRUD > creates, lists, updates and archives a course over HTTP  829ms
+   ✓ explicit ownership > reports sessions and sources without a binding as unclassified  724ms
+   ✓ explicit ownership > never infers a course from a session title or content  325ms
+   ✓ binding rules > is idempotent on retry and refuses a cross-course re-association  617ms
+   ✓ binding rules > offers a source already bound to another course as a candidate (E4.6a)  955ms
+   ✓ binding rules > binds goals explicitly and refuses a task from another course's plan  1237ms
+ ✓  node  apps/learning-agent/src/courses/course-context.test.ts (12 tests) 3536ms
+   ✓ resolveCourseContext > resolves course, task, active sources and goals from one persisted binding  978ms
+   ✓ resolveCourseContext > keeps an empty course scope empty instead of widening to the whole knowledge base  404ms
+   ✓ resolveCourseContext > treats a binding whose course vanished as a conflict, not as unclassified  880ms
+   ✓ assertClientCourseIntent > refuses a different course without moving the session  380ms
+   ✓ assertClientCourseIntent > rejects a malformed course id  325ms
+ ✓  node  apps/learning-agent/src/server/static-serve.test.ts (21 tests) 1972ms
+ ✓  node  apps/learning-agent/src/server.learning-http.test.ts (12 tests) 127307ms
+   ✓ learning checkpoint HTTP API > creates a session, initialises its record, and reads a public state  6597ms
+   ✓ learning checkpoint HTTP API > persists the first auto-generated title for a brand-new session  8852ms
+   ✓ learning checkpoint HTTP API > persists the first auto title after the learning record was initialised first  5381ms
+   ✓ learning checkpoint HTTP API > rejects illegal session ids on DELETE without touching any other session  6066ms
+   ✓ learning checkpoint HTTP API > recovers a saved question and awaiting-answer checkpoint, exposing only public material  2661ms
+   ✓ learning checkpoint HTTP API > pauses and resumes with revision conflict detection  3139ms
+   ✓ learning checkpoint HTTP API > returns 404 for a missing session and 400 for a bad revision  2054ms
+   ✓ learning checkpoint HTTP API > pause/resume without a learning record return 404 instead of creating one  2063ms
+   ✓ learning checkpoint HTTP API > pause and resume are idempotent over HTTP  2929ms
+   ✓ learning checkpoint HTTP API > cleans up a session whose learning record read fails, without reporting success  4535ms
+   ✓ learning checkpoint HTTP API > repairs a stale projection and survives a process restart  42425ms
+   ✓ learning checkpoint HTTP API > deletes a session and clears both the record and its projection  3135ms
+ ✓  node  apps/learning-agent/src/memory/l2/wiki-maintainer.test.ts (7 tests) 1526ms
+   ✓ L2 wiki maintenance > creates navigation and schema files without user setup  360ms
+(node:9160) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/agent/learning-profile.test.ts (1 test) 3079ms
+ ✓  node  apps/learning-agent/src/session-delete-runtime.test.ts (16 tests) 2139ms
+ ✓  node  apps/learning-agent/src/memory/learner/acceptance-regressions.test.ts (21 tests) 52922ms
+   ✓ formal attempt identity (G1) > cannot be renamed by a different caller key  1975ms
+   ✓ formal attempt identity (G1) > rejects contradictory learner or session fields  443ms
+   ✓ formal attempt identity (G1) > treats the same attempt with different content as a conflict  781ms
+   ✓ formal attempt identity (G1) > still honours session scoping for non-formal events  1587ms
+   ✓ dedupe index is never authoritative (G1) > does not trust an index whose entries were emptied  7189ms
+   ✓ dedupe index is never authoritative (G1) > reports a history conflict instead of keeping the first record  623ms
+   ✓ projection completeness (G2) > recovers the same complete state a full rebuild produces  3821ms
+   ✓ projection completeness (G2) > keeps time-derived fields consistent across concepts when a later event arrives  586ms
+   ✓ human ownership (G3) > keeps a manually reactivated goal active across a rebuild  1372ms
+   ✓ human ownership (G3) > keeps a manually archived goal archived when an older declaration is replayed  650ms
+   ✓ human ownership (G3) > does not resurrect a deleted goal  1254ms
+   ✓ human ownership (G3) > keeps manually edited criteria and preferences over older events  1474ms
+   ✓ missing profile (G5) > fails closed instead of silently emptying human fields, then recovers explicitly  2123ms
+   ✓ missing profile (G5) > allows an explicit recovery from a process that booted against the loss  8040ms
+   ✓ missing profile (G5) > refuses an inconsistent directory with history but no marker  5366ms
+   ✓ store-state interruption points (G5) > resumes an interrupted first initialisation  4982ms
+   ✓ store-state interruption points (G5) > promotes a profile written before the ready flag  5979ms
+   ✓ ledger integrity (G5) > stops writing when the active prefix is modified without changing its size  479ms
+   ✓ ledger integrity (G5) > adopts an append that committed before the manifest update  1209ms
+   ✓ correction retries (G1) > treats an identical correction retry as duplicate before chain validation  1070ms
+   ✓ correction retries (G1) > rejects a different revision without an explicit supersedes  1906ms
+(node:19960) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/agent/thinking-settings.test.ts (14 tests) 2475ms
+ ✓  node  apps/learning-agent/src/server/routes/session-delete-races.test.ts (20 tests) 3510ms
+   ✓ DELETE active session under concurrency > keeps A and releases the lease when the replacement disappears in the queue  606ms
+   ✓ DELETE active session under concurrency > does not remove A when the queue times out before the delete starts  487ms
+ ✓  node  apps/learning-agent/src/agent/teaching-entry-agent.test.ts (1 test) 3815ms
+   ✓ teaching entry gate through a real AgentSession > repairs once, records evidence, resumes the original problem, then avoids repeated diagnosis  3809ms
+ ✓  node  apps/learning-agent/src/server/route-dispatch.test.ts (46 tests) 1570ms
+   ✓ route prefix dispatch > registers every route domain and every registry entry covers a declared URL  928ms
+ ✓  node  apps/learning-agent/src/memory/l2/wiki-graph.test.ts (4 tests) 1606ms
+   ✓ L2 wiki graph visualization data > deduplicates reciprocal links and applies relevance only to explicit edges  548ms
+   ✓ L2 wiki graph visualization data > skips query and unresolved synthetic nodes  419ms
+   ✓ L2 wiki graph visualization data > uses query pages only as relevance neighbors, never visible graph nodes  313ms
+   ✓ L2 wiki graph visualization data > includes schema-defined directories in the graph  320ms
+ ✓  node  apps/learning-agent/src/memory/l2/wiki-linker.test.ts (2 tests) 1374ms
+   ✓ L2 wiki link maintenance > closes summary links when the planner omits candidates and adds only validated peer links  915ms
+   ✓ L2 wiki link maintenance > reuses an existing page type when extraction classifies a shared title differently  454ms
+ ✓  node  apps/learning-agent/src/server/routes/settings.magpie.test.ts (11 tests) 1620ms
+   ✓ Magpie settings routes > checks identity and models server-side, using the stored key when none is typed  490ms
+ ✓  node  apps/learning-agent/src/memory/l2/l2-lint.test.ts (4 tests) 1416ms
+   ✓ L2 structural lint > returns a clean report for a traceable indexed page  374ms
+   ✓ L2 structural lint > reports malformed pages, dangling links, provenance, source, manifest, and index drift  551ms
+ ✓  node  apps/learning-agent/src/utils/fetch-logger.test.ts (2 tests) 1105ms
+   ✓ fetch logger privacy > logs metadata only by default — no request/response bodies  308ms
+(node:5320) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/storage/file-store.test.ts (11 tests | 1 skipped) 905ms
+   ✓ readJsonlTail > reads only the tail and drops the possibly-partial first line  323ms
+ ✓  node  apps/learning-agent/src/memory/l3/recall-scope.test.ts (5 tests) 1152ms
+   ✓ course recall scope > restricts recall to the sessions of the bound course  830ms
+ ✓  node  apps/learning-agent/src/agent/learning-extension.test.ts (5 tests) 1380ms
+   ✓ course-scoped learner context > keeps another course's goals, states and misconceptions out of the Python prompt  393ms
+ ✓  node  electron/main.test.ts (24 tests) 877ms
+(node:21104) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/server/workspace-activity-store.test.ts (5 tests) 783ms
+ ✓  node  apps/learning-agent/src/memory/l2/l2-index-store.test.ts (5 tests) 786ms
+   ✓ L2 index source scope > finds a course page even when 250 higher-ranked pages belong to another course  335ms
+ ✓  node  apps/learning-agent/web/src/i18n/locales.test.ts (8 tests) 2402ms
+   ✓ i18n learning resources > defines every literal key the learning code references  1260ms
+   ✓ learning UI hard-coded Chinese > does not contain unregistered fixed Chinese outside allowed files  1049ms
+ ✓  node  apps/learning-agent/src/agent/permission-system-config.test.ts (8 tests) 572ms
+ ✓  node  apps/learning-agent/src/memory/l2/summarizer.test.ts (9 tests) 513ms
+ ✓  node  apps/learning-agent/src/server/attachments.test.ts (9 tests) 535ms
+ ✓  node  apps/learning-agent/src/test-utils/symlink-capability.test.ts (5 tests) 346ms
+ ✓  node  apps/learning-agent/src/memory/l2/l2-query-scope.test.ts (6 tests) 1490ms
+   ✓ l2_query course scope > passes the course's active source ids to the index  329ms
+   ✓ l2_query course scope > shows only course sources in the scoped overview, never the global wiki index  397ms
+ ✓  node  apps/learning-agent/src/memory/l2/overview.test.ts (1 test) 500ms
+   ✓ L2 overview > renders missing targets as text instead of duplicating dangling links  495ms
+ ✓  node  apps/learning-agent/src/agent/magpie.test.ts (15 tests) 391ms
+ ✓  node  apps/learning-agent/src/server/btw-store.test.ts (5 tests) 343ms
+ ✓  node  apps/learning-agent/src/server/trace-store.test.ts (5 tests) 312ms
+ ✓  node  apps/learning-agent/src/memory/learner/prerequisite-store.test.ts (2 tests) 358ms
+ ✓  node  apps/learning-agent/src/server/session-cleanup-store.test.ts (2 tests) 352ms
+ ✓  node  apps/learning-agent/web/src/stores/sessions-store.test.ts (26 tests) 235ms
+ ✓  node  apps/learning-agent/src/server/session-replacement.test.ts (5 tests) 261ms
+ ✓  node  apps/learning-agent/web/src/app.drag-overlay.test.ts (2 tests) 222ms
+ ✓  node  apps/learning-agent/src/agent/provider-sync.test.ts (2 tests) 482ms
+   ✓ syncProvidersForSubagents > writes Magpie and the direct provider, keeping per-model protocols  415ms
+ ✓  node  apps/learning-agent/src/utils/path-safety.test.ts (2 tests) 163ms
+ ✓  node  apps/learning-agent/src/server/http-helpers.test.ts (16 tests) 171ms
+ ✓  node  apps/learning-agent/src/session-branch-runtime.test.ts (6 tests) 728ms
+ ✓  node  apps/learning-agent/src/agent/codemode-settings.test.ts (9 tests) 637ms
+ ✓  node  apps/learning-agent/src/server/routes/sessions.cwd.test.ts (5 tests) 677ms
+ ✓  node  apps/learning-agent/src/learning/knowledge-source.test.ts (43 tests) 137ms
+ ✓  node  apps/learning-agent/src/memory/l2/wiki-query.test.ts (1 test) 127ms
+ ✓  node  apps/learning-agent/src/learning/knowledge-lookup.test.ts (17 tests) 157ms
+ ✓  node  apps/learning-agent/web/src/stores/learning-store.test.ts (41 tests) 143ms
+ ✓  node  apps/learning-agent/src/learning/contracts.test.ts (65 tests) 145ms
+ ✓  node  apps/learning-agent/src/memory/learner/auto-profile.test.ts (15 tests) 65ms
+ ✓  node  apps/learning-agent/src/chat/stream-registry.test.ts (12 tests) 79ms
+ ✓  node  apps/learning-agent/web/src/stores/courses-store.test.ts (20 tests) 134ms
+ ✓  node  apps/learning-agent/src/learning/recommendations.test.ts (30 tests) 61ms
+ ✓  node  apps/learning-agent/src/server/queued-operation.test.ts (8 tests) 75ms
+ ✓  node  apps/learning-agent/src/utils/process-fallback.test.ts (8 tests) 69ms
+ ✓  node  apps/learning-agent/src/learning/question-generator.test.ts (21 tests) 70ms
+ ✓  node  apps/learning-agent/src/courses/plan-generator.test.ts (10 tests) 55ms
+ ✓  node  apps/learning-agent/web/src/utils/chat-trace.test.ts (14 tests) 54ms
+ ✓  node  apps/learning-agent/src/server/agent-command-store.test.ts (3 tests) 230ms
+ ✓  node  apps/learning-agent/src/server/routes/sessions.context-usage.test.ts (3 tests) 189ms
+ ✓  node  apps/learning-agent/web/src/app.css.test.ts (5 tests) 41ms
+ ✓  node  apps/learning-agent/src/server/routes/sessions.list-scopes.test.ts (2 tests) 149ms
+ ✓  node  apps/learning-agent/src/courses/daily-plan.test.ts (13 tests) 51ms
+ ✓  node  apps/learning-agent/src/memory/l3/l3-tools.test.ts (2 tests) 158ms
+ ✓  node  apps/learning-agent/src/learning/scoring.test.ts (10 tests) 33ms
+ ✓  node  apps/learning-agent/src/learning/question-request.test.ts (27 tests) 44ms
+ ✓  node  apps/learning-agent/web/src/react/shell/shell.css.test.ts (18 tests) 39ms
+ ✓  node  apps/learning-agent/src/learning/evidence-adapter.test.ts (11 tests) 61ms
+ ✓  node  apps/learning-agent/src/agent/question-bridge.test.ts (5 tests) 46ms
+ ✓  node  apps/learning-agent/src/agent/permission-bridge.test.ts (7 tests) 42ms
+ ✓  node  apps/learning-agent/web/src/react/profile/knowledge-filter.test.ts (18 tests) 33ms
+ ✓  node  apps/learning-agent/web/src/react/profile/profile-overview.test.ts (16 tests) 37ms
+ ✓  node  apps/learning-agent/web/src/stores/learn-workbench-store.test.ts (6 tests) 38ms
+ ✓  node  apps/learning-agent/src/courses/plan-adjustments.test.ts (7 tests) 36ms
+ ✓  node  apps/learning-agent/src/memory/learner/state-engine.test.ts (10 tests) 36ms
+ ✓  node  apps/learning-agent/web/src/stores/learner-store.test.ts (11 tests) 34ms
+ ✓  node  apps/learning-agent/src/agent/session-queue.test.ts (4 tests) 26ms
+ ✓  node  apps/learning-agent/src/agent/document-tools.test.ts (1 test) 53ms
+ ✓  node  apps/learning-agent/web/src/utils/questionnaire.test.ts (9 tests) 26ms
+ ✓  node  apps/learning-agent/src/memory/l2/l2-search.test.ts (7 tests) 30ms
+ ✓  node  electron/open-with.test.ts (5 tests) 27ms
+ ✓  node  apps/learning-agent/src/server/routes/settings.theme.test.ts (1 test) 28ms
+ ✓  node  apps/learning-agent/web/src/utils/markdown-svg.test.ts (10 tests) 25ms
+ ✓  node  apps/learning-agent/src/server/routes/sessions.creation.test.ts (2 tests) 74ms
+ ✓  node  electron/window-resize.test.ts (9 tests) 19ms
+ ✓  node  apps/learning-agent/src/memory/learner/prerequisite-resolver.test.ts (9 tests) 24ms
+ ✓  node  apps/learning-agent/web/src/utils/markdown-math.test.ts (9 tests) 23ms
+ ✓  node  apps/learning-agent/src/learning/branch-edit-guard.test.ts (8 tests) 23ms
+ ✓  node  apps/learning-agent/src/shared/capabilities.test.ts (4 tests) 15ms
+ ✓  node  apps/learning-agent/src/memory/learner/context-pack.test.ts (2 tests) 16ms
+ ✓  node  apps/learning-agent/web/src/utils/attachment-render.test.ts (5 tests) 12ms
+ ✓  node  apps/learning-agent/web/src/utils/mermaid-runtime.test.ts (1 test) 9ms
+ ✓  node  apps/learning-agent/src/memory/l2/structural-chunker.test.ts (3 tests) 11ms
+ ✓  node  apps/learning-agent/src/memory/l2/passage-builder.test.ts (3 tests) 12ms
+ ✓  node  apps/learning-agent/web/src/stores/settings-store.test.ts (2 tests) 9ms
+ ✓  node  apps/learning-agent/src/agent/context-usage.test.ts (6 tests) 35ms
+ ✓  node  apps/learning-agent/src/server/capability-policy.test.ts (19 tests) 12ms
+ ✓  node  apps/learning-agent/web/src/utils/review-intent.test.ts (9 tests) 15ms
+ ✓  node  apps/learning-agent/src/memory/l3/recall.test.ts (4 tests) 9ms
+ ✓  node  apps/learning-agent/src/memory/learner/projection-concept-name.test.ts (5 tests) 11ms
+ ✓  node  apps/learning-agent/web/src/utils/review-eligibility.test.ts (8 tests) 9ms
+ ✓  node  apps/learning-agent/src/server/session-model.test.ts (2 tests) 7ms
+ ✓  node  apps/learning-agent/src/shared/concept-id.test.ts (4 tests) 7ms
+ ✓  node  apps/learning-agent/web/src/utils/upload-limits.test.ts (1 test) 8ms
+ ✓  node  apps/learning-agent/src/agent/pi-runner.test.ts (22 tests) 21ms
+ ✓  node  apps/learning-agent/src/memory/l2/wiki-paths.test.ts (2 tests) 6ms
+ ✓  node  apps/learning-agent/src/server/upload-prefix.test.ts (2 tests) 7ms
+ ✓  node  apps/learning-agent/src/agent/inno-slash-commands.test.ts (9 tests) 11ms
+ ✓  node  apps/learning-agent/src/server/routes/sessions.topic.test.ts (5 tests) 7ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeFilter.page.test.tsx (20 tests) 13193ms
+   ✓ P2-4 — filter switching and draft protection > G01 switches with no draft without asking  1114ms
+   ✓ P2-4 — filter switching and draft protection > G02 asks once when a dirty draft would be unmounted  933ms
+   ✓ P2-4 — filter switching and draft protection > G03 keeps the filter, the editor and the draft when the switch is refused  888ms
+   ✓ P2-4 — filter switching and draft protection > G04 switches once the discard is confirmed  872ms
+   ✓ P2-4 — filter switching and draft protection > G05 asks once for two dirty drafts, not once per row  579ms
+   ✓ P2-4 — filter switching and draft protection > G06 refuses the switch while a save is in flight, without a confirm  988ms
+   ✓ P2-4 — filter switching and draft protection > G07 switches freely after a successful save  1036ms
+   ✓ P2-4 — filter switching and draft protection > G08 keeps the failed draft protected after a failed save  856ms
+   ✓ P2-4 — filter switching and draft protection > G10 does not ask when the current filter is selected again  668ms
+   ✓ P2-4 — filters across the two course scopes > I01 filters the all-courses list  450ms
+   ✓ P2-4 — filters across the two course scopes > I05 resets the filter to 全部 after a successful course switch  914ms
+   ✓ P2-4 — filters across the two course scopes > I06 keeps the filter when a course switch is refused  1079ms
+   ✓ P2-4 — filters across the two course scopes > I07 leaves the overview conclusion unchanged when filtering  528ms
+   ✓ P2-4 — filters across the two course scopes > I08 leaves the weak-knowledge card unchanged when filtering  514ms
+   ✓ P2-4 — filters across the two course scopes > I09 recomputes counts after a refresh  542ms
+   ✓ P2-4 — filters across the two course scopes > keeps the filter when a refresh fails and does not invent matches  460ms
+ ✓  web  apps/learning-agent/web/src/react/pages/PracticePage.test.tsx (89 tests) 13800ms
+   ✓ practice page question generation > offers the generation entry when no question is pending  524ms
+   ✓ practice page question generation > generates a question and shows it with its source type  343ms
+   ✓ practice page answering and evaluation > restores original answer and scoring feedback together after refresh  482ms
+   ✓ practice page answering and evaluation > does not leak answers across A/B session switching  421ms
+   ✓ practice page continuation (C4) > prefills the same concept and binds the continuation to the completed attempt  301ms
+   ✓ practice page continuation (C4) > keeps the previous feedback visible when the continuation model call fails  362ms
+ ✓  web  apps/learning-agent/web/src/react/pages/ProfilePage.courses.test.tsx (15 tests) 9157ms
+   ✓ profile page — course scope > renders the selected course's learner view instead of an empty body  996ms
+   ✓ profile page — course scope > never shows another course's goal in a course-scoped view  457ms
+   ✓ profile page — course scope > returns to the shared profile when the scope goes back to all courses  749ms
+   ✓ profile page — course scope isolation (P2-7) > C01 — opening 全部课程 shows the global record  416ms
+   ✓ profile page — course scope isolation (P2-7) > C02 — switching to A shows only A's record  477ms
+   ✓ profile page — course scope isolation (P2-7) > C03 — A→B leaves nothing of A behind  689ms
+   ✓ profile page — course scope isolation (P2-7) > C04 — B→全部课程 restores the global record  758ms
+   ✓ profile page — course scope isolation (P2-7) > C05 — the same concept_id is not merged across scopes  439ms
+   ✓ profile page — course scope isolation (P2-7) > C06 — filter counts come from the visible scope, not from the other one  1150ms
+   ✓ profile page — course scope isolation (P2-7) > C07 — origin labels are the scope's own, including its unknown-source flag  748ms
+   ✓ profile page — course scope isolation (P2-7) > C08 — evidence counts are never backfilled from the global record  403ms
+   ✓ profile page — course scope isolation (P2-7) > C09 — an empty course shows its own empty state, not other scopes' data  392ms
+   ✓ profile page — course scope isolation (P2-7) > C10 — a failed course read renders an error, not a fabricated success  389ms
+   ✓ profile page — course scope isolation (P2-7) > C11 — a late response for the previous course cannot overwrite the current one  621ms
+   ✓ profile page — course scope isolation (P2-7) > C12 — the course-scoped view stays read-only  469ms
+ ✓  web  apps/learning-agent/web/src/react/pages/LearnPage.course-bar.test.tsx (39 tests) 9234ms
+   ✓ learn course bar — integration > shows the server-bound task and stage inside the bar  750ms
+   ✓ learn course bar — integration > switches course without creating a session and clears the draft  435ms
+   ✓ learn page — conversation permission authority > offers no new-conversation entry unless the server confirms an in-progress course  444ms
+   ✓ learn page — learning-context sheet > T06 — nothing from the sheet is in the Tab order once it is closed  317ms
+   ✓ learn page — learning-context sheet > T14 — the history drawer and the sheet are never open together  356ms
+   ✓ learn page — sheet session identity > T17b — B's checkpoint is not shown before B's state has loaded  349ms
+   ✓ learn page — history drawer modality > T09/T10 — a session's more-menu and rename dialog still work inside the drawer  529ms
+ ✓  web  apps/learning-agent/web/src/react/profile/GoalPriority.test.tsx (41 tests) 18964ms
+   ✓ D — reading an anomalous priority > shows 0, 50 and 100 percent for normal values  617ms
+   ✓ F01 — an untouched priority is not sent > opening the editor leaves the stored value untouched  774ms
+   ✓ F01 — an untouched priority is not sent > editing only the title omits priority from the PATCH  551ms
+   ✓ F01 — an untouched priority is not sent > editing only the status omits priority from the PATCH  825ms
+   ✓ F01 — an untouched priority is not sent > a title-only edit on a normal goal does not send priority either  564ms
+   ✓ F01 — an untouched priority is not sent > a title-only edit on a negative anomaly does not send priority  481ms
+   ✓ F01 — an untouched priority is not sent > a goal whose priority is missing saves a title without inventing one  393ms
+   ✓ F01 — an untouched priority is not sent > a goal whose priority is invalid saves a title without inventing one  429ms
+   ✓ F01 — an untouched priority is not sent > saving with nothing changed issues no request at all  346ms
+   ✓ F01 — an actively changed priority is sent > moving the slider is what applies a new, valid value  419ms
+   ✓ F01 — an actively changed priority is sent > accepts 0 and 0.4 as chosen values by moving the slider  910ms
+   ✓ F01 — an actively changed priority is sent > a normal goal edits exactly as before  409ms
+   ✓ F01 — an actively changed priority is sent > the endpoint button makes 100% an explicit choice on an anomalous goal  489ms
+   ✓ F01 — an actively changed priority is sent > the endpoint button makes 0% an explicit choice on a negative anomaly  506ms
+   ✓ F01 — an actively changed priority is sent > the endpoint button is absent for a normal priority  377ms
+   ✓ F01 — cancel, failure and passive updates > cancelling keeps the original value and sends nothing  411ms
+   ✓ F01 — cancel, failure and passive updates > reopening the editor resets the touch state  583ms
+   ✓ F01 — cancel, failure and passive updates > a failed save keeps the draft and the chosen priority  433ms
+   ✓ F01 — cancel, failure and passive updates > a priority updated on the server while editing is not overwritten by a title save  488ms
+   ✓ F01 — cancel, failure and passive updates > an anomalous priority updated on the server while editing is not overwritten  484ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S01 — the server changes the title, the user changes the priority  513ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S02 — the server changes the status, the user changes the priority  466ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S03 — the server changes the type, the user changes the title  377ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S04 — the server changes the success criteria, the user changes the title  437ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S05 — the server changes the priority, the user changes the title  408ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S06 — several fields change on the server, the user changes only the priority  424ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S07 — every editable field changes on the server, the user saves nothing  319ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S08 — the server changes the title, the user changes the status  569ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S09 — the server changes the status, the user changes the title  442ms
+   ✓ R2 S01-S10 — a passively updated field is not sent back > S10 — the server changes the success criteria, the user changes the priority  426ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S11 — a title restored to its opening value is not submitted  325ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S12 — a passive update followed by cancel sends nothing  352ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S13 — reopening after a cancel starts from the newest server record  744ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S14 — after a failed save and a passive update, a retry sends only the user's field  646ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S15 — editing the success criteria leaves the opening array intact  370ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S16 — an anomalous 3 explicitly set to 1 is submitted after a passive status change  432ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S17 — an anomalous -0.2 explicitly set to 0 is submitted  407ms
+   ✓ R2 S11-S18 — the snapshot's lifecycle > S18 — the same field changed by the user and the server follows the manual-patch rule  372ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeFilter.lifecycle.test.tsx (32 tests) 19005ms
+   ✓ R1 — passive refresh must not drop a draft > R01 keeps the draft when a learning concept refreshes to stable  1412ms
+   ✓ R1 — passive refresh must not drop a draft > R02 keeps the draft when a review_due concept refreshes to unknown  713ms
+   ✓ R1 — passive refresh must not drop a draft > R03 keeps the editor when the refresh still matches the filter  667ms
+   ✓ R1 — passive refresh must not drop a draft > R04 keeps the filter and draft when the refresh fails  626ms
+   ✓ R1 — passive refresh must not drop a draft > R06 does not count a protected row as a filter result  728ms
+   ✓ R1 — passive refresh must not drop a draft > R07 removes the protected row after the edit ends  699ms
+   ✓ R1 — passive refresh must not drop a draft > R08 keeps two protected rows, each exactly once  858ms
+   ✓ R1 — passive refresh must not drop a draft > R09 keeps the draft when the concept disappears from the latest profile  655ms
+   ✓ R1 — passive refresh must not drop a draft > R10 keeps an editor when the whole list becomes empty  394ms
+   ✓ R1 — save lifecycle (G09 / R11–R16) > R11/G09 removes the row and updates counts after an async save changes the state  1005ms
+   ✓ R1 — save lifecycle (G09 / R11–R16) > R12 returns to reading mode when the saved state still matches  739ms
+   ✓ R1 — save lifecycle (G09 / R11–R16) > R13 keeps the draft when a save fails after the state changed  712ms
+   ✓ R1 — save lifecycle (G09 / R11–R16) > R14 refuses a filter switch while the save is in flight  592ms
+   ✓ R1 — save lifecycle (G09 / R11–R16) > R16 sends exactly one write for one save  552ms
+   ✓ R1 — active switch and draft policy (R17–R22) > R17 keeps a draft whose concept still matches after a confirmed switch  502ms
+   ✓ R1 — active switch and draft policy (R17–R22) > R19 keeps the matching draft and drops only the non-matching one  704ms
+   ✓ R1 — active switch and draft policy (R17–R22) > R20 keeps both drafts when the switch is cancelled  569ms
+   ✓ R1 — active switch and draft policy (R17–R22) > R22 keeps a non-all filter and its draft when a course switch is refused  715ms
+   ✓ R1 — empty states and guard regressions (R23–R30) > R25 keeps zero-count filters selectable on a non-empty profile  330ms
+   ✓ R1 — empty states and guard regressions (R23–R30) > R27 keeps protection working across a language switch  504ms
+   ✓ R2 — a concept that left the profile cannot be saved (S01–S12) > S01–S04 keeps the draft, disables save, sends no write and says saving is unavailable  604ms
+   ✓ R2 — a concept that left the profile cannot be saved (S01–S12) > S05 keeps the editor when the learner declines to discard the draft  524ms
+   ✓ R2 — a concept that left the profile cannot be saved (S01–S12) > S06 closes the editor safely when the learner confirms the discard  542ms
+   ✓ R2 — a concept that left the profile cannot be saved (S01–S12) > S07–S08 restores saving and the draft when the concept comes back  695ms
+   ✓ R2 — a concept that left the profile cannot be saved (S01–S12) > S09–S11 lets an in-flight save finish without a second request or a re-created record  636ms
+   ✓ R2 — a concept that left the profile cannot be saved (S01–S12) > S10 keeps the draft and blocks a retry when the in-flight save fails  670ms
+   ✓ R2 — a concept that left the profile cannot be saved (S01–S12) > S12 keeps the draft and blocks saving when the whole list becomes empty  378ms
+   ✓ R2 — a save that still has a record behind it is unchanged (S17–S18) > S17 saves an ordinary concept exactly as before  424ms
+   ✓ R2 — a save that still has a record behind it is unchanged (S17–S18) > S18 still saves when a refresh changed the state but kept the record  435ms
+ ✓  web  apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx (25 tests) 17828ms
+   ✓ MarkdownArtifact > renders the high-value response formats on one surface  1431ms
+   ✓ MarkdownArtifact > opens only one tools menu for a fullscreen Mermaid diagram  1724ms
+   ✓ MarkdownArtifact > uses one language header in fullscreen and restores the inline code on exit  581ms
+   ✓ MarkdownArtifact > keeps an HTML artifact when it is followed by an SVG artifact  439ms
+   ✓ MarkdownArtifact > renders a completed HTML fence in a restricted artifact frame  498ms
+   ✓ MarkdownArtifact > routes the additional Cherry-style diagram languages to special views  369ms
+   ✓ MarkdownArtifact > sanitizes SVG preview elements, event handlers, and external paint URLs  4716ms
+   ✓ MarkdownArtifact > fits generated PlantUML SVGs to the available preview width  833ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeDraftGuard.page.test.tsx (10 tests) 5725ms
+   ✓ R1 — section collapse > G08 asks before collapsing the section with a dirty editor  1073ms
+   ✓ R1 — section collapse > G09 keeps the section open and the draft intact when the discard is refused  509ms
+   ✓ R1 — section collapse > collapses an unchanged section without asking  338ms
+   ✓ R1 — section collapse > G15 refuses the section collapse while a save is in flight  675ms
+   ✓ R1 — course scope switch > G11 refuses the switch and keeps the draft when the discard is declined  582ms
+   ✓ R1 — course scope switch > G12 switches normally once the discard is confirmed  647ms
+   ✓ R1 — course scope switch > G13 keeps the Select on the original course after a refusal  555ms
+   ✓ R1 — course scope switch > G16 refuses the switch while a save is in flight  761ms
+   ✓ R1 — course scope switch > switches freely when nothing is being edited  454ms
+ ✓  web  apps/learning-agent/web/src/react/pages/LearnPage.test.tsx (24 tests) 7200ms
+   ✓ learn page learning state > shows the current question and the pause action, without private scoring material  707ms
+   ✓ learn page learning state > offers an explicit initialise action for a missing record and never auto-initialises  334ms
+   ✓ learn page learning state > never paints a previous session's checkpoint after a fast switch  362ms
+   ✓ learn page session management > deletes a conversation only after an explicit confirmation  431ms
+   ✓ learn page session management > deletes the last conversation and enters a new blank one after confirmation  403ms
+   ✓ learn page session management > requests a successor for any open-conversation delete, so a vanishing peer is not a 409  355ms
+   ✓ learn page session management > does not request a successor when deleting another conversation  372ms
+   ✓ learn page session management > keeps the last conversation and its messages when the blank replacement cannot be created  411ms
+   ✓ learn page session management > explains the no-replacement conflict and keeps the conversation  325ms
+   ✓ learn page session management > keeps the row when the replacement disappears during deletion  492ms
+   ✓ learn page session management > reports a failed delete and keeps the row  387ms
+   ✓ learn page session management > archives a conversation from its secondary menu  334ms
+   ✓ learn page session management > keeps a conversation visible when archiving fails  339ms
+ ✓  web  apps/learning-agent/web/src/react/MarkdownArtifact.mermaid-cold.test.tsx (1 test) 6742ms
+   ✓ loads the real Mermaid runtime from its cold placeholder and preserves the complete response  6740ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeProvenance.lifecycle.test.tsx (13 tests) 6791ms
+   ✓ C — the source follows the server, step by step > C01 shows the stored source before editing  970ms
+   ✓ C — the source follows the server, step by step > C02 opening the editor does not change the source  463ms
+   ✓ C — the source follows the server, step by step > C03 typing a draft does not change the source  400ms
+   ✓ C — the source follows the server, step by step > C04 shows the server's origin after a successful save  624ms
+   ✓ C — the source follows the server, step by step > C05 keeps the draft and the original source when the save fails  436ms
+   ✓ C — the source follows the server, step by step > C06 cancelling an unchanged draft leaves the source alone  533ms
+   ✓ C — the source follows the server, step by step > C07 a passive refresh shows the latest server source  550ms
+   ✓ C — the source follows the server, step by step > C08 a concept that left the profile still cannot be saved  519ms
+   ✓ E — the course scope reads its own records > E01 shows the course's own origin and evidence, not the global profile's  609ms
+   ✓ E — the course scope reads its own records > E02 shows 来源不明 from the course record  435ms
+   ✓ E — the course scope reads its own records > R1 F02 shows one evidence-count caveat within selected course scope  362ms
+   ✓ E — the course scope reads its own records > E03 the course view stays read-only  389ms
+   ✓ E — the course scope reads its own records > E04 explains the source and the evidence count once, above the list  500ms
+ ✓  web  apps/learning-agent/web/src/react/pages/TodayPage.courses.test.tsx (27 tests) 7713ms
+   ✓ today page — course cards > shows each course's own task and progress  500ms
+   ✓ today page — course cards > keeps two remaining tasks on the first screen and reveals the rest on demand  886ms
+   ✓ today page — course cards > keeps deletion behind the more-actions menu and a confirmation (E4.7)  735ms
+   ✓ today page — course cards > archives a course from the same menu without a dialog  381ms
+   ✓ today page — recent sessions and resumed courses (E4.7-R1 final) > offers 继续课程 for a paused course and only changes the status  302ms
+   ✓ today page — primary course and plan completion (E4.9f-R1) > T09 disables every start button and issues one request on a double click  482ms
+   ✓ today page — primary course and plan completion (E4.9f-R1) > T12 retries with the original course, task and request id  435ms
+   ✓ today page — primary course and plan completion (E4.9f-R1) > T13 does not blame a session failure for another write's error  586ms
+ ✓  web  apps/learning-agent/web/src/react/settings/MagpieSettings.test.tsx (24 tests) 8269ms
+   ✓ Models settings page (E3.1 UI v2) > renders title, current-model card, channel tabs, then the vendor grid  698ms
+   ✓ Models settings page (E3.1 UI v2) > opens the custom provider form from the add-vendor button  358ms
+   ✓ Models settings page (E3.1 UI v2) > still offers saved custom providers in the current-model picker  377ms
+   ✓ Models settings page (E3.1 UI v2) > switches the current model across both channels and shows its source  422ms
+   ✓ Models settings page (E3.1 UI v2) > keeps the old model and surfaces the error when switching fails  414ms
+   ✓ Models settings page (E3.1 UI v2) > never equates a reachable gateway with a ready model  375ms
+   ✓ Models settings page (E3.1 UI v2) > shows the connected gateway identity and version  383ms
+   ✓ Models settings page (E3.1 UI v2) > lists discovered models with real metadata and marks the current one  402ms
+   ✓ Models settings page (E3.1 UI v2) > refresh does not change the default model  413ms
+   ✓ Models settings page (E3.1 UI v2) > saves only the magpie provider with per-model protocol and base URL  609ms
+   ✓ Models settings page (E3.1 UI v2) > puts the protocol label, dropdown and actions on their own lines  329ms
+   ✓ Models settings page (E3.1 UI v2) > re-saving without a fresh fetch keeps the saved model's confirmed capabilities  387ms
+   ✓ Models settings page (E3.1 UI v2) > allows an unverified manual model id when discovery returns nothing  517ms
+   ✓ Models settings page (E3.1 UI v2) > warns about saved models the gateway no longer lists but keeps them selectable  442ms
+   ✓ Models settings page (E3.1 UI v2) > activates a saved Magpie model through the switch endpoint  336ms
+ ✓  web  apps/learning-agent/web/src/react/LearningWorkspace.test.tsx (11 tests) 6506ms
+   ✓ learning shell in light > keeps the existing chat owner and offers no removed workbench controls  998ms
+   ✓ learning shell in light > navigates the four learning pages from the main navigation  1441ms
+   ✓ learning shell in light > keeps settings out of the navigation but reachable from the top bar  477ms
+   ✓ learning shell in light > keeps the composer draft when switching pages  584ms
+   ✓ learning shell in dark > keeps the existing chat owner and offers no removed workbench controls  395ms
+   ✓ learning shell in dark > navigates the four learning pages from the main navigation  1114ms
+   ✓ learning shell in dark > keeps settings out of the navigation but reachable from the top bar  430ms
+   ✓ learning shell in dark > keeps the composer draft when switching pages  501ms
+ ✓  web  apps/learning-agent/web/src/react/LearnerProfilePanel.summary.test.tsx (17 tests) 4738ms
+   ✓ profile summary section > shows a compact empty state instead of a textarea  691ms
+   ✓ profile summary section > opens the editor on request and saves through patchSummary  373ms
+   ✓ profile summary section > keeps the editor open with the learner's text when saving fails  347ms
+   ✓ profile overview integration > I01 keeps the four original tile numbers  311ms
+   ✓ profile overview integration > I02 renders the conclusion from the same numbers  316ms
+   ✓ profile overview integration > I06 suspends the conclusion and the weak advice after a failed refresh  409ms
+   ✓ profile overview integration > I06b suspends the conclusion while a refresh is in flight  334ms
+ ✓  web  apps/learning-agent/web/src/react/LearnerProfilePanel.knowledge-state.test.tsx (23 tests) 5882ms
+   ✓ knowledge state semantics > T01 translates all six server states  1041ms
+   ✓ knowledge state semantics > T12 uses the English labels when the language switches  385ms
+   ✓ knowledge state semantics > T13 keeps expand and edit working  559ms
+   ✓ knowledge state semantics > T14 sends the same patch payload as before  533ms
+ ✓  web  apps/learning-agent/web/src/react/pages/CourseDetailPage.test.tsx (23 tests) 5617ms
+   ✓ course detail page > renders the four tabs and opens the one named by the URL  578ms
+   ✓ course detail page > offers a source that belongs to another course in 关联已有资料 (E4.6a)  404ms
+   ✓ course detail page > surfaces a plan-confirm version conflict and keeps the newer revision  303ms
+   ✓ course detail page > does not carry one dialog's failure into the other dialog (E4.6b)  619ms
+   ✓ course detail — plan lifecycle actions (E4.7) > offers edit, confirm and delete for a draft  590ms
+   ✓ course detail — archived plan cleanup (E4.7-R1) > offers delete for an archived plan that never started  302ms
+ ✓  web  apps/learning-agent/web/src/react/pages/LearnPage.workbench.test.tsx (15 tests) 4184ms
+   ✓ learn workbench — course gate > shows the conversation-style home with a disabled composer and no courses  703ms
+   ✓ learn workbench — course gate > creates the first course from the empty state and selects it  491ms
+   ✓ learn workbench — course gate > creates the course-bound conversation on the first send  385ms
+   ✓ learn workbench — course gate > clears the draft when switching courses, so it cannot be sent elsewhere  303ms
+   ✓ learn workbench — course gate > keeps legacy unclassified conversations reachable without rebinding them  565ms
+   ✓ learn workbench — first send races (E4.8a) > drops a first send that is overtaken by a course switch  344ms
+ ✓  web  apps/learning-agent/web/src/react/LearningWorkspace.e1.test.tsx (16 tests) 3796ms
+   ✓ E1 message display and copy > copies a user message and an assistant reply with visible feedback  660ms
+   ✓ E1 user message editing > shows the server's learning-record refusal and never branches or sends  322ms
+   ✓ E1 composer model picker > switches through the server and only then shows the new selection  443ms
+   ✓ E1 composer model picker > keeps the old model and reports a failed switch  305ms
+ ✓  web  apps/learning-agent/web/src/react/pages/SettingsPage.archived.test.tsx (15 tests) 3022ms
+   ✓ E4.8e — settings navigation > shows one 归档 tab before 关于  640ms
+   ✓ E4.8e — delete > removes an archived course and its conversations after the shared confirmation  480ms
+   ✓ E4.8e — delete > keeps the course and its conversations when the delete fails  435ms
+ ✓  web  apps/learning-agent/web/src/react/MarkdownArtifact.streaming.test.tsx (3 tests) 3407ms
+   ✓ streaming code block stability > keeps the code-block chrome mounted and never drops a header button mid-stream  2314ms
+   ✓ streaming code block stability > does not offer restore-original on a pristine static render  559ms
+   ✓ streaming code block stability > keeps the code body mounted while the cold highlighter resolves  531ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeList.page.test.tsx (7 tests) 2728ms
+   ✓ all-courses container > saves through learnerStore.patchKnowledge with the unchanged payload  1509ms
+   ✓ all-courses container > D: a server refresh replaces the saved data but never the open draft  421ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeList.test.tsx (39 tests) 3214ms
+   ✓ KnowledgeList > T06 the reading detail has no editable inputs  398ms
+ ✓  web  apps/learning-agent/web/src/react/pages/LearnPage.welcome.test.tsx (8 tests) 2664ms
+   ✓ learn welcome home (E4.8b) > greets the learner and lists every non-archived course as a card  933ms
+   ✓ learn welcome home (E4.8b) > activates the composer and shows quick starts after choosing a course  340ms
+   ✓ learn welcome home (E4.8b) > shows the course conversation list only after a conversation is open  448ms
+ ✓  web  apps/learning-agent/web/src/react/pages/learn/LearnCourseBar.test.tsx (16 tests) 2244ms
+   ✓ LearnCourseBar — context > keeps unclassified history labelled and free of course actions  346ms
+   ✓ LearnCourseBar — actions > lists switchable courses and reports the picked course  338ms
+ ✓  web  apps/learning-agent/web/src/react/pages/TodayPage.test.tsx (9 tests) 1770ms
+   ✓ today page recommendations (C4-B) > shows the name, action, reason and evidence basis, and only navigates on click  754ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeDraftGuard.test.tsx (16 tests) 1958ms
+   ✓ R1 — knowledge row exits > G01 collapses an unchanged editor without asking  536ms
+ ✓  web  apps/learning-agent/web/src/react/EnhancedCodeRenderer.test.tsx (4 tests) 1590ms
+   ✓ code block header actions > keeps the normal header compact and leaves secondary tools in More  731ms
+   ✓ code block header actions > does not expose completion-only actions while a fence is streaming  732ms
+ ✓  web  apps/learning-agent/web/src/react/courses/DeletionDialog.test.tsx (7 tests) 1780ms
+   ✓ course deletion dialog > shows what would be deleted and needs a second confirmation  739ms
+ ✓  web  apps/learning-agent/web/src/react/pages/learn/LearnStartPanel.test.tsx (16 tests) 1451ms
+   ✓ LearnStartPanel — welcome > fills the draft from a quick start without selecting or sending anything  642ms
+ ✓  web  apps/learning-agent/web/src/react/pages/practice/PracticeGeneratorForm.test.tsx (20 tests) 1464ms
+   ✓ PracticeGeneratorForm — values > T01 reports every choice to the page  616ms
+ ✓  web  apps/learning-agent/web/src/react/EChartsPreview.test.tsx (9 tests) 1604ms
+   ✓ ECharts preview lifecycle > auto-previews a completed fence while the message is streaming  587ms
+ ✓  web  apps/learning-agent/web/src/react/pages/learn/LearnContextSheet.test.tsx (21 tests) 1862ms
+   ✓ LearnContextSheet — modality > is a non-modal region on desktop and a modal dialog on a phone  482ms
+ ✓  web  apps/learning-agent/web/src/react/pages/learn/LearnSessionRow.test.tsx (6 tests) 1886ms
+   ✓ LearnSessionRow > renders the name, preview, course-task label and the active state  508ms
+   ✓ LearnSessionRow > routes rename, archive and delete through the menu callbacks  1086ms
+ ✓  web  apps/learning-agent/web/src/react/pages/practice/PracticeAnswerPanel.test.tsx (23 tests) 2717ms
+   ✓ PracticeAnswerPanel — editing and submit > disables submit while the draft is empty  656ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeStateFilters.test.tsx (11 tests) 2074ms
+   ✓ KnowledgeStateFilters > C01 marks 全部 pressed by default  747ms
+   ✓ KnowledgeStateFilters > C08 renders the English labels after a language switch  396ms
+ ✓  web  apps/learning-agent/web/src/react/courses/CourseRow.test.tsx (9 tests) 2166ms
+   ✓ CourseRow — one statement per fact > T07 shows a paused status once and keeps a real stage in the subtitle  396ms
+   ✓ CourseRow — one statement per fact > T15 keeps the row open action and the more-actions menu  1378ms
+ ✓  web  apps/learning-agent/web/src/react/pages/learn/LearnHistoryRail.test.tsx (23 tests) 2098ms
+   ✓ LearnHistoryRail — permanent column > renders as a plain complementary region, never a dialog  816ms
+ ✓  web  apps/learning-agent/web/src/react/ui/Tabs.test.tsx (4 tests) 1650ms
+   ✓ shows only the close hint when hovering a closable tab's close icon (from tab=false)  1034ms
+   ✓ shows only the close hint when hovering a closable tab's close icon (from tab=true)  453ms
+ ✓  web  apps/learning-agent/web/src/react/pages/practice/PracticeFeedback.test.tsx (21 tests) 1654ms
+   ✓ PracticeFeedback — layer 2: rubric dimensions > T09 keeps the server's criteria order and content  600ms
+ ✓  web  apps/learning-agent/web/src/react/pages/LearnPage.course-context.test.tsx (3 tests) 1779ms
+   ✓ learn page — course context > shows the course, task and stage above the chat  1407ms
+ ✓  web  apps/learning-agent/web/src/react/settings/GeneralSettings.test.tsx (2 tests) 1556ms
+   ✓ system appearance setting > keeps the resolved light appearance when turning following off, then allows manual selection  1150ms
+   ✓ system appearance setting > keeps the resolved dark appearance when turning following off, then allows manual selection  400ms
+ ✓  web  apps/learning-agent/web/src/react/ui/Dialog.test.tsx (7 tests) 1299ms
+   ✓ Dialog > opens through native showModal  843ms
+ ✓  web  apps/learning-agent/web/src/react/markdown/special-renderers.test.tsx (3 tests) 1428ms
+   ✓ special markdown renderer failures > keeps surrounding Markdown when the generic code renderer fails  763ms
+   ✓ special markdown renderer failures > keeps the rest of the message and shows HTML source when its renderer fails  423ms
+ ✓  web  apps/learning-agent/web/src/react/pages/learn/LearnContextPanel.test.tsx (11 tests) 1268ms
+   ✓ LearnContextPanel — content > renders its heading as a labelled section, without owning an open state  789ms
+ ✓  web  apps/learning-agent/web/src/react/courses/CourseCard.test.tsx (10 tests) 1433ms
+   ✓ CourseCard — cover owns stage and duration > T11b keeps the course title in the body and the task title as the heading  510ms
+ ✓  web  apps/learning-agent/web/src/react/pages/practice/PracticeQuestionCard.test.tsx (11 tests) 1349ms
+   ✓ PracticeQuestionCard — empty states > offers an explicit initialise action when there is no record  638ms
+ ✓  web  apps/learning-agent/web/src/react/ui/Tooltip.test.tsx (2 tests) 1228ms
+   ✓ Tooltip focus restoration > restores focus silently and retains ordinary focus hints in light  1021ms
+ ✓  web  apps/learning-agent/web/src/react/profile/WeakKnowledgeSection.test.tsx (35 tests) 1029ms
+ ✓  web  apps/learning-agent/web/src/react/pages/practice/PracticeProgress.test.tsx (22 tests) 1054ms
+   ✓ PracticeProgress — rendering > T18 renders all three steps in order in English  744ms
+ ✓  web  apps/learning-agent/web/src/react/settings/ThinkingLevelField.test.tsx (2 tests) 976ms
+   ✓ manual thinking strength > defaults to no override and allows choosing and clearing a value  913ms
+ ✓  web  apps/learning-agent/web/src/react/ui/primitives.test.tsx (8 tests) 506ms
+   ✓ EmptyState > renders title, description and action, and is announced as status  306ms
+ ✓  web  apps/learning-agent/web/src/react/ui/Switch.test.tsx (3 tests) 364ms
+   ✓ Switch > renders as a switch with the checked state exposed to a11y  311ms
+ ✓  web  apps/learning-agent/web/src/react/markdown/shared.test.tsx (4 tests) 450ms
+   ✓ shared fullscreen viewer > reserves macOS titlebar space above all tools in light mode  384ms
+ ✓  web  apps/learning-agent/web/src/react/profile/KnowledgeProvenance.test.tsx (26 tests) 346ms
+ ✓  web  apps/learning-agent/web/src/react/pages/TodayHero.test.tsx (7 tests) 274ms
+ ✓  node  apps/learning-agent/web/src/stores/navigation-history.test.ts (3 tests) 180ms
+ ✓  web  apps/learning-agent/web/src/react/profile/ProfileConclusion.test.tsx (18 tests) 288ms
+ ✓  web  apps/learning-agent/web/src/react/courses/language-switch-live.test.tsx (6 tests) 142ms
+ ✓  web  apps/learning-agent/web/src/react/courses/CourseCover.test.tsx (8 tests) 166ms
+ ✓  web  apps/learning-agent/web/src/react/courses/course-error-text.test.tsx (6 tests) 135ms
+ ✓  node  apps/learning-agent/web/src/react/shell/navigation.test.ts (25 tests) 127ms
+ ✓  web  apps/learning-agent/web/src/react/MarkdownArtifact.error-boundary.test.tsx (1 test) 106ms
+ ✓  web  apps/learning-agent/web/src/react/pages/daily-plan-copy.test.tsx (8 tests) 91ms
+ ✓  web  apps/learning-agent/web/src/react/settings/ProviderIcon.test.tsx (3 tests) 140ms
+ ✓  web  apps/learning-agent/web/src/stores/theme-store.test.tsx (4 tests) 41ms
+ ✓  node  apps/learning-agent/web/src/react/profile/knowledge-provenance.test.ts (49 tests) 32ms
+ ✓  node  apps/learning-agent/web/src/react/profile/knowledge-format.test.ts (7 tests) 30ms
+ ✓  node  apps/learning-agent/web/src/i18n/index.test.ts (3 tests) 6ms
+
+ Test Files  218 passed (218)
+      Tests  2667 passed | 1 skipped (2668)
+   Start at  22:03:12
+   Duration  741.69s (transform 53.97s, setup 72.51s, collect 948.13s, tests 2975.65s, environment 720.57s, prepare 188.19s)
+

@@ -1,0 +1,361 @@
+{
+  "evidence": "Final-R1 mobile bottom-reachability supplement",
+  "method": "CDP Input.dispatchTouchEvent swipe, repeated until scrollTop stops",
+  "note": "SC25/SC26 were run separately from the 24-scenario run in scroll-metrics.json",
+  "scenarios": [
+    {
+      "scenario": "SC25",
+      "file": "sc25-390-bottom.png",
+      "viewport": "390x844",
+      "lang": "zh-CN",
+      "theme": "light",
+      "scope": "课程 A",
+      "scrollMethod": "touch(CDP) x6",
+      "scrollContainer": {
+        "cls": "mla-stack-lg",
+        "overflowY": "auto"
+      },
+      "scrollTopBefore": 0,
+      "scrollTopAfter": 2030,
+      "clientHeight": 557,
+      "scrollHeight": 2587,
+      "bottomReached": true,
+      "lastChildVisible": true,
+      "lastChildBottom": 774.1,
+      "scrollers": [
+        {
+          "cls": "mla-stack-lg",
+          "clientHeight": 557,
+          "scrollHeight": 2587
+        }
+      ],
+      "scrollLock": {
+        "bodyAttr": null,
+        "htmlAttr": null,
+        "bodyOverflow": "hidden"
+      },
+      "docOverflowX": false,
+      "panelOverflowX": false,
+      "pageErrors": [],
+      "probe": {
+        "scope": "panel",
+        "body": {
+          "cls": "mla-profile-body",
+          "clientHeight": 557,
+          "scrollHeight": 557,
+          "clientWidth": 374,
+          "scrollWidth": 374,
+          "scrollTop": 0,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 217,
+            "bottom": 774,
+            "height": 557
+          }
+        },
+        "panel": {
+          "cls": "mla-stack-lg",
+          "clientHeight": 557,
+          "scrollHeight": 2587,
+          "clientWidth": 364,
+          "scrollWidth": 364,
+          "scrollTop": 2030,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 217,
+            "bottom": 774,
+            "height": 557
+          }
+        },
+        "profile": {
+          "cls": "mla-profile",
+          "clientHeight": 715,
+          "scrollHeight": 715,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "scrollTop": 0,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 59,
+            "bottom": 774,
+            "height": 715
+          }
+        },
+        "main": {
+          "cls": "mla-main mla-main--flush",
+          "clientHeight": 715,
+          "scrollHeight": 715,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "scrollTop": 0,
+          "overflowY": "hidden",
+          "overflowX": "hidden",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 59,
+            "bottom": 774,
+            "height": 715
+          }
+        },
+        "shell": {
+          "cls": "mla-shell",
+          "clientHeight": 844,
+          "scrollHeight": 844,
+          "clientWidth": 390,
+          "scrollWidth": 390,
+          "scrollTop": 0,
+          "overflowY": "hidden",
+          "overflowX": "hidden",
+          "minHeight": "0px",
+          "flex": "0 1 auto",
+          "rect": {
+            "top": 0,
+            "bottom": 844,
+            "height": 844
+          }
+        },
+        "lastChild": {
+          "cls": "mla-card",
+          "clientHeight": 239,
+          "scrollHeight": 239,
+          "clientWidth": 362,
+          "scrollWidth": 362,
+          "scrollTop": 0,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "minHeight": "auto",
+          "flex": "0 1 auto",
+          "rect": {
+            "top": 533.3,
+            "bottom": 774.1,
+            "height": 240.8
+          }
+        },
+        "lastChildTop": 533.3,
+        "lastChildBottom": 774.1,
+        "lastChildVisible": true,
+        "scrollers": [
+          {
+            "cls": "mla-stack-lg",
+            "clientHeight": 557,
+            "scrollHeight": 2587
+          }
+        ],
+        "scrollLock": {
+          "bodyAttr": null,
+          "htmlAttr": null,
+          "bodyOverflow": "hidden"
+        },
+        "docOverflowX": false,
+        "panelOverflowX": false
+      },
+      "touchSwipes": 6,
+      "lastCard": {
+        "panel": {
+          "top": 217,
+          "bottom": 774,
+          "height": 557
+        },
+        "card": {
+          "top": 533.3,
+          "bottom": 774.1,
+          "height": 240.8,
+          "left": 8,
+          "right": 372
+        },
+        "insideScrollport": true,
+        "clippedBy": [],
+        "text": "教学偏好个人共享设置讲解风格、练习偏好与反馈语气属于你的个人学习档案，对所有课程"
+      },
+      "maxScroll": 2030,
+      "reachable": true
+    },
+    {
+      "scenario": "SC26",
+      "file": "sc26-320-bottom.png",
+      "viewport": "320x640",
+      "lang": "zh-CN",
+      "theme": "light",
+      "scope": "课程 A",
+      "scrollMethod": "touch(CDP) x8",
+      "scrollContainer": {
+        "cls": "mla-stack-lg",
+        "overflowY": "auto"
+      },
+      "scrollTopBefore": 0,
+      "scrollTopAfter": 2306,
+      "clientHeight": 353,
+      "scrollHeight": 2659,
+      "bottomReached": true,
+      "lastChildVisible": true,
+      "lastChildBottom": 570.4,
+      "scrollers": [
+        {
+          "cls": "mla-stack-lg",
+          "clientHeight": 353,
+          "scrollHeight": 2659
+        }
+      ],
+      "scrollLock": {
+        "bodyAttr": null,
+        "htmlAttr": null,
+        "bodyOverflow": "hidden"
+      },
+      "docOverflowX": false,
+      "panelOverflowX": false,
+      "pageErrors": [],
+      "probe": {
+        "scope": "panel",
+        "body": {
+          "cls": "mla-profile-body",
+          "clientHeight": 353,
+          "scrollHeight": 353,
+          "clientWidth": 304,
+          "scrollWidth": 304,
+          "scrollTop": 0,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 217,
+            "bottom": 570,
+            "height": 353
+          }
+        },
+        "panel": {
+          "cls": "mla-stack-lg",
+          "clientHeight": 353,
+          "scrollHeight": 2659,
+          "clientWidth": 294,
+          "scrollWidth": 294,
+          "scrollTop": 2306,
+          "overflowY": "auto",
+          "overflowX": "auto",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 217,
+            "bottom": 570,
+            "height": 353
+          }
+        },
+        "profile": {
+          "cls": "mla-profile",
+          "clientHeight": 511,
+          "scrollHeight": 511,
+          "clientWidth": 320,
+          "scrollWidth": 320,
+          "scrollTop": 0,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 59,
+            "bottom": 570,
+            "height": 511
+          }
+        },
+        "main": {
+          "cls": "mla-main mla-main--flush",
+          "clientHeight": 511,
+          "scrollHeight": 511,
+          "clientWidth": 320,
+          "scrollWidth": 320,
+          "scrollTop": 0,
+          "overflowY": "hidden",
+          "overflowX": "hidden",
+          "minHeight": "0px",
+          "flex": "1 1 0%",
+          "rect": {
+            "top": 59,
+            "bottom": 570,
+            "height": 511
+          }
+        },
+        "shell": {
+          "cls": "mla-shell",
+          "clientHeight": 640,
+          "scrollHeight": 640,
+          "clientWidth": 320,
+          "scrollWidth": 320,
+          "scrollTop": 0,
+          "overflowY": "hidden",
+          "overflowX": "hidden",
+          "minHeight": "0px",
+          "flex": "0 1 auto",
+          "rect": {
+            "top": 0,
+            "bottom": 640,
+            "height": 640
+          }
+        },
+        "lastChild": {
+          "cls": "mla-card",
+          "clientHeight": 259,
+          "scrollHeight": 259,
+          "clientWidth": 292,
+          "scrollWidth": 292,
+          "scrollTop": 0,
+          "overflowY": "visible",
+          "overflowX": "visible",
+          "minHeight": "auto",
+          "flex": "0 1 auto",
+          "rect": {
+            "top": 309.8,
+            "bottom": 570.4,
+            "height": 260.6
+          }
+        },
+        "lastChildTop": 309.8,
+        "lastChildBottom": 570.4,
+        "lastChildVisible": true,
+        "scrollers": [
+          {
+            "cls": "mla-stack-lg",
+            "clientHeight": 353,
+            "scrollHeight": 2659
+          }
+        ],
+        "scrollLock": {
+          "bodyAttr": null,
+          "htmlAttr": null,
+          "bodyOverflow": "hidden"
+        },
+        "docOverflowX": false,
+        "panelOverflowX": false
+      },
+      "touchSwipes": 8,
+      "lastCard": {
+        "panel": {
+          "top": 217,
+          "bottom": 570,
+          "height": 353
+        },
+        "card": {
+          "top": 309.8,
+          "bottom": 570.4,
+          "height": 260.6,
+          "left": 8,
+          "right": 302
+        },
+        "insideScrollport": true,
+        "clippedBy": [],
+        "text": "教学偏好个人共享设置讲解风格、练习偏好与反馈语气属于你的个人学习档案，对所有课程"
+      },
+      "maxScroll": 2306,
+      "reachable": true
+    }
+  ]
+}

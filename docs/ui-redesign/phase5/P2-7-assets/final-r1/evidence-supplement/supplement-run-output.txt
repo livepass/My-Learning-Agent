@@ -1,0 +1,11 @@
+=== Final-R1 mobile bottom-reachability supplement (SC25/SC26) ===
+command: python -X utf8 - <<'PY' (imports qa_profile_scroll, calls mobile_bottom)
+environment: Windows, Chromium 159, Vite on 5193
+started: 2026-11-29 ~12:27 local
+exit status: 0
+warnings: none
+method: repeated CDP Input.dispatchTouchEvent swipes until scrollTop stops;
+        scrollTop is never written directly.
+result: SC25 390x844 -> 2030/2030 (6 swipes); SC26 320x640 -> 2306/2306 (8 swipes)
+metrics: mobile-bottom-metrics.json
+
