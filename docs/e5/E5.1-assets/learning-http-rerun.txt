@@ -1,0 +1,21 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mcreates a session, initialises its record, and reads a public state[33m 1114[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mpersists the first auto-generated title for a brand-new session[33m 1208[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mpersists the first auto title after the learning record was initialised first[33m 549[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mrejects illegal session ids on DELETE without touching any other session[33m 562[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mrecovers a saved question and awaiting-answer checkpoint, exposing only public material[32m 264[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mpauses and resumes with revision conflict detection[32m 281[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mreturns 404 for a missing session and 400 for a bad revision[32m 260[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mpause/resume without a learning record return 404 instead of creating one[32m 235[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mpause and resume are idempotent over HTTP[32m 284[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mcleans up a session whose learning record read fails, without reporting success[33m 539[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mrepairs a stale projection and survives a process restart[33m 6061[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts[2m > [22mlearning checkpoint HTTP API[2m > [22mdeletes a session and clears both the record and its projection[33m 441[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m   Start at [22m 16:50:58
+[2m   Duration [22m 18.47s[2m (transform 152ms, setup 215ms, collect 76ms, tests 17.54s, environment 0ms, prepare 200ms)[22m
+

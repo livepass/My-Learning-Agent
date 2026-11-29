@@ -1,0 +1,43 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22msave answer[2m > [22msaves the answer and marks the attempt pending[32m 70[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22msave answer[2m > [22mreplays an identical submission without a second write[32m 59[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22msave answer[2m > [22mrejects the same attempt id with a different answer[32m 59[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22msave answer[2m > [22mrejects a submission when no question is pending[32m 35[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22msave answer[2m > [22mrejects a malformed submission as a bad request[32m 48[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mevaluate answer[2m > [22mscores a saved answer and persists the assessment[32m 93[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mevaluate answer[2m > [22mrecords a timeout as a retryable failure without scoring[32m 86[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mevaluate answer[2m > [22mrecords an invalid model reply as an invalid assessment[32m 86[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mevaluate answer[2m > [22mreplays without a model call when the evaluation is already running in this process[32m 66[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mevaluate answer[2m > [22mre-evaluates a dead process's running evaluation[32m 90[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mevaluate answer[2m > [22mdoes not auto-retry a saved failure when merely asked to evaluate[32m 76[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mevaluate answer[2m > [22menforces the retry budget[32m 89[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfailure and races[2m > [22mleaves the record untouched when submission validation fails[32m 43[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfailure and races[2m > [22mrefuses to commit when the session is deleted mid-submission[32m 45[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-2 explicit re-scoring[2m > [22mdoes not auto-retry a saved failure on a plain evaluate[32m 84[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-2 explicit re-scoring[2m > [22mre-scores on an explicit retry without changing the answer or creating a new attempt[32m 116[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-2 explicit re-scoring[2m > [22ma retry past the budget is refused[32m 103[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-3 not-ready does not consume the retry budget[2m > [22mreturns model_not_ready without starting an evaluation[32m 54[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-3 not-ready does not consume the retry budget[2m > [22ma real failure still consumes a retry (contrast case)[32m 78[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-3 not-ready does not consume the retry budget[2m > [22mkeeps retry attempts unchanged when pre-check is ready but actual model returns not_ready[32m 102[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-3 not-ready does not consume the retry budget[2m > [22mkeeps retry attempts unchanged when an explicit re-score encounters not_ready race[32m 103[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-4 pause during evaluation does not strand the attempt[2m > [22mcompletes a score that finished while the checkpoint was paused[32m 144[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-1 public attempt view[2m > [22mexposes the answer, stage and failure with retryability, never private material[32m 84[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mP1-1 public attempt view[2m > [22mexposes unknown_reason on an evaluated assessment[32m 83[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrejects missing session or attempt[32m 50[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrejects un-evaluated attempt (stage answer_saved)[32m 56[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrejects stale revision for uncompleted attempt[32m 85[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mconverts evaluated attempt into formal L1 evidence and completes checkpoint (Windows A, B, C)[32m 117[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrecovers at Window D (already evidence_recorded)[32m 116[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrecovers at Window E (already profile_projected)[32m 126[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mmaps LearnerStoreError LEARNING_RECORD_CONFLICT to 409 conflict[32m 86[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrefuses to project when the evidence seq 16 is not covered by profile cursor 15[32m 96[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrefuses to project when the ledger does not hold the recorded event[32m 94[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts[2m > [22mfinalizeAttempt[2m > [22mrefuses to project when the cursor comes from a stale projection rule[32m 93[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m34 passed[39m[22m[90m (34)[39m
+[2m   Start at [22m 16:36:23
+[2m   Duration [22m 4.61s[2m (transform 327ms, setup 167ms, collect 868ms, tests 2.82s, environment 1ms, prepare 187ms)[22m
+
