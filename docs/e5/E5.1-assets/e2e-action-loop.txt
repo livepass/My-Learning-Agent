@@ -1,0 +1,17 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcreates two courses and one free learning session in each[33m 3188[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mrecords the first formal evidence inside course B[33m 2011[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcarries the course into the recommendation and refuses a cross-course action[32m 75[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcompletes the due review in course B and attributes the new evidence to B[33m 335[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22minjects the verified course, concept and misconception into the teaching turn[33m 1385[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mrefuses the same teaching turn when it is aimed at the other course[32m 51[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mrefuses a learning action without an explicit session[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcloses the weak-knowledge loop: first evidence → practice advice → application question → new evidence → re-read advice[33m 1158[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 16:40:34
+[2m   Duration [22m 26.28s[2m (transform 295ms, setup 490ms, collect 197ms, tests 23.23s, environment 0ms, prepare 650ms)[22m
+

@@ -5,6 +5,7 @@ import { CircleDashed, GraduationCap, Lightbulb, Loader2, Sparkles } from "lucid
 import { learningStore } from "../../stores/learning-store.js";
 import { learnerStore } from "../../stores/learner-store.js";
 import { sessionsStore } from "../../stores/sessions-store.js";
+import { coursesStore } from "../../stores/courses-store.js";
 import { useStoreSnapshot } from "../hooks.js";
 import { Badge, Button, Card, EmptyState, Textarea, inputCls } from "../ui/index.js";
 import { navigate } from "../shell/navigation.js";
@@ -13,7 +14,10 @@ import { getLearningRecommendations } from "../../api/learner.js";
 import type { LearningRecommendation, RecommendationSnapshot } from "../../types/learner.js";
 import { looksLikeSyntheticConceptLabel, trustedConceptLabel } from "../../utils/concept-label.js";
 import { reviewIntentFromLocation, type ReviewIntent } from "../../utils/review-intent.js";
+import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
+import { useLearningActionContext } from "../learning/use-learning-action-context.js";
 import { PracticeAnswerPanel } from "./practice/PracticeAnswerPanel.js";
+import { PracticeActionPrep } from "./practice/PracticeActionPrep.js";
 import { PracticeFeedback } from "./practice/PracticeFeedback.js";
 import { PracticeGeneratorForm } from "./practice/PracticeGeneratorForm.js";
 import { PracticeQuestionCard } from "./practice/PracticeQuestionCard.js";
@@ -68,6 +72,15 @@ export function PracticePage() {
 		error: learningStore.error,
 	}));
 	const { profile } = useStoreSnapshot(learnerStore, () => ({ profile: learnerStore.profile }));
+	const courseState = useStoreSnapshot(coursesStore, () => {
+		const sessionId = sessionsStore.currentSessionId;
+		const bound = sessionId ? coursesStore.sessionContext(sessionId) : undefined;
+		return {
+			courses: coursesStore.courses,
+			boundCourseId: bound?.context.course?.course_id ?? null,
+			contextKnown: Boolean(bound),
+		};
+	});
 	const {
 		conceptRecommendation, conceptRecommendationLoading, conceptRecommendationError,
 	} = useStoreSnapshot(learnerStore, () => ({
@@ -111,6 +124,30 @@ export function PracticePage() {
 	const [reviewGenerating, setReviewGenerating] = useState(false);
 	const [reviewActionError, setReviewActionError] = useState<string | null>(null);
 	const [creatingReviewSession, setCreatingReviewSession] = useState(false);
+	/**
+	 * E5.1 — recommendation-driven practice (practice / diagnose / transfer).
+	 *
+	 * The URL names the claim; the server context below decides whether it is
+	 * still true, which course it belongs to and whether the open conversation
+	 * may receive the question. Nothing is generated on entry.
+	 */
+	const [practiceActionIntent, setPracticeActionIntent] = useState<ActionIntentLink | null>(() => {
+		const parsed = actionIntentFromLocation();
+		return parsed && parsed.action !== "learn" ? parsed : null;
+	});
+	const [actionName, setActionName] = useState("");
+	const [actionNameConfirmed, setActionNameConfirmed] = useState(false);
+	const [actionBusy, setActionBusy] = useState(false);
+	const [actionError, setActionError] = useState<string | null>(null);
+	const actionContextInput = practiceActionIntent && practiceActionIntent.reasonCode
+		? {
+			concept_id: practiceActionIntent.conceptId,
+			action: practiceActionIntent.action,
+			reason_code: practiceActionIntent.reasonCode,
+			...(practiceActionIntent.courseId ? { course_id: practiceActionIntent.courseId } : {}),
+		}
+		: null;
+	const actionContext = useLearningActionContext(actionContextInput);
 	// Unsubmitted drafts are keyed by session *and question identity*: a draft for
 	// question A must never appear in question B, and continuing to B must not be
 	// overwritten by A1's saved answer.
@@ -186,6 +223,11 @@ export function PracticePage() {
 			}
 			reviewIntentRef.current = next;
 			setReviewIntent(next);
+			// E5.1: a practice-family entry is URL state too; a Back that leaves it
+			// must not keep the old action card on screen.
+			const nextAction = actionIntentFromLocation();
+			setPracticeActionIntent(nextAction && nextAction.action !== "learn" ? nextAction : null);
+			setActionError(null);
 		};
 		window.addEventListener("popstate", onPopState);
 		return () => window.removeEventListener("popstate", onPopState);
@@ -194,6 +236,20 @@ export function PracticePage() {
 	useEffect(() => {
 		if (reviewIntent) void sessionsStore.load();
 	}, [reviewIntent]);
+
+	// E5.1: a practice action needs the course list (for an unclassified
+	// concept) and the server's binding for the open conversation. Both are
+	// reads; neither starts a question.
+	useEffect(() => {
+		if (!practiceActionIntent) return;
+		if (coursesStore.courses.length === 0 && !coursesStore.coursesLoading) void coursesStore.loadCourses();
+	}, [practiceActionIntent]);
+
+	useEffect(() => {
+		if (!practiceActionIntent || !currentSessionId) return;
+		if (coursesStore.sessionContext(currentSessionId)) return;
+		void coursesStore.loadSessionContext(currentSessionId);
+	}, [practiceActionIntent, currentSessionId]);
 
 	const checkpoint = stateCheckpoint;
 	const question = checkpoint?.question
@@ -218,6 +274,34 @@ export function PracticePage() {
 		() => (profile?.goals ?? []).filter((goal) => goal.status === "active"),
 		[profile],
 	);
+
+	// ---------------------------------------------------------------------
+	// E5.1 practice-family action preparation
+	// ---------------------------------------------------------------------
+	const actionData = actionContext.data?.status === "ok" ? actionContext.data : null;
+	/**
+	 * The course the open conversation is bound to, as far as it is known:
+	 * a server `sessionContext` read outranks the cached session row, and
+	 * `null` is the authoritative "unclassified" answer.
+	 */
+	const sessionCourseId = courseState.contextKnown
+		? courseState.boundCourseId
+		: (sessions.find((session) => session.id === currentSessionId)?.course?.course_id ?? null);
+	/** Only a question still waiting for an answer (or a pending attempt) blocks a new one. */
+	const actionQuestionOpen = Boolean(
+		checkpoint
+		&& (checkpoint.step === "awaiting_answer" || Boolean(checkpoint.pending_attempt_id)),
+	);
+
+	/** Seed the generator from the verified context — never from the URL text. */
+	useEffect(() => {
+		if (!actionData) return;
+		setActionName(actionData.concept.name ?? "");
+		setActionNameConfirmed(false);
+		setConcept(actionData.concept.name ?? "");
+		setConceptId(actionData.concept.concept_id);
+		setKind(actionData.recommendation.suggested_kind ?? "");
+	}, [actionData?.concept.concept_id, actionData?.concept.name, actionData?.recommendation.suggested_kind]);
 
 	// ---------------------------------------------------------------------
 	// C4-C review preparation
@@ -282,6 +366,22 @@ export function PracticePage() {
 	const reviewPrimaryMisconception = Boolean(reviewRecommendation
 		&& reviewRecommendation.reason_code === "active_misconception"
 		&& reviewRecommendation.also_matches.includes("review_due"));
+	/**
+	 * E5.1 — the review must run in a conversation bound to the course that
+	 * owns the concept. `reviewCourseId` comes from the recommendation entry;
+	 * an older link without it keeps the pre-E5.1 behaviour (the server still
+	 * refuses a cross-course concept id).
+	 */
+	const reviewCourseId = reviewIntent?.courseId ?? null;
+	const reviewCourseMatches = !reviewCourseId || sessionCourseId === reviewCourseId;
+	/**
+	 * The profile is the second opinion: if it attributes the concept to another
+	 * course, a URL naming this one is stale even when the session happens to
+	 * match. An unclassified state stays usable (the server keeps it so).
+	 */
+	const reviewConceptCourseMatches = !reviewCourseId
+		|| !reviewRecommendation?.course_id
+		|| reviewRecommendation.course_id === reviewCourseId;
 
 	type ReviewSessionReadiness = "none" | "loading" | "unavailable" | "needs_init" | "ready" | "blocked";
 	const reviewSessionReadiness: ReviewSessionReadiness = (() => {
@@ -310,6 +410,8 @@ export function PracticePage() {
 	const reviewSessionUsable = reviewSessionReadiness === "ready" || reviewSessionReadiness === "needs_init";
 	const reviewCanGenerate = Boolean(reviewConceptId)
 		&& reviewIsDue
+		&& reviewCourseMatches
+		&& reviewConceptCourseMatches
 		&& !reviewCheck.loading
 		&& !reviewCheck.error
 		&& reviewLabelUsable
@@ -341,6 +443,9 @@ export function PracticePage() {
 		&& question.review !== true,
 	);
 	const reviewPrepMode = Boolean(reviewIntent && !reviewQuestionActive && !reviewIntentPointsAtPlainQuestion);
+	/** The action card owns the screen until a question exists (then the question does). */
+	const actionPrepMode = Boolean(practiceActionIntent) && !question && !reviewPrepMode;
+	const courseOptions = courseState.courses.filter((course) => course.status === "in_progress");
 
 	const exitReviewMode = () => {
 		// Cancels any in-flight review action: leaving review mode must not let a
@@ -374,6 +479,90 @@ export function PracticePage() {
 		} finally {
 			setCreatingReviewSession(false);
 		}
+	};
+
+	// ---------------------------------------------------------------------
+	// E5.1 action entry
+	// ---------------------------------------------------------------------
+
+	/** Pick the course an unclassified concept will run in; the URL keeps the choice. */
+	const chooseActionCourse = (courseId: string) => {
+		if (!practiceActionIntent) return;
+		const next = { ...practiceActionIntent, courseId };
+		setPracticeActionIntent(next);
+		navigate("practice", { history: "replace", actionIntent: next });
+	};
+
+	/** Create a free course-bound conversation, then let the page re-read its binding. */
+	const createActionSession = async (courseId: string) => {
+		setActionBusy(true);
+		setActionError(null);
+		try {
+			const started = await coursesStore.startLearning(courseId, null);
+			if (!started) {
+				setActionError(coursesStore.feedback?.message ?? t("actionIntent.prepareFailed"));
+				return;
+			}
+			await sessionsStore.openSession(started.session.session_id, { historyMode: "replace" });
+			await coursesStore.loadSessionContext(started.session.session_id);
+		} catch (err) {
+			setActionError(err instanceof Error ? err.message : t("actionIntent.prepareFailed"));
+		} finally {
+			setActionBusy(false);
+		}
+	};
+
+	/**
+	 * Generate the recommended question through the existing C1 endpoint.
+	 *
+	 * The concept id and kind come from the verified action context; the label
+	 * is the profile's own name or the learner's explicit confirmation. The
+	 * store and the server still own the checkpoint, revision and idempotency.
+	 */
+	const startActionPractice = async () => {
+		const data = actionData;
+		if (!data) return;
+		const label = (data.concept.name ?? actionName).trim();
+		if (!label || looksLikeSyntheticConceptLabel(label)) return;
+		if (!data.concept.name_available && !actionNameConfirmed) return;
+		setActionBusy(true);
+		setActionError(null);
+		try {
+			if (!learningStore.state?.exists) {
+				await learningStore.init();
+			}
+			const record = learningStore.state;
+			const cp = record?.checkpoint;
+			if (!record?.exists || !cp) {
+				setActionError(t("actionIntent.prepareFailed"));
+				return;
+			}
+			if (cp.status !== "active" || cp.pending_attempt_id || cp.step === "awaiting_answer") {
+				setActionError(t("actionIntent.existingQuestionBody"));
+				return;
+			}
+			const afterAttemptId = cp.step === "feedback" ? cp.last_completed_attempt_id : undefined;
+			const ok = await learningStore.generate({
+				concept: label,
+				concept_id: data.concept.concept_id,
+				...(data.recommendation.suggested_kind ? { kind: data.recommendation.suggested_kind } : {}),
+				allow_model_fallback: true,
+				...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),
+			});
+			if (!ok) setActionError(learningStore.generateError ?? t("actionIntent.prepareFailed"));
+		} catch (err) {
+			setActionError(err instanceof Error ? err.message : t("actionIntent.prepareFailed"));
+		} finally {
+			setActionBusy(false);
+		}
+	};
+
+	const cancelActionPractice = () => {
+		setPracticeActionIntent(null);
+		setActionName("");
+		setActionNameConfirmed(false);
+		setActionError(null);
+		navigate("practice", { history: "replace", session: currentSessionId ?? null });
 	};
 
 	/**
@@ -639,6 +828,7 @@ export function PracticePage() {
 			// is session-scoped, the recommendation is the long-term state. A failed
 			// re-read clears the advice instead of implying it was refreshed.
 			void learnerStore.load();
+			void learnerStore.loadRecommendations();
 			if (question?.concept_id) void learnerStore.loadConceptRecommendation(question.concept_id);
 		}
 	};
@@ -657,6 +847,37 @@ export function PracticePage() {
 		? currentRecommendation.concept_name
 		: t("practice.recommendation.unnamed");
 	const recommendationIsLearn = currentRecommendation?.action === "learn";
+	/**
+	 * E5.1 — the advice after a recorded attempt is an action, not a dead end.
+	 * The same entry is used as on Today: the target page re-validates it.
+	 */
+	const openFeedbackRecommendation = () => {
+		const item = currentRecommendation;
+		if (!item) return;
+		const actionIntent = {
+			conceptId: item.concept_id,
+			...(item.course_id ? { courseId: item.course_id } : {}),
+			reasonCode: item.reason_code,
+		};
+		if (item.action === "learn") {
+			navigate("learn", {
+				history: "push",
+				learn: { courseId: item.course_id ?? null, session: null },
+				actionIntent: { ...actionIntent, action: "learn" },
+			});
+		} else if (item.action === "review") {
+			navigate("practice", {
+				history: "push",
+				session: currentSessionId ?? null,
+				review: {
+					conceptId: item.concept_id,
+					...(item.course_id ? { courseId: item.course_id } : {}),
+				},
+			});
+		} else {
+			navigate("practice", { history: "push", actionIntent: { ...actionIntent, action: item.action } });
+		}
+	};
 
 	/**
 	 * The one generation form, shared by the first question and 「再练一道」.
@@ -689,6 +910,44 @@ export function PracticePage() {
 			onCancel={options.onCancel}
 		/>
 	);
+
+	if (actionPrepMode && practiceActionIntent) {
+		return (
+			<>
+				<div className="mla-page-head">
+					<div>
+						<h1>{t("actionIntent.title")}</h1>
+						<p>{t("actionIntent.subtitle")}</p>
+					</div>
+					<div className="mla-page-meta">
+						<Button onClick={() => navigate("today", { history: "push" })}>{t("actionIntent.back")}</Button>
+					</div>
+				</div>
+				<div className="mla-practice mla-review-prep">
+					<PracticeActionPrep
+						intent={practiceActionIntent}
+						state={actionContext}
+						sessionCourseId={sessionCourseId}
+						hasOpenQuestion={actionQuestionOpen}
+						busy={actionBusy}
+						actionError={actionError}
+						nameValue={actionName}
+						nameConfirmed={actionNameConfirmed}
+						onNameChange={setActionName}
+						onNameConfirmedChange={setActionNameConfirmed}
+						onChooseCourse={chooseActionCourse}
+						onCreateSession={() => {
+							const courseId = actionData?.course?.course_id;
+							if (courseId) void createActionSession(courseId);
+						}}
+						onStart={() => void startActionPractice()}
+						onCancel={cancelActionPractice}
+						courseOptions={courseOptions}
+					/>
+				</div>
+			</>
+		);
+	}
 
 	if (reviewPrepMode && reviewIntent) {
 		const dueDate = reviewRecommendation?.evidence_basis.review_due_at;
@@ -766,6 +1025,22 @@ export function PracticePage() {
 								)}
 							</div>
 
+							<div className="mla-stack" style={{ gap: 4 }}>
+								<span className="mla-small mla-muted">{t("actionIntent.course")}</span>
+								<strong>
+									{(() => {
+										// The profile's course outranks the URL claim; both may be absent.
+										const courseId = reviewRecommendation?.course_id ?? reviewCourseId;
+										if (!courseId) return t("actionIntent.courseUnclassified");
+										return courseState.courses.find((course) => course.course_id === courseId)?.title
+											?? t("today.recommendations.courseUnknown");
+									})()}
+								</strong>
+								{reviewRecommendation && !reviewRecommendation.course_id ? (
+									<span className="mla-small mla-muted">{t("actionIntent.courseUnclassifiedHint")}</span>
+								) : null}
+							</div>
+
 							<div className="mla-stack" style={{ gap: 6 }}>
 								<span className="mla-small mla-muted">{t("practice.review.basis")}</span>
 								{reviewCheck.loading ? (
@@ -796,7 +1071,19 @@ export function PracticePage() {
 										title={t("practice.review.misconceptionTitle")}
 										description={t("practice.review.misconceptionBody")}
 										action={(
-											<Button onClick={() => navigate("learn", { history: "push" })}>
+											<Button onClick={() => {
+												if (!reviewConceptId) return;
+												navigate("learn", {
+													history: "push",
+													learn: { courseId: reviewCourseId, session: null },
+													actionIntent: {
+														action: "learn",
+														conceptId: reviewConceptId,
+														...(reviewCourseId ? { courseId: reviewCourseId } : {}),
+														reasonCode: "active_misconception",
+													},
+												});
+											}}>
 												{t("practice.review.goLearn")}
 											</Button>
 										)}
@@ -844,6 +1131,40 @@ export function PracticePage() {
 									{reviewSessionBlockedMessage}
 								</span>
 							</div>
+
+							{!reviewConceptCourseMatches ? (
+								<p role="alert" className="mla-small" style={{ margin: 0, color: "var(--inno-danger)" }}>
+									{t("actionIntent.conceptCourseMismatch")}
+								</p>
+							) : null}
+							{!reviewCourseMatches ? (
+								<EmptyState
+									compact
+									icon={GraduationCap}
+									title={t("actionIntent.sessionMismatchTitle")}
+									description={t("actionIntent.sessionMismatchBody")}
+									action={(
+										<Button
+											variant="primary"
+											disabled={actionBusy}
+											onClick={() => {
+												if (reviewCourseId) void createActionSession(reviewCourseId);
+											}}
+										>
+											{actionBusy ? <Loader2 size={14} className="mla-spin" /> : null}
+											{actionBusy
+												? t("actionIntent.creatingSession")
+												: t("actionIntent.createSession", {
+													title: courseState.courses.find((course) => course.course_id === reviewCourseId)?.title
+														?? t("actionIntent.courseUnclassified"),
+												})}
+										</Button>
+									)}
+								/>
+							) : null}
+							{actionError ? (
+								<p role="alert" className="mla-small" style={{ margin: 0, color: "var(--inno-danger)" }}>{actionError}</p>
+							) : null}
 
 							<div className="mla-stack" style={{ gap: 8 }}>
 								<label className="mla-small" htmlFor="review-kind">{t("practice.review.kind")}</label>
@@ -1094,15 +1415,13 @@ export function PracticePage() {
 											{t("practice.recommendation.nameUnavailable")}
 										</p>
 									) : null}
-									{recommendationIsLearn ? (
-										<Button onClick={() => navigate("learn", { history: "push" })}>
-											{t("practice.recommendation.goLearn")}
-										</Button>
-									) : (
-										<span className="mla-small mla-muted">
-											{t("practice.recommendation.adviceOnly")}
-										</span>
-									)}
+									<Button onClick={openFeedbackRecommendation}>
+										{recommendationIsLearn
+											? t("practice.recommendation.goLearn")
+											: currentRecommendation.action === "review"
+												? t("today.startReview")
+												: t("today.recommendations.goPractice")}
+									</Button>
 								</div>
 							) : (
 								<p className="mla-small mla-muted" style={{ margin: 0 }}>

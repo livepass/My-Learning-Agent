@@ -337,3 +337,71 @@ describe("course detail navigation", () => {
 		stop();
 	});
 });
+
+describe("E5.1 recommendation action navigation", () => {
+	const action = {
+		action: "practice" as const,
+		conceptId: "concept_a",
+		courseId: "course_english",
+		reasonCode: "fragile_evidence" as const,
+	};
+
+	it("writes a practice action as one entry and clears the review/course parameters", () => {
+		window.history.replaceState(
+			null,
+			"",
+			"/?page=practice&intent=review&review_concept_id=concept_old&review_course_id=course_old&session=s_old",
+		);
+		navigate("practice", { actionIntent: action });
+		const params = new URLSearchParams(window.location.search);
+		expect(params.get("page")).toBe("practice");
+		expect(params.get("intent")).toBe("action");
+		expect(params.get("action")).toBe("practice");
+		expect(params.get("action_concept_id")).toBe("concept_a");
+		expect(params.get("action_course_id")).toBe("course_english");
+		expect(params.get("action_reason")).toBe("fragile_evidence");
+		expect(params.get("review_concept_id")).toBeNull();
+		expect(params.get("review_course_id")).toBeNull();
+		expect(params.get("session")).toBeNull();
+	});
+
+	it("keeps the course workbench when opening a learn action", () => {
+		navigate("learn", {
+			learn: { courseId: "course_english", session: null },
+			actionIntent: { action: "learn", conceptId: "concept_a", courseId: "course_english", reasonCode: "active_misconception" },
+		});
+		const params = new URLSearchParams(window.location.search);
+		expect(params.get("page")).toBe("learn");
+		expect(params.get("course")).toBe("course_english");
+		expect(params.get("action")).toBe("learn");
+		expect(params.get("action_concept_id")).toBe("concept_a");
+		expect(params.get("session")).toBeNull();
+	});
+
+	it("strips action parameters when opening plain practice", () => {
+		window.history.replaceState(
+			null,
+			"",
+			"/?page=practice&intent=action&action=practice&action_concept_id=concept_a&action_course_id=course_english",
+		);
+		navigate("practice", { session: null });
+		const params = new URLSearchParams(window.location.search);
+		expect(params.get("intent")).toBeNull();
+		expect(params.get("action")).toBeNull();
+		expect(params.get("action_concept_id")).toBeNull();
+		expect(params.get("action_course_id")).toBeNull();
+	});
+
+	it("carries the owning course on a review entry and clears the action ones", () => {
+		navigate("practice", {
+			session: null,
+			review: { conceptId: "concept_a", courseId: "course_english" },
+		});
+		const params = new URLSearchParams(window.location.search);
+		expect(params.get("intent")).toBe("review");
+		expect(params.get("review_concept_id")).toBe("concept_a");
+		expect(params.get("review_course_id")).toBe("course_english");
+		expect(params.get("action")).toBeNull();
+		expect(params.get("action_concept_id")).toBeNull();
+	});
+});

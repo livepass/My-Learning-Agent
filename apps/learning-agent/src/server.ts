@@ -690,7 +690,7 @@ const { dispatch: dispatchRoutes } = createRouteDispatcher({
 	wiki: (req, res, method, url) => handleWikiRoutes(req, res, method, url, { l2DataDir, capabilities }),
 
 	// --- Learner profile API (extracted to server/routes/learner.ts) ---
-	learner: (req, res, method, url) => handleLearnerRoutes(req, res, method, url, { paths, capabilities }),
+	learner: (req, res, method, url) => handleLearnerRoutes(req, res, method, url, { paths, capabilities, courseStore }),
 
 	// --- Course API (E4.1; server/routes/courses.ts) ---
 	courses: (req, res, method, url) => handleCoursesRoutes(req, res, method, url, {

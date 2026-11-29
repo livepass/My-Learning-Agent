@@ -7,10 +7,20 @@ import {
 	isSafeReviewSessionId,
 	parseReviewIntent,
 	REVIEW_CONCEPT_PARAM,
+	REVIEW_COURSE_PARAM,
 	REVIEW_INTENT,
 	REVIEW_INTENT_PARAM,
 	REVIEW_QUESTION_PARAM,
 } from "../../utils/review-intent.js";
+import {
+	ACTION_CONCEPT_PARAM,
+	ACTION_COURSE_PARAM,
+	ACTION_INTENT,
+	ACTION_INTENT_PARAM,
+	ACTION_PARAM,
+	ACTION_REASON_PARAM,
+	type ActionIntentLink,
+} from "../../utils/action-intent.js";
 
 /**
  * Shell navigation.
@@ -143,6 +153,26 @@ export interface LearnTarget {
 	session?: string | null;
 }
 
+/** E5.1: clears the recommendation-action parameters from a URL. */
+function clearActionIntent(url: URL): void {
+	url.searchParams.delete(ACTION_INTENT_PARAM);
+	url.searchParams.delete(ACTION_PARAM);
+	url.searchParams.delete(ACTION_CONCEPT_PARAM);
+	url.searchParams.delete(ACTION_COURSE_PARAM);
+	url.searchParams.delete(ACTION_REASON_PARAM);
+}
+
+/** E5.1: writes the recommendation-action parameters onto a URL. */
+function setActionIntent(url: URL, link: ActionIntentLink): void {
+	url.searchParams.set(ACTION_INTENT_PARAM, ACTION_INTENT);
+	url.searchParams.set(ACTION_PARAM, link.action);
+	url.searchParams.set(ACTION_CONCEPT_PARAM, link.conceptId);
+	if (link.courseId) url.searchParams.set(ACTION_COURSE_PARAM, link.courseId);
+	else url.searchParams.delete(ACTION_COURSE_PARAM);
+	if (link.reasonCode) url.searchParams.set(ACTION_REASON_PARAM, link.reasonCode);
+	else url.searchParams.delete(ACTION_REASON_PARAM);
+}
+
 /**
  * Build the URL for a page.
  *
@@ -154,19 +184,24 @@ export interface LearnTarget {
 function pageUrl(
 	page: ShellPage,
 	session?: string | null,
-	review?: { conceptId: string; questionId?: string } | null,
+	review?: { conceptId: string; questionId?: string; courseId?: string } | null,
 	settingsTab?: SettingsTab,
 	course?: { id: string; view?: CourseView },
 	learn?: LearnTarget,
+	actionIntent?: ActionIntentLink | null,
 ): URL {
 	const url = new URL(window.location.href);
 	url.searchParams.set(PAGE_PARAM, page);
 	url.searchParams.delete("tab");
+	// Every page owns the action parameters explicitly: a page that is not an
+	// action entry must never inherit one from the address it replaced.
+	clearActionIntent(url);
 	if (page === "course") {
 		url.searchParams.delete("session");
 		url.searchParams.delete(REVIEW_INTENT_PARAM);
 		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
 		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
 		const id = course?.id ?? url.searchParams.get(COURSE_PARAM);
 		if (id) url.searchParams.set(COURSE_PARAM, id);
 		else url.searchParams.delete(COURSE_PARAM);
@@ -177,6 +212,7 @@ function pageUrl(
 		url.searchParams.delete(REVIEW_INTENT_PARAM);
 		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
 		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
 		url.searchParams.delete(COURSE_PARAM);
 		url.searchParams.delete(COURSE_VIEW_PARAM);
 		// A retired archive tab always normalises to the merged 「归档」 tab, so a
@@ -188,6 +224,7 @@ function pageUrl(
 		url.searchParams.delete(REVIEW_INTENT_PARAM);
 		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
 		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
 		url.searchParams.delete(COURSE_VIEW_PARAM);
 		// E4.8: the learn page keeps `?course=` — it names the workbench the
 		// learner is in. `undefined` preserves whatever the URL already says, so
@@ -203,11 +240,14 @@ function pageUrl(
 			: session === undefined ? (sessionsStore.currentSessionId ?? url.searchParams.get("session")) : session;
 		if (id) url.searchParams.set("session", id);
 		else url.searchParams.delete("session");
+		if (actionIntent) setActionIntent(url, actionIntent);
 	} else if (page === "practice" && review) {
 		url.searchParams.set(REVIEW_INTENT_PARAM, REVIEW_INTENT);
 		url.searchParams.set(REVIEW_CONCEPT_PARAM, review.conceptId);
 		if (review.questionId) url.searchParams.set(REVIEW_QUESTION_PARAM, review.questionId);
 		else url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		if (review.courseId) url.searchParams.set(REVIEW_COURSE_PARAM, review.courseId);
+		else url.searchParams.delete(REVIEW_COURSE_PARAM);
 		url.searchParams.delete(COURSE_PARAM);
 		url.searchParams.delete(COURSE_VIEW_PARAM);
 		const id = session === undefined
@@ -215,11 +255,21 @@ function pageUrl(
 			: session;
 		if (id && isSafeReviewSessionId(id)) url.searchParams.set("session", id);
 		else url.searchParams.delete("session");
+	} else if (page === "practice" && actionIntent) {
+		url.searchParams.delete(REVIEW_INTENT_PARAM);
+		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
+		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
+		url.searchParams.delete(COURSE_PARAM);
+		url.searchParams.delete(COURSE_VIEW_PARAM);
+		url.searchParams.delete("session");
+		setActionIntent(url, actionIntent);
 	} else {
 		url.searchParams.delete("session");
 		url.searchParams.delete(REVIEW_INTENT_PARAM);
 		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
 		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
 		url.searchParams.delete(COURSE_PARAM);
 		url.searchParams.delete(COURSE_VIEW_PARAM);
 	}
@@ -233,13 +283,18 @@ export function navigate(
 		history?: "push" | "replace";
 		session?: string | null;
 		/** Practice only: open the review-preparation flow for this concept. */
-		review?: { conceptId: string; questionId?: string } | null;
+		review?: { conceptId: string; questionId?: string; courseId?: string } | null;
 		/** Settings only: open a specific tab (e.g. "models" from the composer). */
 		settingsTab?: SettingsTab;
 		/** Course detail only: which course and which of its four views. */
 		course?: { id: string; view?: CourseView };
 		/** Learn only: which course workbench, and whether to clear the session. */
 		learn?: LearnTarget;
+		/**
+		 * E5.1: open a recommendation-driven action entry (learn page or the
+		 * practice family). Only names the claim; both pages re-validate it.
+		 */
+		actionIntent?: ActionIntentLink | null;
 	} = {},
 ): void {
 	if (typeof window === "undefined") {
@@ -247,7 +302,15 @@ export function navigate(
 		return;
 	}
 	const mode = options.history ?? "push";
-	const url = pageUrl(page, options.session, options.review, options.settingsTab, options.course, options.learn);
+	const url = pageUrl(
+		page,
+		options.session,
+		options.review,
+		options.settingsTab,
+		options.course,
+		options.learn,
+		options.actionIntent,
+	);
 	if (mode !== "replace" || url.href !== window.location.href) {
 		syncNavigationHistory(url, mode);
 	}

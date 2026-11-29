@@ -1,5 +1,6 @@
 import { apiFetch, streamSSE, streamSSEGet } from "./client.js";
 import type { ChatAttachments, PermissionDecisionKind, QuestionnaireResult, StreamEventEnvelope, StreamSnapshot } from "../types/chat.js";
+import type { LearningActionIntentInput } from "../types/learner.js";
 
 export interface InlineImage {
 	data: string;
@@ -34,6 +35,12 @@ export function streamChat(
 	images?: InlineImage[],
 	attachments?: ChatAttachments,
 	branchMarkerId?: string,
+	/**
+	 * E5.1: the recommendation-driven action this turn belongs to. The server
+	 * re-validates it and appends its own block to the model-visible message;
+	 * nothing about it is trusted as fact.
+	 */
+	learningAction?: LearningActionIntentInput,
 ): AsyncGenerator<StreamEventEnvelope> {
 	return streamSSE<StreamEventEnvelope>("/api/chat/stream", {
 		prompt,
@@ -42,6 +49,7 @@ export function streamChat(
 		images: images?.length ? images : undefined,
 		attachments: attachments && (attachments.bindings.length || attachments.loose.length) ? attachments : undefined,
 		branchMarkerId,
+		learning_action: learningAction,
 	}, signal);
 }
 

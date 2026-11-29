@@ -1,0 +1,24 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcreates two courses and one free learning session in each[33m 2851[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mrecords the first formal evidence inside course B[33m 1012[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcarries the course into the recommendation and refuses a cross-course action[32m 55[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcompletes the due review in course B and attributes the new evidence to B[33m 447[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22m[2minjects the verified course, concept and misconception into the teaching turn
+[22m[39mE51_MODEL_BLOCK "## 本次学习行动（服务端已按学习档案校验）\\n\\n- 目标知识点：significant 与 important 的语境区别（concept_436fdeb81dc0）\\n- 所属课程：英语同义替换（course_569b8f14）\\n- 学习方式：学习与澄清\\n- 推荐原因：active_misconception — 学习档案中有一条仍在活跃状态的误区记录，建议先通过解释、反例与概念澄清处理它（这不代表误区已经被验证修复）。\\n- 证据依据：状态 learning；可追溯证据 4 条；最近一次结果 partial\\n- 学习档案中仍处于活跃状态的误区：\\n  - 把 significant 当成 important 的同义强调，忽略统计显著性语境（严重度 0.80）\\n\\n教学要求：\\n- 本轮围绕上面的目标知识点展开，不要扩展到无关的基础知识复习。\\n- 先确认学习者当前的理解方式，再针对已记录的误区给出反例、对比或澄清。\\n- 讲解结束时提出一道需要学习者亲自作答的检查题；不要自问自答，也不要提前给出答案。\\n- 讲解和对话本身不等于掌握；只有学习者作答并经正式流程记录证据后，知识状态才可能改变。\\n- 不要声称误区已经修复、知识点已经掌握，也不要替学习者填写掌握度。\"}]}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"store\":false,\"max_completion_tokens\":8192,\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_learner_context\",\"description\":\"读取当前学习者上下文包，包含活跃目标、相关概念掌握度、活跃误区和教学提示。在开始新对话或需要了解学习者状态时调用。\",\"parameters\":{\"type\":\"object\",\"properties\":{}}}},{\"type\":\"function\",\"function\":{\"name\":\"review_learner_prof"
+E51_PLAIN_HAS_BLOCK [33mfalse[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22minjects the verified course, concept and misconception into the teaching turn[33m 1173[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mrefuses the same teaching turn when it is aimed at the other course[32m 222[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mrefuses a learning action without an explicit session[32m 8[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22m[2mcloses the weak-knowledge loop: first evidence → practice advice → application question → new evidence → re-read advice
+[22m[39mE51_G3_EVIDENCE {"concept_id":"concept_1ee1f009af54","course_id":"course_569b8f14","before":{"action":"practice","reason_code":"fragile_evidence","suggested_kind":"application","evidence_count":2},"after":{"action":"practice","reason_code":"fragile_evidence","evidence_count":4},"state":{"state_label":"fragile","evidence_ids":4},"evidence":[{"concept_id":"concept_1ee1f009af54","course_id":"course_569b8f14","attempt_id":"e51_g3_first"},{"concept_id":"concept_1ee1f009af54","course_id":"course_569b8f14","attempt_id":"e51_g3_practice"}]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts[2m > [22mcloses the weak-knowledge loop: first evidence → practice advice → application question → new evidence → re-read advice[33m 788[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 16:42:28
+[2m   Duration [22m 20.88s[2m (transform 282ms, setup 349ms, collect 251ms, tests 18.46s, environment 0ms, prepare 520ms)[22m
+

@@ -1,6 +1,7 @@
 import { apiFetch } from "./client.js";
 import type {
 	LearnerProfile, LearningGoal, KnowledgeState, Misconception, LearnerPreferences, RecommendationSnapshot,
+	LearningActionContext, LearningActionIntentInput,
 } from "../types/learner.js";
 
 export async function getLearnerProfile(): Promise<LearnerProfile> {
@@ -56,4 +57,19 @@ export async function getLearningRecommendations(
 	if (conceptId) params.set("concept_id", conceptId);
 	const query = params.toString();
 	return apiFetch<RecommendationSnapshot>(`/api/learner/recommendations${query ? `?${query}` : ""}`);
+}
+
+/**
+ * E5.1 — re-validate one recommendation before offering to execute it.
+ *
+ * Read-only. The page never derives a course or a concept name from what it
+ * rendered earlier; this response is the only source for the confirmation.
+ */
+export async function getLearningActionContext(
+	intent: LearningActionIntentInput,
+): Promise<LearningActionContext> {
+	return apiFetch<LearningActionContext>("/api/learner/action-context", {
+		method: "POST",
+		body: JSON.stringify(intent),
+	});
 }

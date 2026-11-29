@@ -1559,7 +1559,9 @@
       "suggestedKind": "Suggested format: {{kind}}",
       "nameUnavailable": "The concept name cannot be shown reliably; confirm the topic again when you go to practice.",
       "goLearn": "Go to AI learning",
-      "goPractice": "Go to practice"
+      "goPractice": "Go to practice",
+      "courseUnknown": "Course unavailable",
+      "courseUnclassified": "Unclassified"
     },
     "reviews": {
       "title": "Due for review",
@@ -1982,5 +1984,51 @@
         "title": "Send"
       }
     }
+  },
+  "actionIntent": {
+    "title": "Recommended learning action",
+    "subtitle": "Re-checked against your current learning profile",
+    "loading": "Checking your learning profile…",
+    "loadFailed": "This learning recommendation could not be checked.",
+    "course": "Course",
+    "courseUnclassified": "Unclassified concept",
+    "courseUnclassifiedHint": "This concept has no course yet. Pick a course to run the action in; its ownership will not change.",
+    "concept": "Concept",
+    "conceptPending": "Name needs confirmation",
+    "conceptConfirm": "Your profile has no trustworthy name for this concept. Confirm the topic first:",
+    "conceptConfirmed": "I confirm this name",
+    "syntheticName": "A system-generated identifier cannot be used as a concept name.",
+    "reason": "Why now",
+    "method": "Learning mode",
+    "evidence": "Evidence basis",
+    "evidenceCount": "{{count}} traceable evidence records",
+    "misconceptions": "Recorded misconceptions",
+    "noMisconceptions": "No active misconception is recorded; teaching will confirm your understanding first.",
+    "startLearn": "Start targeted learning",
+    "startPractice": "Generate practice",
+    "cancel": "Cancel",
+    "back": "Back to Today",
+    "preparing": "Preparing the conversation…",
+    "prepareFailed": "This learning action could not be started. Please retry.",
+    "staleTitle": "This recommendation has changed",
+    "staleBody": "Your learning profile moved on. Re-enter from the latest recommendation.",
+    "reload": "Reload recommendations",
+    "coursePaused": "The course is paused.",
+    "courseArchived": "The course is archived.",
+    "courseCompleted": "The course is completed.",
+    "resumeCourse": "Resume course",
+    "sessionMismatchTitle": "Switch to a conversation in this course",
+    "sessionMismatchBody": "The open conversation belongs to another course, so this action cannot run here.",
+    "createSession": "Start a practice conversation in {{title}}",
+    "creatingSession": "Creating the conversation…",
+    "existingQuestionTitle": "This conversation already has an unfinished question",
+    "existingQuestionBody": "Finish the current question before starting this recommended practice.",
+    "unclassifiedCoursePick": "Choose where to run it",
+    "selectCourse": "Select a course",
+    "learnPromptMisconception": "My learning profile records this misconception: {{description}}.",
+    "openTeaching": "Open AI learning",
+    "actionUnavailable": "This recommendation cannot run right now.",
+    "learnPrompt": "Please run one targeted learning pass on \"{{concept}}\". {{misconception}}First confirm how I currently understand it, then correct it with a counterexample or contrast, and finish with one check question I must answer myself.",
+    "conceptCourseMismatch": "This concept belongs to another course; the link is out of date."
   }
 }

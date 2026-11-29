@@ -3,6 +3,7 @@ import { streamChat, abortChat, getChatStatus, streamSessionEvents, submitChatQu
 import { getSession } from "../api/sessions.js";
 import type { InlineImage } from "../api/chat.js";
 import type { ChatAttachments, ChatMessage, ChatStreamEvent, ChatToolRecord, ChatTraceStep, PendingPermission, PendingQuestion, PermissionDecisionKind, QuestionnaireResult, StreamEventEnvelope, StreamSnapshot } from "../types/chat.js";
+import type { LearningActionIntentInput } from "../types/learner.js";
 import { sessionsStore } from "./sessions-store.js";
 import { applyChatTraceEvent, finalizeTraceSteps, traceStepsFromEvents, traceTerminalState } from "../utils/chat-trace.js";
 
@@ -136,6 +137,8 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		attachments?: ChatAttachments;
 		/** Edit flow only: the branch this replacement message belongs to. */
 		branchMarkerId?: string;
+		/** E5.1: a retried recommendation turn keeps its validated action. */
+		learningAction?: LearningActionIntentInput;
 	}>();
 
 	async send(
@@ -144,6 +147,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		sessionIdOverride?: string | null,
 		attachments?: ChatAttachments,
 		branchMarkerId?: string,
+		learningAction?: LearningActionIntentInput,
 	): Promise<void> {
 		if ((!prompt.trim() && !images?.length && !hasAttachmentFiles(attachments)) || this.isSending) return;
 		const targetSessionId = sessionIdOverride === undefined
@@ -154,7 +158,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		this.lastSendOutcome = null;
 		this.lastTerminalCode = null;
 		this.currentSessionContext = targetSessionId;
-		this.retryInputBySession.set(targetSessionId, { prompt, images, attachments, branchMarkerId });
+		this.retryInputBySession.set(targetSessionId, { prompt, images, attachments, branchMarkerId, learningAction });
 		this.lastUserPrompt = prompt;
 		this.lastImages = images;
 		this.messages = [...this.messages, {
@@ -189,7 +193,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		this.emit("change", undefined);
 
 		try {
-			for await (const envelope of streamChat(prompt, targetSessionId, owner.clientRequestId, controller.signal, images, attachments, branchMarkerId)) {
+			for await (const envelope of streamChat(prompt, targetSessionId, owner.clientRequestId, controller.signal, images, attachments, branchMarkerId, learningAction)) {
 				await this._handleStreamEnvelope(owner, envelope);
 			}
 			if (this.owns(owner) && !owner.terminalEvent) {
@@ -326,7 +330,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		if (this.isSending || !this.currentSessionContext) return;
 		const input = this.retryInputBySession.get(this.currentSessionContext);
 		if (!input) return;
-		await this.send(input.prompt, input.images, undefined, input.attachments, input.branchMarkerId);
+		await this.send(input.prompt, input.images, undefined, input.attachments, input.branchMarkerId, input.learningAction);
 	}
 
 	/** Retry a failed event reconnect or final-history confirmation. */

@@ -1231,7 +1231,15 @@ describe("practice page long-term recommendation (C4-B)", () => {
 		render(<PracticePage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /前往 AI 学习/ })).toBeTruthy());
 		fireEvent.click(screen.getByRole("button", { name: /前往 AI 学习/ }));
-		expect(nav.navigate).toHaveBeenCalledWith("learn", { history: "push" });
+		expect(nav.navigate).toHaveBeenCalledWith("learn", {
+			history: "push",
+			learn: { courseId: null, session: null },
+			actionIntent: {
+				action: "learn",
+				conceptId: "concept_closure",
+				reasonCode: "active_misconception",
+			},
+		});
 	});
 
 	it("refreshes recommendations only after the evidence was recorded", async () => {

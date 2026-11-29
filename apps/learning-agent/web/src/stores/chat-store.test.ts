@@ -398,6 +398,7 @@ describe("ChatStore stream ownership", () => {
 			images,
 			undefined,
 			undefined,
+			undefined,
 		);
 
 		store.detach();
@@ -504,7 +505,7 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 		const store = new ChatStoreImpl();
 		await store.send("修改后的问题", undefined, undefined, undefined, "marker-1");
 		expect(mocks.streamChat).toHaveBeenCalledWith(
-			"修改后的问题", "session.jsonl", expect.any(String), expect.any(AbortSignal), undefined, undefined, "marker-1",
+			"修改后的问题", "session.jsonl", expect.any(String), expect.any(AbortSignal), undefined, undefined, "marker-1", undefined,
 		);
 		expect(store.lastSendOutcome).toBe("completed");
 		expect(store.lastTerminalCode).toBeNull();
@@ -524,6 +525,33 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 		await store.send("修改后的问题", undefined, undefined, undefined, "marker-1");
 		expect(store.lastSendOutcome).toBe("aborted");
 		expect(store.lastTerminalCode).toBe("stale_branch");
+	});
+
+	it("forwards a recommendation action on the turn and keeps it for a retry", async () => {
+		mocks.streamChat.mockImplementation(async function* () {
+			yield envelope(1, { type: "stream_state", status: "running" });
+			yield envelope(2, { type: "done", fullText: "ok", persisted: true, finalMessageCount: 2, finalSessionRevision: "2:1" });
+		});
+		const store = new ChatStoreImpl();
+		const action = {
+			concept_id: "concept_a",
+			action: "learn" as const,
+			reason_code: "active_misconception" as const,
+			course_id: "course_english",
+		};
+		await store.send("针对性学习", undefined, undefined, undefined, undefined, action);
+		expect(mocks.streamChat).toHaveBeenLastCalledWith(
+			"针对性学习", "session.jsonl", expect.any(String), expect.any(AbortSignal),
+			undefined, undefined, undefined, action,
+		);
+
+		// The retry of the same turn must not silently lose the action: the
+		// server would otherwise receive a plain prompt with no verified block.
+		await store.retry();
+		expect(mocks.streamChat).toHaveBeenLastCalledWith(
+			"针对性学习", "session.jsonl", expect.any(String), expect.any(AbortSignal),
+			undefined, undefined, undefined, action,
+		);
 	});
 
 	it("does not keep a stale code from the previous send", async () => {
