@@ -1,0 +1,18 @@
+=== Final-R1 browser acceptance output (restored) ===
+command: python -X utf8 docs/ui-redesign/phase5/scripts/qa_profile_scroll.py
+server: npx vite --host 127.0.0.1 --port 5193 --strictPort (already running)
+environment: Windows, Chromium 159 (Playwright 1.65.2)
+result: 24 scroll scenarios + 44 regression entries; metrics written
+exit status: not captured on its own line for this historical run; the OK line
+             and the written metrics file are its completion evidence
+note: ANSI colour codes stripped and the username in paths replaced with
+      <user>; everything else verbatim. The two asyncio warnings
+      appear before the OK line because stdout was buffered and stderr was not;
+      they are emitted at interpreter shutdown, after every scenario finished.
+
+--- raw output ---
+Task was destroyed but it is pending!
+task: <Task pending name='Task-791' coro=<Page._on_route() running at C:\Users\<user>\AppData\Roaming\Python\Python313\site-packages\playwright\_impl\page.py:348> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at C:\Users\<user>\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\tasks.py:977, Task.task_wakeup()]> cb=[EventEmitter._call_handler.<locals>.on_done() at C:\Users\<user>\AppData\Roaming\Python\Python313\site-packages\playwright\_impl\event_emitter.py:100]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2773' coro=<Page._on_route() running at C:\Users\<user>\AppData\Roaming\Python\Python313\site-packages\playwright\_impl\page.py:348> wait_for=<Future pending cb=[shield.<locals>._outer_done_callback() at C:\Users\<user>\.workbuddy\binaries\python\versions\3.13.12\Lib\asyncio\tasks.py:977, Task.task_wakeup()]> cb=[EventEmitter._call_handler.<locals>.on_done() at C:\Users\<user>\AppData\Roaming\Python\Python313\site-packages\playwright\_impl\event_emitter.py:100]>
+OK: 24 scroll scenarios + 44 regression entries -> D:\wo\code\My-Learning-Agent\docs\ui-redesign\phase5\P2-7-assets\final-r1\scroll-metrics.json

@@ -2128,6 +2128,19 @@ button.mla-archive-group-head:hover,
 	 * that gutter, which the heading has no content at.
 	 */
 	scrollbar-gutter: stable;
+	/*
+	 * UI-PROFILE-SCROLL-01: this rule bounds the panel but used to leave the
+	 * scrolling to the panel itself. `LearnerProfilePanel` happens to carry
+	 * `overflow-y-auto`, while `CourseLearnerPanel` does not — so choosing a
+	 * course left the whole page with no scroll owner: `.mla-main--flush` is
+	 * `overflow: hidden`, and every card below the fold was unreachable.
+	 *
+	 * Declaring the scrollport on the slot both children share gives both views
+	 * the same rule, rather than depending on a utility class one of them
+	 * happens to have. The all-courses panel already scrolled, so this changes
+	 * nothing there; the heading stays outside the scrollport either way.
+	 */
+	overflow-y: auto;
 }
 
 .mla-profile-head {
