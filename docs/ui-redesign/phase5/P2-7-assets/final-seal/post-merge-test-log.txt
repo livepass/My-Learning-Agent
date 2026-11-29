@@ -1,0 +1,132 @@
+=== E4.9i-Final-Seal post-merge verification log ===
+date: 2026-11-29 (local, GMT+8)
+repo: D:/wo/code/My-Learning-Agent
+branch: main
+HEAD: 19e16e41ddc067efccd96885e3355b4be66ecd4f
+tree: 811e824f33b8894e3f72e36217ebd786fbf27177
+accepted branch HEAD (Final-R1-Evidence): f3811447e58aee12cad0dae0f559958339a3973e
+tree equality: `git diff --stat f381144..HEAD` -> empty (identical content)
+merges: PR #25 (dc0044a), PR #26 (19e16e4)
+environment: Windows, Node v22.23.4, vitest 3.2.4; Vite stopped, no Playwright browser,
+             no other large test process started by this session
+working tree at start: clean
+
+--- 1. TypeScript (web) ---
+command: npx tsc --noEmit -p apps/learning-agent/web/tsconfig.json
+exit=0, no output
+
+--- 2. Full build ---
+command: npm run build
+exit=0
+
+  > my-learning-agent@0.7.0 build
+  > npm --workspace my-learning-agent run build && npm --workspace my-learning-agent-web run build
+  > my-learning-agent@0.7.0 build
+  > tsc
+  > my-learning-agent-web@0.7.0 build
+  > tsc && cross-env NODE_OPTIONS=--max-old-space-size=8192 vite build
+  ✓ built in 2m 23s
+
+--- 3. Full suite, run 1 (completed with 1 failure; kept, not hidden) ---
+command: npx vitest run
+started: 12:42:54
+exit=1
+
+Test Files  1 failed | 217 passed (218)
+Tests  1 failed | 2664 passed | 3 skipped (2668)
+Start at  12:42:54
+Duration  893.30s (transform 42.86s, setup 90.16s, collect 1190.32s, tests 3100.90s, environment 1328.08s, prepare 229.41s)
+
+Failure (verbatim from the run):
+
+Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   web  apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx > MarkdownArtifact > keeps an HTML artifact when it is followed by an SVG artifact
+AssertionError: expected null not to be null
+
+Ignored nodes: comments, script, style
+<html
+  lang="zh-CN"
+>
+  <head />
+  <body
+    style=""
+  >
+    <div>
+
+Re-evaluation of this failure:
+  * file: web/src/react/MarkdownArtifact.test.tsx; untouched by E4.9i (the only
+    production change in PR #26 is shell.css `overflow-y`);
+  * the assertion runs inside `waitFor` and reports the last attempt
+    ("expected null not to be null"); the file already raises its own budget to
+    20s because the Mermaid/SVG runtime loads dynamically under full-suite
+    parallel load (see the comment at the top of that test file);
+  * isolated reruns, 3x:
+  run 1: Test Files  1 passed (1) | Tests  25 passed (25)
+  run 2: Test Files  1 passed (1) | Tests  25 passed (25)
+  run 3: Test Files  1 passed (1) | Tests  25 passed (25)
+  * therefore: observed once under full-suite load, not reproduced in isolation;
+    environment contention is not established as the cause.
+
+  Registered as K-05 | OBSERVED_NOT_REPRODUCED in section 5 of this log and in
+  E4.9i-final-acceptance.md. It is NOT K-03 (server e48 provider counts) and NOT
+  K-04 (learning-http / acceptance-regressions). Nothing was changed to make it
+  pass: no timeout raised, no test skipped, no retry added.
+
+--- 4. Full suite, run 2 (clean rerun; the number used for the seal) ---
+command: npx vitest run
+started: 13:00:41
+exit=0
+
+Test Files  218 passed (218)
+Tests  2665 passed | 3 skipped (2668)
+Start at  13:00:41
+Duration  826.17s (transform 42.13s, setup 84.29s, collect 1113.75s, tests 2935.93s, environment 1130.02s, prepare 216.30s)
+
+Skip accounting (explained from the output, not inferred):
+  * `storage/file-store.test.ts` reports "11 tests | 1 skipped" — its win32-only
+    chmod case.
+  * `server/static-serve.test.ts` gates two cases on `it.skipIf(!fileSymlinks.supported)`;
+    in this run the symlink probe reported no support, so those two were skipped.
+  * 1 + 2 = 3 skipped; 2668 total is unchanged from P2-7.
+
+Comparison with the Final-R1 baseline:
+  Final-R1: 218 files / 2668 tests / 2667 passed / 0 failed / 1 skipped
+  Seal run 2: 218 files / 2668 tests / 2665 passed / 0 failed / 3 skipped
+  Difference: the two static-serve symlink cases were skipped here and ran in
+  Final-R1; total unchanged, no test added, removed or relaxed.
+
+--- 5. K-05 registration (new, from run 1) ---
+| 项 | 内容 |
+| --- | --- |
+| 编号 | K-05 |
+| 状态 | OBSERVED_NOT_REPRODUCED |
+| 首次观察 | 2026-11-29 全量运行 1（893.30s） |
+| 用例 | MarkdownArtifact.test.tsx > keeps an HTML artifact when it is followed by an SVG artifact |
+| 错误 | AssertionError: expected null not to be null（waitFor 内最后一次断言；该文件预算 20s） |
+| 复跑 | 单独运行 3 次均 25/25 通过；干净全量运行 2 通过 |
+| 相关代码 | 本轮未修改（PR #26 唯一生产改动为 shell.css 的 overflow-y） |
+| 根因 | 未确认；表现为全量并行负载下的动态渲染等待 |
+| 处理 | 持续观察；若再次出现需单独排查，不得直接归因 |
+| 是否修改测试或生产代码 | 否 |
+
+--- 6. Historical failures K-03 / K-04 ---
+  * K-03 `server.e48-workbench.test.ts`: not observed in either seal run.
+  * K-04 (`learning-http` title assertion / `acceptance-regressions` 20s timeout):
+    not observed in either seal run.
+  * Neither is claimed as fixed.
+
+--- 7. Browser evidence inheritance ---
+  70 accepted scenarios (24 scroll + 2 mobile-bottom supplement + 44 historical)
+  are reused, not re-executed, because:
+  * final main tree 811e824 == accepted branch tree;
+  * `git diff --stat f381144..HEAD` is empty;
+  * no production file changed after the browser runs; later commits are docs and
+    the QA script only (`git diff --stat f381144..HEAD` is empty at seal time).
+  The 70 are cumulative across two runs (24+44 in one script run; SC25/SC26 in a
+  separate supplement run). Browser uses real Chromium with simulated APIs;
+  asyncio teardown warnings remain recorded in Final-R1's test-log section 9.
+
+--- 8. Frozen scope ---
+  `git diff 19ac08b...HEAD -- apps/` is empty (no production change since the
+  independent review HEAD). This seal commit touches docs only.
