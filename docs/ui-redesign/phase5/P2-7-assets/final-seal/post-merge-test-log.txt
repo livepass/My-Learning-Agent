@@ -5,7 +5,8 @@ branch: main
 HEAD: 19e16e41ddc067efccd96885e3355b4be66ecd4f
 tree: 811e824f33b8894e3f72e36217ebd786fbf27177
 accepted branch HEAD (Final-R1-Evidence): f3811447e58aee12cad0dae0f559958339a3973e
-tree equality: `git diff --stat f381144..HEAD` -> empty (identical content)
+tree equality: on main, before this docs commit, `git diff --stat f381144..HEAD`
+               was empty (identical content; tree 811e824)
 merges: PR #25 (dc0044a), PR #26 (19e16e4)
 environment: Windows, Node v22.23.4, vitest 3.2.4; Vite stopped, no Playwright browser,
              no other large test process started by this session
@@ -122,7 +123,8 @@ Comparison with the Final-R1 baseline:
   * final main tree 811e824 == accepted branch tree;
   * `git diff --stat f381144..HEAD` is empty;
   * no production file changed after the browser runs; later commits are docs and
-    the QA script only (`git diff --stat f381144..HEAD` is empty at seal time).
+    the QA script only (on main, `git diff --stat f381144..HEAD` was empty before
+    this docs commit).
   The 70 are cumulative across two runs (24+44 in one script run; SC25/SC26 in a
   separate supplement run). Browser uses real Chromium with simulated APIs;
   asyncio teardown warnings remain recorded in Final-R1's test-log section 9.
