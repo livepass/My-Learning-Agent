@@ -1,0 +1,18 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR301/R308: rejects a review with no evidence, even with a due date[33m 1525[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR302/R303: rejects a manual state and a provenance-unknown state[33m 652[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR304: rejects a missing, invalid or future due date[33m 895[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR305/R306/R307: allows derived evidence that is due, whatever the label[33m 1373[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR309: an active misconception does not block a due review[33m 346[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR310: a course-B concept cannot be reviewed in a course-A session[33m 335[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR312: a rejected review writes no question and calls no model[33m 303[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR314: replaying an already generated review returns the original question[33m 326[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts[2m > [22mR313: ordinary practice for the same concept is still allowed[33m 310[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 17:50:45
+[2m   Duration [22m 14.05s[2m (transform 86ms, setup 155ms, collect 58ms, tests 13.29s, environment 0ms, prepare 167ms)[22m
+

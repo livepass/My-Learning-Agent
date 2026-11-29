@@ -49,7 +49,23 @@ export interface QuestionServiceDeps {
 	/** Injected for deterministic tests. */
 	now?: () => Date;
 	lookup?: KnowledgeLookupDeps;
+	/**
+	 * E5.1-R1: optional execution gate for a declared recommendation action or a
+	 * formal review. Called **after** an idempotent replay has been resolved and
+	 * before any state check, model call or commit, so a retry always returns its
+	 * own question while a new request is judged against the current L1 state.
+	 */
+	validateRequest?: (request: QuestionGenerationRequest) => Promise<QuestionRequestGate>;
 }
+
+export type QuestionRequestGate =
+	| { ok: true }
+	| {
+		ok: false;
+		status: 409 | 503;
+		error: string;
+		message: string;
+	};
 
 export type QuestionServiceFailure = {
 	ok: false;
@@ -128,6 +144,16 @@ export async function generateAndCommitQuestion(
 			publicQuestion: publicQuestion(replay),
 			knowledge: replay.knowledge?.kind === "model_knowledge" ? "model_knowledge" : "l2_document",
 		};
+	}
+
+	// 2b. Execution gate: a declared recommendation action or a formal review is
+	//     judged against the stored L1 state here, after the replay above. A new
+	//     request cannot use an expired action; a replay never pays this check.
+	if (deps.validateRequest) {
+		const gate = await deps.validateRequest(request);
+		if (!gate.ok) {
+			return failure(gate.status, gate.error, gate.message);
+		}
 	}
 
 	// 3. Cheap state checks before spending a model call. The same pure decision

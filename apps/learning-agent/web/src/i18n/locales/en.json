@@ -2029,6 +2029,15 @@
     "openTeaching": "Open AI learning",
     "actionUnavailable": "This recommendation cannot run right now.",
     "learnPrompt": "Please run one targeted learning pass on \"{{concept}}\". {{misconception}}First confirm how I currently understand it, then correct it with a counterexample or contrast, and finish with one check question I must answer myself.",
-    "conceptCourseMismatch": "This concept belongs to another course; the link is out of date."
+    "conceptCourseMismatch": "This concept belongs to another course; the link is out of date.",
+    "actionCancelled": "This learning action was cancelled.",
+    "actionChanged": "The learning action changed, so no question was generated.",
+    "sessionChanged": "The conversation changed, so this action stopped.",
+    "checkpointMoved": "The learning state was updated elsewhere. Confirm again before generating.",
+    "verificationMethod": "Verification practice",
+    "startVerification": "Start verification practice",
+    "verificationOfferTitle": "Targeted teaching has started",
+    "verificationOfferBody": "Want to check whether it really landed? Try a new question on this concept. Whether the misconception is repaired still depends on your actual answer.",
+    "verificationAction": "Start verification practice"
   }
 }

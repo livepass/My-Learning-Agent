@@ -1,4 +1,5 @@
 import { looksLikeSyntheticConceptLabel } from "../shared/concept-id.js";
+import { reviewableState } from "./review-eligibility.js";
 import type {
 	EvidenceResult,
 	KnowledgeState,
@@ -204,7 +205,6 @@ function candidateFor(
 	const limited = provenanceLimited(state);
 	const evidenceCount = evidenceCountOf(state);
 	const reviewAt = parseTime(state.review_due_at);
-	const reviewDue = reviewAt !== undefined && reviewAt <= asOf;
 	const retrievalCount = countOf(state.retrieval_count);
 	const exposureCount = countOf(state.exposure_count);
 	const exposureOnly = retrievalCount === 0 && (exposureCount ?? 0) > 0;
@@ -218,7 +218,9 @@ function candidateFor(
 	if (!limited) {
 		// A due date alone is not a review task: without traceable evidence the
 		// timestamp may be a leftover, and claiming "review due" would invent work.
-		if (reviewDue && evidenceCount > 0) matches.push("review_due");
+		// The rule is shared with the generation-time gate so both boundaries
+		// answer the same question.
+		if (reviewableState(state, asOf)) matches.push("review_due");
 		if (evidenceCount > 0 && label === "fragile") matches.push("fragile_evidence");
 		if (evidenceCount > 0 && label === "learning") matches.push("learning_needs_diagnosis");
 		if (evidenceCount > 0 && label === "stable") matches.push("stable_transfer");

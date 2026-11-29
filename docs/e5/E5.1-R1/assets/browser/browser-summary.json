@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-11-29T10:25:09.863Z",
+  "base_url": "http://127.0.0.1:18951",
+  "viewports": [
+    "1440x900",
+    "390x844",
+    "320x640"
+  ],
+  "provider_calls": 7,
+  "mobile_overflow_px": {
+    "320": 0,
+    "390": 0
+  },
+  "review": {
+    "course_a_session": "2026-11-29T10-24-55-016Z_01a226d6-18e8-727b-a57d-3301d8d964b1.jsonl",
+    "course_b_session": "2026-11-29T10-24-55-979Z_01a226d6-1cab-727b-a57d-3305f8f968f1.jsonl",
+    "concept_id": "concept_review",
+    "evidence": [
+      {
+        "concept_id": "concept_review",
+        "course_id": "course_e247ce12",
+        "attempt_id": "qg_e158a616134649f3b15d4e223b8c27ac"
+      }
+    ]
+  },
+  "screenshots": [
+    "B01-today-learn.png",
+    "B02-learn-confirm.png",
+    "B03-learn-chat.png",
+    "B04-verification-offer.png",
+    "B04b-refresh-restore.png",
+    "B05-verification-confirm.png",
+    "B06-verification-question.png",
+    "B07-verification-scored.png",
+    "B08-verification-recorded.png",
+    "B09-today-after.png",
+    "B10-today-practice.png",
+    "B11-practice-confirm.png",
+    "B12-practice-question.png",
+    "B13-diagnose-confirm.png",
+    "B14-transfer-confirm.png",
+    "B15-review-course-mismatch.png",
+    "B16-review-ready.png",
+    "B16-review-question.png",
+    "B17-review-recorded.png",
+    "B18-stale-rejected.png",
+    "B19-mobile-390.png",
+    "B20-mobile-320.png",
+    "B21-language-en.png",
+    "B22-model-failure.png",
+    "B24-profile.png",
+    "B24-course.png"
+  ]
+}

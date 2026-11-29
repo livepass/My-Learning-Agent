@@ -149,3 +149,71 @@ describe("E4.1a course-scoped concept identity", () => {
 		expect(parsed.concept_id).toBe("concept_45125622e640");
 	});
 });
+
+describe("E5.1-R1 learning action declaration", () => {
+	const base = {
+		concept: "Python 闭包",
+		request_id: "req_action",
+		expected_revision: 1,
+		allow_model_fallback: true,
+	};
+	const action = {
+		concept_id: "concept_closure",
+		action: "practice" as const,
+		reason_code: "fragile_evidence" as const,
+		course_id: "course_python",
+	};
+
+	it("keeps the declaration on the parsed request and in the fingerprint", () => {
+		const parsed = parseQuestionRequest({
+			...base,
+			concept_id: "concept_closure",
+			kind: "application",
+			learning_action: action,
+		});
+		expect(parsed.learning_action).toEqual(action);
+		expect(requestFingerprint(parsed)).not.toBe(requestFingerprint(parseQuestionRequest({
+			...base,
+			concept_id: "concept_closure",
+			kind: "application",
+		})));
+	});
+
+	it("leaves a historical request without the field byte-identical", () => {
+		const parsed = parseQuestionRequest({ ...base, concept_id: "concept_closure" });
+		expect(parsed.learning_action).toBeUndefined();
+		expect(requestFingerprint(parsed)).toBe(requestFingerprint({ ...parsed }));
+	});
+
+	it("refuses a learn action, a review/action mix and a concept mismatch", () => {
+		expect(() => parseQuestionRequest({
+			...base,
+			concept_id: "concept_closure",
+			learning_action: { ...action, action: "learn", reason_code: "active_misconception" },
+		})).toThrow(/不能直接用于出题/);
+		expect(() => parseQuestionRequest({
+			...base,
+			concept_id: "concept_closure",
+			intent: "review",
+			learning_action: action,
+		})).toThrow(/不能同时携带学习行动/);
+		expect(() => parseQuestionRequest({
+			...base,
+			concept_id: "concept_closure",
+			learning_action: { ...action, concept_id: "concept_other" },
+		})).toThrow(/知识点不一致/);
+		expect(() => parseQuestionRequest({
+			...base,
+			concept_id: "concept_closure",
+			learning_action: { ...action, action: "review", reason_code: "review_due" },
+		})).toThrow(/intent: review/);
+	});
+
+	it("still rejects a tampered action/reason pair inside the declaration", () => {
+		expect(() => parseQuestionRequest({
+			...base,
+			concept_id: "concept_closure",
+			learning_action: { ...action, action: "transfer" },
+		})).toThrow(/不匹配/);
+	});
+});

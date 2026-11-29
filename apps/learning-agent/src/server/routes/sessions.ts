@@ -77,7 +77,9 @@ import {
 import { loadProfile } from "../../memory/learner/profile-store.js";
 import { LearningContractError } from "../../learning/contracts.js";
 import { parseQuestionRequest, type QuestionGenerationRequest } from "../../learning/question-request.js";
-import { generateAndCommitQuestion, type QuestionServiceResult } from "../../learning/question-service.js";
+import { generateAndCommitQuestion, type QuestionRequestGate, type QuestionServiceResult } from "../../learning/question-service.js";
+import { reviewableState } from "../../learning/review-eligibility.js";
+import { actionSessionCourseMatches, resolveLearningAction } from "../../learning/action-context.js";
 import { evaluateAttempt, finalizeAttempt, saveAnswer } from "../../learning/answer-service.js";
 import type { ModelCompletion } from "../../shared/model-completion.js";
 import type { LearningModelIdentity } from "../../memory/learner/types.js";
@@ -857,19 +859,25 @@ export async function handleSessionsRoutes(
 			});
 			return true;
 		}
+		// One lazy profile read for the request: the identity check, the review
+		// eligibility gate and the recommendation-action gate all judge the same
+		// stored state, and an ordinary request never pays for it.
+		let profilePromise: Promise<Awaited<ReturnType<typeof loadProfile>>> | null = null;
+		const gateProfile = () => (profilePromise ??= loadProfile(ctx.paths.learnerDataDir));
+
 		// Reusing an existing L1 concept id is allowed (the UI knows the
 		// learner's states), but only inside the course that already owns it.
 		// A legacy state without course_id stays usable and stays unclassified.
 		if (courseContext.status === "course" && explicitConceptId) {
-			let states;
+			let profile;
 			try {
-				states = (await loadProfile(ctx.paths.learnerDataDir)).knowledge_states;
+				profile = await gateProfile();
 			} catch (err) {
 				logger.warn({ err }, "session generate: learner profile unavailable for the concept scope check");
 				json(res, 503, { error: "learner_unavailable", message: "学习档案暂不可用，无法校验知识点归属。" });
 				return true;
 			}
-			const compatibility = checkConceptScope(states, request.concept_id, courseContext.courseId);
+			const compatibility = checkConceptScope(profile.knowledge_states, request.concept_id, courseContext.courseId);
 			if (!compatibility.ok) {
 				json(res, 409, {
 					error: "concept_course_mismatch",
@@ -879,6 +887,77 @@ export async function handleSessionsRoutes(
 				return true;
 			}
 		}
+
+		/**
+		 * E5.1-R1 — execution gate for a declared action / formal review.
+		 *
+		 * The service calls this after an idempotent replay and before any state
+		 * check or model call. A replay therefore returns its own question even if
+		 * the recommendation or due status has changed since; a new request is
+		 * judged against the current stored state, never the client's claim.
+		 */
+		const validateRequest = request.intent === "review" || request.learning_action
+			? async (candidate: QuestionGenerationRequest): Promise<QuestionRequestGate> => {
+				let profile;
+				try {
+					profile = await gateProfile();
+				} catch (err) {
+					logger.warn({ err }, "session generate: learner profile unavailable for the execution gate");
+					return {
+						ok: false,
+						status: 503,
+						error: "learner_unavailable",
+						message: "学习档案暂不可用，无法确认这次学习行动；本次没有生成题目。",
+					};
+				}
+				if (candidate.intent === "review") {
+					const state = profile.knowledge_states.find((item) => item.concept_id === candidate.concept_id);
+					if (!reviewableState(state, Date.now())) {
+						return {
+							ok: false,
+							status: 409,
+							error: "review_not_eligible",
+							message: "这个知识点当前不满足正式复习资格（需要可追溯证据、可信来源和已到期的复习时间）。可以改为普通练习。",
+						};
+					}
+				}
+				if (candidate.learning_action) {
+					const resolution = await resolveLearningAction({
+						profile,
+						courseStore: ctx.courseStore,
+						now: new Date(),
+					}, candidate.learning_action);
+					if (resolution.status !== "ok") {
+						return {
+							ok: false,
+							status: 409,
+							error: "learning_action_invalid",
+							message: resolution.message,
+						};
+					}
+					const sessionCourseId = courseContext.status === "course" ? courseContext.courseId : null;
+					if (!actionSessionCourseMatches(resolution, sessionCourseId)) {
+						return {
+							ok: false,
+							status: 409,
+							error: "learning_action_course_mismatch",
+							message: "这次学习属于另一门课程，不能在当前会话中出题。",
+						};
+					}
+					if (candidate.kind && resolution.recommendation.suggested_kind
+						&& candidate.kind !== resolution.recommendation.suggested_kind) {
+						return {
+							ok: false,
+							status: 409,
+							error: "learning_action_kind_mismatch",
+							message: "题目类型与这条学习建议不一致，请重新确认。",
+						};
+					}
+				}
+				return { ok: true };
+			}
+			: undefined;
+
 		const allowedSourceIds = retrievalSourceScope(courseContext);
 		let result: QuestionServiceResult;
 		try {
@@ -895,6 +974,7 @@ export async function handleSessionsRoutes(
 				allowedSourceIds,
 				// Same path the route already validated: a concurrent delete wins.
 				sessionExists: () => existsSync(sessionPath) && !sessionLifecycle.isBlocked(basename(sessionPath)),
+				...(validateRequest ? { validateRequest } : {}),
 			}, basename(sessionPath), request);
 		} catch (err) {
 			if (sendLearningRecordError(res, err)) return true;

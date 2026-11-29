@@ -106,11 +106,11 @@ function actionContext(overrides: Partial<Record<string, unknown>> = {}): Extrac
 	} as Extract<LearningActionContext, { status: "ok" }>;
 }
 
-function openActionUrl(query = "action=practice"): void {
+function openActionUrl(query = "action=practice", reason = "fragile_evidence"): void {
 	window.history.replaceState(
 		null,
 		"",
-		`/?page=practice&intent=action&${query}&action_concept_id=concept_a&action_course_id=course_b&action_reason=fragile_evidence`,
+		`/?page=practice&intent=action&${query}&action_concept_id=concept_a&action_course_id=course_b&action_reason=${reason}`,
 	);
 }
 
@@ -122,6 +122,7 @@ beforeEach(() => {
 	vi.spyOn(learnerStore, "loadConceptRecommendation").mockResolvedValue(undefined);
 	vi.spyOn(coursesStore, "loadCourses").mockResolvedValue(undefined);
 	vi.spyOn(coursesStore, "loadSessionContext").mockResolvedValue(undefined);
+	coursesStore.reset();
 	coursesStore.courses = [];
 	coursesStore.coursesLoading = false;
 	coursesStore.coursesError = null;
@@ -192,7 +193,7 @@ describe("practice action entry", () => {
 				suggested_kind: "transfer",
 			},
 		}));
-		openActionUrl("action=transfer");
+		openActionUrl("action=transfer", "stable_transfer");
 		render(<PracticePage />);
 
 		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习/ })).toBeTruthy());
@@ -214,7 +215,7 @@ describe("practice action entry", () => {
 				suggested_kind: "free_recall",
 			},
 		}));
-		openActionUrl("action=diagnose");
+		openActionUrl("action=diagnose", "learning_needs_diagnosis");
 		render(<PracticePage />);
 
 		await waitFor(() => expect(screen.getByText("补充诊断")).toBeTruthy());
@@ -250,6 +251,38 @@ describe("practice action entry", () => {
 		fireEvent.click(start);
 
 		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+	});
+
+
+	it("verification practice keeps the teaching concept but generates ordinary practice", async () => {
+		learnerApi.getLearningActionContext.mockResolvedValue(actionContext({
+			recommendation: {
+				...actionContext().recommendation,
+				action: "learn",
+				reason_code: "active_misconception",
+				suggested_kind: undefined,
+			},
+			misconceptions: [{ misconception_id: "m1", description: "把 significant 当成 important 的同义强调" }],
+		}));
+		openActionUrl("action=verification", "active_misconception");
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText("验证练习")).toBeTruthy());
+		expect(screen.getByText("把 significant 当成 important 的同义强调")).toBeTruthy();
+		expect(learnerApi.getLearningActionContext).toHaveBeenCalledWith({
+			concept_id: "concept_a",
+			action: "learn",
+			reason_code: "active_misconception",
+			course_id: "course_b",
+		});
+
+		fireEvent.click(screen.getByRole("button", { name: /开始验证练习/ }));
+
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		const payload = api.generateLearningQuestion.mock.calls[0]![1];
+		expect(payload).toMatchObject({ concept_id: "concept_a", kind: "application" });
+		// Verification is not a rule-based recommendation: no action gate payload.
+		expect(payload).not.toHaveProperty("learning_action");
 	});
 
 	it("refuses a wrong-course session and offers a conversation in the target course", async () => {
@@ -359,6 +392,68 @@ describe("review entry with a course", () => {
 			limit: 3,
 			concept_id: "concept_a",
 		});
+	});
+
+
+	it("shows the server's review-eligibility refusal instead of claiming success", async () => {
+		sessionsStore.sessions = [session("course_b")];
+		learnerStore.profile = {
+			learner_id: "default",
+			version: 1,
+			updated_at: "2026-11-29T08:00:00.000Z",
+			goals: [],
+			knowledge_states: [{
+				concept_id: "concept_a",
+				concept_name: "significant 与 important 的语境区别",
+				domain: "english",
+				course_id: "course_b",
+				mastery: 0.5,
+				confidence: 0.5,
+				stability: 0.5,
+				evidence_ids: ["ev1"],
+				diagnosis: "",
+				next_actions: [],
+				origin: "derived",
+				state_label: "review_due",
+				review_due_at: "2026-01-01T00:00:00.000Z",
+			}],
+			misconceptions: [],
+			preferences: { explanation_style: [], practice_style: [], feedback_tone: [], avoid: [] },
+			profile_summary: "",
+		};
+		const base = actionContext().recommendation;
+		learnerApi.getLearningRecommendations.mockResolvedValue({
+			as_of: "2026-11-29T08:00:00.000Z",
+			generated_at: "2026-11-29T08:00:00.000Z",
+			profile_version: 9,
+			recommendations: [{
+				...base,
+				action: "review",
+				reason_code: "review_due",
+				suggested_kind: "free_recall",
+				evidence_basis: {
+					...base.evidence_basis,
+					state_label: "review_due",
+					review_due_at: "2026-01-01T00:00:00.000Z",
+				},
+			}],
+			status: "ok",
+			limit: 3,
+			concept_id: "concept_a",
+		});
+		api.generateLearningQuestion.mockRejectedValue({
+			status: 409,
+			data: { error: "review_not_eligible", message: "这个知识点当前不满足正式复习资格。" },
+		});
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByRole("button", { name: /生成复习题/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /生成复习题/ }));
+
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(screen.getByText(/不满足正式复习资格/)).toBeTruthy());
+		// The existing escape hatch to ordinary practice is still offered.
+		expect(screen.getByRole("button", { name: /改为普通练习/ })).toBeTruthy();
 	});
 
 	it("blocks generation when the open conversation belongs to a different course", async () => {

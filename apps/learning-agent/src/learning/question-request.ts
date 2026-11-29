@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { looksLikeSyntheticConceptLabel } from "../shared/concept-id.js";
 import { LearningContractError } from "./contracts.js";
+import { LearningActionIntentError, parseLearningActionIntent, type LearningActionIntent } from "./action-context.js";
 import { QUESTION_KINDS } from "./question-generator.js";
 import type { KnowledgeDesignationKind } from "./knowledge-source.js";
 import type { LearningQuestion } from "../memory/learner/types.js";
@@ -44,6 +45,13 @@ export interface QuestionGenerationRequest {
 	 * L1 profile before generating — and it never adds evidence of its own.
 	 */
 	intent?: "review";
+	/**
+	 * E5.1-R1: a recommendation-driven practice declares which action it is
+	 * executing. Optional so ordinary practice and every historical request keep
+	 * working; when present it is re-validated at the generation boundary, after
+	 * an idempotent replay has had the chance to return its own question.
+	 */
+	learning_action?: LearningActionIntent;
 }
 
 function bad(message: string): never {
@@ -123,6 +131,7 @@ export function requestFingerprint(request: Omit<QuestionGenerationRequest, "req
 		allow_model_fallback: request.allow_model_fallback,
 		...(request.after_attempt_id ? { after_attempt_id: request.after_attempt_id } : {}),
 		...(request.intent ? { intent: request.intent } : {}),
+		...(request.learning_action ? { learning_action: request.learning_action } : {}),
 	});
 	return createHash("sha256").update(canonical).digest("hex").slice(0, 32);
 }
@@ -131,6 +140,7 @@ export function parseQuestionRequest(value: unknown, scope: ConceptIdScope = {})
 	const record = objectOf(value, [
 		"concept", "concept_id", "goal_id", "kind", "designated",
 		"allow_model_fallback", "request_id", "expected_revision", "after_attempt_id", "intent",
+		"learning_action",
 	]);
 
 	const conceptLabel = trimmedText(record.concept, "知识点", MAX_CONCEPT_LABEL_CHARS);
@@ -181,6 +191,21 @@ export function parseQuestionRequest(value: unknown, scope: ConceptIdScope = {})
 	// than silently ignored, so a typo cannot look like a normal request.
 	if (record.intent !== undefined && record.intent !== "review") bad("intent 只接受 review");
 
+	let learningAction: LearningActionIntent | undefined;
+	if (record.learning_action !== undefined) {
+		if (record.intent === "review") bad("正式复习请求不能同时携带学习行动");
+		try {
+			learningAction = parseLearningActionIntent(record.learning_action);
+		} catch (err) {
+			bad(err instanceof LearningActionIntentError ? err.message : "学习行动不合法");
+		}
+		if (learningAction.action === "learn") bad("学习行动不能直接用于出题");
+		if (learningAction.action === "review") bad("正式复习必须使用 intent: review，不能作为练习行动声明");
+		// The question and the action must name the same identity. A client cannot
+		// borrow a valid action for one concept to generate a question for another.
+		if (learningAction.concept_id !== conceptId) bad("学习行动与出题知识点不一致");
+	}
+
 	return {
 		concept_label: conceptLabel,
 		concept_id: conceptId,
@@ -192,5 +217,6 @@ export function parseQuestionRequest(value: unknown, scope: ConceptIdScope = {})
 		expected_revision: revision,
 		...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),
 		...(record.intent === "review" ? { intent: "review" as const } : {}),
+		...(learningAction ? { learning_action: learningAction } : {}),
 	};
 }

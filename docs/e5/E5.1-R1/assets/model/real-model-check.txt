@@ -1,0 +1,17 @@
+E5.1-R1 真实模型连通性检查
+日期：2026-11-29
+配置来源：runtime/config/config.json（未修改）
+Provider：defaultProvider=bailian（本地配置）
+Model：defaultModel（不在此记录具体名称以外的凭据）
+请求：POST <baseUrl>/chat/completions, max_tokens=5, "Reply with OK"
+
+结果：
+REAL_MODEL_VALIDATION_NOT_EXECUTED
+HTTP 403 Forbidden
+elapsed 1.1s
+
+说明：
+- 未修改 API 密钥、模型配置或 provider。
+- 未输出密钥。
+- 未重试 403，避免绕过供应商访问限制。
+- 因此真实模型教学效果验证未执行；模拟模型（本地 SSE fixture）的输入链路与学习闭环已单独验证。

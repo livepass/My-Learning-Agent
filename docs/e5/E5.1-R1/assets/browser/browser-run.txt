@@ -1,0 +1,33 @@
+[inno-server] listening on http://localhost:18951
+[inno-server] config: C:\Users\焦嘉鑫\AppData\Local\Temp\e51-r1-browser-UsSbJS\config\config.json
+SHOT B01-today-learn.png
+SHOT B02-learn-confirm.png
+SHOT B03-learn-chat.png
+SHOT B04-verification-offer.png
+SHOT B04b-refresh-restore.png
+SHOT B05-verification-confirm.png
+SHOT B06-verification-question.png
+SHOT B07-verification-scored.png
+SHOT B08-verification-recorded.png
+SHOT B09-today-after.png
+SHOT B10-today-practice.png
+SHOT B11-practice-confirm.png
+SHOT B12-practice-question.png
+SHOT B13-diagnose-confirm.png
+SHOT B14-transfer-confirm.png
+SHOT B15-review-course-mismatch.png
+SHOT B16-review-ready.png
+SHOT B16-review-question.png
+SHOT B17-review-recorded.png
+SHOT B18-stale-rejected.png
+SHOT B19-mobile-390.png
+MOBILE_390_OVERFLOW 0
+SHOT B20-mobile-320.png
+MOBILE_320_OVERFLOW 0
+SHOT B24-profile.png
+SHOT B24-course.png
+SHOT B21-language-en.png
+PAGE_ERROR Failed to load resource: the server responded with a status of 502 (Bad Gateway)
+SHOT B22-model-failure.png
+BROWSER_SUMMARY_WRITTEN
+PROFILE_CALLS 7

@@ -1,0 +1,121 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [31m×[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx[2m > [22mF-01: generate only after a fresh eligibility read[2m > [22mrefuses to generate when the recommendation changed while the learner waited[32m 181[2mms[22m[39m
+[31m   → expected "spy" to not be called at all, but actually been called 1 times[90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m    Array [
+      "s1.jsonl",
+      Object {
+        "allow_model_fallback": true,
+        "concept": "significant 与 important 的语境区别",
+        "concept_id": "concept_a",
+        "expected_revision": 3,
+        "kind": "application",
+        "request_id": "qg_1998efdf11df461e995117cf0bbd2f0e",
+      },
+    ]
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx[2m > [22mF-01: generate only after a fresh eligibility read[2m > [22muses the fresh context when only non-identity fields changed[32m 49[2mms[22m[39m
+ [31m×[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx[2m > [22mF-02: pin the session and checkpoint of the click[2m > [22mdoes not generate into a session the learning store moved to under the page[32m 32[2mms[22m[39m
+[31m   → expected "spy" to not be called at all, but actually been called 1 times[90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m    Array [
+      "s2.jsonl",
+      Object {
+        "allow_model_fallback": true,
+        "concept": "significant 与 important 的语境区别",
+        "concept_id": "concept_a",
+        "expected_revision": 3,
+        "kind": "application",
+        "request_id": "qg_18bf64e017084cd891c45f1c54146abb",
+      },
+    ]
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx[2m > [22mF-01: generate only after a fresh eligibility read[2m > [22mrefuses to generate when the recommendation changed while the learner waited
+[31m[1mAssertionError[22m: expected "spy" to not be called at all, but actually been called 1 times[90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m    Array [
+      "s1.jsonl",
+      Object {
+        "allow_model_fallback": true,
+        "concept": "significant 与 important 的语境区别",
+        "concept_id": "concept_a",
+        "expected_revision": 3,
+        "kind": "application",
+        "request_id": "qg_1998efdf11df461e995117cf0bbd2f0e",
+      },
+    ]
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+[36m [2m❯[22m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx:[2m164:44[22m[39m
+    [90m162| [39m  [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m { [35mawait[39m [33mPromise[39m[33m.[39m[34mresolve[39m()[33m;[39m })[33m;[39m
+    [90m163| [39m
+    [90m164| [39m  [34mexpect[39m(api[33m.[39mgenerateLearningQuestion)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m165| [39m })[33m;[39m
+    [90m166| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx[2m > [22mF-02: pin the session and checkpoint of the click[2m > [22mdoes not generate into a session the learning store moved to under the page
+[31m[1mAssertionError[22m: expected "spy" to not be called at all, but actually been called 1 times[90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m    Array [
+      "s2.jsonl",
+      Object {
+        "allow_model_fallback": true,
+        "concept": "significant 与 important 的语境区别",
+        "concept_id": "concept_a",
+        "expected_revision": 3,
+        "kind": "application",
+        "request_id": "qg_18bf64e017084cd891c45f1c54146abb",
+      },
+    ]
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+[36m [2m❯[22m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx:[2m236:44[22m[39m
+    [90m234| [39m  [35mawait[39m [34mact[39m([35masync[39m () [33m=>[39m { [35mawait[39m [33mPromise[39m[33m.[39m[34mresolve[39m()[33m;[39m })[33m;[39m
+    [90m235| [39m
+    [90m236| [39m  [34mexpect[39m(api[33m.[39mgenerateLearningQuestion)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m237| [39m })[33m;[39m
+    [90m238| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 17:48:39
+[2m   Duration [22m 6.04s[2m (transform 506ms, setup 159ms, collect 2.16s, tests 263ms, environment 2.77s, prepare 201ms)[22m
+

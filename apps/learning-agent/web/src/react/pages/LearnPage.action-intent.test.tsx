@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { renderWithTooltipProvider as render } from "../test-utils.js";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { LearnPage } from "./LearnPage.js";
@@ -142,9 +142,28 @@ beforeEach(() => {
 		course("course_english", "英语同义替换"),
 		course("course_math", "高等数学"),
 	]);
-	coursesApi.getSessionCourseContext.mockResolvedValue({
-		session_id: "", unclassified: true, binding: null, course: null, task: null, source_ids: [], goal_ids: [],
-	});
+	coursesApi.getSessionCourseContext.mockImplementation(async (sessionId: string) => (
+		sessionId === "s_new.jsonl"
+			? {
+				session_id: sessionId,
+				unclassified: false,
+				binding: { binding_id: "b1", session_id: sessionId, course_id: "course_english", task_id: null, origin: "free_question", created_at: "2026-11-29T08:00:00.000Z" },
+				course: {
+					course_id: "course_english",
+					title: "英语同义替换",
+					description: "",
+					status: "in_progress" as const,
+					created_at: "2026-11-01T00:00:00.000Z",
+					updated_at: "2026-11-01T00:00:00.000Z",
+				},
+				task: null,
+				source_ids: [],
+				goal_ids: [],
+			}
+			: {
+				session_id: sessionId, unclassified: true, binding: null, course: null, task: null, source_ids: [], goal_ids: [],
+			}
+	));
 	coursesApi.startCourseLearning.mockResolvedValue(started("course_english"));
 	learnerApi.getLearningActionContext.mockResolvedValue(actionContext());
 });
@@ -198,6 +217,61 @@ describe("learn action entry (E5.1)", () => {
 			reason_code: "active_misconception",
 			course_id: "course_english",
 		});
+	});
+
+
+	it("offers the verification practice entry after the teaching turn started", async () => {
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+
+		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(screen.getByRole("button", { name: /进行验证练习/ })).toBeTruthy());
+	});
+
+
+	it("does not show the verification offer for an ordinary teaching conversation", async () => {
+		setUrl("page=learn&session=s_new.jsonl");
+		sessionsStore.currentSessionId = "s_new.jsonl";
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy());
+		expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull();
+	});
+
+	it("drops the verification offer when the learner moves to another conversation", async () => {
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		await waitFor(() => expect(screen.getByRole("button", { name: /进行验证练习/ })).toBeTruthy());
+
+		act(() => {
+			sessionsStore.selectSession("another.jsonl");
+		});
+		await waitFor(() => expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull());
+	});
+
+
+	it("re-checks the teaching action on click and refuses a changed recommendation", async () => {
+		learnerApi.getLearningActionContext
+			.mockResolvedValueOnce(actionContext())
+			.mockResolvedValueOnce({
+				status: "stale",
+				code: "recommendation_changed",
+				message: "学习建议已经更新，请按最新建议重新确认。",
+				as_of: "2026-11-29T08:10:00.000Z",
+				profile_version: 10,
+			});
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+
+		await waitFor(() => expect(screen.getByText("这条建议已经更新")).toBeTruthy());
+		expect(coursesApi.startCourseLearning).not.toHaveBeenCalled();
+		expect(sendSpy).not.toHaveBeenCalled();
 	});
 
 	it("cancel sends no prompt and starts no conversation", async () => {
