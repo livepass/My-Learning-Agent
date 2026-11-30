@@ -17,7 +17,7 @@
 | 前端 | 真实 `npm run build` 产物 |
 | Provider | 本地确定性模拟 Provider，端口 18962，OpenAI-compatible / SSE |
 | 视口 | 1440×900、390×844、320×640 |
-| Provider 调用 | **27 次**（`browser-summary.json.provider_calls`） |
+| Provider 调用 | **28 次**（`browser-summary.json.provider_calls`） |
 | 双课程 | 英语同义替换 `course_4c6f7886`、高等数学 `course_2247a906` |
 
 ## 2. 隔离与数据
@@ -51,7 +51,7 @@
 | BR207 | 教学过程中离开页面 | PASS：仍在今日页（`page=today`） | `BR207-left-page.png` |
 | BR208 | 教学模型失败 | PASS：无验证入口（`offer=0`） | `BR208-failed.png` |
 | BR209 | 失败后重新尝试成功 | PASS：恢复合法验证入口 | `BR209-retry.png` |
-| BR210 | 教学取消/停止 | **未单独执行**（见 §6） | — |
+| BR210 | 教学取消/停止 | PASS：点击「停止」后无验证入口（`offer=0`） | `BR210-stopped.png` |
 | BR211 | 教学失败后刷新 | PASS：刷新不重建验证入口（`offer after reload=0`） | `BR211-reload-no-offer.png` |
 | BR212 | 验证练习、评分、正式证据、建议刷新 | PASS：完整闭环记录完成 | `BR212-confirm/question/recorded.png` |
 
@@ -76,7 +76,6 @@ BR202 严禁用直接 API 创建目标会话替代点击：脚本先通过 UI �
 
 | 项目 | 原因 | 替代证据 |
 |---|---|---|
-| BR210 教学取消/停止 | 浏览器脚本未单独点击停止按钮；停止的终态已在 `chat-store.test.ts` 与 `LearnPage.action-intent.test.tsx` 的 `aborted` 用例覆盖 | 组件/Store 测试；不冒充浏览器通过 |
 | B16 会话切换时的迟到练习响应 | 未单独构造练习场景；教学场景 BR206 已用真实暂停证明旧回复不抢占 | `PracticePage.action-execution.test.tsx`（deferred promise） |
 | B17 未完成练习保护 | 未单独在浏览器构造 | `PracticePage.action-intent.test.tsx`「never overwrites an unfinished question」 |
 | B21 中英文切换 | 本次脚本的语言下拉未命中（设置页结构变化），未留截图 | 现有 i18n 回归测试；R1 `B21-language-en.png` |
@@ -89,7 +88,7 @@ BR202 严禁用直接 API 创建目标会话替代点击：脚本先通过 UI �
 
 | 要求 | 证据 |
 |---|---|
-| 页面截图 | 29 张场景截图（+1 张历史 failure） |
+| 页面截图 | 30 张场景截图（+1 张历史 failure） |
 | 实际操作日志 | `browser-run.txt`（逐场景 PASS/FAIL、SHOT、PAGE_ERROR） |
 | API 请求/响应摘要 | 日志中的 409/502/500 注入与恢复记录；`browser-summary.json` |
 | 模型调用次数 | `provider_calls=27`；B14 delta 0、B15 delta 1 |

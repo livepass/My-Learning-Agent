@@ -141,7 +141,7 @@
 | M08 普通自主学习/聊天无回归 | PASS | R109/R313/R2-405 |
 | M09 证据与幂等有效 | PASS | R110/R314/BR204/BR212 |
 | M10 跨课程证据隔离 | PASS | BR201–BR204 |
-| M11 BR201–BR212 核心场景 | PASS（BR210 未单独执行，见 §7） | browser-validation |
+| M11 BR201–BR212 核心场景 | PASS：BR201–BR212 全部执行 | browser-validation |
 | M12 失败/取消/重试证据 | PASS | BR208/209/211、B22/B23 |
 | M13 移动端 | PASS | B19/B20 |
 | M14 TypeScript | PASS | 前后端 0 错误 |
@@ -180,7 +180,7 @@ TypeScript：后端 `tsc -p apps/learning-agent/tsconfig.json --noEmit` 与前�
 
 ### 5.2 浏览器
 
-见 `browser-validation.md`：Chrome 159.0.8154.6，`provider_calls=27`，BR201–BR209、BR211、BR212 与 B09/B10/B14/B15/B18–B20/B22–B24 全部 PASS。
+见 `browser-validation.md`：Chrome 159.0.8154.6，`provider_calls=28`，**BR201–BR212 全部 PASS**（含 BR210 真实停止），B09/B10/B14/B15/B18–B20/B22–B24 亦全部 PASS。
 
 ---
 
@@ -198,7 +198,7 @@ TypeScript：后端 `tsc -p apps/learning-agent/tsconfig.json --noEmit` 与前�
 | 产品设计限制 | 正式练习证据仍无法携带 `misconception_id`，验证练习不自动解除误区（沿用 R1） |
 | 环境限制 | 真实大模型 403；真实教学行为与长期效果未验证 |
 | 历史技术债务 | 推荐仍为全局 Top-N；legacy 未归类知识点保持未归类 |
-| 浏览器覆盖 | BR210 停止、B16 练习迟到响应、B17 未完成练习、B21 语言未单独留浏览器证据（由 jsdom/Store 测试覆盖，未冒充 PASS）；B23 仅覆盖「服务端未写入」类失败，未覆盖「已写入但客户端未收到」的幂等恢复 |
+| 浏览器覆盖 | B16 练习迟到响应、B17 未完成练习、B21 语言未单独留浏览器证据（由 jsdom/Store 测试覆盖，未冒充 PASS）；B23 仅覆盖「服务端未写入」类失败，未覆盖「已写入但客户端未收到」的幂等恢复 |
 | 证据粒度 | 运行结束清理临时 HOME，未保留题目 ID / 证据 ID / 完整 profile 快照；保留了会话名、Provider 调用数、页面断言与截图 |
 | 契约说明 | `concept` 文本是用户可确认的提示语，`concept_id` 才是证据身份；未新增名称强制校验 |
 
@@ -209,7 +209,7 @@ TypeScript：后端 `tsc -p apps/learning-agent/tsconfig.json --noEmit` 与前�
 **PASS_WITH_KNOWN_LIMITATIONS**
 
 - F-05–F-08 均已先复现、再修复，并有修复前后证据；
-- BR201–BR212 的核心 P0 场景在真实 Chromium 中通过（BR210 如实登记未单独执行）；
+- BR201–BR212 全部 P0 场景在真实 Chromium 中通过（含 BR210 真实停止）；
 - 正式复习资格、行动门禁、普通练习、证据与幂等均保持 R1 语义；
 - 新增 14 个用例，全量 230 文件 / 2790 用例 / 2787 通过 / 0 失败 / 3 跳过；前后端 TypeScript 与完整构建通过；
 - 未满足项仅限 §7 登记的环境与覆盖限制。

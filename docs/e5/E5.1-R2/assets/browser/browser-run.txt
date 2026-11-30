@@ -1,5 +1,5 @@
 [inno-server] listening on http://localhost:18961
-[inno-server] config: C:\Users\焦嘉鑫\AppData\Local\Temp\e51-r2-browser-54o0vq\config\config.json
+[inno-server] config: C:\Users\焦嘉鑫\AppData\Local\Temp\e51-r2-browser-oFEB7S\config\config.json
 SHOT BR205-confirm.png
 PASS BR205 successful teaching shows the verification offer
 SHOT BR205-offer.png
@@ -10,7 +10,7 @@ SHOT BR212-question.png
 PASS BR212 verification practice scored and recorded
 SHOT BR212-recorded.png
 PAGE_ERROR Failed to load resource: the server responded with a status of 409 (Conflict)
-PASS BR206 session=2026-11-30T12-30-57-242Z_01a22c6f-d8da-7375-b8fb-6a3ec5acf1cd.jsonl offer=0
+PASS BR206 session=2026-11-30T12-41-31-993Z_01a22c79-8859-7319-a417-d4faebf40197.jsonl offer=0
 SHOT BR206-switched.png
 PASS BR207 page=today
 SHOT BR207-left-page.png
@@ -18,6 +18,8 @@ PASS BR208 offer after failure=0
 SHOT BR208-failed.png
 PASS BR209 retry after failure restores the offer
 SHOT BR209-retry.png
+PASS BR210 stopped, offer=0
+SHOT BR210-stopped.png
 PASS BR201 course A conversation shows the course mismatch
 SHOT BR201-review-mismatch.png
 PASS BR202 clicking the target-course button opened the course B conversation
@@ -54,5 +56,5 @@ SHOT B20-mobile-320.png
 SHOT B24-profile.png
 SHOT B24-course.png
 BROWSER_SUMMARY_WRITTEN
-PROFILE_CALLS 27
+PROFILE_CALLS 28
 EXIT=0

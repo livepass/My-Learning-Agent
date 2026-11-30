@@ -302,6 +302,23 @@ try {
   record("BR209", true, "retry after failure restores the offer");
   await shot("BR209-retry.png");
 
+  // ---------------------------------------------------------------- BR210
+  await seed([state({ concept_id: "concept_stop", concept_name: "停止教学知识点" })], [misconception("concept_stop", "m_stop")]);
+  await page.goto(`${BASE}/?page=today`, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /前往 AI 学习/ }).click();
+  await page.getByRole("button", { name: /开始针对性学习/ }).waitFor({ timeout: 30000 });
+  pauseTeaching();
+  await startTeaching();
+  await waitTeachingPaused();
+  const stopButton = page.getByRole("button", { name: "停止" }).first();
+  await stopButton.waitFor({ timeout: 15000 });
+  await stopButton.click();
+  releaseTeaching();
+  await page.waitForTimeout(1800);
+  const stopOffer = await page.getByRole("button", { name: /进行验证练习/ }).count();
+  record("BR210", stopOffer === 0, `stopped, offer=${stopOffer}`);
+  await shot("BR210-stopped.png");
+
   // ---------------------------------------------------------------- BR201–BR204
   const sessionA = (await (await post(`/api/courses/${english}/learning/start`, { request_id: "r2_review_a" })).json()).session.session_id;
   await seed([state({ concept_id: "concept_review", concept_name: "复习知识点", course_id: math, state_label: "review_due", review_due_at: "2026-01-01T00:00:00.000Z", evidence_ids: ["ev5"] })]);
