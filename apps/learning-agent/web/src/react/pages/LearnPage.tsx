@@ -123,19 +123,14 @@ export function LearnPage() {
 		reasonCode: LearningRecommendationReason;
 		sessionId: string;
 	}
-	const verificationFromLocation = (): VerificationOffer | null => {
-		if (typeof window === "undefined") return null;
-		const parsed = actionIntentFromLocation();
-		const sessionId = new URLSearchParams(window.location.search).get("session");
-		if (!parsed || parsed.action !== "learn" || !parsed.reasonCode || !sessionId) return null;
-		return {
-			conceptId: parsed.conceptId,
-			...(parsed.courseId ? { courseId: parsed.courseId } : {}),
-			reasonCode: parsed.reasonCode,
-			sessionId,
-		};
-	};
-	const [verificationOffer, setVerificationOffer] = useState<VerificationOffer | null>(() => verificationFromLocation());
+	/**
+	 * E5.1-R2: the offer is **only** published by a send that this page watched
+	 * reach a persisted success. The URL proves an intent, never that a teaching
+	 * turn completed, so it must not rebuild the offer after refresh, Back or a
+	 * hand-edited link. Refresh keeps the teaching card; the learner can start
+	 * again from it (task §7.5's safe degradation).
+	 */
+	const [verificationOffer, setVerificationOffer] = useState<VerificationOffer | null>(null);
 	const [actionName, setActionName] = useState("");
 	const [actionNameConfirmed, setActionNameConfirmed] = useState(false);
 	const [actionBusy, setActionBusy] = useState(false);
@@ -193,7 +188,8 @@ export function LearnPage() {
 		const onPopState = () => {
 			const parsed = actionIntentFromLocation();
 			setLearnAction(parsed?.action === "learn" ? parsed : null);
-			setVerificationOffer(verificationFromLocation());
+			// A URL/direct link is not evidence that this teaching turn completed.
+			setVerificationOffer(null);
 			setActionError(null);
 		};
 		window.addEventListener("popstate", onPopState);
@@ -840,12 +836,41 @@ export function LearnPage() {
 					? t("actionIntent.learnPromptMisconception", { description: misconception })
 					: "",
 			});
-			await chatStore.send(prompt, undefined, sessionId, undefined, undefined, {
+			const epochAtSend = learnWorkbenchStore.epoch;
+			const outcome = await chatStore.send(prompt, undefined, sessionId, undefined, undefined, {
 				concept_id: data.concept.concept_id,
 				action: "learn",
 				reason_code: data.recommendation.reason_code,
 				course_id: courseId,
 			});
+			// E5.1-R2: `send` resolves on failure too, and the learner may have
+			// switched course (or left and come back) while the turn was in flight.
+			// Only a persisted success that still owns this page may publish the
+			// follow-up offer; the workbench epoch catches "left and returned".
+			if (token !== actionLaunchToken.current) return;
+			if (learnWorkbenchStore.epoch !== epochAtSend) return;
+			if (!learnWorkbenchStore.isCurrent(courseId, sessionId)) return;
+			if (!outcome?.attempted || outcome.outcome !== "completed" || outcome.sessionId !== sessionId) {
+				setActionError(t("actionIntent.teachingIncomplete"));
+				// A failed turn stays retryable: `openSession` already moved the page
+				// into the conversation, which has no retry surface. Return to the
+				// welcome card (the created conversation stays untouched) and keep
+				// the action in the address.
+				const retryIntent = {
+					action: "learn" as const,
+					conceptId: data.concept.concept_id,
+					...(courseId ? { courseId } : {}),
+					reasonCode: data.recommendation.reason_code,
+				};
+				sessionsStore.showWelcomeFromHistory();
+				setLearnAction(retryIntent);
+				navigate("learn", {
+					history: "replace",
+					learn: { courseId, session: null },
+					actionIntent: retryIntent,
+				});
+				return;
+			}
 			// Keep the teaching action in the address so refresh/Back can restore
 			// the follow-up offer; the offer is still only a link, never a question.
 			navigate("learn", {

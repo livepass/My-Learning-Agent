@@ -1,0 +1,122 @@
+{
+  "generated_at": "2026-11-30T12:31:50.995Z",
+  "base_url": "http://127.0.0.1:18961",
+  "browser": "159.0.8154.6",
+  "viewports": [
+    "1440x900",
+    "390x844",
+    "320x640"
+  ],
+  "provider_calls": 27,
+  "courses": {
+    "english": "course_4c6f7886",
+    "math": "course_2247a906"
+  },
+  "results": [
+    {
+      "id": "BR205",
+      "ok": true,
+      "detail": "successful teaching shows the verification offer"
+    },
+    {
+      "id": "BR211",
+      "ok": true,
+      "detail": "offer after reload=0"
+    },
+    {
+      "id": "BR212",
+      "ok": true,
+      "detail": "verification practice scored and recorded"
+    },
+    {
+      "id": "BR206",
+      "ok": true,
+      "detail": "session=2026-11-30T12-30-57-242Z_01a22c6f-d8da-7375-b8fb-6a3ec5acf1cd.jsonl offer=0"
+    },
+    {
+      "id": "BR207",
+      "ok": true,
+      "detail": "page=today"
+    },
+    {
+      "id": "BR208",
+      "ok": true,
+      "detail": "offer after failure=0"
+    },
+    {
+      "id": "BR209",
+      "ok": true,
+      "detail": "retry after failure restores the offer"
+    },
+    {
+      "id": "BR201",
+      "ok": true,
+      "detail": "course A conversation shows the course mismatch"
+    },
+    {
+      "id": "BR202",
+      "ok": true,
+      "detail": "clicking the target-course button opened the course B conversation"
+    },
+    {
+      "id": "BR203",
+      "ok": true,
+      "detail": "review question generated in the target conversation"
+    },
+    {
+      "id": "BR204",
+      "ok": true,
+      "detail": "review evidence recorded"
+    },
+    {
+      "id": "B09",
+      "ok": true,
+      "detail": "question generated from the recommendation"
+    },
+    {
+      "id": "B10",
+      "ok": true,
+      "detail": "question generated from the recommendation"
+    },
+    {
+      "id": "B14",
+      "ok": true,
+      "detail": "provider calls delta=0"
+    },
+    {
+      "id": "B15",
+      "ok": true,
+      "detail": "provider calls delta=1"
+    },
+    {
+      "id": "B22",
+      "ok": true,
+      "detail": "generation recovered after the provider came back"
+    },
+    {
+      "id": "B23",
+      "ok": true,
+      "detail": "evidence submission recovered after the injected failure"
+    },
+    {
+      "id": "B18",
+      "ok": true,
+      "detail": "back/forward stayed usable"
+    },
+    {
+      "id": "B18-refresh",
+      "ok": true,
+      "detail": "refresh does not restore the offer"
+    },
+    {
+      "id": "B19",
+      "ok": true,
+      "detail": "overflow=0"
+    },
+    {
+      "id": "B20",
+      "ok": true,
+      "detail": "overflow=0"
+    }
+  ]
+}

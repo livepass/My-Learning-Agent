@@ -209,6 +209,18 @@ class LearnWorkbenchStoreImpl extends EventEmitter<LearnWorkbenchEvents> {
 		return sessionsStore.currentSessionId === sessionId;
 	}
 
+	/**
+	 * E5.1-R2 — the monotonic course/location generation.
+	 *
+	 * Course selection, URL application and detaching all bump it. A late async
+	 * result may only be applied when this value is unchanged since the action
+	 * started: comparing the final course id alone cannot tell "never left" from
+	 * "left and came back".
+	 */
+	get epoch(): number {
+		return this._epoch;
+	}
+
 	clearError(): void {
 		if (!this.error) return;
 		this.error = null;

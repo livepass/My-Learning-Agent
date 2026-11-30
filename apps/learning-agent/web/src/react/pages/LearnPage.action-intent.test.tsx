@@ -20,6 +20,12 @@ import { sessionsStore } from "../../stores/sessions-store.js";
 
 vi.mock("../MarkdownArtifact.js", () => ({ MarkdownArtifact: ({ content }: { content: string }) => <div>{content}</div> }));
 
+const nav = vi.hoisted(() => ({ navigate: vi.fn() }));
+vi.mock("../shell/navigation.js", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("../shell/navigation.js")>();
+	return { ...actual, navigate: nav.navigate };
+});
+
 const learnerApi = vi.hoisted(() => ({
 	getLearningActionContext: vi.fn(),
 	getLearnerProfile: vi.fn(),
@@ -136,7 +142,14 @@ beforeEach(() => {
 	vi.spyOn(sessionsStore, "openSession").mockImplementation(async (id: string) => {
 		sessionsStore.selectSession(id);
 	});
-	sendSpy = vi.spyOn(chatStore, "send").mockResolvedValue(undefined);
+	sendSpy = vi.spyOn(chatStore, "send").mockResolvedValue({
+		attempted: true,
+		outcome: "completed",
+		terminalCode: null,
+		sessionId: "s_new.jsonl",
+		clientRequestId: "req_1",
+		ownerGeneration: 1,
+	});
 	learningApi.getLearningState.mockResolvedValue({ exists: false });
 	coursesApi.listCourses.mockResolvedValue([
 		course("course_english", "英语同义替换"),
@@ -345,5 +358,140 @@ describe("learn action entry (E5.1)", () => {
 			reason_code: "active_misconception",
 			course_id: "course_english",
 		}));
+	});
+
+	/**
+	 * E5.1-R2 / F-06 — `chatStore.send()` is a new async boundary. A teaching
+	 * turn that returns after the learner switched course (and back again) must
+	 * not navigate them into the old conversation or publish its offer.
+	 */
+	it("R2-202/R2-207: a teaching turn that returns after a course switch does not navigate", async () => {
+		const outcome = (overrides: Record<string, unknown> = {}) => ({
+			attempted: true,
+			outcome: "completed",
+			terminalCode: null,
+			sessionId: "s_new.jsonl",
+			clientRequestId: "req_1",
+			ownerGeneration: 1,
+			...overrides,
+		});
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => { release = resolve; });
+		sendSpy.mockImplementation(async () => {
+			await gate;
+			return outcome() as never;
+		});
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+
+		// Leave English, then come back: the final course id matches again, so
+		// only the workbench epoch can prove the action was retired.
+		act(() => { learnWorkbenchStore.selectCourse("course_math"); });
+		act(() => { learnWorkbenchStore.selectCourse("course_english"); });
+		nav.navigate.mockClear();
+		await act(async () => {
+			release();
+			await gate;
+			await Promise.resolve();
+		});
+
+		expect(nav.navigate).not.toHaveBeenCalled();
+		expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull();
+	});
+
+	/** E5.1-R2 / F-07 — a failed turn also resolves; that must not look like success. */
+	it("R2-302: does not offer verification when the teaching turn did not complete", async () => {
+		sendSpy.mockImplementation(async () => ({
+			attempted: true,
+			outcome: "error",
+			terminalCode: "model_error",
+			sessionId: "s_new.jsonl",
+			clientRequestId: "req_1",
+			ownerGeneration: 1,
+		}) as never);
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+
+		await waitFor(() => expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull());
+		// A failed turn stays retryable: the card and its button come back.
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+	});
+
+	const completed = (overrides: Record<string, unknown> = {}) => ({
+		attempted: true,
+		outcome: "completed",
+		terminalCode: null,
+		sessionId: "s_new.jsonl",
+		clientRequestId: "req_1",
+		ownerGeneration: 1,
+		...overrides,
+	});
+
+	/** R2-311: a link, a refresh or a hand-edited URL cannot fake a completion. */
+	it("R2-311: a hand-edited URL is not proof that a teaching turn completed", async () => {
+		setUrl(`${ACTION_URL}&session=s_new.jsonl`);
+		sessionsStore.currentSessionId = "s_new.jsonl";
+		render(<LearnPage />);
+
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy());
+		expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull();
+	});
+
+	/** R2-203: a success for the old conversation must not paint the new one. */
+	it("R2-203: does not publish the offer after the learner switched conversation mid-turn", async () => {
+		let release!: () => void;
+		const gate = new Promise<void>((resolve) => { release = resolve; });
+		sendSpy.mockImplementation(async () => {
+			await gate;
+			return completed() as never;
+		});
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+
+		act(() => { sessionsStore.selectSession("another.jsonl"); });
+		nav.navigate.mockClear();
+		await act(async () => {
+			release();
+			await gate;
+			await Promise.resolve();
+		});
+
+		expect(nav.navigate).not.toHaveBeenCalledWith("learn", expect.objectContaining({
+			learn: expect.objectContaining({ session: "s_new.jsonl" }),
+		}));
+		expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull();
+	});
+
+	/** R2-304/R2-305: a stopped turn terminal is not a completed teaching turn. */
+	it("R2-304/R2-305: a cancelled teaching turn publishes no offer", async () => {
+		sendSpy.mockImplementation(async () => completed({ outcome: "aborted" }) as never);
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+
+		await waitFor(() => expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull());
+	});
+
+	/** R2-309: only a success bound to this conversation may publish it. */
+	it("R2-309: a success from another conversation cannot publish this offer", async () => {
+		sendSpy.mockImplementation(async () => completed({ sessionId: "other.jsonl" }) as never);
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+
+		await waitFor(() => expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull());
 	});
 });

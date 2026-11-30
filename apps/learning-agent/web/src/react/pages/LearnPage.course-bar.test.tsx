@@ -144,7 +144,7 @@ beforeEach(async () => {
 	learningApi.getLearningState.mockResolvedValue({ exists: false });
 	vi.spyOn(sessionsStore, "load").mockResolvedValue(undefined);
 	vi.spyOn(sessionsStore, "openSession").mockResolvedValue(undefined);
-	vi.spyOn(chatStore, "send").mockResolvedValue(undefined);
+	vi.spyOn(chatStore, "send").mockResolvedValue(undefined as never);
 	await i18n.changeLanguage("zh-CN");
 });
 

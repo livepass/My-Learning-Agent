@@ -279,3 +279,20 @@ docs/e5/E5.1-acceptance.md（仅追加 §9 R1 状态说明）
 未创建或合并 PR，未修改 main，未开始 E5.2。
 
 本轮结束状态为 `READY_FOR_INDEPENDENT_REVIEW`，表示等待 ChatGPT 独立终审；未创建或合并 PR，未修改 main，未开始 E5.2。
+
+---
+
+## 12. R2 状态说明（后续补正，不改变本报告历史结论）
+
+本节为 E5.1-R2 交付时追加的状态链接。上文 §1–§11 的结论、统计、失败日志与「未执行」登记全部保持原样。
+
+| 项目 | 内容 |
+|---|---|
+| 后续任务 | E5.1-R2 正式复习入口回归与教学终态保护专项修复 v1 |
+| 分支 | `fix/e51-r2-final-regression`（父提交为本报告对应的 `ef319ec`） |
+| 触发原因 | R1 独立终审 `NOT_READY_FOR_MERGE`：F-05 复习会话按钮无效、F-06 教学迟到导航、F-07 失败教学伪造验证入口、F-08 题型缺省边界，以及 R1 未完成的浏览器场景 |
+| 本报告 §5 部分浏览器场景未执行 | R2 已补 BR201–BR212 与 B09/B10/B14/B15/B18–B20/B22–B23；仍未单独执行的 BR210/B16/B17/B21 如实登记，不改写本报告 |
+| 本报告 §8 第 5 条（T30 刷新） | R2 将「刷新恢复验证入口」判定为不可信来源，按安全降级改为不自动恢复；该条历史登记在 R1 版本中依然成立 |
+| 本报告 §11 的 `READY_FOR_INDEPENDENT_REVIEW` | R2 完成后目标状态为 `READY_FOR_FINAL_INDEPENDENT_REVIEW`，仍不代表已合并或封存 |
+| R2 交付材料 | `E5.1-R2/source-audit.md`、`implementation.md`、`implementation-map.md`、`acceptance.md`、`browser-validation.md`、`assets/browser/run.mjs` + `README.md`、`assets/` |
+| R2 结果 | F-05–F-08 已复现并修复；全量 230 文件 / 2790 用例 / 2787 通过 / 0 失败 / 3 跳过；真实 Chromium P0 场景通过；真实模型仍 403 未执行 |

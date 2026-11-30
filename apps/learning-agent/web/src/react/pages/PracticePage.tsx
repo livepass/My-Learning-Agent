@@ -45,6 +45,25 @@ const KIND_LABEL_KEY: Record<NonNullable<LearningRecommendation["suggested_kind"
 	transfer: "practice.generator.kind.transfer",
 };
 
+/**
+ * E5.1-R2 — the identity of one conversation launch.
+ *
+ * A review entry carries `reviewIntent` only; it has no `practiceActionIntent`.
+ * The launch therefore names its own concept/course, the token that owns it and
+ * a liveness probe. A late `learning/start` result must pass all of them before
+ * it opens anything, so fixing the review button cannot remove R1's protection.
+ */
+interface ActionSessionLaunch {
+	conceptId: string;
+	courseId: string;
+	action: ActionIntentLink["action"] | "review";
+	ticketRef: { current: number };
+	isLive: () => boolean;
+	setBusy: (busy: boolean) => void;
+	onError: (message: string) => void;
+	errorKey: "actionIntent.prepareFailed" | "practice.review.createSessionFailed";
+}
+
 export function PracticePage() {
 	const { t, i18n } = useTranslation();
 	const {
@@ -300,6 +319,18 @@ export function PracticePage() {
 	const actionTicketRef = useRef(0);
 	const actionIntentRef = useRef<ActionIntentLink | null>(practiceActionIntent);
 	actionIntentRef.current = practiceActionIntent;
+	/** One conversation launch at a time, whichever entry started it. */
+	const sessionLaunchRef = useRef(false);
+	/**
+	 * E5.1-R2 — the review launch has its own token.
+	 *
+	 * `reviewTicketRef` is bumped whenever `currentSessionId` changes, which is
+	 * exactly what opening the new conversation does. Reusing it here made the
+	 * launch invalidate itself mid-flight, so `busy` never cleared. The launch
+	 * token only retires on a different review identity or unmount; the
+	 * `initialSessionId` check below still catches an outside conversation switch.
+	 */
+	const reviewLaunchTicketRef = useRef(0);
 
 	useEffect(() => {
 		setActionContextOverride(null);
@@ -307,8 +338,11 @@ export function PracticePage() {
 
 	useEffect(() => () => {
 		// Leaving the page invalidates every in-flight action before a late
-		// response can open or paint anything.
+		// response can open or paint anything. E5.1-R2: the review launch has
+		// its own ticket, so it must be retired here too.
 		actionTicketRef.current += 1;
+		reviewTicketRef.current += 1;
+		reviewLaunchTicketRef.current += 1;
 	}, []);
 	/**
 	 * The course the open conversation is bound to, as far as it is known:
@@ -532,34 +566,35 @@ export function PracticePage() {
 	 * conversation is not opened on top of the page the learner moved to. The
 	 * server-side session is left intact; this is not a rollback.
 	 */
-	const createActionSession = async (courseId: string) => {
-		const intent = practiceActionIntent;
-		if (!intent) return;
-		const ticket = ++actionTicketRef.current;
+	const createActionSession = async (launch: ActionSessionLaunch) => {
+		// A double click must not create two conversations. The button disables
+		// on the next render, but two clicks can land before that commit.
+		if (sessionLaunchRef.current) return;
+		sessionLaunchRef.current = true;
+		const ticket = ++launch.ticketRef.current;
 		const initialSessionId = sessionsStore.currentSessionId;
-		setActionBusy(true);
-		setActionError(null);
+		launch.setBusy(true);
+		launch.onError("");
 		try {
-			const started = await coursesStore.startLearning(courseId, null);
-			if (ticket !== actionTicketRef.current) return;
-			const live = actionIntentRef.current;
-			if (!live || live.conceptId !== intent.conceptId || live.action !== intent.action || (live.courseId ?? null) !== courseId) {
-				return;
-			}
+			const started = await coursesStore.startLearning(launch.courseId, null);
+			if (ticket !== launch.ticketRef.current) return;
+			if (!launch.isLive()) return;
 			if (sessionsStore.currentSessionId !== initialSessionId) return;
 			if (!started) {
-				setActionError(coursesStore.feedback?.message ?? t("actionIntent.prepareFailed"));
+				launch.onError(coursesStore.feedback?.message ?? t(launch.errorKey));
 				return;
 			}
 			await sessionsStore.openSession(started.session.session_id, { historyMode: "replace" });
-			if (ticket !== actionTicketRef.current) return;
+			if (ticket !== launch.ticketRef.current) return;
+			if (!launch.isLive()) return;
 			await coursesStore.loadSessionContext(started.session.session_id);
 		} catch (err) {
-			if (ticket === actionTicketRef.current) {
-				setActionError(err instanceof Error ? err.message : t("actionIntent.prepareFailed"));
+			if (ticket === launch.ticketRef.current && launch.isLive()) {
+				launch.onError(err instanceof Error ? err.message : t(launch.errorKey));
 			}
 		} finally {
-			if (ticket === actionTicketRef.current) setActionBusy(false);
+			sessionLaunchRef.current = false;
+			if (ticket === launch.ticketRef.current) launch.setBusy(false);
 		}
 	};
 
@@ -1101,7 +1136,24 @@ export function PracticePage() {
 						onChooseCourse={chooseActionCourse}
 						onCreateSession={() => {
 							const courseId = actionData?.course?.course_id;
-							if (courseId) void createActionSession(courseId);
+							const current = actionIntentRef.current;
+							if (!courseId || !current) return;
+							void createActionSession({
+								conceptId: current.conceptId,
+								courseId,
+								action: current.action,
+								ticketRef: actionTicketRef,
+								isLive: () => {
+									const live = actionIntentRef.current;
+									return Boolean(live
+										&& live.conceptId === current.conceptId
+										&& live.action === current.action
+										&& (live.courseId ?? null) === courseId);
+								},
+								setBusy: setActionBusy,
+								onError: setActionError,
+								errorKey: "actionIntent.prepareFailed",
+							});
 						}}
 						onStart={() => void startActionPractice()}
 						onCancel={cancelActionPractice}
@@ -1312,7 +1364,24 @@ export function PracticePage() {
 											variant="primary"
 											disabled={actionBusy}
 											onClick={() => {
-												if (reviewCourseId) void createActionSession(reviewCourseId);
+												const current = reviewIntentRef.current;
+												const targetCourseId = current?.courseId;
+												if (!current || !targetCourseId) return;
+												void createActionSession({
+													conceptId: current.conceptId,
+													courseId: targetCourseId,
+													action: "review",
+													ticketRef: reviewLaunchTicketRef,
+													isLive: () => {
+														const live = reviewIntentRef.current;
+														return Boolean(live
+															&& live.conceptId === current.conceptId
+															&& (live.courseId ?? null) === targetCourseId);
+													},
+													setBusy: setActionBusy,
+													onError: setActionError,
+													errorKey: "practice.review.createSessionFailed",
+												});
 											}}
 										>
 											{actionBusy ? <Loader2 size={14} className="mla-spin" /> : null}

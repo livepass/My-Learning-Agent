@@ -1,0 +1,1056 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mshows the course, concept, reason and misconception without sending anything
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mstarts the course conversation and sends the targeted teaching turn only on confirmation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22moffers the verification practice entry after the teaching turn started
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mdoes not show the verification offer for an ordinary teaching conversation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mdrops the verification offer when the learner moves to another conversation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mre-checks the teaching action on click and refuses a changed recommendation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mcancel sends no prompt and starts no conversation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mshows a stale recommendation instead of the start button
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mrequires an explicit name when the profile has none
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22masks for a course when a legacy concept has no course of its own
+ [31m×[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-202/R2-207: a teaching turn that returns after a course switch does not navigate[32m 256[2mms[22m[39m
+[31m   → expected "spy" to not be called at all, but actually been called 1 times[90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m    Array [
+      "learn",
+      Object {
+        "actionIntent": Object {
+          "action": "learn",
+          "conceptId": "concept_a",
+          "courseId": "course_english",
+          "reasonCode": "active_misconception",
+        },
+        "history": "replace",
+        "learn": Object {
+          "courseId": "course_english",
+          "session": "s_new.jsonl",
+        },
+      },
+    ]
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+ [31m×[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-302: does not offer verification when the teaching turn did not complete[33m 1081[2mms[22m[39m
+[31m   → expected <button type="button" …(1)></button> to be null
+
+Ignored nodes: comments, script, style
+[36m<html[31m
+  [33mlang[31m=[32m"zh-CN"[31m
+[36m>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"mla-learn"[31m
+      [36m>[31m
+        [36m<button[31m
+          [33maria-label[31m=[32m"关闭课程列表"[31m
+          [33mclass[31m=[32m"mla-learn-nav-backdrop"[31m
+          [33mtype[31m=[32m"button"[31m
+        [36m/>[31m
+        [36m<aside[31m
+          [33maria-label[31m=[32m"课程与学习对话"[31m
+          [33mclass[31m=[32m"mla-learn-sidebar"[31m
+          [33mtabindex[31m=[32m"-1"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mla-learn-sidebar-head"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-label[31m=[32m"返回课程选择"[31m
+              [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-ghost-button inno-ui-icon-button"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [36m<svg[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"lucide lucide-arrow-left"[31m
+                [33mfill[31m=[32m"none"[31m
+                [33mheight[31m=[32m"16"[31m
+                [33mstroke[31m=[32m"currentColor"[31m
+                [33mstroke-linecap[31m=[32m"round"[31m
+                [33mstroke-linejoin[31m=[32m"round"[31m
+                [33mstroke-width[31m=[32m"2"[31m
+                [33mviewBox[31m=[32m"0 0 24 24"[31m
+                [33mwidth[31m=[32m"16"[31m
+                [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+              [36m>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"m12 19-7-7 7-7"[31m
+                [36m/>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"M19 12H5"[31m
+                [36m/>[31m
+              [36m</svg>[31m
+            [36m</button>[31m
+            [36m<h2>[31m
+              [0m英语同义替换[0m
+            [36m</h2>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"mla-badge mla-badge--accent"[31m
+            [36m>[31m
+              [0m进行中[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"inno-ui-button inno-ui-button--xs inno-secondary-button"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [36m<svg[31m
+              [33maria-hidden[31m=[32m"true"[31m
+              [33mclass[31m=[32m"lucide lucide-plus"[31m
+              [33mfill[31m=[32m"none"[31m
+              [33mheight[31m=[32m"14"[31m
+              [33mstroke[31m=[32m"currentColor"[31m
+              [33mstroke-linecap[31m=[32m"round"[31m
+              [33mstroke-linejoin[31m=[32m"round"[31m
+              [33mstroke-width[31m=[32m"2"[31m
+              [33mviewBox[31m=[32m"0 0 24 24"[31m
+              [33mwidth[31m=[32m"14"[31m
+              [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+            [36m>[31m
+              [36m<path[31m
+                [33md[31m=[32m"M5 12h14"[31m
+              [36m/>[31m
+              [36m<path[31m
+                [33md[31m=[32m"M12 5v14"[31m
+              [36m/>[31m
+            [36m</svg>[31m
+            [0m新建对话[0m
+          [36m</button>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mla-course-convos"[31m
+          [36m>[31m
+            [36m<p[31m
+              [33mclass[31m=[32m"mla-small mla-muted"[31m
+              [33mstyle[31m=[32m"margin: 0px;"[31m
+            [36m>[31m
+              [0m这门课程还没有学习对话。在下方输入框提问即可开始第一段。[0m
+            [36m</p>[31m
+          [36m</div>[31m
+        [36m</aside>[31m
+        [36m<section[31m
+          [33maria-label[31m=[32m"AI 学习对话"[31m
+          [33mclass[31m=[32m"mla-chat-card"[31m
+        [36m>[31m
+          [36m<header[31m
+            [33maria-label[31m=[32m"当前课程任务"[31m
+            [33mclass[31m=[32m"mla-course-bar"[31m
+          [36m>[31m
+            [36m<button[31m
+              [33maria-expanded[31m=[32m"false"[31m
+              [33maria-label[31m=[32m"打开课程列表"[31m
+              [33mclass[31m=[32m"mla-learn-nav-toggle mla-course-bar-nav"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [36m<svg[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"lucide lucide-book-open"[31m
+                [33mfill[31m=[32m"none"[31m
+                [33mheight[31m=[32m"16"[31m
+                [33mstroke[31m=[32m"currentColor"[31m
+                [33mstroke-linecap[31m=[32m"round"[31m
+                [33mstroke-linejoin[31m=[32m"round"[31m
+                [33mstroke-width[31m=[32m"2"[31m
+                [33mviewBox[31m=[32m"0 0 24 24"[31m
+                [33mwidth[31m=[32m"16"[31m
+                [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+              [36m>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"M12 7v14"[31m
+                [36m/>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"[31m
+                [36m/>[31m
+              [36m</svg>[31m
+            [36m</button>[31m
+            [36m<button[31m
+              [33maria-expanded[31m=[32m"false"[31m
+              [33maria-haspopup[31m=[32m"menu"[31m
+              [33maria-label[31m=[32m"切换课程"[31m
+              [33mclass[31m=[32m"mla-course-bar-switch"[31m
+              [33mdata-state[31m=[32m"closed"[31m
+              [33mid[31m=[32m"radix-_r_2_"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"mla-today-cover mla-today-cover--sm is-cover-1"[31m
+              [36m>[31m
+                [36m<svg[31m
+                  [33maria-hidden[31m=[32m"true"[31m
+                  [33mclass[31m=[32m"lucide lucide-book-marked"[31m
+                  [33mfill[31m=[32m"none"[31m
+                  [33mheight[31m=[32m"14"[31m
+                  [33mstroke[31m=[32m"currentColor"[31m
+                  [33mstroke-linecap[31m=[32m"round"[31m
+                  [33mstroke-linejoin[31m=[32m"round"[31m
+                  [33mstroke-width[31m=[32m"1.75"[31m
+                  [33mviewBox[31m=[32m"0 0 24 24"[31m
+                  [33mwidth[31m=[32m"14"[31m
+                  [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+                [36m>[31m
+                  [36m<path[31m
+                    [33md[31m=[32m"M10 2v8l3-3 3 3V2"[31m
+                  [36m/>[31m
+                  [36m<path[31m
+                    [33md[31m=[32m"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"[31m
+                  [36m/>[31m
+                [36m</svg>[31m
+              [36m</span>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-course-bar-title"[31m
+              [36m>[31m
+                [36m<strong[31m
+                  [33mtitle[31m=[32m"英语同义替换"[31m
+                [36m>[31m
+                  [0m英语同义替换[0m
+                [36m</strong>[31m
+                [36m<span[31m
+                  [33mclass[31m=[32m"mla-badge mla-badge--accent"[31m
+                [36m>[31m
+                  [0m进行中[0m
+                [36m</span>[31m
+              [36m</span>[31m
+              [36m<svg[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"lucide lucide-chevron-down mla-course-bar-caret"[31m
+                [33mfill[31m=[32m"none"[31m
+                [33mheight[31m=[32m"14"[31m
+                [33mstroke[31m=[32m"currentColor"[31m
+                [33mstroke-linecap[31m=[32m"round"[31m
+                [33mstroke-linejoin[31m=[32m"round"[31m
+                [33mstroke-width[31m=[32m"2"[31m
+                [33mviewBox[31m=[32m"0 0 24 24"[31m
+                [33mwidth[31m=[32m"14"[31m
+                [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+              [36m>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"m6 9 6 6 6-6"[31m
+                [36m/>[31m
+              [36m</svg>[31m
+            [36m</button>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-course-bar-context"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-course-bar-free"[31m
+              [36m>[31m
+                [0m自由学习[0m
+              [36m</span>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-course-bar-actions"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-course-bar-action-wrap"[31m
+                [33mtitle[31m=[32m"课程计划"[31m
+              [36m>[31m
+                [36m<button[31m
+                  [33maria-label[31m=[32m"课程计划"[31m
+                  [33mclass[31m=[32m"inno-ui-button inno-ui-button--xs inno-ghost-button mla-course-bar-action"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [36m<svg[31m
+                    [33maria-hidden[31m=[32m"true"[31m
+                    [33mclass[31m=[32m"lucide lucide-book-open"[31m
+                    [33mfill[31m=[32m"none"[31m
+                    [33mheight[31m=[32m"14"[31m
+                    [33mstroke[31m=[32m"currentColor"[31m
+                    [33mstroke-linecap[31m=[32m"round"[31m
+                    [33mstroke-linejoin[31m=[32m"round"[31m
+                    [33mstroke-width[31m=[32m"2"[31m
+                    [33mviewBox[31m=[32m"0 0 24 24"[31m
+                    [33mwidth[31m=[32m"14"[31m
+                    [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+                  [36m>[31m
+                    [36m<path[31m
+                      [33md[31m=[32m"M12 7v14"[31m
+                    [36m/>[31m
+                    [36m<path[31m
+                      [33md[31m=[32m"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"[31m
+                    [36m/>[31m
+                  [36m</svg>[31m
+                  [36m<span[31m
+                    [33mclass[31m=[32m"mla-course-bar-action-label"[31m
+                  [36m>[31m
+                    [0m课程计划[0m
+                  [36m</span>[31m
+                [36m</button>[31m
+              [36m</span>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-course-bar-action-wrap"[31m
+                [33mtitle[31m=[32m"学习状态"[31m
+              [36m>[31m
+                [36m<button[31m
+                  [33maria-expanded[31m=[32m"false"[31m
+                  [33maria-label[31m=[32m"学习状态"[31m
+                  [33mclass[31m=[32m"inno-ui-button inno-ui-button--xs inno-ghost-button mla-course-bar-action"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [36m<svg[31m
+                    [33maria-hidden[31m=[32m"true"[31m
+                    [33mclass[31m=[32m"lucide lucide-panel-right-open"[31m
+                    [33mfill[31m=[32m"none"[31m
+                    [33mheight[31m=[32m"14"[31m
+                    [33mstroke[31m=[32m"currentColor"[31m
+                    [33mstroke-linecap[31m=[32m"round"[31m
+                    [33mstroke-linejoin[31m=[32m"round"[31m
+                    [33mstroke-width[31m=[32m"2"[31m
+                    [33mviewBox[31m=[32m"0 0 24 24"[31m
+                    [33mwidth[31m=[32m"14"[31m
+                    [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+                  [36m>[31m
+                    [36m<rect[31m
+                      [33mheight[31m=[32m"18"[31m
+                      [33mrx[31m=[32m"2"[31m
+                      [33mwidth[31m=[32m"18"[31m
+                      [33mx[31m=[32m"3"[31m
+                      [33my[31m=[32m"3"[31m
+                    [36m/>[31m
+                    [36m<path[31m
+                      [33md[31m=[32m"M15 3v18"[31m
+                    [36m/>[31m
+                    [36m<path[31m
+                      [33md[31m=[32m"m10 15-3-3 3-3"[31m
+                    [36m/>[31m
+                  [36m</svg>[31m
+                  [36m<span[31m
+                    [33mclass[31m=[32m"mla-course-bar-action-label"[31m
+                  [36m>[31m
+                    [0m学习状态[0m
+                  [36m</span>[31m
+                [36m</button>[31m
+              [36m</span>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-course-bar-action-wrap"[31m
+                [33mtitle[31m=[32m"新建对话"[31m
+              [36m>[31m
+                [36m<button[31m
+                  [33maria-label[31m=[32m"新建对话"[31m
+                  [33mclass[31m=[32m"inno-ui-button inno-ui-button--xs inno-ghost-button mla-course-bar-action"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [36m<svg[31m
+                    [33maria-hidden[31m=[32m"true"[31m
+                    [33mclass[31m=[32m"lucide lucide-plus"[31m
+                    [33mfill[31m=[32m"none"[31m
+                    [33mheight[31m=[32m"14"[31m
+                    [33mstroke[31m=[32m"currentColor"[31m
+                    [33mstroke-linecap[31m=[32m"round"[31m
+                    [33mstroke-linejoin[31m=[32m"round"[31m
+                    [33mstroke-width[31m=[32m"2"[31m
+                    [33mviewBox[31m=[32m"0 0 24 24"[31m
+                    [33mwidth[31m=[32m"14"[31m
+                    [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+                  [36m>[31m
+                    [36m<path[31m
+                      [33md[31m=[32m"M5 12h14"[31m
+                    [36m/>[31m
+                    [36m<path[31m
+                      [33md[31m=[32m"M12 5v14"[31m
+                    [36m/>[31m
+                  [36m</svg>[31m
+                  [36m<span[31m
+                    [33mclass[31m=[32m"mla-course-bar-action-label"[31m
+                  [36m>[31m
+                    [0m新建对话[0m
+                  [36m</span>[31m
+                [36m</button>[31m
+              [36m</span>[31m
+            [36m</div>[31m
+          [36m</header>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mla-learn-verification"[31m
+            [33mrole[31m=[32m"status"[31m
+          [36m>[31m
+            [36m<div>[31m
+              [36m<strong>[31m
+                [0m针对性教学已开始[0m
+              [36m</strong>[31m
+              [36m<p[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+                [33mstyle[31m=[32m"margin: 0px;"[31m
+              [36m>[31m
+                [0m想确认是否真的掌握了？用一道新题检验这个知识点；误区是否修复仍由真实作答决定。[0m
+              [36m</p>[31m
+            [36m</div>[31m
+            [36m<button[31m
+              [33mclass[31m=[32m"inno-ui-button inno-ui-button--xs inno-secondary-button"[31m
+              [33mtype[31m=[32m"button"[31m
+            [36m>[31m
+              [0m进行验证练习[0m
+            [36m</button>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mla-chat mla-chat--empty-start"[31m
+          [36m>[31m
+            [36m<div[31m
+              [33maria-busy[31m=[32m"false"[31m
+              [33maria-live[31m=[32m"polite"[31m
+              [33mclass[31m=[32m"mla-chat-scroll"[31m
+            [36m>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"mla-empty-slot"[31m
+              [36m>[31m
+                [36m<div[31m
+                  [33mclass[31m=[32m"mla-empty-starters"[31m
+                [36m>[31m
+                  [36m<div[31m
+                    [33mclass[31m=[32m"mla-empty-starters-head"[31m
+                  [36m>[31m
+                    [36m<strong>[31m
+                      [0m在「英语同义替换」中开始第一段学习[0m
+                    [36m</strong>[31m
+                    [36m<p[31m
+                      [33mclass[31m=[32m"mla-small mla-muted"[31m
+                      [33mstyle[31m=[32m"margin: 0px;"[31m
+                    [36m>[31m
+                      [0m说出你想弄懂的内容，或从下面的问题开始。助手会结合课程资料与学习档案回答。[0m
+                    [36m</p>[31m
+                  [36m</div>[31m
+                  [36m<div[31m
+                    [33maria-label[31m=[32m"快捷提问"[31m
+                    [33mclass[31m=[32m"mla-empty-starter-list"[31m
+                    [33mrole[31m=[32m"group"[31m
+                  [36m>[31m
+                    [36m<button[31m
+                      [33mclass[31m=[32m"mla-empty-starter"[31m
+                      [33mtype[31m=[32m"button"[31m
+                    [36m>[31m
+                      [0m这门课的重点是什么？[0m
+                    [36m</button>[31m
+                    [36m<button[31m
+                      [33mclass[31m=[32m"mla-empty-starter"[31m
+                      [33mtype[31m=[32m"button"[31m
+                    [36m>[31m
+                      [0m从一个例子讲起[0m
+                    [36m</button>[31m
+                    [36m<button[31m
+                      [33mclass[31m=[32m"mla-empty-starter"[31m
+                      [33mtype[31m=[32m"button"[31m
+                    [36m>[31m
+                      [0m帮我检查理解[0m
+                    [36m</button>[31m
+                  [36m</div>[31m
+                [36m</div>[31m
+              [36m</div>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-composer"[31m
+            [36m>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"mla-composer-inner"[31m
+              [36m>[31m
+                [36m<textarea[31m
+                  [33maria-label[31m=[32m"学习问题"[31m
+                  [33mclass[31m=[32m"inno-ui-textarea"[31m
+                  [33mplaceholder[31m=[32m"继续提问…"[31m
+                  [33mrows[31m=[32m"1"[31m
+                  [33mstyle[31m=[32m"height: 44px; overflow-y: hidden;"[31m
+                [36m/>[31m
+                [36m<div[31m
+                  [33mclass[31m=[32m"mla-composer-actions"[31m
+                [36m>[31m
+                  [36m<div[31m
+                    [33mclass[31m=[32m"mla-composer-model"[31m
+                  [36m>[31m
+                    [36m<button[31m
+                      [33mclass[31m=[32m"mla-model-connect"[31m
+                      [33mtype[31m=[32m"button"[31m
+                    [36m>[31m
+                      [0m连接模型[0m
+                    [36m</button>[31m
+                  [36m</div>[31m
+                  [36m<div[31m
+                    [33mclass[31m=[32m"mla-composer-send"[31m
+                  [36m>[31m
+                    [36m<button[31m
+                      [33maria-label[31m=[32m"发送"[31m
+                      [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-ui-button--pill inno-primary-button inno-ui-icon-button mla-send-button"[31m
+                      [33mdisabled[31m=[32m""[31m
+                      [33mtitle[31m=[32m"发送"[31m
+                      [33mtype[31m=[32m"button"[31m
+                    [36m>[31m
+                      [36m<svg[31m
+                        [33maria-hidden[31m=[32m"true"[31m
+                        [33mclass[31m=[32m"lucide lucide-arrow-up"[31m
+                        [33mfill[31m=[32m"none"[31m
+                        [33mheight[31m=[32m"16"[31m
+                        [33mstroke[31m=[32m"currentColor"[31m
+                        [33mstroke-linecap[31m=[32m"round"[31m
+                        [33mstroke-linejoin[31m=[32m"round"[31m
+                        [33mstroke-width[31m=[32m"2"[31m
+                        [33mviewBox[31m=[32m"0 0 24 24"[31m
+                        [33mwidth[31m=[32m"16"[31m
+                        [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+                      [36m>[31m
+                        [36m<path[31m
+                          [33md[31m=[32m"m5 12 7-7 7 7"[31m
+                        [36m/>[31m
+                        [36m<path[31m
+                          [33md[31m=[32m"M12 19V5"[31m
+                        [36m/>[31m
+                      [36m</svg>[31m
+                    [36m</button>[31m
+                  [36m</div>[31m
+                [36m</div>[31m
+              [36m</div>[31m
+            [36m</div>[31m
+          [36m</div>[31m
+        [36m</section>[31m
+      [36m</div>[31m
+    [36m</div>[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-202/R2-207: a teaching turn that returns after a course switch does not navigate
+[31m[1mAssertionError[22m: expected "spy" to not be called at all, but actually been called 1 times[90m
+
+Received: 
+
+[1m  1st spy call:
+
+[22m    Array [
+      "learn",
+      Object {
+        "actionIntent": Object {
+          "action": "learn",
+          "conceptId": "concept_a",
+          "courseId": "course_english",
+          "reasonCode": "active_misconception",
+        },
+        "history": "replace",
+        "learn": Object {
+          "courseId": "course_english",
+          "session": "s_new.jsonl",
+        },
+      },
+    ]
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+[36m [2m❯[22m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx:[2m394:28[22m[39m
+    [90m392| [39m  })[33m;[39m
+    [90m393| [39m
+    [90m394| [39m  [34mexpect[39m(nav[33m.[39mnavigate)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m   | [39m                           [31m^[39m
+    [90m395| [39m  [34mexpect[39m(screen[33m.[39m[34mqueryByRole[39m([32m"button"[39m[33m,[39m { name[33m:[39m [36m/进行验证练习/[39m }))[33m.[39m[34mtoBeNull[39m()[33m;[39m
+    [90m396| [39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-302: does not offer verification when the teaching turn did not complete
+[31m[1mAssertionError[22m[39m: expected <button type="button" …(1)></button> to be null
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mlang[39m=[32m"zh-CN"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mla-learn"[39m
+      [36m>[39m
+        [36m<button[39m
+          [33maria-label[39m=[32m"关闭课程列表"[39m
+          [33mclass[39m=[32m"mla-learn-nav-backdrop"[39m
+          [33mtype[39m=[32m"button"[39m
+        [36m/>[39m
+        [36m<aside[39m
+          [33maria-label[39m=[32m"课程与学习对话"[39m
+          [33mclass[39m=[32m"mla-learn-sidebar"[39m
+          [33mtabindex[39m=[32m"-1"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mla-learn-sidebar-head"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-label[39m=[32m"返回课程选择"[39m
+              [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-ghost-button inno-ui-icon-button"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-arrow-left"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m12 19-7-7 7-7"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M19 12H5"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<h2>[39m
+              [0m英语同义替换[0m
+            [36m</h2>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"mla-badge mla-badge--accent"[39m
+            [36m>[39m
+              [0m进行中[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inno-ui-button inno-ui-button--xs inno-secondary-button"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [36m<svg[39m
+              [33maria-hidden[39m=[32m"true"[39m
+              [33mclass[39m=[32m"lucide lucide-plus"[39m
+              [33mfill[39m=[32m"none"[39m
+              [33mheight[39m=[32m"14"[39m
+              [33mstroke[39m=[32m"currentColor"[39m
+              [33mstroke-linecap[39m=[32m"round"[39m
+              [33mstroke-linejoin[39m=[32m"round"[39m
+              [33mstroke-width[39m=[32m"2"[39m
+              [33mviewBox[39m=[32m"0 0 24 24"[39m
+              [33mwidth[39m=[32m"14"[39m
+              [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+            [36m>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M5 12h14"[39m
+              [36m/>[39m
+              [36m<path[39m
+                [33md[39m=[32m"M12 5v14"[39m
+              [36m/>[39m
+            [36m</svg>[39m
+            [0m新建对话[0m
+          [36m</button>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mla-course-convos"[39m
+          [36m>[39m
+            [36m<p[39m
+              [33mclass[39m=[32m"mla-small mla-muted"[39m
+              [33mstyle[39m=[32m"margin: 0px;"[39m
+            [36m>[39m
+              [0m这门课程还没有学习对话。在下方输入框提问即可开始第一段。[0m
+            [36m</p>[39m
+          [36m</div>[39m
+        [36m</aside>[39m
+        [36m<section[39m
+          [33maria-label[39m=[32m"AI 学习对话"[39m
+          [33mclass[39m=[32m"mla-chat-card"[39m
+        [36m>[39m
+          [36m<header[39m
+            [33maria-label[39m=[32m"当前课程任务"[39m
+            [33mclass[39m=[32m"mla-course-bar"[39m
+          [36m>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-label[39m=[32m"打开课程列表"[39m
+              [33mclass[39m=[32m"mla-learn-nav-toggle mla-course-bar-nav"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-book-open"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"16"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"16"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M12 7v14"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<button[39m
+              [33maria-expanded[39m=[32m"false"[39m
+              [33maria-haspopup[39m=[32m"menu"[39m
+              [33maria-label[39m=[32m"切换课程"[39m
+              [33mclass[39m=[32m"mla-course-bar-switch"[39m
+              [33mdata-state[39m=[32m"closed"[39m
+              [33mid[39m=[32m"radix-_r_2_"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"mla-today-cover mla-today-cover--sm is-cover-1"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-book-marked"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"14"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"1.75"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"14"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M10 2v8l3-3 3 3V2"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-course-bar-title"[39m
+              [36m>[39m
+                [36m<strong[39m
+                  [33mtitle[39m=[32m"英语同义替换"[39m
+                [36m>[39m
+                  [0m英语同义替换[0m
+                [36m</strong>[39m
+                [36m<span[39m
+                  [33mclass[39m=[32m"mla-badge mla-badge--accent"[39m
+                [36m>[39m
+                  [0m进行中[0m
+                [36m</span>[39m
+              [36m</span>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-chevron-down mla-course-bar-caret"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"14"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"14"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"m6 9 6 6 6-6"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+            [36m</button>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-course-bar-context"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-course-bar-free"[39m
+              [36m>[39m
+                [0m自由学习[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-course-bar-actions"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-course-bar-action-wrap"[39m
+                [33mtitle[39m=[32m"课程计划"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"课程计划"[39m
+                  [33mclass[39m=[32m"inno-ui-button inno-ui-button--xs inno-ghost-button mla-course-bar-action"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-book-open"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"14"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"14"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M12 7v14"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"mla-course-bar-action-label"[39m
+                  [36m>[39m
+                    [0m课程计划[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-course-bar-action-wrap"[39m
+                [33mtitle[39m=[32m"学习状态"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-expanded[39m=[32m"false"[39m
+                  [33maria-label[39m=[32m"学习状态"[39m
+                  [33mclass[39m=[32m"inno-ui-button inno-ui-button--xs inno-ghost-button mla-course-bar-action"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-panel-right-open"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"14"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"14"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<rect[39m
+                      [33mheight[39m=[32m"18"[39m
+                      [33mrx[39m=[32m"2"[39m
+                      [33mwidth[39m=[32m"18"[39m
+                      [33mx[39m=[32m"3"[39m
+                      [33my[39m=[32m"3"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M15 3v18"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"m10 15-3-3 3-3"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"mla-course-bar-action-label"[39m
+                  [36m>[39m
+                    [0m学习状态[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-course-bar-action-wrap"[39m
+                [33mtitle[39m=[32m"新建对话"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33maria-label[39m=[32m"新建对话"[39m
+                  [33mclass[39m=[32m"inno-ui-button inno-ui-button--xs inno-ghost-button mla-course-bar-action"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [36m<svg[39m
+                    [33maria-hidden[39m=[32m"true"[39m
+                    [33mclass[39m=[32m"lucide lucide-plus"[39m
+                    [33mfill[39m=[32m"none"[39m
+                    [33mheight[39m=[32m"14"[39m
+                    [33mstroke[39m=[32m"currentColor"[39m
+                    [33mstroke-linecap[39m=[32m"round"[39m
+                    [33mstroke-linejoin[39m=[32m"round"[39m
+                    [33mstroke-width[39m=[32m"2"[39m
+                    [33mviewBox[39m=[32m"0 0 24 24"[39m
+                    [33mwidth[39m=[32m"14"[39m
+                    [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                  [36m>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M5 12h14"[39m
+                    [36m/>[39m
+                    [36m<path[39m
+                      [33md[39m=[32m"M12 5v14"[39m
+                    [36m/>[39m
+                  [36m</svg>[39m
+                  [36m<span[39m
+                    [33mclass[39m=[32m"mla-course-bar-action-label"[39m
+                  [36m>[39m
+                    [0m新建对话[0m
+                  [36m</span>[39m
+                [36m</button>[39m
+              [36m</span>[39m
+            [36m</div>[39m
+          [36m</header>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mla-learn-verification"[39m
+            [33mrole[39m=[32m"status"[39m
+          [36m>[39m
+            [36m<div>[39m
+              [36m<strong>[39m
+                [0m针对性教学已开始[0m
+              [36m</strong>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+                [33mstyle[39m=[32m"margin: 0px;"[39m
+              [36m>[39m
+                [0m想确认是否真的掌握了？用一道新题检验这个知识点；误区是否修复仍由真实作答决定。[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<button[39m
+              [33mclass[39m=[32m"inno-ui-button inno-ui-button--xs inno-secondary-button"[39m
+              [33mtype[39m=[32m"button"[39m
+            [36m>[39m
+              [0m进行验证练习[0m
+            [36m</button>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mla-chat mla-chat--empty-start"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33maria-busy[39m=[32m"false"[39m
+              [33maria-live[39m=[32m"polite"[39m
+              [33mclass[39m=[32m"mla-chat-scroll"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"mla-empty-slot"[39m
+              [36m>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"mla-empty-starters"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"mla-empty-starters-head"[39m
+                  [36m>[39m
+                    [36m<strong>[39m
+                      [0m在「英语同义替换」中开始第一段学习[0m
+                    [36m</strong>[39m
+                    [36m<p[39m
+                      [33mclass[39m=[32m"mla-small mla-muted"[39m
+                      [33mstyle[39m=[32m"margin: 0px;"[39m
+                    [36m>[39m
+                      [0m说出你想弄懂的内容，或从下面的问题开始。助手会结合课程资料与学习档案回答。[0m
+                    [36m</p>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33maria-label[39m=[32m"快捷提问"[39m
+                    [33mclass[39m=[32m"mla-empty-starter-list"[39m
+                    [33mrole[39m=[32m"group"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mclass[39m=[32m"mla-empty-starter"[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [0m这门课的重点是什么？[0m
+                    [36m</button>[39m
+                    [36m<button[39m
+                      [33mclass[39m=[32m"mla-empty-starter"[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [0m从一个例子讲起[0m
+                    [36m</button>[39m
+                    [36m<button[39m
+                      [33mclass[39m=[32m"mla-empty-starter"[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [0m帮我检查理解[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-composer"[39m
+            [36m>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"mla-composer-inner"[39m
+              [36m>[39m
+                [36m<textarea[39m
+                  [33maria-label[39m=[32m"学习问题"[39m
+                  [33mclass[39m=[32m"inno-ui-textarea"[39m
+                  [33mplaceholder[39m=[32m"继续提问…"[39m
+                  [33mrows[39m=[32m"1"[39m
+                  [33mstyle[39m=[32m"height: 44px; overflow-y: hidden;"[39m
+                [36m/>[39m
+                [36m<div[39m
+                  [33mclass[39m=[32m"mla-composer-actions"[39m
+                [36m>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"mla-composer-model"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33mclass[39m=[32m"mla-model-connect"[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [0m连接模型[0m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                  [36m<div[39m
+                    [33mclass[39m=[32m"mla-composer-send"[39m
+                  [36m>[39m
+                    [36m<button[39m
+                      [33maria-label[39m=[32m"发送"[39m
+                      [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-ui-button--pill inno-primary-button inno-ui-icon-button mla-send-button"[39m
+                      [33mdisabled[39m=[32m""[39m
+                      [33mtitle[39m=[32m"发送"[39m
+                      [33mtype[39m=[32m"button"[39m
+                    [36m>[39m
+                      [36m<svg[39m
+                        [33maria-hidden[39m=[32m"true"[39m
+                        [33mclass[39m=[32m"lucide lucide-arrow-up"[39m
+                        [33mfill[39m=[32m"none"[39m
+                        [33mheight[39m=[32m"16"[39m
+                        [33mstroke[39m=[32m"currentColor"[39m
+                        [33mstroke-linecap[39m=[32m"round"[39m
+                        [33mstroke-linejoin[39m=[32m"round"[39m
+                        [33mstroke-width[39m=[32m"2"[39m
+                        [33mviewBox[39m=[32m"0 0 24 24"[39m
+                        [33mwidth[39m=[32m"16"[39m
+                        [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                      [36m>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"m5 12 7-7 7 7"[39m
+                        [36m/>[39m
+                        [36m<path[39m
+                          [33md[39m=[32m"M12 19V5"[39m
+                        [36m/>[39m
+                      [36m</svg>[39m
+                    [36m</button>[39m
+                  [36m</div>[39m
+                [36m</div>[39m
+              [36m</div>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+<button
+  class="inno-ui-button inno-ui-button--xs inno-secondary-button"
+  type="button"
+>
+  进行验证练习
+</button>
+
+[36m [2m❯[22m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx:[2m414:80[22m[39m
+    [90m412| [39m  [35mawait[39m [34mwaitFor[39m(() [33m=>[39m [34mexpect[39m(sendSpy)[33m.[39m[34mtoHaveBeenCalledTimes[39m([34m1[39m))[33m;[39m
+    [90m413| [39m
+    [90m414| [39m  await waitFor(() => expect(screen.queryByRole("button", { name: /进行验…
+    [90m   | [39m                                                                               [31m^[39m
+    [90m415| [39m  expect(nav.navigate).not.toHaveBeenCalledWith("learn", expect.object…
+    [90m416| [39m })[33m;[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[33m10 skipped[39m[90m (12)[39m
+[2m   Start at [22m 20:11:00
+[2m   Duration [22m 6.31s[2m (transform 547ms, setup 150ms, collect 2.22s, tests 1.34s, environment 2.08s, prepare 180ms)[22m
+
+EXIT=1

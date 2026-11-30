@@ -944,14 +944,28 @@ export async function handleSessionsRoutes(
 							message: "这次学习属于另一门课程，不能在当前会话中出题。",
 						};
 					}
-					if (candidate.kind && resolution.recommendation.suggested_kind
-						&& candidate.kind !== resolution.recommendation.suggested_kind) {
-						return {
-							ok: false,
-							status: 409,
-							error: "learning_action_kind_mismatch",
-							message: "题目类型与这条学习建议不一致，请重新确认。",
-						};
+					// E5.1-R2: when the recommendation names a kind, the declaration
+					// must name it too. Omitting `kind` used to skip this comparison
+					// and let the model answer another kind, so an omission is now a
+					// refusal of its own rather than an implicit "model's choice".
+					const suggestedKind = resolution.recommendation.suggested_kind;
+					if (suggestedKind) {
+						if (!candidate.kind) {
+							return {
+								ok: false,
+								status: 409,
+								error: "learning_action_kind_required",
+								message: "这条学习建议要求特定题型，请重新确认后再生成。",
+							};
+						}
+						if (candidate.kind !== suggestedKind) {
+							return {
+								ok: false,
+								status: 409,
+								error: "learning_action_kind_mismatch",
+								message: "题目类型与这条学习建议不一致，请重新确认。",
+							};
+						}
 					}
 				}
 				return { ok: true };

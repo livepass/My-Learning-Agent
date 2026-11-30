@@ -273,3 +273,37 @@ it("refuses an action from a different course than the session", async () => {
 	expect(response.status).toBe(409);
 	expect(await response.json()).toMatchObject({ error: "learning_action_course_mismatch" });
 });
+
+/**
+ * E5.1-R2 / F-08 — the recommendation names `application`. A declaration
+ * without a kind used to skip the kind comparison entirely, so the model was
+ * free to answer `free_recall`. The gate must refuse the omission, not guess.
+ */
+it("R2-403: a recommended action without a kind is refused before the model", async () => {
+	await seed([state({ concept_id: "concept_no_kind" })]);
+	const session = await newSession(courseA);
+	const callsBefore = providerCalls;
+	const response = await generate(session, {
+		concept_id: "concept_no_kind",
+		kind: undefined,
+		learning_action: action({ concept_id: "concept_no_kind" }),
+	}, "r2_no_kind");
+	expect(response.status).toBe(409);
+	expect(await response.json()).toMatchObject({ error: "learning_action_kind_required" });
+	expect(providerCalls).toBe(callsBefore);
+});
+
+/** R2-405: ordinary practice keeps its freedom to omit `kind`. */
+it("R2-405: ordinary practice may still omit the kind", async () => {
+	await seed([state({ concept_id: "concept_plain_kind", evidence_ids: [] })]);
+	const session = await newSession(courseA);
+	const response = await post(`/api/sessions/${session}/learning/questions/generate`, {
+		concept: "英语同义替换",
+		concept_id: "concept_plain_kind",
+		request_id: "r2_plain_no_kind",
+		expected_revision: 1,
+		allow_model_fallback: true,
+	});
+	expect(response.status).toBe(200);
+	expect((await response.json() as { question: { kind: string } }).question.kind).toBe("free_recall");
+});
