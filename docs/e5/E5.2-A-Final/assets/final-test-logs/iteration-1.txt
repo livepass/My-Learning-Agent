@@ -1,0 +1,212 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG0C: formal B2 event, no misconception link
+[22m[39mE52AF {"id":"G0C","path":"b2-adapter","evidence_id":"evd_91dbb8b2","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C: identical event with only misconception_id added
+[22m[39mE52AF {"id":"G1C","path":"b2-adapter","evidence_id":"evd_45ea177b","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_45ea177b"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C vs G0C: only the link differs, so every quality input is equal
+[22m[39mE52AF {"id":"G0C-again","path":"b2-adapter","evidence_id":"evd_8fbf22e1","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+E52AF {"id":"G1C-again","path":"b2-adapter","evidence_id":"evd_188a6470","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_188a6470"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A19F: a real correction revokes the repair transition[2m > [22m[2mA19F: correct(linked) -> repairing, then correction to unknown -> active
+[22m[39mE52AF {"id":"A19F","s0_status":"active","s0_version":2,"evidence_event_id":"evt_4aedae96","evidence_id":"evd_573c110a","correction_event_id":"evt_9fa1d58d","correction_id":"cor_63986ac24766b793","s1_status":"repairing","s1_version":3,"s2_status":"active","s2_version":4,"s2_evidence_ids":["evd_573c110a"],"effective_result":"unknown","s2_label":"misconception","s2_recommendation":{"action":"learn","reason":"active_misconception"}}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22mG0C: formal B2 event, no misconception link[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22mG1C: identical event with only misconception_id added[32m 1[2mms[22m[39m
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22mG1C vs G0C: only the link differs, so every quality input is equal[32m 6[2mms[22m[39m
+[31m   → expected 'evd_188a6470' to deeply equal 'evd_8fbf22e1'[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F1: repairing survives a real rebuild
+[22m[39mE52AF {"id":"A20-F1","before":{"status":"repairing","evidence_ids":["evd_f350930d"],"label":"fragile","mastery":0.56065,"confidence":0.69125,"action":"practice","reason":"fragile_evidence"},"after":{"status":"repairing","evidence_ids":["evd_f350930d"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A19F: a real correction revokes the repair transition[2m > [22mA19F: correct(linked) -> repairing, then correction to unknown -> active[32m 132[2mms[22m[39m
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F1: repairing survives a real rebuild[32m 84[2mms[22m[39m
+[31m   → expected { status: 'repairing', …(7) } to deeply equal { status: 'repairing', …(7) }[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F2: a later error reactivates and the rebuild keeps it active
+[22m[39mE52AF {"id":"A20-F2","before":{"status":"active","evidence_ids":["evd_f21d28be","evd_b168bdd3"],"label":"misconception","mastery":0.4105359625,"confidence":0.809346875,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_f21d28be","evd_b168bdd3"],"label":"misconception","mastery":0.22286944062499997,"confidence":0.7521509375,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F2: a later error reactivates and the rebuild keeps it active[32m 116[2mms[22m[39m
+[31m   → expected { status: 'active', …(7) } to deeply equal { status: 'active', …(7) }[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F3: a corrected-to-unknown evidence rebuilds to active
+[22m[39mE52AF {"id":"A20-F3","before":{"status":"active","evidence_ids":["evd_a3dc0c41"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_a3dc0c41"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":1,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F3: a corrected-to-unknown evidence rebuilds to active[32m 120[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F4: a human-owned status is preserved by the rebuild
+[22m[39mE52AF {"id":"A20-F4","before":{"status":"resolved","evidence_ids":["evd_71ecd00d"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.56065,"confidence":0.69125,"action":"practice","reason":"fragile_evidence"},"after":{"status":"resolved","evidence_ids":["evd_71ecd00d"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID01: same concept and description appends evidence without duplicating
+[22m[39mE52AF {"id":"ID01","count":1,"ids":["misc_混淆两个概念的适用条件"],"concept_ids":["concept_a"],"evidence_counts":[2],"first_event":"evt_94c75ddf","second_event":"evt_011e0a76"}
+
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F4: a human-owned status is preserved by the rebuild[32m 112[2mms[22m[39m
+[31m   → expected { status: 'resolved', …(7) } to deeply equal { status: 'resolved', …(7) }[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID02: same description on another concept merges into the first concept (DEFECT)
+[22m[39mE52AF {"id":"ID02","count":1,"ids":["misc_混淆两个概念的适用条件"],"concept_ids":["concept_a"],"evidence_counts":[2],"concept_a_event":"evt_0f788330","concept_b_event":"evt_8fe3dcef"}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID01: same concept and description appends evidence without duplicating[32m 99[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID02: same description on another concept merges into the first concept (DEFECT)[32m 105[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID03: the same description across two courses merges and loses the course-B record (DEFECT)
+[22m[39mE52AF {"id":"ID03","count":1,"merged_id":"misc_混淆两个概念的适用条件","merged_concept":"concept_a","merged_course":"course_a","merged_evidence_counts":2,"course_a_events":["evt_44789a89"],"course_b_events":["evt_13f3ad15"],"course_a_scope":["misc_混淆两个概念的适用条件"],"course_b_scope":[]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID03: the same description across two courses merges and loses the course-B record (DEFECT)[32m 114[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID04: two descriptions that normalize to the same id merge (DEFECT)
+[22m[39mE52AF {"id":"ID04","count":1,"ids":["misc_混淆_适用条件"],"descriptions":["混淆: 适用条件"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID04: two descriptions that normalize to the same id merge (DEFECT)[32m 115[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID05: descriptions sharing the first 24 normalized characters merge (DEFECT)
+[22m[39mE52AF {"id":"ID05","count":1,"ids":["misc_abcdefghijklmnopqrstuvwx"],"descriptions":["abcdefghijklmnopqrstuvwx-one"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID05: descriptions sharing the first 24 normalized characters merge (DEFECT)[32m 115[2mms[22m[39m
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID06: Chinese descriptions get stable ids but collide after the 24-char cut (DEFECT)[32m 51[2mms[22m[39m
+[31m   → expected [ '中', '文', '误', '区', '描', '述', …(15) ] to have a length of 24 but got 21[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID07: a new candidate does not resurrect a repairing record
+[22m[39mE52AF {"id":"ID07","status":"repairing","evidence_counts":1}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID07: a new candidate does not resurrect a repairing record[32m 75[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID08: after the cross-course merge, course B cannot read its own record
+[22m[39mE52AF {"id":"ID08","concept_a_event":"evt_6f0c9481","concept_b_event":"evt_e567b7ca","merged_concept":"concept_a","merged_evidence_counts":2,"course_a_scope":1,"course_b_scope":0}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID08: after the cross-course merge, course B cannot read its own record[32m 135[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22mG1C vs G0C: only the link differs, so every quality input is equal
+[31m[1mAssertionError[22m: expected 'evd_188a6470' to deeply equal 'evd_8fbf22e1'[39m
+
+Expected: [32m"evd_[7m8fbf22e1[27m"[39m
+Received: [31m"evd_[7m188a6470[27m"[39m
+
+[36m [2m❯[22m apps/learning-agent/src/e52-a-final-verification.test.ts:[2m173:49[22m[39m
+    [90m171| [39m [35mconst[39m changed [33m=[39m [34mapplyEvidenceToLinkedMisconception[39m(p[33m,[39m copy[33m.[39mevidence[33m![39m)[33m;[39m
+    [90m172| [39m [90m// Same projector the recommender receives in production.[39m
+    [90m173| [39m [35mconst[39m derived [33m=[39m [34mprojectLearnerKnowledge[39m(p[33m,[39m [copy][33m,[39m [33mASOF[39m)[33m;[39m
+    [90m   | [39m                                                [31m^[39m
+    [90m174| [39m const withDerived: LearnerProfile = { ...p, knowledge_states: derived…
+    [90m175| [39m const rec = recommendNextLearningActions(withDerived, ASOF, { concept…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F1: repairing survives a real rebuild
+[31m[1mAssertionError[22m: expected { status: 'repairing', …(7) } to deeply equal { status: 'repairing', …(7) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "action": "practice",[22m
+[32m-   "confidence": 0.69125,[39m
+[31m+   "confidence": 0.598625,[39m
+[2m    "evidence_ids": [[22m
+[2m      "evd_f350930d",[22m
+[2m    ],[22m
+[2m    "label": "fragile",[22m
+[2m    "manual_status": undefined,[22m
+[32m-   "mastery": 0.56065,[39m
+[31m+   "mastery": 0.3043625,[39m
+[2m    "reason": "fragile_evidence",[22m
+[2m    "status": "repairing",[22m
+[2m  }[22m
+
+[36m [2m❯[22m apps/learning-agent/src/e52-a-final-verification.test.ts:[2m302:47[22m[39m
+    [90m300| [39m   corrected_result[33m:[39m [32m"unknown"[39m[33m,[39m
+    [90m301| [39m   reason[33m:[39m [32m"人工复核：该作答不构成独立回忆"[39m[33m,[39m
+    [90m302| [39m  }[33m,[39m [35mnew[39m [33mDate[39m([32m"2026-12-01T01:00:00.000Z"[39m))[33m;[39m
+    [90m   | [39m                                              [31m^[39m
+    [90m303| [39m  [35mconst[39m second [33m=[39m [35mawait[39m [34mrecordEventAndUpdateProfile[39m(dir[33m,[39m correction)[33m;[39m
+    [90m304| [39m  [35mconst[39m s2 [33m=[39m [35mawait[39m [34mloadProfile[39m(dir)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F2: a later error reactivates and the rebuild keeps it active
+[31m[1mAssertionError[22m: expected { status: 'active', …(7) } to deeply equal { status: 'active', …(7) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "action": "learn",[22m
+[32m-   "confidence": 0.809346875,[39m
+[31m+   "confidence": 0.7521509375,[39m
+[2m    "evidence_ids": [[22m
+[2m      "evd_f21d28be",[22m
+[2m      "evd_b168bdd3",[22m
+[2m    ],[22m
+[2m    "label": "misconception",[22m
+[2m    "manual_status": undefined,[22m
+[32m-   "mastery": 0.4105359625,[39m
+[31m+   "mastery": 0.22286944062499997,[39m
+[2m    "reason": "active_misconception",[22m
+[2m    "status": "active",[22m
+[2m  }[22m
+
+[36m [2m❯[22m apps/learning-agent/src/e52-a-final-verification.test.ts:[2m315:47[22m[39m
+    [90m313| [39m   correction_event_id[33m:[39m second[33m.[39mevent[33m.[39mevent_id[33m,[39m
+    [90m314| [39m   correction_id[33m:[39m second[33m.[39mevent[33m.[39mcorrection[33m?.[39mcorrection_id[33m,[39m
+    [90m315| [39m   s1_status[33m:[39m [34mmisconceptionOf[39m(s1)[33m?.[39mstatus[33m,[39m
+    [90m   | [39m                                              [31m^[39m
+    [90m316| [39m   s1_version[33m:[39m s1[33m.[39mversion[33m,[39m
+    [90m317| [39m   s2_status[33m:[39m [34mmisconceptionOf[39m(s2)[33m?.[39mstatus[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F4: a human-owned status is preserved by the rebuild
+[31m[1mAssertionError[22m: expected { status: 'resolved', …(7) } to deeply equal { status: 'resolved', …(7) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "action": "practice",[22m
+[32m-   "confidence": 0.69125,[39m
+[31m+   "confidence": 0.598625,[39m
+[2m    "evidence_ids": [[22m
+[2m      "evd_71ecd00d",[22m
+[2m    ],[22m
+[2m    "label": "fragile",[22m
+[2m    "manual_status": {[22m
+[2m      "at_seq": 9999,[22m
+[2m      "edit": 1,[22m
+[2m    },[22m
+[32m-   "mastery": 0.56065,[39m
+[31m+   "mastery": 0.3043625,[39m
+[2m    "reason": "fragile_evidence",[22m
+[2m    "status": "resolved",[22m
+[2m  }[22m
+
+[36m [2m❯[22m apps/learning-agent/src/e52-a-final-verification.test.ts:[2m340:47[22m[39m
+    [90m338| [39m manual_status[33m?[39m[33m:[39m unknown[33m;[39m
+    [90m339| [39m label[33m?[39m[33m:[39m string[33m;[39m
+    [90m340| [39m mastery[33m?[39m[33m:[39m number[33m;[39m
+    [90m   | [39m                                              [31m^[39m
+    [90m341| [39m confidence[33m?[39m[33m:[39m number[33m;[39m
+    [90m342| [39m action[33m:[39m string [33m|[39m [35mnull[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID06: Chinese descriptions get stable ids but collide after the 24-char cut (DEFECT)
+[31m[1mAssertionError[22m: expected [ '中', '文', '误', '区', '描', '述', …(15) ] to have a length of 24 but got 21[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 24[39m
+[31m+ 21[39m
+
+[36m [2m❯[22m apps/learning-agent/src/e52-a-final-verification.test.ts:[2m458:51[22m[39m
+    [90m456| [39m  [35mconst[39m a [33m=[39m [35mawait[39m [34mrecordCandidate[39m(dir[33m,[39m [32m"concept_a"[39m[33m,[39m [33mD_SAME[39m)[33m;[39m
+    [90m457| [39m  [35mconst[39m b [33m=[39m [35mawait[39m [34mrecordCandidate[39m(dir[33m,[39m [32m"concept_a"[39m[33m,[39m [33mD_SAME[39m)[33m;[39m
+    [90m458| [39m  [35mconst[39m items [33m=[39m b[33m.[39mprofile[33m.[39mmisconceptions[33m;[39m
+    [90m   | [39m                                                  [31m^[39m
+    [90m459| [39m  [34mlog[39m([32m"ID01"[39m[33m,[39m {
+    [90m460| [39m   id[33m:[39m [32m"ID01"[39m[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m11 passed[39m[22m[90m (16)[39m
+[2m   Start at [22m 18:02:47
+[2m   Duration [22m 3.01s[2m (transform 452ms, setup 177ms, collect 863ms, tests 1.39s, environment 0ms, prepare 203ms)[22m
+
+EXIT=1

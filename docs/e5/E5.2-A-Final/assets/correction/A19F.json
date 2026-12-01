@@ -1,0 +1,24 @@
+[
+  {
+    "id": "A19F",
+    "s0_status": "active",
+    "s0_version": 2,
+    "evidence_event_id": "evt_9a430ad1",
+    "evidence_id": "evd_4a176fd2",
+    "correction_event_id": "evt_36d11ff0",
+    "correction_id": "cor_09b839da884b79ed",
+    "s1_status": "repairing",
+    "s1_version": 3,
+    "s2_status": "active",
+    "s2_version": 4,
+    "s2_evidence_ids": [
+      "evd_4a176fd2"
+    ],
+    "effective_result": "unknown",
+    "s2_label": "misconception",
+    "s2_recommendation": {
+      "action": "learn",
+      "reason": "active_misconception"
+    }
+  }
+]

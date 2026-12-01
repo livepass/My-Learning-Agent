@@ -1,0 +1,7 @@
+origin/main: 58766c37e7cd4f2ef73ccd9d57fcab89f2a2118c
+origin/main^{tree}: 04e113608286c0595ba6cd9885ec21953f692fab
+E5.2-A parent (origin): fdec6542f5d76fb8b82d1cc7e0598c711a98633e
+E5.2-A parent tree: 59b5a9926fb643cbc1639df936117dacf48dc595
+branch: research/e52-a-misconception-audit
+local HEAD at start: fdec6542f5d76fb8b82d1cc7e0598c711a98633e
+date: 2026-12-01T18:08:18+08:00

@@ -1,0 +1,152 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA01: correct evidence without a misconception id keeps M1 active
+[22m[39mE52A {"id":"A01","changed":false,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA02: qualified correct evidence linked to M1 moves it to repairing
+[22m[39mE52A {"id":"A02","changed":true,"M1":"repairing","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA03: M1 evidence leaves the sibling M2 untouched
+[22m[39mE52A {"id":"A03","M1":"repairing","M2":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA04: an unknown misconception id changes nothing
+[22m[39mE52A {"id":"A04","changed":false,"M1":"active","evidenceIds":0}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA05: a misconception id under another concept is ignored
+[22m[39mE52A {"id":"A05","changed":false,"M2":"active","concept":"concept_b"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA06: a course-A evidence cannot move a course-B concept's misconception
+[22m[39mE52A {"id":"A06","changed":false,"M3":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA07: a revealed-answer success is exposure, not retrieval
+[22m[39mE52A {"id":"A07","kind":"exposure","hint":3,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA08: low evaluator confidence does not repair
+[22m[39mE52A {"id":"A08","confidence":0.6,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA09: hint level 2 does not repair, hint level 1 does
+[22m[39mE52A {"id":"A09","hint2":"active","hint1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA10: partial evidence keeps/returns M1 to active
+[22m[39mE52A {"id":"A10","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA11: incorrect evidence returns M1 to active
+[22m[39mE52A {"id":"A11","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA12: unknown evidence records the id but does not change status
+[22m[39mE52A {"id":"A12","M1":"active","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA13: active -> qualified correct becomes repairing
+[22m[39mE52A {"id":"A13","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA14: a second qualified correct does NOT resolve (no auto-resolved path)
+[22m[39mE52A {"id":"A14","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA15: a transfer success does NOT resolve
+[22m[39mE52A {"id":"A15","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA16: an error after repairing reactivates
+[22m[39mE52A {"id":"A16","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA17: a manual status stamp protects until a newer event sequence
+[22m[39mE52A {"id":"A17","afterSeq50":"resolved","afterSeq101":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA18: the same evidence id is not duplicated and does not change twice
+[22m[39mE52A {"id":"A18","firstIds":["evd_88731d91"],"secondChanged":false,"secondIds":["evd_88731d91"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA19: this audit does not construct a correction event (see limitation note)
+[22m[39mE52A {"id":"A19","M1":"repairing","note":"correction replay covered by existing correction tests; not re-constructed here"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA20: projecting the same profile twice is deterministic
+[22m[39mE52A {"id":"A20","first":"fragile","second":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR01: active
+[22m[39mE52A {"id":"R01","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR02: repairing
+[22m[39mE52A {"id":"R02","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR03: resolved
+[22m[39mE52A {"id":"R03","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR04: stale
+[22m[39mE52A {"id":"R04","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR05: repairing+active
+[22m[39mE52A {"id":"R05","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR06: resolved+active
+[22m[39mE52A {"id":"R06","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR07: an error after repairing reactivates and is recommended again
+[22m[39mE52A {"id":"R07","action":"learn","reason":"active_misconception","label":"misconception","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR08: no misconception, low mastery stays a non-misconception recommendation
+[22m[39mE52A {"id":"R08","action":"diagnose","reason":"learning_needs_diagnosis","label":"learning"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG0: formal B2 correct, no link
+[22m[39mE52A {"id":"G0","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1: L1 correct linked to M1
+[22m[39mE52A {"id":"G1","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG2: formal B2 partial, no link
+[22m[39mE52A {"id":"G2","path":"b2-formal","evidenceMisconception":"N/A","result":"partial","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG3: L1 partial linked to M1
+[22m[39mE52A {"id":"G3","path":"l1-evidence","evidenceMisconception":"M1","result":"partial","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG4: L1 incorrect linked to M1
+[22m[39mE52A {"id":"G4","path":"l1-evidence","evidenceMisconception":"M1","result":"incorrect","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG5: L1 correct linked but hint level 2 (low quality)
+[22m[39mE52A {"id":"G5","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":2,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1 vs G0: linking changes the misconception and the knowledge label
+[22m[39mE52A {"id":"G0-again","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+E52A {"id":"G1-again","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+E52A {"id":"G1-G0","labelDelta":"misconception->fragile","reasonDelta":"active_misconception->fragile_evidence"}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA01: correct evidence without a misconception id keeps M1 active[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA02: qualified correct evidence linked to M1 moves it to repairing[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA03: M1 evidence leaves the sibling M2 untouched[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA04: an unknown misconception id changes nothing[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA05: a misconception id under another concept is ignored[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA06: a course-A evidence cannot move a course-B concept's misconception[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA07: a revealed-answer success is exposure, not retrieval[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA08: low evaluator confidence does not repair[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA09: hint level 2 does not repair, hint level 1 does[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA10: partial evidence keeps/returns M1 to active[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA11: incorrect evidence returns M1 to active[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A01–A12: evidence link and quality[2m > [22mA12: unknown evidence records the id but does not change status[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA13: active -> qualified correct becomes repairing[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA14: a second qualified correct does NOT resolve (no auto-resolved path)[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA15: a transfer success does NOT resolve[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA16: an error after repairing reactivates[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA17: a manual status stamp protects until a newer event sequence[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA18: the same evidence id is not duplicated and does not change twice[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA19: this audit does not construct a correction event (see limitation note)[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22mA20: projecting the same profile twice is deterministic[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR01: active[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR02: repairing[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR03: resolved[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR04: stale[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR05: repairing+active[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR06: resolved+active[32m 0[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR07: an error after repairing reactivates and is recommended again[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A R01–R08: recommendation vs misconception status[2m > [22mR08: no misconception, low mastery stays a non-misconception recommendation[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22mG0: formal B2 correct, no link[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22mG1: L1 correct linked to M1[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22mG2: formal B2 partial, no link[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22mG3: L1 partial linked to M1[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22mG4: L1 incorrect linked to M1[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22mG5: L1 correct linked but hint level 2 (low quality)[32m 1[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22mG1 vs G0: linking changes the misconception and the knowledge label[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m35 passed[39m[22m[90m (35)[39m
+[2m   Start at [22m 17:19:57
+[2m   Duration [22m 1.45s[2m (transform 210ms, setup 199ms, collect 454ms, tests 26ms, environment 0ms, prepare 181ms)[22m
+
+EXIT=0
