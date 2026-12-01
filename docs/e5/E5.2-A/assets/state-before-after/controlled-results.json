@@ -1,0 +1,271 @@
+[
+  {
+    "id": "A01",
+    "changed": false,
+    "M1": "active"
+  },
+  {
+    "id": "A02",
+    "changed": true,
+    "M1": "repairing",
+    "evidenceIds": 1
+  },
+  {
+    "id": "A03",
+    "M1": "repairing",
+    "M2": "active"
+  },
+  {
+    "id": "A04",
+    "changed": false,
+    "M1": "active",
+    "evidenceIds": 0
+  },
+  {
+    "id": "A05",
+    "changed": false,
+    "M2": "active",
+    "concept": "concept_b"
+  },
+  {
+    "id": "A06",
+    "changed": false,
+    "M3": "active"
+  },
+  {
+    "id": "A07",
+    "kind": "exposure",
+    "hint": 3,
+    "M1": "active"
+  },
+  {
+    "id": "A08",
+    "confidence": 0.6,
+    "M1": "active"
+  },
+  {
+    "id": "A09",
+    "hint2": "active",
+    "hint1": "repairing"
+  },
+  {
+    "id": "A10",
+    "M1": "active"
+  },
+  {
+    "id": "A11",
+    "M1": "active"
+  },
+  {
+    "id": "A12",
+    "M1": "active",
+    "evidenceIds": 1
+  },
+  {
+    "id": "A13",
+    "M1": "repairing"
+  },
+  {
+    "id": "A14",
+    "M1": "repairing"
+  },
+  {
+    "id": "A15",
+    "M1": "repairing"
+  },
+  {
+    "id": "A16",
+    "M1": "active"
+  },
+  {
+    "id": "A17",
+    "afterSeq50": "resolved",
+    "afterSeq101": "active"
+  },
+  {
+    "id": "A18",
+    "firstIds": [
+      "evd_88731d91"
+    ],
+    "secondChanged": false,
+    "secondIds": [
+      "evd_88731d91"
+    ]
+  },
+  {
+    "id": "A19",
+    "M1": "repairing",
+    "note": "correction replay covered by existing correction tests; not re-constructed here"
+  },
+  {
+    "id": "A20",
+    "first": "fragile",
+    "second": "fragile"
+  },
+  {
+    "id": "R01",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception"
+  },
+  {
+    "id": "R02",
+    "action": "practice",
+    "reason": "fragile_evidence",
+    "label": "fragile"
+  },
+  {
+    "id": "R03",
+    "action": "practice",
+    "reason": "fragile_evidence",
+    "label": "fragile"
+  },
+  {
+    "id": "R04",
+    "action": "practice",
+    "reason": "fragile_evidence",
+    "label": "fragile"
+  },
+  {
+    "id": "R05",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception"
+  },
+  {
+    "id": "R06",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception"
+  },
+  {
+    "id": "R07",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception",
+    "M1": "active"
+  },
+  {
+    "id": "R08",
+    "action": "diagnose",
+    "reason": "learning_needs_diagnosis",
+    "label": "learning"
+  },
+  {
+    "id": "G0",
+    "path": "b2-formal",
+    "evidenceMisconception": "N/A",
+    "result": "correct",
+    "kind": "application",
+    "hint": 0,
+    "confidence": 0.8,
+    "changed": false,
+    "M1": "active",
+    "label": "misconception",
+    "reason": "active_misconception",
+    "action": "learn"
+  },
+  {
+    "id": "G1",
+    "path": "l1-evidence",
+    "evidenceMisconception": "M1",
+    "result": "correct",
+    "kind": "application",
+    "hint": 0,
+    "confidence": 0.9,
+    "changed": true,
+    "M1": "repairing",
+    "label": "fragile",
+    "reason": "fragile_evidence",
+    "action": "practice"
+  },
+  {
+    "id": "G2",
+    "path": "b2-formal",
+    "evidenceMisconception": "N/A",
+    "result": "partial",
+    "kind": "application",
+    "hint": 0,
+    "confidence": 0.8,
+    "changed": false,
+    "M1": "active",
+    "label": "misconception",
+    "reason": "active_misconception",
+    "action": "learn"
+  },
+  {
+    "id": "G3",
+    "path": "l1-evidence",
+    "evidenceMisconception": "M1",
+    "result": "partial",
+    "kind": "application",
+    "hint": 0,
+    "confidence": 0.9,
+    "changed": true,
+    "M1": "active",
+    "label": "misconception",
+    "reason": "active_misconception",
+    "action": "learn"
+  },
+  {
+    "id": "G4",
+    "path": "l1-evidence",
+    "evidenceMisconception": "M1",
+    "result": "incorrect",
+    "kind": "application",
+    "hint": 0,
+    "confidence": 0.9,
+    "changed": true,
+    "M1": "active",
+    "label": "misconception",
+    "reason": "active_misconception",
+    "action": "learn"
+  },
+  {
+    "id": "G5",
+    "path": "l1-evidence",
+    "evidenceMisconception": "M1",
+    "result": "correct",
+    "kind": "application",
+    "hint": 2,
+    "confidence": 0.9,
+    "changed": true,
+    "M1": "active",
+    "label": "misconception",
+    "reason": "active_misconception",
+    "action": "learn"
+  },
+  {
+    "id": "G0-again",
+    "path": "b2-formal",
+    "evidenceMisconception": "N/A",
+    "result": "correct",
+    "kind": "application",
+    "hint": 0,
+    "confidence": 0.8,
+    "changed": false,
+    "M1": "active",
+    "label": "misconception",
+    "reason": "active_misconception",
+    "action": "learn"
+  },
+  {
+    "id": "G1-again",
+    "path": "l1-evidence",
+    "evidenceMisconception": "M1",
+    "result": "correct",
+    "kind": "application",
+    "hint": 0,
+    "confidence": 0.9,
+    "changed": true,
+    "M1": "repairing",
+    "label": "fragile",
+    "reason": "fragile_evidence",
+    "action": "practice"
+  },
+  {
+    "id": "G1-G0",
+    "labelDelta": "misconception->fragile",
+    "reasonDelta": "active_misconception->fragile_evidence"
+  }
+]

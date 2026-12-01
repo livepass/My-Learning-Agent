@@ -1,0 +1,51 @@
+[
+  {
+    "id": "R01",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception"
+  },
+  {
+    "id": "R02",
+    "action": "practice",
+    "reason": "fragile_evidence",
+    "label": "fragile"
+  },
+  {
+    "id": "R03",
+    "action": "practice",
+    "reason": "fragile_evidence",
+    "label": "fragile"
+  },
+  {
+    "id": "R04",
+    "action": "practice",
+    "reason": "fragile_evidence",
+    "label": "fragile"
+  },
+  {
+    "id": "R05",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception"
+  },
+  {
+    "id": "R06",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception"
+  },
+  {
+    "id": "R07",
+    "action": "learn",
+    "reason": "active_misconception",
+    "label": "misconception",
+    "M1": "active"
+  },
+  {
+    "id": "R08",
+    "action": "diagnose",
+    "reason": "learning_needs_diagnosis",
+    "label": "learning"
+  }
+]

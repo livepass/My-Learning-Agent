@@ -1,0 +1,7 @@
+origin/main: 58766c37e7cd4f2ef73ccd9d57fcab89f2a2118c
+origin/main^{tree}: 04e113608286c0595ba6cd9885ec21953f692fab
+local HEAD: 58766c37e7cd4f2ef73ccd9d57fcab89f2a2118c
+branch: research/e52-a-misconception-audit
+commit: 58766c37e7cd4f2ef73ccd9d57fcab89f2a2118c
+tree: 04e113608286c0595ba6cd9885ec21953f692fab
+subject: Merge pull request #29 from livepass/fix/e51-r2-final-regression
