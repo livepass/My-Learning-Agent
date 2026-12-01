@@ -1,0 +1,61 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mshows the course, concept, reason and misconception without sending anything
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mstarts the course conversation and sends the targeted teaching turn only on confirmation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22moffers the verification practice entry after the teaching turn started
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mdoes not show the verification offer for an ordinary teaching conversation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mdrops the verification offer when the learner moves to another conversation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mre-checks the teaching action on click and refuses a changed recommendation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mcancel sends no prompt and starts no conversation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mshows a stale recommendation instead of the start button
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mrequires an explicit name when the profile has none
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22masks for a course when a legacy concept has no course of its own
+ [31m×[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-202/R2-207: a teaching turn that returns after a course switch does not navigate[32m 62[2mms[22m[39m
+[31m   → [vitest] No "courseFromLocation" export is defined on the "../shell/navigation.js" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+[39m
+ [31m×[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-302: does not offer verification when the teaching turn did not complete[32m 8[2mms[22m[39m
+[31m   → [vitest] No "courseFromLocation" export is defined on the "../shell/navigation.js" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-202/R2-207: a teaching turn that returns after a course switch does not navigate
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx[2m > [22mlearn action entry (E5.1)[2m > [22mR2-302: does not offer verification when the teaching turn did not complete
+[31m[1mError[22m: [vitest] No "courseFromLocation" export is defined on the "../shell/navigation.js" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+[39m
+vi[33m.[39m[34mmock[39m([35mimport[39m([32m"../shell/navigation.js"[39m)[33m,[39m [35masync[39m (importOriginal) [33m=>[39m {
+  [35mconst[39m actual [33m=[39m [35mawait[39m [34mimportOriginal[39m()
+  [35mreturn[39m {
+    [33m...[39mactual[33m,[39m
+    [90m// your mocked methods[39m
+  }
+})
+
+[36m [2m❯[22m LearnWorkbenchStoreImpl.applyLocation apps/learning-agent/web/src/stores/learn-workbench-store.ts:[2m79:22[22m[39m
+    [90m 77| [39m  const closesSession = !hasSession && Boolean(sessionsStore.currentSe…
+    [90m 78| [39m  [35mif[39m (closesSession) sessionsStore[33m.[39m[34mshowWelcomeFromHistory[39m()[33m;[39m
+    [90m 79| [39m  [35mconst[39m nextCourse [33m=[39m [34mcourseFromLocation[39m(query)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m 80| [39m  if (nextCourse === this.courseId && !closesSession && !this.error) r…
+    [90m 81| [39m  // Any location change retires an in-flight creation: its result bel…
+[90m [2m❯[22m apply apps/learning-agent/web/src/react/pages/LearnPage.tsx:[2m183:43[22m[39m
+[90m [2m❯[22m apps/learning-agent/web/src/react/pages/LearnPage.tsx:[2m184:3[22m[39m
+[90m [2m❯[22m Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:[2m25989:20[22m[39m
+[90m [2m❯[22m runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:[2m874:13[22m[39m
+[90m [2m❯[22m commitHookEffectListMount node_modules/react-dom/cjs/react-dom-client.development.js:[2m13249:29[22m[39m
+[90m [2m❯[22m commitHookPassiveMountEffects node_modules/react-dom/cjs/react-dom-client.development.js:[2m13336:11[22m[39m
+[90m [2m❯[22m commitPassiveMountOnFiber node_modules/react-dom/cjs/react-dom-client.development.js:[2m15484:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[33m10 skipped[39m[90m (12)[39m
+[2m   Start at [22m 20:10:45
+[2m   Duration [22m 5.02s[2m (transform 520ms, setup 145ms, collect 2.23s, tests 72ms, environment 2.05s, prepare 147ms)[22m
+
+EXIT=1

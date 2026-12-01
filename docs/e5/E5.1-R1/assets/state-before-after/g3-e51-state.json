@@ -1,0 +1,31 @@
+{
+  "concept_id": "concept_1ee1f009af54",
+  "course_id": "course_569b8f14",
+  "before": {
+    "action": "practice",
+    "reason_code": "fragile_evidence",
+    "suggested_kind": "application",
+    "evidence_count": 2
+  },
+  "after": {
+    "action": "practice",
+    "reason_code": "fragile_evidence",
+    "evidence_count": 4
+  },
+  "state": {
+    "state_label": "fragile",
+    "evidence_ids": 4
+  },
+  "evidence": [
+    {
+      "concept_id": "concept_1ee1f009af54",
+      "course_id": "course_569b8f14",
+      "attempt_id": "e51_g3_first"
+    },
+    {
+      "concept_id": "concept_1ee1f009af54",
+      "course_id": "course_569b8f14",
+      "attempt_id": "e51_g3_practice"
+    }
+  ]
+}

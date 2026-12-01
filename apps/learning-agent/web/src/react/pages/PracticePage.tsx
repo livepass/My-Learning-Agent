@@ -10,8 +10,8 @@ import { useStoreSnapshot } from "../hooks.js";
 import { Badge, Button, Card, EmptyState, Textarea, inputCls } from "../ui/index.js";
 import { navigate } from "../shell/navigation.js";
 import type { PublicLearningQuestion } from "../../api/learning.js";
-import { getLearningRecommendations } from "../../api/learner.js";
-import type { LearningRecommendation, RecommendationSnapshot } from "../../types/learner.js";
+import { getLearningActionContext, getLearningRecommendations } from "../../api/learner.js";
+import type { LearningActionContext, LearningRecommendation, RecommendationSnapshot } from "../../types/learner.js";
 import { looksLikeSyntheticConceptLabel, trustedConceptLabel } from "../../utils/concept-label.js";
 import { reviewIntentFromLocation, type ReviewIntent } from "../../utils/review-intent.js";
 import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
@@ -44,6 +44,25 @@ const KIND_LABEL_KEY: Record<NonNullable<LearningRecommendation["suggested_kind"
 	application: "practice.generator.kind.application",
 	transfer: "practice.generator.kind.transfer",
 };
+
+/**
+ * E5.1-R2 — the identity of one conversation launch.
+ *
+ * A review entry carries `reviewIntent` only; it has no `practiceActionIntent`.
+ * The launch therefore names its own concept/course, the token that owns it and
+ * a liveness probe. A late `learning/start` result must pass all of them before
+ * it opens anything, so fixing the review button cannot remove R1's protection.
+ */
+interface ActionSessionLaunch {
+	conceptId: string;
+	courseId: string;
+	action: ActionIntentLink["action"] | "review";
+	ticketRef: { current: number };
+	isLive: () => boolean;
+	setBusy: (busy: boolean) => void;
+	onError: (message: string) => void;
+	errorKey: "actionIntent.prepareFailed" | "practice.review.createSessionFailed";
+}
 
 export function PracticePage() {
 	const { t, i18n } = useTranslation();
@@ -142,7 +161,10 @@ export function PracticePage() {
 	const actionContextInput = practiceActionIntent && practiceActionIntent.reasonCode
 		? {
 			concept_id: practiceActionIntent.conceptId,
-			action: practiceActionIntent.action,
+			// Verification practice is a follow-up of the learn action: it asks the
+			// server whether that teaching action is still the current advice, but
+			// the question it generates is ordinary practice, not a new rule.
+			action: practiceActionIntent.action === "verification" ? "learn" as const : practiceActionIntent.action,
 			reason_code: practiceActionIntent.reasonCode,
 			...(practiceActionIntent.courseId ? { course_id: practiceActionIntent.courseId } : {}),
 		}
@@ -251,6 +273,13 @@ export function PracticePage() {
 		void coursesStore.loadSessionContext(currentSessionId);
 	}, [practiceActionIntent, currentSessionId]);
 
+	// A review entry names a course too: load the list so the card can show its
+	// title and the "create a conversation in this course" action can name it.
+	useEffect(() => {
+		if (!reviewIntent?.courseId) return;
+		if (coursesStore.courses.length === 0 && !coursesStore.coursesLoading) void coursesStore.loadCourses();
+	}, [reviewIntent?.courseId]);
+
 	const checkpoint = stateCheckpoint;
 	const question = checkpoint?.question
 		? learning.state?.questions?.find(
@@ -278,7 +307,43 @@ export function PracticePage() {
 	// ---------------------------------------------------------------------
 	// E5.1 practice-family action preparation
 	// ---------------------------------------------------------------------
-	const actionData = actionContext.data?.status === "ok" ? actionContext.data : null;
+	/**
+	 * A fresh read can replace the card on the screen when the recommendation
+	 * changed. The override is UI state only: it never becomes a business fact.
+	 */
+	const [actionContextOverride, setActionContextOverride] = useState<LearningActionContext | null>(null);
+	const effectiveActionContext = actionContextOverride
+		? { loading: false, failed: false, serverMessage: null, data: actionContextOverride }
+		: actionContext;
+	const actionData = effectiveActionContext.data?.status === "ok" ? effectiveActionContext.data : null;
+	const actionTicketRef = useRef(0);
+	const actionIntentRef = useRef<ActionIntentLink | null>(practiceActionIntent);
+	actionIntentRef.current = practiceActionIntent;
+	/** One conversation launch at a time, whichever entry started it. */
+	const sessionLaunchRef = useRef(false);
+	/**
+	 * E5.1-R2 — the review launch has its own token.
+	 *
+	 * `reviewTicketRef` is bumped whenever `currentSessionId` changes, which is
+	 * exactly what opening the new conversation does. Reusing it here made the
+	 * launch invalidate itself mid-flight, so `busy` never cleared. The launch
+	 * token only retires on a different review identity or unmount; the
+	 * `initialSessionId` check below still catches an outside conversation switch.
+	 */
+	const reviewLaunchTicketRef = useRef(0);
+
+	useEffect(() => {
+		setActionContextOverride(null);
+	}, [practiceActionIntent?.conceptId, practiceActionIntent?.action, practiceActionIntent?.courseId]);
+
+	useEffect(() => () => {
+		// Leaving the page invalidates every in-flight action before a late
+		// response can open or paint anything. E5.1-R2: the review launch has
+		// its own ticket, so it must be retired here too.
+		actionTicketRef.current += 1;
+		reviewTicketRef.current += 1;
+		reviewLaunchTicketRef.current += 1;
+	}, []);
 	/**
 	 * The course the open conversation is bound to, as far as it is known:
 	 * a server `sessionContext` read outranks the cached session row, and
@@ -493,71 +558,204 @@ export function PracticePage() {
 		navigate("practice", { history: "replace", actionIntent: next });
 	};
 
-	/** Create a free course-bound conversation, then let the page re-read its binding. */
-	const createActionSession = async (courseId: string) => {
-		setActionBusy(true);
-		setActionError(null);
+	/**
+	 * Create a free course-bound conversation, then let the page re-read its binding.
+	 *
+	 * The click is a snapshot too: leaving the action, switching course or
+	 * switching conversation while `learning/start` runs means the created
+	 * conversation is not opened on top of the page the learner moved to. The
+	 * server-side session is left intact; this is not a rollback.
+	 */
+	const createActionSession = async (launch: ActionSessionLaunch) => {
+		// A double click must not create two conversations. The button disables
+		// on the next render, but two clicks can land before that commit.
+		if (sessionLaunchRef.current) return;
+		sessionLaunchRef.current = true;
+		const ticket = ++launch.ticketRef.current;
+		const initialSessionId = sessionsStore.currentSessionId;
+		launch.setBusy(true);
+		launch.onError("");
 		try {
-			const started = await coursesStore.startLearning(courseId, null);
+			const started = await coursesStore.startLearning(launch.courseId, null);
+			if (ticket !== launch.ticketRef.current) return;
+			if (!launch.isLive()) return;
+			if (sessionsStore.currentSessionId !== initialSessionId) return;
 			if (!started) {
-				setActionError(coursesStore.feedback?.message ?? t("actionIntent.prepareFailed"));
+				launch.onError(coursesStore.feedback?.message ?? t(launch.errorKey));
 				return;
 			}
 			await sessionsStore.openSession(started.session.session_id, { historyMode: "replace" });
+			if (ticket !== launch.ticketRef.current) return;
+			if (!launch.isLive()) return;
 			await coursesStore.loadSessionContext(started.session.session_id);
 		} catch (err) {
-			setActionError(err instanceof Error ? err.message : t("actionIntent.prepareFailed"));
+			if (ticket === launch.ticketRef.current && launch.isLive()) {
+				launch.onError(err instanceof Error ? err.message : t(launch.errorKey));
+			}
 		} finally {
-			setActionBusy(false);
+			sessionLaunchRef.current = false;
+			if (ticket === launch.ticketRef.current) launch.setBusy(false);
 		}
 	};
 
 	/**
 	 * Generate the recommended question through the existing C1 endpoint.
 	 *
-	 * The concept id and kind come from the verified action context; the label
-	 * is the profile's own name or the learner's explicit confirmation. The
-	 * store and the server still own the checkpoint, revision and idempotency.
+	 * E5.1-R1: the click fixes the action identity (concept, course, action,
+	 * reason, conversation, checkpoint revision) and re-reads the server's
+	 * action context immediately before generating. A changed recommendation is
+	 * shown as changed and never executed; the snapshot is re-checked after every
+	 * await, and the generation always names the captured conversation. The
+	 * server performs the same check again at the generation boundary.
 	 */
 	const startActionPractice = async () => {
+		const intent = practiceActionIntent;
 		const data = actionData;
-		if (!data) return;
+		if (!intent || !intent.reasonCode || !data) return;
 		const label = (data.concept.name ?? actionName).trim();
 		if (!label || looksLikeSyntheticConceptLabel(label)) return;
 		if (!data.concept.name_available && !actionNameConfirmed) return;
+		const sessionId = sessionsStore.currentSessionId;
+		if (!sessionId) {
+			setActionError(t("actionIntent.sessionChanged"));
+			return;
+		}
+		const expectedCourseId = data.course?.course_id ?? null;
+		const expectedAction = intent.action === "verification" ? "learn" as const : intent.action;
+		const expectedReason = intent.reasonCode;
+		const revision = learningStore.state?.exists
+			? (learningStore.state.checkpoint?.revision ?? null)
+			: null;
+		const ticket = ++actionTicketRef.current;
+
+		const scopeProblem = (): string | null => {
+			if (ticket !== actionTicketRef.current) return t("actionIntent.actionCancelled");
+			const live = actionIntentRef.current;
+			if (!live
+				|| live.conceptId !== intent.conceptId
+				|| live.action !== intent.action
+				|| (live.courseId ?? null) !== (intent.courseId ?? null)) {
+				return t("actionIntent.actionChanged");
+			}
+			if (sessionsStore.currentSessionId !== sessionId || learningStore.sessionId !== sessionId) {
+				return t("actionIntent.sessionChanged");
+			}
+			return null;
+		};
+		const revisionProblem = (): string | null => {
+			if (revision === null) return null;
+			return learningStore.state?.checkpoint?.revision === revision
+				? null
+				: t("actionIntent.checkpointMoved");
+		};
+		/** Paint a failure only while this exact action still owns the screen. */
+		const fail = (message: string) => {
+			if (ticket === actionTicketRef.current) setActionError(message);
+		};
+
 		setActionBusy(true);
 		setActionError(null);
+		setActionContextOverride(null);
 		try {
+			// 1. Fresh eligibility read at the click boundary, not the card's old data.
+			let fresh: LearningActionContext;
+			try {
+				fresh = await getLearningActionContext({
+					concept_id: intent.conceptId,
+					action: expectedAction,
+					reason_code: expectedReason,
+					...(intent.courseId ? { course_id: intent.courseId } : {}),
+				});
+			} catch (err) {
+				const message = (err as { data?: { message?: unknown } } | undefined)?.data?.message;
+				fail(typeof message === "string" && message ? message : t("actionIntent.loadFailed"));
+				return;
+			}
+			const scopeAfterRead = scopeProblem();
+			if (scopeAfterRead) {
+				fail(scopeAfterRead);
+				return;
+			}
+			if (fresh.status !== "ok") {
+				// Repaint the server's newer verdict; never run the old card.
+				setActionContextOverride(fresh);
+				return;
+			}
+			if (intent.action !== "verification"
+				&& (fresh.recommendation.action !== expectedAction || fresh.recommendation.reason_code !== expectedReason)) {
+				setActionContextOverride(fresh);
+				return;
+			}
+			if ((fresh.course?.course_id ?? null) !== expectedCourseId) {
+				setActionContextOverride(fresh);
+				return;
+			}
+			// Non-identity fields may legitimately move (evidence count, reason
+			// text); the fresh context is used for the request, the label the
+			// learner confirmed is kept.
+			const freshLabel = fresh.concept.name_available && fresh.concept.name ? fresh.concept.name : label;
+			const kind = intent.action === "verification" ? "application" as const : fresh.recommendation.suggested_kind;
+
 			if (!learningStore.state?.exists) {
+				// Initialising is part of this explicit click; opening the page never
+				// creates a record.
 				await learningStore.init();
+				const scopeAfterInit = scopeProblem();
+				if (scopeAfterInit) {
+					fail(scopeAfterInit);
+					return;
+				}
+			}
+			const moved = revisionProblem();
+			if (moved) {
+				fail(moved);
+				return;
 			}
 			const record = learningStore.state;
 			const cp = record?.checkpoint;
 			if (!record?.exists || !cp) {
-				setActionError(t("actionIntent.prepareFailed"));
+				fail(t("actionIntent.prepareFailed"));
 				return;
 			}
 			if (cp.status !== "active" || cp.pending_attempt_id || cp.step === "awaiting_answer") {
-				setActionError(t("actionIntent.existingQuestionBody"));
+				fail(t("actionIntent.existingQuestionBody"));
 				return;
 			}
 			const afterAttemptId = cp.step === "feedback" ? cp.last_completed_attempt_id : undefined;
 			const ok = await learningStore.generate({
-				concept: label,
-				concept_id: data.concept.concept_id,
-				...(data.recommendation.suggested_kind ? { kind: data.recommendation.suggested_kind } : {}),
+				concept: freshLabel,
+				concept_id: fresh.concept.concept_id,
+				...(kind ? { kind } : {}),
 				allow_model_fallback: true,
 				...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),
-			});
+				// Verification practice is ordinary practice tied to the teaching
+				// action; it must not masquerade as a current rule-based recommendation.
+				...(intent.action === "verification" ? {} : {
+					learning_action: {
+						concept_id: fresh.concept.concept_id,
+						action: expectedAction,
+						reason_code: expectedReason,
+						...(intent.courseId ? { course_id: intent.courseId } : {}),
+					},
+				}),
+			}, { sessionId });
+			const scopeAfterGenerate = scopeProblem();
+			if (scopeAfterGenerate) {
+				// The store has dropped the late result; the page must not paint it.
+				fail(scopeAfterGenerate);
+				return;
+			}
 			if (!ok) setActionError(learningStore.generateError ?? t("actionIntent.prepareFailed"));
 		} catch (err) {
-			setActionError(err instanceof Error ? err.message : t("actionIntent.prepareFailed"));
+			fail(err instanceof Error ? err.message : t("actionIntent.prepareFailed"));
 		} finally {
-			setActionBusy(false);
+			if (ticket === actionTicketRef.current) setActionBusy(false);
 		}
 	};
 
+
 	const cancelActionPractice = () => {
+		actionTicketRef.current += 1;
 		setPracticeActionIntent(null);
 		setActionName("");
 		setActionNameConfirmed(false);
@@ -926,7 +1124,7 @@ export function PracticePage() {
 				<div className="mla-practice mla-review-prep">
 					<PracticeActionPrep
 						intent={practiceActionIntent}
-						state={actionContext}
+						state={effectiveActionContext}
 						sessionCourseId={sessionCourseId}
 						hasOpenQuestion={actionQuestionOpen}
 						busy={actionBusy}
@@ -938,11 +1136,29 @@ export function PracticePage() {
 						onChooseCourse={chooseActionCourse}
 						onCreateSession={() => {
 							const courseId = actionData?.course?.course_id;
-							if (courseId) void createActionSession(courseId);
+							const current = actionIntentRef.current;
+							if (!courseId || !current) return;
+							void createActionSession({
+								conceptId: current.conceptId,
+								courseId,
+								action: current.action,
+								ticketRef: actionTicketRef,
+								isLive: () => {
+									const live = actionIntentRef.current;
+									return Boolean(live
+										&& live.conceptId === current.conceptId
+										&& live.action === current.action
+										&& (live.courseId ?? null) === courseId);
+								},
+								setBusy: setActionBusy,
+								onError: setActionError,
+								errorKey: "actionIntent.prepareFailed",
+							});
 						}}
 						onStart={() => void startActionPractice()}
 						onCancel={cancelActionPractice}
 						courseOptions={courseOptions}
+						verification={practiceActionIntent.action === "verification"}
 					/>
 				</div>
 			</>
@@ -1148,7 +1364,24 @@ export function PracticePage() {
 											variant="primary"
 											disabled={actionBusy}
 											onClick={() => {
-												if (reviewCourseId) void createActionSession(reviewCourseId);
+												const current = reviewIntentRef.current;
+												const targetCourseId = current?.courseId;
+												if (!current || !targetCourseId) return;
+												void createActionSession({
+													conceptId: current.conceptId,
+													courseId: targetCourseId,
+													action: "review",
+													ticketRef: reviewLaunchTicketRef,
+													isLive: () => {
+														const live = reviewIntentRef.current;
+														return Boolean(live
+															&& live.conceptId === current.conceptId
+															&& (live.courseId ?? null) === targetCourseId);
+													},
+													setBusy: setActionBusy,
+													onError: setActionError,
+													errorKey: "practice.review.createSessionFailed",
+												});
 											}}
 										>
 											{actionBusy ? <Loader2 size={14} className="mla-spin" /> : null}

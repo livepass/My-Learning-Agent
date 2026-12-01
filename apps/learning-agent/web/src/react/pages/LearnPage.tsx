@@ -15,6 +15,8 @@ import type { SessionMeta } from "../../api/sessions.js";
 import { isDailyVisible } from "../../utils/session-visibility.js";
 import { useCourseErrorText } from "../courses/use-course-error-text.js";
 import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
+import type { LearningActionContext, LearningRecommendationReason } from "../../types/learner.js";
+import { getLearningActionContext } from "../../api/learner.js";
 import { looksLikeSyntheticConceptLabel } from "../../utils/concept-label.js";
 import { useLearningActionContext } from "../learning/use-learning-action-context.js";
 import { LearnContextSheet } from "./learn/LearnContextSheet.js";
@@ -107,6 +109,28 @@ export function LearnPage() {
 		const parsed = actionIntentFromLocation();
 		return parsed?.action === "learn" ? parsed : null;
 	});
+	/**
+	 * E5.1-R1 — the teaching action's follow-up offer.
+	 *
+	 * It is derived from the URL (so refresh and Back keep it) and is tied to
+	 * the exact conversation the teaching turn was sent to. It is not a new
+	 * recommendation: the practice it opens is ordinary practice, and the server
+	 * still decides whether a question may be generated.
+	 */
+	interface VerificationOffer {
+		conceptId: string;
+		courseId?: string;
+		reasonCode: LearningRecommendationReason;
+		sessionId: string;
+	}
+	/**
+	 * E5.1-R2: the offer is **only** published by a send that this page watched
+	 * reach a persisted success. The URL proves an intent, never that a teaching
+	 * turn completed, so it must not rebuild the offer after refresh, Back or a
+	 * hand-edited link. Refresh keeps the teaching card; the learner can start
+	 * again from it (task §7.5's safe degradation).
+	 */
+	const [verificationOffer, setVerificationOffer] = useState<VerificationOffer | null>(null);
 	const [actionName, setActionName] = useState("");
 	const [actionNameConfirmed, setActionNameConfirmed] = useState(false);
 	const [actionBusy, setActionBusy] = useState(false);
@@ -121,7 +145,15 @@ export function LearnPage() {
 		}
 		: null;
 	const actionContext = useLearningActionContext(actionContextInput);
-	const actionData = actionContext.data?.status === "ok" ? actionContext.data : null;
+	/** A fresh click-time read may replace the card; it is UI state only. */
+	const [actionContextOverride, setActionContextOverride] = useState<LearningActionContext | null>(null);
+	const effectiveActionContext = actionContextOverride
+		? { loading: false, failed: false, serverMessage: null, data: actionContextOverride }
+		: actionContext;
+	const actionData = effectiveActionContext.data?.status === "ok" ? effectiveActionContext.data : null;
+	useEffect(() => {
+		setActionContextOverride(null);
+	}, [learnAction?.conceptId, learnAction?.action, learnAction?.courseId]);
 
 	const { currentSessionId, sessions, openingSessionId } = sessionState;
 	/** P2-4-1: visible only for the conversation it was opened on. */
@@ -156,6 +188,8 @@ export function LearnPage() {
 		const onPopState = () => {
 			const parsed = actionIntentFromLocation();
 			setLearnAction(parsed?.action === "learn" ? parsed : null);
+			// A URL/direct link is not evidence that this teaching turn completed.
+			setVerificationOffer(null);
 			setActionError(null);
 		};
 		window.addEventListener("popstate", onPopState);
@@ -753,7 +787,34 @@ export function LearnPage() {
 		const token = ++actionLaunchToken.current;
 		setActionBusy(true);
 		setActionError(null);
+		setActionContextOverride(null);
 		try {
+			// E5.1-R1: the click re-reads the action before any write. A stale
+			// teaching recommendation is shown as stale, never started with a
+			// prompt the server would refuse.
+			let fresh: LearningActionContext;
+			try {
+				fresh = await getLearningActionContext({
+					concept_id: data.concept.concept_id,
+					action: "learn",
+					reason_code: data.recommendation.reason_code,
+					course_id: courseId,
+				});
+			} catch (err) {
+				if (token === actionLaunchToken.current) {
+					const message = (err as { data?: { message?: unknown } } | undefined)?.data?.message;
+					setActionError(typeof message === "string" && message ? message : t("actionIntent.loadFailed"));
+				}
+				return;
+			}
+			if (token !== actionLaunchToken.current) return;
+			if (fresh.status !== "ok"
+				|| fresh.recommendation.action !== "learn"
+				|| fresh.recommendation.reason_code !== data.recommendation.reason_code
+				|| (fresh.course?.course_id ?? null) !== courseId) {
+				setActionContextOverride(fresh);
+				return;
+			}
 			const started = await coursesStore.startLearning(courseId, null);
 			if (token !== actionLaunchToken.current) return;
 			if (!started) {
@@ -775,11 +836,58 @@ export function LearnPage() {
 					? t("actionIntent.learnPromptMisconception", { description: misconception })
 					: "",
 			});
-			await chatStore.send(prompt, undefined, sessionId, undefined, undefined, {
+			const epochAtSend = learnWorkbenchStore.epoch;
+			const outcome = await chatStore.send(prompt, undefined, sessionId, undefined, undefined, {
 				concept_id: data.concept.concept_id,
 				action: "learn",
 				reason_code: data.recommendation.reason_code,
 				course_id: courseId,
+			});
+			// E5.1-R2: `send` resolves on failure too, and the learner may have
+			// switched course (or left and come back) while the turn was in flight.
+			// Only a persisted success that still owns this page may publish the
+			// follow-up offer; the workbench epoch catches "left and returned".
+			if (token !== actionLaunchToken.current) return;
+			if (learnWorkbenchStore.epoch !== epochAtSend) return;
+			if (!learnWorkbenchStore.isCurrent(courseId, sessionId)) return;
+			if (!outcome?.attempted || outcome.outcome !== "completed" || outcome.sessionId !== sessionId) {
+				setActionError(t("actionIntent.teachingIncomplete"));
+				// A failed turn stays retryable: `openSession` already moved the page
+				// into the conversation, which has no retry surface. Return to the
+				// welcome card (the created conversation stays untouched) and keep
+				// the action in the address.
+				const retryIntent = {
+					action: "learn" as const,
+					conceptId: data.concept.concept_id,
+					...(courseId ? { courseId } : {}),
+					reasonCode: data.recommendation.reason_code,
+				};
+				sessionsStore.showWelcomeFromHistory();
+				setLearnAction(retryIntent);
+				navigate("learn", {
+					history: "replace",
+					learn: { courseId, session: null },
+					actionIntent: retryIntent,
+				});
+				return;
+			}
+			// Keep the teaching action in the address so refresh/Back can restore
+			// the follow-up offer; the offer is still only a link, never a question.
+			navigate("learn", {
+				history: "replace",
+				learn: { courseId, session: sessionId },
+				actionIntent: {
+					action: "learn",
+					conceptId: data.concept.concept_id,
+					...(courseId ? { courseId } : {}),
+					reasonCode: data.recommendation.reason_code,
+				},
+			});
+			setVerificationOffer({
+				conceptId: data.concept.concept_id,
+				courseId,
+				reasonCode: data.recommendation.reason_code,
+				sessionId,
 			});
 			setLearnAction(null);
 			setActionName("");
@@ -852,7 +960,7 @@ export function LearnPage() {
 							<div className="mla-review-prep">
 								<LearnActionPanel
 									intent={learnAction}
-									state={actionContext}
+									state={effectiveActionContext}
 									busy={actionBusy}
 									actionError={actionError}
 									nameValue={actionName}
@@ -884,6 +992,30 @@ export function LearnPage() {
 	 * above). Keeping one derivation is the point of R2: the bar must never show
 	 * a course the composer is not actually allowed to write into.
 	 */
+	/**
+	 * The offer belongs to the exact conversation that received the teaching
+	 * turn, and to the course that owns it. A new conversation or a course
+	 * switch must not inherit the old teaching action.
+	 */
+	const visibleVerificationOffer = verificationOffer
+		&& currentSessionId === verificationOffer.sessionId
+		&& !readOnlySession
+		&& (!verificationOffer.courseId || conversationCourse?.course_id === verificationOffer.courseId)
+		? verificationOffer
+		: null;
+	const openVerificationPractice = () => {
+		if (!visibleVerificationOffer) return;
+		navigate("practice", {
+			history: "push",
+			actionIntent: {
+				action: "verification",
+				conceptId: visibleVerificationOffer.conceptId,
+				...(visibleVerificationOffer.courseId ? { courseId: visibleVerificationOffer.courseId } : {}),
+				reasonCode: visibleVerificationOffer.reasonCode,
+			},
+		});
+	};
+
 	const barCourse = conversationCourse;
 	const barUnclassified = conversationUnclassified;
 	const barTask = boundContext?.task ?? null;
@@ -984,6 +1116,19 @@ export function LearnPage() {
 						if (barCourse) openCoursePlan(barCourse.course_id);
 					}}
 				/>
+				{visibleVerificationOffer ? (
+					<div className="mla-learn-verification" role="status">
+						<div>
+							<strong>{t("actionIntent.verificationOfferTitle")}</strong>
+							<p className="mla-small mla-muted" style={{ margin: 0 }}>
+								{t("actionIntent.verificationOfferBody")}
+							</p>
+						</div>
+						<Button size="xs" onClick={openVerificationPractice}>
+							{t("actionIntent.verificationAction")}
+						</Button>
+					</div>
+				) : null}
 				<LearningWorkspace
 					/*
 					 * E4.9g-P2-2-R2: read-only is never masked by a block. The

@@ -1248,6 +1248,42 @@ button.mla-archive-group-head:hover,
 	position: relative;
 }
 
+/* E5.1-R1 — the teaching action's verification offer. A single compact bar
+   between the course bar and the chat, never a flex child that competes with
+   the conversation for height. */
+.mla-learn-verification {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex: 0 0 auto;
+	margin: 10px 16px 0;
+	padding: 10px 14px;
+	border: 1px solid var(--inno-border);
+	border-radius: 10px;
+	background: var(--inno-surface-muted);
+}
+
+.mla-learn-verification > div {
+	min-width: 0;
+}
+
+.mla-learn-verification strong {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.mla-learn-verification p {
+	margin: 2px 0 0;
+	font-size: 11px;
+	line-height: 1.6;
+}
+
+/* The phone override lives in the first existing `@media (max-width: 900px)`
+   block below, alongside `.mla-learn`. A separate early 900px block would
+   shadow that block in the CSS scroll-responsibility regression test. */
+
 /* E4.9g-P2-4 — the one-click resume card on the welcome home. Reuses the
    course-bar geometry (10px radius, 13px title) so the welcome and the
    conversation bar read as one family. */
@@ -1508,6 +1544,14 @@ button.mla-archive-group-head:hover,
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		-webkit-overflow-scrolling: touch;
+	}
+
+	/* E5.1-R1 — stack the verification offer on phones instead of letting a
+       wide flex row squeeze the chat column. */
+	.mla-learn-verification {
+		flex-direction: column;
+		align-items: stretch;
+		margin: 8px 12px 0;
 	}
 
 	.mla-learn-nav-toggle {

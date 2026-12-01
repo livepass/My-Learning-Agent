@@ -1,0 +1,40 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR101/R108: allows the matching action and refuses a stale action or kind
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR108: a declared action for another concept is a client error
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR109: ordinary practice without a declaration is still allowed
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR110: replaying a committed action request returns the original question
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mrefuses an action from a different course than the session
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR2-403: a recommended action without a kind is refused before the model[33m 3870[2mms[22m[39m
+[31m   → expected 200 to be 409 // Object.is equality[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR2-405: ordinary practice may still omit the kind[32m 293[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR2-403: a recommended action without a kind is refused before the model
+[31m[1mAssertionError[22m: expected 200 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.e51-r1-action-gate.test.ts:[2m291:26[22m[39m
+    [90m289| [39m  learning_action[33m:[39m [34maction[39m({ concept_id[33m:[39m [32m"concept_no_kind"[39m })[33m,[39m
+    [90m290| [39m }[33m,[39m [32m"r2_no_kind"[39m)[33m;[39m
+    [90m291| [39m [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m292| [39m expect(await response.json()).toMatchObject({ error: "learning_action…
+    [90m293| [39m [34mexpect[39m(providerCalls)[33m.[39m[34mtoBe[39m(callsBefore)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m5 skipped[39m[90m (7)[39m
+[2m   Start at [22m 20:11:12
+[2m   Duration [22m 39.86s[2m (transform 99ms, setup 155ms, collect 68ms, tests 39.13s, environment 0ms, prepare 183ms)[22m
+
+EXIT=1

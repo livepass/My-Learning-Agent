@@ -1,0 +1,38 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN01: a matching trusted name generates from that name[33m 3780[2mms[22m[39m
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN02: a trusted name cannot be replaced by an unrelated client topic[33m 333[2mms[22m[39m
+[31m   → expected '{"model":"dummy","messages":[{"role":…' to contain 'significant 与 important 的语境区别'[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN03: harmless whitespace/case differences normalize to the trusted name[33m 306[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN04: without a trusted name, the learner-confirmed label is used[33m 307[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN05: ordinary practice keeps its free topic[33m 301[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN06: a committed recommendation request replays without a new generation[33m 313[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN07: a concept id that disagrees with the action is refused[32m 298[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN08: a concept from another course is refused[33m 303[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts[2m > [22mFN02: a trusted name cannot be replaced by an unrelated client topic
+[31m[1mAssertionError[22m: expected '{"model":"dummy","messages":[{"role":…' to contain 'significant 与 important 的语境区别'[39m
+
+Expected: [32m"significant 与 important 的语境区别"[39m
+Received: [31m"{"model":"dummy","messages":[{"role":"user","content":[{"type":"text","text":"你是一位严谨的出题助手。围绕给定知识点，出**一道**可以独立作答的题。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"prompt\": 题干，字符串，只包含一道题\n- \"kind\": \"free_recall\" | \"application\" | \"transfer\"\n- \"reference_answer\": 参考答案，字符串\n- \"rubric\": 数组，1-8 条，每条 {\"criterion_id\": 短标识, \"description\": 评分说明, \"weight\": 正数}\n- \"hints\": 字符串数组，0-5 条，从轻到重\n不要输出题目 ID、知识点 ID、学习目标、来源信息或模型名称，这些由系统填写。\n题目类型必须是 application。\n知识点：Python 多线程编程\n\n没有可用的外部资料。请依据你已有的知识出题；不要编造书名、章节、页码、链接或任何引用。"}]}],"stream":true,"stream_options":{"include_usage":true},"store":false,"max_completion_tokens":4096}"[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts:[2m214:15[22m[39m
+    [90m212| [39m [35mconst[39m body [33m=[39m [34mlastQuestionBody[39m()[33m;[39m
+    [90m213| [39m // The model must be asked about the trusted concept, not the client'…
+    [90m214| [39m [34mexpect[39m(body)[33m.[39m[34mtoContain[39m([32m"significant 与 important 的语境区别"[39m)[33m;[39m
+    [90m   | [39m              [31m^[39m
+    [90m215| [39m [34mexpect[39m(body)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m"Python"[39m)[33m;[39m
+    [90m216| [39m [90m// Identity stays the same either way.[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 14:55:42
+[2m   Duration [22m 44.54s[2m (transform 188ms, setup 680ms, collect 85ms, tests 42.56s, environment 0ms, prepare 648ms)[22m
+
+EXIT=1

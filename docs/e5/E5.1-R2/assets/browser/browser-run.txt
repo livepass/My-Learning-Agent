@@ -1,0 +1,60 @@
+[inno-server] listening on http://localhost:18961
+[inno-server] config: C:\Users\焦嘉鑫\AppData\Local\Temp\e51-r2-browser-oFEB7S\config\config.json
+SHOT BR205-confirm.png
+PASS BR205 successful teaching shows the verification offer
+SHOT BR205-offer.png
+PASS BR211 offer after reload=0
+SHOT BR211-reload-no-offer.png
+SHOT BR212-confirm.png
+SHOT BR212-question.png
+PASS BR212 verification practice scored and recorded
+SHOT BR212-recorded.png
+PAGE_ERROR Failed to load resource: the server responded with a status of 409 (Conflict)
+PASS BR206 session=2026-11-30T12-41-31-993Z_01a22c79-8859-7319-a417-d4faebf40197.jsonl offer=0
+SHOT BR206-switched.png
+PASS BR207 page=today
+SHOT BR207-left-page.png
+PASS BR208 offer after failure=0
+SHOT BR208-failed.png
+PASS BR209 retry after failure restores the offer
+SHOT BR209-retry.png
+PASS BR210 stopped, offer=0
+SHOT BR210-stopped.png
+PASS BR201 course A conversation shows the course mismatch
+SHOT BR201-review-mismatch.png
+PASS BR202 clicking the target-course button opened the course B conversation
+SHOT BR202-review-session-created.png
+PASS BR203 review question generated in the target conversation
+SHOT BR203-review-question.png
+PASS BR204 review evidence recorded
+SHOT BR204-review-recorded.png
+PASS B09 question generated from the recommendation
+SHOT B09-diagnose-question.png
+PASS B10 question generated from the recommendation
+SHOT B10-transfer-question.png
+PASS B14 provider calls delta=0
+SHOT B14-cancelled.png
+PASS B15 provider calls delta=1
+SHOT B15-double-click.png
+PAGE_ERROR Failed to load resource: the server responded with a status of 502 (Bad Gateway)
+SHOT B22-model-failure.png
+PASS B22 generation recovered after the provider came back
+SHOT B22-recovered.png
+PAGE_ERROR Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+SHOT B23-evidence-failure.png
+PASS B23 evidence submission recovered after the injected failure
+SHOT B23-evidence-recovered.png
+SHOT B18-back.png
+SHOT B18-forward.png
+PASS B18 back/forward stayed usable
+PASS B18-refresh refresh does not restore the offer
+SHOT B18-refresh.png
+PASS B19 overflow=0
+SHOT B19-mobile-390.png
+PASS B20 overflow=0
+SHOT B20-mobile-320.png
+SHOT B24-profile.png
+SHOT B24-course.png
+BROWSER_SUMMARY_WRITTEN
+PROFILE_CALLS 28
+EXIT=0

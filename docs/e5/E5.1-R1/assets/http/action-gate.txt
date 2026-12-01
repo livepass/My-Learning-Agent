@@ -1,0 +1,57 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR101/R108: allows the matching action and refuses a stale action or kind[33m 1431[2mms[22m[39m
+[31m   → expected 400 to be 409 // Object.is equality[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR108: a declared action for another concept is a client error[32m 294[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR109: ordinary practice without a declaration is still allowed[33m 341[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR110: replaying a committed action request returns the original question[33m 327[2mms[22m[39m
+ [31m×[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mrefuses an action from a different course than the session[32m 281[2mms[22m[39m
+[31m   → expected 400 to be 409 // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mR101/R108: allows the matching action and refuses a stale action or kind
+[31m[1mAssertionError[22m: expected 400 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.e51-r1-action-gate.test.ts:[2m200:23[22m[39m
+    [90m198| [39m  learning_action: action({ action: "transfer", reason_code: "stable_t…
+    [90m199| [39m }[33m,[39m [32m"a102"[39m)[33m;[39m
+    [90m200| [39m [34mexpect[39m(stale[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   | [39m                      [31m^[39m
+    [90m201| [39m expect(await stale.json()).toMatchObject({ error: "learning_action_in…
+    [90m202| [39m [34mexpect[39m(providerCalls)[33m.[39m[34mtoBe[39m(callsBefore)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts[2m > [22mrefuses an action from a different course than the session
+[31m[1mAssertionError[22m: expected 400 to be 409 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 409[39m
+[31m+ 400[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.e51-r1-action-gate.test.ts:[2m272:26[22m[39m
+    [90m270| [39m  learning_action: action({ concept_id: "concept_legacy", course_id: c…
+    [90m271| [39m }[33m,[39m [32m"a_course"[39m)[33m;[39m
+    [90m272| [39m [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m409[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m273| [39m expect(await response.json()).toMatchObject({ error: "learning_action…
+    [90m274| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 17:56:23
+[2m   Duration [22m 9.09s[2m (transform 91ms, setup 161ms, collect 61ms, tests 8.27s, environment 0ms, prepare 186ms)[22m
+

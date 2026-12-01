@@ -1,0 +1,736 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mshows the verified course, concept, reason and kind, and generates only after confirmation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mkeeps the transfer kind for a stable-transfer recommendation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mkeeps the diagnose goal and uses free recall without calling the learner unable
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mcancelling the action only leaves the page: no question, no model call
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22ma double click pays for one generation, not two
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mverification practice keeps the teaching concept but generates ordinary practice
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mrefuses a wrong-course session and offers a conversation in the target course
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mshows a stale card instead of preparing a question
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22masks the learner to confirm a name the profile cannot supply
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mpractice action entry[2m > [22mnever overwrites an unfinished question in the open conversation
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mreview entry with a course[2m > [22mshows the server's review-eligibility refusal instead of claiming success
+ [2m[90m↓[39m[22m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mreview entry with a course[2m > [22mblocks generation when the open conversation belongs to a different course
+ [31m×[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mreview entry with a course[2m > [22mR2-101: creates the target course conversation from a cross-course review entry[33m 1199[2mms[22m[39m
+[31m   → expected "startLearning" to be called with arguments: [ 'course_b', null ][90m
+
+Number of calls: [1m0[22m
+[31m
+
+Ignored nodes: comments, script, style
+[36m<html[31m
+  [33mlang[31m=[32m"zh-CN"[31m
+[36m>[31m
+  [36m<head />[31m
+  [36m<body>[31m
+    [36m<div>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"mla-page-head"[31m
+      [36m>[31m
+        [36m<div>[31m
+          [36m<h1>[31m
+            [0m练习与反馈[0m
+          [36m</h1>[31m
+          [36m<p>[31m
+            [0m先从到期知识点生成一道复习题，再完成作答、评分与正式记录。[0m
+          [36m</p>[31m
+        [36m</div>[31m
+        [36m<div[31m
+          [33mclass[31m=[32m"mla-page-meta"[31m
+        [36m>[31m
+          [36m<button[31m
+            [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[31m
+            [33mtype[31m=[32m"button"[31m
+          [36m>[31m
+            [0m返回今日学习[0m
+          [36m</button>[31m
+        [36m</div>[31m
+      [36m</div>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"mla-practice mla-review-prep"[31m
+      [36m>[31m
+        [36m<section[31m
+          [33maria-labelledby[31m=[32m"review-prepare"[31m
+          [33mclass[31m=[32m"mla-card"[31m
+        [36m>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mla-card-header"[31m
+          [36m>[31m
+            [36m<h2[31m
+              [33mid[31m=[32m"review-prepare"[31m
+            [36m>[31m
+              [0m复习准备[0m
+            [36m</h2>[31m
+            [36m<span[31m
+              [33mclass[31m=[32m"mla-badge mla-badge--accent"[31m
+            [36m>[31m
+              [0m到期复习[0m
+            [36m</span>[31m
+          [36m</div>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mla-stack"[31m
+            [33mstyle[31m=[32m"gap: 14px;"[31m
+          [36m>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-stack"[31m
+              [33mstyle[31m=[32m"gap: 6px;"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+              [36m>[31m
+                [0m知识点[0m
+              [36m</span>[31m
+              [36m<label[31m
+                [33mclass[31m=[32m"mla-small"[31m
+                [33mfor[31m=[32m"review-concept-name"[31m
+              [36m>[31m
+                [0m这个知识点没有可信名称，请确认真实的知识点名称[0m
+              [36m</label>[31m
+              [36m<input[31m
+                [33mclass[31m=[32m"inno-ui-input"[31m
+                [33mid[31m=[32m"review-concept-name"[31m
+                [33mmaxlength[31m=[32m"120"[31m
+                [33mplaceholder[31m=[32m"例如：Python 闭包"[31m
+                [33mvalue[31m=[32m""[31m
+              [36m/>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+              [36m>[31m
+                [0m确认后会复用原有知识点标识，不会新建另一个知识点；如果这是另一个主题，请改为普通练习。[0m
+              [36m</span>[31m
+              [36m<label[31m
+                [33mclass[31m=[32m"mla-small mla-inline"[31m
+                [33mstyle[31m=[32m"gap: 8px; cursor: pointer;"[31m
+              [36m>[31m
+                [36m<input[31m
+                  [33mtype[31m=[32m"checkbox"[31m
+                [36m/>[31m
+                [0m我确认这个名称属于当前复习知识点[0m
+              [36m</label>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-stack"[31m
+              [33mstyle[31m=[32m"gap: 4px;"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+              [36m>[31m
+                [0m课程[0m
+              [36m</span>[31m
+              [36m<strong>[31m
+                [0m课程暂不可用[0m
+              [36m</strong>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-stack"[31m
+              [33mstyle[31m=[32m"gap: 6px;"[31m
+            [36m>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+              [36m>[31m
+                [0m到期依据[0m
+              [36m</span>[31m
+              [36m<p[31m
+                [33mclass[31m=[32m"mla-small"[31m
+                [33mstyle[31m=[32m"margin: 0px; color: var(--inno-danger);"[31m
+              [36m>[31m
+                [0m该知识点目前不再显示为到期复习，不能按复习任务出题。[0m
+              [36m</p>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-stack"[31m
+              [33mstyle[31m=[32m"gap: 8px;"[31m
+            [36m>[31m
+              [36m<label[31m
+                [33mclass[31m=[32m"mla-small"[31m
+                [33mfor[31m=[32m"review-session"[31m
+              [36m>[31m
+                [0m学习会话[0m
+              [36m</label>[31m
+              [36m<select[31m
+                [33mclass[31m=[32m"inno-ui-input"[31m
+                [33mid[31m=[32m"review-session"[31m
+              [36m>[31m
+                [36m<option[31m
+                  [33mvalue[31m=[32m""[31m
+                [36m>[31m
+                  [0m请选择学习会话[0m
+                [36m</option>[31m
+                [36m<option[31m
+                  [33mvalue[31m=[32m"s1.jsonl"[31m
+                [36m>[31m
+                  [0m英语练习[0m
+                [36m</option>[31m
+              [36m</select>[31m
+              [36m<div[31m
+                [33mclass[31m=[32m"mla-inline"[31m
+                [33mstyle[31m=[32m"flex-wrap: wrap;"[31m
+              [36m>[31m
+                [36m<button[31m
+                  [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [0m新建复习会话[0m
+                [36m</button>[31m
+                [36m<button[31m
+                  [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[31m
+                  [33mtype[31m=[32m"button"[31m
+                [36m>[31m
+                  [0m继续完成原有学习[0m
+                [36m</button>[31m
+              [36m</div>[31m
+              [36m<span[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+              [36m>[31m
+                [0m这段会话可以接收复习题。[0m
+              [36m</span>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-empty mla-empty--compact"[31m
+              [33mrole[31m=[32m"status"[31m
+            [36m>[31m
+              [36m<svg[31m
+                [33maria-hidden[31m=[32m"true"[31m
+                [33mclass[31m=[32m"lucide lucide-graduation-cap"[31m
+                [33mfill[31m=[32m"none"[31m
+                [33mheight[31m=[32m"22"[31m
+                [33mstroke[31m=[32m"currentColor"[31m
+                [33mstroke-linecap[31m=[32m"round"[31m
+                [33mstroke-linejoin[31m=[32m"round"[31m
+                [33mstroke-width[31m=[32m"2"[31m
+                [33mviewBox[31m=[32m"0 0 24 24"[31m
+                [33mwidth[31m=[32m"22"[31m
+                [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+              [36m>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"[31m
+                [36m/>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"M22 10v6"[31m
+                [36m/>[31m
+                [36m<path[31m
+                  [33md[31m=[32m"M6 12.5V16a6 3 0 0 0 12 0v-3.5"[31m
+                [36m/>[31m
+              [36m</svg>[31m
+              [36m<strong>[31m
+                [0m需要切换到这门课程的会话[0m
+              [36m</strong>[31m
+              [36m<p[31m
+                [33mclass[31m=[32m"mla-small"[31m
+                [33mstyle[31m=[32m"margin: 0px; max-width: 520px;"[31m
+              [36m>[31m
+                [0m当前会话属于另一门课程，不能在这里执行这次学习。[0m
+              [36m</p>[31m
+              [36m<button[31m
+                [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-primary-button"[31m
+                [33mtype[31m=[32m"button"[31m
+              [36m>[31m
+                [0m在《未归类知识点》新建练习会话[0m
+              [36m</button>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-stack"[31m
+              [33mstyle[31m=[32m"gap: 8px;"[31m
+            [36m>[31m
+              [36m<label[31m
+                [33mclass[31m=[32m"mla-small"[31m
+                [33mfor[31m=[32m"review-kind"[31m
+              [36m>[31m
+                [0m题型[0m
+              [36m</label>[31m
+              [36m<select[31m
+                [33mclass[31m=[32m"inno-ui-input"[31m
+                [33mid[31m=[32m"review-kind"[31m
+              [36m>[31m
+                [36m<option[31m
+                  [33mvalue[31m=[32m"free_recall"[31m
+                [36m>[31m
+                  [0m自由回忆（默认）[0m
+                [36m</option>[31m
+                [36m<option[31m
+                  [33mvalue[31m=[32m"application"[31m
+                [36m>[31m
+                  [0m应用题[0m
+                [36m</option>[31m
+                [36m<option[31m
+                  [33mvalue[31m=[32m"transfer"[31m
+                [36m>[31m
+                  [0m迁移题[0m
+                [36m</option>[31m
+              [36m</select>[31m
+              [36m<label[31m
+                [33mclass[31m=[32m"mla-small mla-inline"[31m
+                [33mstyle[31m=[32m"gap: 8px; cursor: pointer;"[31m
+              [36m>[31m
+                [36m<input[31m
+                  [33mchecked[31m=[32m""[31m
+                  [33mtype[31m=[32m"checkbox"[31m
+                [36m/>[31m
+                [0m没有可用资料时，允许使用模型知识出题[0m
+              [36m</label>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-inline"[31m
+              [33mstyle[31m=[32m"flex-wrap: wrap;"[31m
+            [36m>[31m
+              [36m<button[31m
+                [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-primary-button"[31m
+                [33mdisabled[31m=[32m""[31m
+                [33mtype[31m=[32m"button"[31m
+              [36m>[31m
+                [36m<svg[31m
+                  [33maria-hidden[31m=[32m"true"[31m
+                  [33mclass[31m=[32m"lucide lucide-sparkles"[31m
+                  [33mfill[31m=[32m"none"[31m
+                  [33mheight[31m=[32m"14"[31m
+                  [33mstroke[31m=[32m"currentColor"[31m
+                  [33mstroke-linecap[31m=[32m"round"[31m
+                  [33mstroke-linejoin[31m=[32m"round"[31m
+                  [33mstroke-width[31m=[32m"2"[31m
+                  [33mviewBox[31m=[32m"0 0 24 24"[31m
+                  [33mwidth[31m=[32m"14"[31m
+                  [33mxmlns[31m=[32m"http://www.w3.org/2000/svg"[31m
+                [36m>[31m
+                  [36m<path[31m
+                    [33md[31m=[32m"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"[31m
+                  [36m/>[31m
+                  [36m<path[31m
+                    [33md[31m=[32m"M20 2v4"[31m
+                  [36m/>[31m
+                  [36m<path[31m
+                    [33md[31m=[32m"M22 4h-4"[31m
+                  [36m/>[31m
+                  [36m<circle[31m
+                    [33mcx[31m=[32m"4"[31m
+                    [33mcy[31m=[32m"20"[31m
+                    [33mr[31m=[32m"2"[31m
+                  [36m/>[31m
+                [36m</svg>[31m
+                [0m生成复习题[0m
+              [36m</button>[31m
+              [36m<button[31m
+                [33mclass[31m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[31m
+                [33mtype[31m=[32m"button"[31m
+              [36m>[31m
+                [0m改为普通练习[0m
+              [36m</button>[31m
+            [36m</div>[31m
+          [36m</div>[31m
+        [36m</section>[31m
+        [36m<details[31m
+          [33mclass[31m=[32m"mla-review-notes"[31m
+        [36m>[31m
+          [36m<summary>[31m
+            [0m复习说明[0m
+          [36m</summary>[31m
+          [36m<div[31m
+            [33mclass[31m=[32m"mla-review-notes-body"[31m
+          [36m>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-stack"[31m
+              [33mstyle[31m=[32m"gap: 4px;"[31m
+            [36m>[31m
+              [36m<h3>[31m
+                [0m复习是怎么完成的[0m
+              [36m</h3>[31m
+              [36m<p[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+                [33mstyle[31m=[32m"margin: 0px;"[31m
+              [36m>[31m
+                [0m生成题目只是开始。只有完成作答、评分，并点击「记录本次学习结果」写入正式证据后，本次复习才算完成。[0m
+              [36m</p>[31m
+            [36m</div>[31m
+            [36m<div[31m
+              [33mclass[31m=[32m"mla-stack"[31m
+              [33mstyle[31m=[32m"gap: 4px;"[31m
+            [36m>[31m
+              [36m<h3>[31m
+                [0m不会自动做的事[0m
+              [36m</h3>[31m
+              [36m<p[31m
+                [33mclass[31m=[32m"mla-small mla-muted"[31m
+                [33mstyle[31m=[32m"margin: 0px;"[31m
+              [36m>[31m
+                [0m打开页面不会创建学习记录或生成题目；复习也不会自动修改掌握度或下次复习时间，这些仍由学习档案按真实证据计算。[0m
+              [36m</p>[31m
+            [36m</div>[31m
+          [36m</div>[31m
+        [36m</details>[31m
+      [36m</div>[31m
+    [36m</div>[31m
+  [36m</body>[31m
+[36m</html>[31m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx[2m > [22mreview entry with a course[2m > [22mR2-101: creates the target course conversation from a cross-course review entry
+[31m[1mAssertionError[22m[39m: expected "startLearning" to be called with arguments: [ 'course_b', null ][90m
+
+Number of calls: [1m0[22m
+[39m
+
+Ignored nodes: comments, script, style
+[36m<html[39m
+  [33mlang[39m=[32m"zh-CN"[39m
+[36m>[39m
+  [36m<head />[39m
+  [36m<body>[39m
+    [36m<div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mla-page-head"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1>[39m
+            [0m练习与反馈[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0m先从到期知识点生成一道复习题，再完成作答、评分与正式记录。[0m
+          [36m</p>[39m
+        [36m</div>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"mla-page-meta"[39m
+        [36m>[39m
+          [36m<button[39m
+            [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[39m
+            [33mtype[39m=[32m"button"[39m
+          [36m>[39m
+            [0m返回今日学习[0m
+          [36m</button>[39m
+        [36m</div>[39m
+      [36m</div>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"mla-practice mla-review-prep"[39m
+      [36m>[39m
+        [36m<section[39m
+          [33maria-labelledby[39m=[32m"review-prepare"[39m
+          [33mclass[39m=[32m"mla-card"[39m
+        [36m>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mla-card-header"[39m
+          [36m>[39m
+            [36m<h2[39m
+              [33mid[39m=[32m"review-prepare"[39m
+            [36m>[39m
+              [0m复习准备[0m
+            [36m</h2>[39m
+            [36m<span[39m
+              [33mclass[39m=[32m"mla-badge mla-badge--accent"[39m
+            [36m>[39m
+              [0m到期复习[0m
+            [36m</span>[39m
+          [36m</div>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mla-stack"[39m
+            [33mstyle[39m=[32m"gap: 14px;"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-stack"[39m
+              [33mstyle[39m=[32m"gap: 6px;"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+              [36m>[39m
+                [0m知识点[0m
+              [36m</span>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"mla-small"[39m
+                [33mfor[39m=[32m"review-concept-name"[39m
+              [36m>[39m
+                [0m这个知识点没有可信名称，请确认真实的知识点名称[0m
+              [36m</label>[39m
+              [36m<input[39m
+                [33mclass[39m=[32m"inno-ui-input"[39m
+                [33mid[39m=[32m"review-concept-name"[39m
+                [33mmaxlength[39m=[32m"120"[39m
+                [33mplaceholder[39m=[32m"例如：Python 闭包"[39m
+                [33mvalue[39m=[32m""[39m
+              [36m/>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+              [36m>[39m
+                [0m确认后会复用原有知识点标识，不会新建另一个知识点；如果这是另一个主题，请改为普通练习。[0m
+              [36m</span>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"mla-small mla-inline"[39m
+                [33mstyle[39m=[32m"gap: 8px; cursor: pointer;"[39m
+              [36m>[39m
+                [36m<input[39m
+                  [33mtype[39m=[32m"checkbox"[39m
+                [36m/>[39m
+                [0m我确认这个名称属于当前复习知识点[0m
+              [36m</label>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-stack"[39m
+              [33mstyle[39m=[32m"gap: 4px;"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+              [36m>[39m
+                [0m课程[0m
+              [36m</span>[39m
+              [36m<strong>[39m
+                [0m课程暂不可用[0m
+              [36m</strong>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-stack"[39m
+              [33mstyle[39m=[32m"gap: 6px;"[39m
+            [36m>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+              [36m>[39m
+                [0m到期依据[0m
+              [36m</span>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mla-small"[39m
+                [33mstyle[39m=[32m"margin: 0px; color: var(--inno-danger);"[39m
+              [36m>[39m
+                [0m该知识点目前不再显示为到期复习，不能按复习任务出题。[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-stack"[39m
+              [33mstyle[39m=[32m"gap: 8px;"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"mla-small"[39m
+                [33mfor[39m=[32m"review-session"[39m
+              [36m>[39m
+                [0m学习会话[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mclass[39m=[32m"inno-ui-input"[39m
+                [33mid[39m=[32m"review-session"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m>[39m
+                  [0m请选择学习会话[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"s1.jsonl"[39m
+                [36m>[39m
+                  [0m英语练习[0m
+                [36m</option>[39m
+              [36m</select>[39m
+              [36m<div[39m
+                [33mclass[39m=[32m"mla-inline"[39m
+                [33mstyle[39m=[32m"flex-wrap: wrap;"[39m
+              [36m>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0m新建复习会话[0m
+                [36m</button>[39m
+                [36m<button[39m
+                  [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[39m
+                  [33mtype[39m=[32m"button"[39m
+                [36m>[39m
+                  [0m继续完成原有学习[0m
+                [36m</button>[39m
+              [36m</div>[39m
+              [36m<span[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+              [36m>[39m
+                [0m这段会话可以接收复习题。[0m
+              [36m</span>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-empty mla-empty--compact"[39m
+              [33mrole[39m=[32m"status"[39m
+            [36m>[39m
+              [36m<svg[39m
+                [33maria-hidden[39m=[32m"true"[39m
+                [33mclass[39m=[32m"lucide lucide-graduation-cap"[39m
+                [33mfill[39m=[32m"none"[39m
+                [33mheight[39m=[32m"22"[39m
+                [33mstroke[39m=[32m"currentColor"[39m
+                [33mstroke-linecap[39m=[32m"round"[39m
+                [33mstroke-linejoin[39m=[32m"round"[39m
+                [33mstroke-width[39m=[32m"2"[39m
+                [33mviewBox[39m=[32m"0 0 24 24"[39m
+                [33mwidth[39m=[32m"22"[39m
+                [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+              [36m>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M22 10v6"[39m
+                [36m/>[39m
+                [36m<path[39m
+                  [33md[39m=[32m"M6 12.5V16a6 3 0 0 0 12 0v-3.5"[39m
+                [36m/>[39m
+              [36m</svg>[39m
+              [36m<strong>[39m
+                [0m需要切换到这门课程的会话[0m
+              [36m</strong>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mla-small"[39m
+                [33mstyle[39m=[32m"margin: 0px; max-width: 520px;"[39m
+              [36m>[39m
+                [0m当前会话属于另一门课程，不能在这里执行这次学习。[0m
+              [36m</p>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-primary-button"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0m在《未归类知识点》新建练习会话[0m
+              [36m</button>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-stack"[39m
+              [33mstyle[39m=[32m"gap: 8px;"[39m
+            [36m>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"mla-small"[39m
+                [33mfor[39m=[32m"review-kind"[39m
+              [36m>[39m
+                [0m题型[0m
+              [36m</label>[39m
+              [36m<select[39m
+                [33mclass[39m=[32m"inno-ui-input"[39m
+                [33mid[39m=[32m"review-kind"[39m
+              [36m>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"free_recall"[39m
+                [36m>[39m
+                  [0m自由回忆（默认）[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"application"[39m
+                [36m>[39m
+                  [0m应用题[0m
+                [36m</option>[39m
+                [36m<option[39m
+                  [33mvalue[39m=[32m"transfer"[39m
+                [36m>[39m
+                  [0m迁移题[0m
+                [36m</option>[39m
+              [36m</select>[39m
+              [36m<label[39m
+                [33mclass[39m=[32m"mla-small mla-inline"[39m
+                [33mstyle[39m=[32m"gap: 8px; cursor: pointer;"[39m
+              [36m>[39m
+                [36m<input[39m
+                  [33mchecked[39m=[32m""[39m
+                  [33mtype[39m=[32m"checkbox"[39m
+                [36m/>[39m
+                [0m没有可用资料时，允许使用模型知识出题[0m
+              [36m</label>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-inline"[39m
+              [33mstyle[39m=[32m"flex-wrap: wrap;"[39m
+            [36m>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-primary-button"[39m
+                [33mdisabled[39m=[32m""[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [36m<svg[39m
+                  [33maria-hidden[39m=[32m"true"[39m
+                  [33mclass[39m=[32m"lucide lucide-sparkles"[39m
+                  [33mfill[39m=[32m"none"[39m
+                  [33mheight[39m=[32m"14"[39m
+                  [33mstroke[39m=[32m"currentColor"[39m
+                  [33mstroke-linecap[39m=[32m"round"[39m
+                  [33mstroke-linejoin[39m=[32m"round"[39m
+                  [33mstroke-width[39m=[32m"2"[39m
+                  [33mviewBox[39m=[32m"0 0 24 24"[39m
+                  [33mwidth[39m=[32m"14"[39m
+                  [33mxmlns[39m=[32m"http://www.w3.org/2000/svg"[39m
+                [36m>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M20 2v4"[39m
+                  [36m/>[39m
+                  [36m<path[39m
+                    [33md[39m=[32m"M22 4h-4"[39m
+                  [36m/>[39m
+                  [36m<circle[39m
+                    [33mcx[39m=[32m"4"[39m
+                    [33mcy[39m=[32m"20"[39m
+                    [33mr[39m=[32m"2"[39m
+                  [36m/>[39m
+                [36m</svg>[39m
+                [0m生成复习题[0m
+              [36m</button>[39m
+              [36m<button[39m
+                [33mclass[39m=[32m"inno-ui-button inno-ui-button--sm inno-secondary-button"[39m
+                [33mtype[39m=[32m"button"[39m
+              [36m>[39m
+                [0m改为普通练习[0m
+              [36m</button>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</section>[39m
+        [36m<details[39m
+          [33mclass[39m=[32m"mla-review-notes"[39m
+        [36m>[39m
+          [36m<summary>[39m
+            [0m复习说明[0m
+          [36m</summary>[39m
+          [36m<div[39m
+            [33mclass[39m=[32m"mla-review-notes-body"[39m
+          [36m>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-stack"[39m
+              [33mstyle[39m=[32m"gap: 4px;"[39m
+            [36m>[39m
+              [36m<h3>[39m
+                [0m复习是怎么完成的[0m
+              [36m</h3>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+                [33mstyle[39m=[32m"margin: 0px;"[39m
+              [36m>[39m
+                [0m生成题目只是开始。只有完成作答、评分，并点击「记录本次学习结果」写入正式证据后，本次复习才算完成。[0m
+              [36m</p>[39m
+            [36m</div>[39m
+            [36m<div[39m
+              [33mclass[39m=[32m"mla-stack"[39m
+              [33mstyle[39m=[32m"gap: 4px;"[39m
+            [36m>[39m
+              [36m<h3>[39m
+                [0m不会自动做的事[0m
+              [36m</h3>[39m
+              [36m<p[39m
+                [33mclass[39m=[32m"mla-small mla-muted"[39m
+                [33mstyle[39m=[32m"margin: 0px;"[39m
+              [36m>[39m
+                [0m打开页面不会创建学习记录或生成题目；复习也不会自动修改掌握度或下次复习时间，这些仍由学习档案按真实证据计算。[0m
+              [36m</p>[39m
+            [36m</div>[39m
+          [36m</div>[39m
+        [36m</details>[39m
+      [36m</div>[39m
+    [36m</div>[39m
+  [36m</body>[39m
+[36m</html>[39m
+[36m [2m❯[22m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx:[2m491:40[22m[39m
+    [90m489| [39m  fireEvent[33m.[39m[34mclick[39m(create)[33m;[39m
+    [90m490| [39m
+    [90m491| [39m  await waitFor(() => expect(startSpy).toHaveBeenCalledWith("course_b"…
+    [90m   | [39m                                       [31m^[39m
+    [90m492| [39m  [35mawait[39m [34mwaitFor[39m(() [33m=>[39m [34mexpect[39m(openSpy)[33m.[39m[34mtoHaveBeenCalledWith[39m(
+    [90m493| [39m   [32m"s_review.jsonl"[39m[33m,[39m
+[90m [2m❯[22m runWithExpensiveErrorDiagnosticsDisabled node_modules/@testing-library/dom/dist/config.js:[2m47:12[22m[39m
+[90m [2m❯[22m checkCallback node_modules/@testing-library/dom/dist/wait-for.js:[2m124:77[22m[39m
+[90m [2m❯[22m Timeout.checkRealTimersCallback node_modules/@testing-library/dom/dist/wait-for.js:[2m118:16[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m12 skipped[39m[90m (13)[39m
+[2m   Start at [22m 20:10:09
+[2m   Duration [22m 32.46s[2m (transform 659ms, setup 627ms, collect 11.17s, tests 1.20s, environment 18.31s, prepare 609ms)[22m
+
+EXIT=1

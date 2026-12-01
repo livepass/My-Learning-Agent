@@ -98,7 +98,7 @@ beforeEach(() => {
 	vi.spyOn(sessionsStore, "openSession").mockImplementation(async (id: string) => {
 		sessionsStore.selectSession(id);
 	});
-	vi.spyOn(chatStore, "send").mockResolvedValue(undefined);
+	vi.spyOn(chatStore, "send").mockResolvedValue(undefined as never);
 	learningApi.getLearningState.mockResolvedValue({ exists: false });
 	coursesApi.getSessionCourseContext.mockResolvedValue({
 		session_id: "", unclassified: true, binding: null, course: null, task: null, source_ids: [], goal_ids: [],

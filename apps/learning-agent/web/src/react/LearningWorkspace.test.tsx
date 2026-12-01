@@ -68,7 +68,7 @@ afterEach(() => {
 describe.each(["light", "dark"])("learning shell in %s", (theme) => {
 	it("keeps the existing chat owner and offers no removed workbench controls", async () => {
 		document.documentElement.setAttribute("data-theme", theme);
-		const send = vi.spyOn(chatStore, "send").mockResolvedValue(undefined);
+		const send = vi.spyOn(chatStore, "send").mockResolvedValue(undefined as never);
 		render(<App />);
 
 		expect(screen.queryByRole("button", { name: /终端|上传|权限|MCP|Office/ })).toBeNull();

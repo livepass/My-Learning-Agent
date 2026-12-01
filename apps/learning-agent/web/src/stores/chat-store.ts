@@ -74,6 +74,24 @@ interface ActiveStreamOwner {
 
 type TerminalChatStreamEvent = Extract<ChatStreamEvent, { type: "done" | "error" | "aborted" }>;
 
+/**
+ * E5.1-R2 — the terminal result of one `send` call.
+ *
+ * `lastSendOutcome` is a single mutable field: a newer request can overwrite it
+ * before an earlier caller resumes. This result is captured from the call's own
+ * `ActiveStreamOwner`, so a caller can decide whether *its* teaching turn really
+ * completed. `skipped` means no request was attempted (empty prompt or a send
+ * already in flight); `superseded` means the owner was detached or replaced.
+ */
+export interface ChatSendOutcome {
+	attempted: boolean;
+	outcome: "completed" | "error" | "aborted" | "skipped" | "superseded";
+	terminalCode: string | null;
+	sessionId: string | null;
+	clientRequestId: string | null;
+	ownerGeneration: number | null;
+}
+
 const RECONNECT_DELAYS_MS = [250, 500, 1_000, 2_000] as const;
 
 /** A stream with no events for this long after a page resume is presumed dead. */
@@ -88,6 +106,15 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 	/** Machine code of the last terminal error (e.g. `stale_branch`), so the
 	 *  edit flow can explain a refused resend instead of a generic failure. */
 	lastTerminalCode: string | null = null;
+	/** E5.1-R2: the terminal result of the last `send`, bound to its own owner. */
+	lastSendResult: ChatSendOutcome = {
+		attempted: false,
+		outcome: "skipped",
+		terminalCode: null,
+		sessionId: null,
+		clientRequestId: null,
+		ownerGeneration: null,
+	};
 	/** Set while fetching persisted history for a session. */
 	isLoadingHistory = false;
 	streamingText = "";
@@ -148,12 +175,32 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		attachments?: ChatAttachments,
 		branchMarkerId?: string,
 		learningAction?: LearningActionIntentInput,
-	): Promise<void> {
-		if ((!prompt.trim() && !images?.length && !hasAttachmentFiles(attachments)) || this.isSending) return;
+	): Promise<ChatSendOutcome> {
+		if ((!prompt.trim() && !images?.length && !hasAttachmentFiles(attachments)) || this.isSending) {
+			this.lastSendResult = {
+				attempted: false,
+				outcome: "skipped",
+				terminalCode: null,
+				sessionId: null,
+				clientRequestId: null,
+				ownerGeneration: null,
+			};
+			return this.lastSendResult;
+		}
 		const targetSessionId = sessionIdOverride === undefined
 			? sessionsStore.currentSessionId
 			: sessionIdOverride;
-		if (!targetSessionId || this.isSending) return;
+		if (!targetSessionId || this.isSending) {
+			this.lastSendResult = {
+				attempted: false,
+				outcome: "skipped",
+				terminalCode: null,
+				sessionId: targetSessionId ?? null,
+				clientRequestId: null,
+				ownerGeneration: null,
+			};
+			return this.lastSendResult;
+		}
 
 		this.lastSendOutcome = null;
 		this.lastTerminalCode = null;
@@ -200,18 +247,51 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 				await this.reconnectOwner(owner, new Error("实时连接提前结束"));
 			}
 		} catch (err) {
-			if (!this.owns(owner) || owner.controller.signal.aborted || owner.terminalEvent) return;
-			const bound = await this.bindOwnerFromStatus(owner);
-			if (!this.owns(owner)) return;
-			if (!bound) {
-				const message = err instanceof Error ? err.message : "提交请求失败";
-				this.lastSendOutcome = "error";
-				this.materializeTransientTurn(owner, message);
-				this.finalizeOwner(owner);
-				return;
+			if (this.owns(owner) && !owner.controller.signal.aborted && !owner.terminalEvent) {
+				const bound = await this.bindOwnerFromStatus(owner);
+				if (this.owns(owner)) {
+					if (!bound) {
+						const message = err instanceof Error ? err.message : "提交请求失败";
+						this.lastSendOutcome = "error";
+						this.materializeTransientTurn(owner, message);
+						this.finalizeOwner(owner);
+					} else {
+						await this.reconnectOwner(owner, err);
+					}
+				}
 			}
-			await this.reconnectOwner(owner, err);
+		} finally {
+			this.lastSendResult = this.outcomeOf(owner);
 		}
+		return this.lastSendResult;
+	}
+
+	/**
+	 * E5.1-R2 — translate one owner's terminal event into a per-call result.
+	 *
+	 * `lastSendOutcome` is global and may already describe a newer request. The
+	 * owner is the only object that can prove what *this* call did: `completed`
+	 * requires a persisted `done`, an abort stays `aborted`, and losing the owner
+	 * (detach or replacement) is `superseded`, never success.
+	 */
+	private outcomeOf(owner: ActiveStreamOwner): ChatSendOutcome {
+		const terminal = owner.terminalEvent;
+		let outcome: ChatSendOutcome["outcome"];
+		if (terminal) {
+			outcome = terminal.type === "done"
+				? (terminal.persisted ? "completed" : "error")
+				: terminal.type === "aborted" ? "aborted" : "error";
+		} else {
+			outcome = this.owns(owner) ? "error" : "superseded";
+		}
+		return {
+			attempted: true,
+			outcome,
+			terminalCode: terminal && terminal.type !== "done" ? (terminal.code ?? null) : null,
+			sessionId: owner.sessionId,
+			clientRequestId: owner.clientRequestId,
+			ownerGeneration: owner.generation,
+		};
 	}
 
 	/**

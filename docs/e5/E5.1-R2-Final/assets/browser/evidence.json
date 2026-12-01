@@ -1,0 +1,352 @@
+{
+  "generated_at": "2026-12-01T07:19:49.582Z",
+  "base_url": "http://127.0.0.1:18971",
+  "courses": {
+    "english": "course_aeb2c294",
+    "math": "course_452bc909"
+  },
+  "profiles": {
+    "S0": {
+      "version": 1,
+      "concept": {
+        "concept_id": "concept_learn",
+        "concept_name": "significant 与 important 的语境区别",
+        "domain": "english",
+        "course_id": "course_aeb2c294",
+        "mastery": 0.4,
+        "confidence": 0.5,
+        "stability": 0.2,
+        "evidence_ids": [
+          "ev1"
+        ],
+        "diagnosis": "",
+        "next_actions": [],
+        "origin": "derived",
+        "state_label": "misconception"
+      }
+    },
+    "S1": {
+      "version": 1,
+      "concept": {
+        "concept_id": "concept_learn",
+        "concept_name": "significant 与 important 的语境区别",
+        "domain": "english",
+        "course_id": "course_aeb2c294",
+        "mastery": 0.4,
+        "confidence": 0.5,
+        "stability": 0.2,
+        "evidence_ids": [
+          "ev1"
+        ],
+        "diagnosis": "",
+        "next_actions": [],
+        "origin": "derived",
+        "state_label": "misconception"
+      }
+    },
+    "S2": {
+      "version": 2,
+      "concept": {
+        "concept_id": "concept_learn",
+        "concept_name": "significant 与 important 的语境区别",
+        "domain": "english",
+        "course_id": "course_aeb2c294",
+        "mastery": 0.4238,
+        "confidence": 0.67,
+        "stability": 0.2,
+        "evidence_ids": [
+          "ev1",
+          "evt_e75c8804",
+          "evd_129271bc"
+        ],
+        "diagnosis": "存在与当前概念相关的活跃误区，应先修复而不是继续叠加讲解。",
+        "next_actions": [
+          "使用反例或表征转换定位并修复误区。"
+        ],
+        "origin": "derived",
+        "state_label": "misconception",
+        "last_practiced_at": "2026-12-01T07:19:54.179Z",
+        "estimate_confidence": 0.67,
+        "stability_days": 1.4000000000000001,
+        "last_evidence_at": "2026-12-01T07:19:54.179Z",
+        "last_result": "partial",
+        "exposure_count": 0,
+        "retrieval_count": 1,
+        "lapse_count": 0,
+        "successful_transfer_count": 0
+      }
+    },
+    "BR204_before": {
+      "version": 2,
+      "concept": {
+        "concept_id": "concept_review",
+        "concept_name": "复习知识点",
+        "domain": "english",
+        "course_id": "course_452bc909",
+        "mastery": 0.4,
+        "confidence": 0.5,
+        "stability": 0.2,
+        "evidence_ids": [
+          "ev5"
+        ],
+        "diagnosis": "",
+        "next_actions": [],
+        "origin": "derived",
+        "state_label": "review_due",
+        "review_due_at": "2026-01-01T00:00:00.000Z"
+      }
+    },
+    "BR204_after": {
+      "version": 3,
+      "concept": {
+        "concept_id": "concept_review",
+        "concept_name": "复习知识点",
+        "domain": "english",
+        "course_id": "course_452bc909",
+        "mastery": 0.42100000000000004,
+        "confidence": 0.65,
+        "stability": 0.2,
+        "evidence_ids": [
+          "ev5",
+          "evt_28ac620a",
+          "evd_0fe91285"
+        ],
+        "diagnosis": "已有接触或低质量证据，尚不能确认独立掌握。",
+        "next_actions": [
+          "用一个最小任务诊断，而不是询问学习者是否会。"
+        ],
+        "origin": "derived",
+        "state_label": "learning",
+        "last_practiced_at": "2026-12-01T07:20:37.783Z",
+        "estimate_confidence": 0.65,
+        "stability_days": 1.4000000000000001,
+        "last_evidence_at": "2026-12-01T07:20:37.783Z",
+        "last_result": "partial",
+        "exposure_count": 0,
+        "retrieval_count": 1,
+        "lapse_count": 0,
+        "successful_transfer_count": 0
+      }
+    },
+    "B23_after": {
+      "version": 4,
+      "concept": {
+        "concept_id": "concept_evidence",
+        "concept_name": "证据失败知识点",
+        "domain": "english",
+        "course_id": "course_aeb2c294",
+        "mastery": 0.4238,
+        "confidence": 0.67,
+        "stability": 0.2,
+        "evidence_ids": [
+          "eve",
+          "evt_9c77f4b4",
+          "evd_0cf9395a"
+        ],
+        "diagnosis": "已有接触或低质量证据，尚不能确认独立掌握。",
+        "next_actions": [
+          "用一个最小任务诊断，而不是询问学习者是否会。"
+        ],
+        "origin": "derived",
+        "state_label": "learning",
+        "last_practiced_at": "2026-12-01T07:20:48.826Z",
+        "estimate_confidence": 0.67,
+        "stability_days": 1.4000000000000001,
+        "last_evidence_at": "2026-12-01T07:20:48.826Z",
+        "last_result": "partial",
+        "exposure_count": 0,
+        "retrieval_count": 1,
+        "lapse_count": 0,
+        "successful_transfer_count": 0
+      }
+    }
+  },
+  "questions": [
+    {
+      "scenario": "BR212",
+      "question_id": "q_42f6cc7b20ea4860",
+      "question_version": "1",
+      "concept_id": "concept_learn",
+      "prompt": "fixture question: 请说明这个知识点。",
+      "kind": "application"
+    },
+    {
+      "scenario": "BR203",
+      "question_id": "q_f28c8adbd9164314",
+      "question_version": "1",
+      "concept_id": "concept_review",
+      "prompt": "fixture question: 请说明这个知识点。",
+      "kind": "free_recall",
+      "review": true
+    },
+    {
+      "scenario": "B09",
+      "question_id": "q_7c6d10fa466c4d2f",
+      "question_version": "1",
+      "concept_id": "concept_diagnose",
+      "prompt": "fixture question: 请说明这个知识点。",
+      "kind": "free_recall"
+    },
+    {
+      "scenario": "B10",
+      "question_id": "q_d57a8544377f4440",
+      "question_version": "1",
+      "concept_id": "concept_transfer",
+      "prompt": "fixture question: 请说明这个知识点。",
+      "kind": "transfer"
+    }
+  ],
+  "finalizes": [
+    {
+      "scenario": "BR212",
+      "replayed": false,
+      "profile_version": 2,
+      "attempt": {
+        "attempt_id": "qg_abe0993a4c3c4c818124b5f57a740573",
+        "stage": "completed"
+      },
+      "checkpoint": {
+        "revision": 8,
+        "status": "active",
+        "step": "feedback",
+        "updated_at": "2026-12-01T07:19:54.254Z",
+        "question": {
+          "question_id": "q_42f6cc7b20ea4860",
+          "question_version": "1"
+        },
+        "last_completed_attempt_id": "qg_abe0993a4c3c4c818124b5f57a740573",
+        "knowledge": {
+          "kind": "model_knowledge"
+        }
+      }
+    },
+    {
+      "scenario": "BR204",
+      "replayed": false,
+      "profile_version": 3,
+      "attempt": {
+        "attempt_id": "qg_0f2594d361d0470ab73f99d9360e3bd4",
+        "stage": "completed"
+      },
+      "checkpoint": {
+        "revision": 8,
+        "status": "active",
+        "step": "feedback",
+        "updated_at": "2026-12-01T07:20:37.849Z",
+        "question": {
+          "question_id": "q_f28c8adbd9164314",
+          "question_version": "1"
+        },
+        "last_completed_attempt_id": "qg_0f2594d361d0470ab73f99d9360e3bd4",
+        "knowledge": {
+          "kind": "model_knowledge"
+        }
+      }
+    },
+    {
+      "scenario": "B23",
+      "replayed": false,
+      "profile_version": 4,
+      "attempt": {
+        "attempt_id": "qg_dc2c5c6e6cfe4ca3898adf0d0de3b33e",
+        "stage": "completed"
+      },
+      "checkpoint": {
+        "revision": 8,
+        "status": "active",
+        "step": "feedback",
+        "updated_at": "2026-12-01T07:20:48.944Z",
+        "question": {
+          "question_id": "q_1a3949986a10434b",
+          "question_version": "1"
+        },
+        "last_completed_attempt_id": "qg_dc2c5c6e6cfe4ca3898adf0d0de3b33e",
+        "knowledge": {
+          "kind": "model_knowledge"
+        }
+      }
+    }
+  ],
+  "evidence_events": [],
+  "recommendations": {
+    "S0": {
+      "as_of": "2026-12-01T07:19:53.142Z",
+      "generated_at": "2026-12-01T07:19:53.142Z",
+      "profile_version": 1,
+      "projection": {
+        "applied_seq": 0,
+        "rule_version": 2
+      },
+      "recommendations": [
+        {
+          "concept_id": "concept_learn",
+          "course_id": "course_aeb2c294",
+          "concept_name": "significant 与 important 的语境区别",
+          "name_available": true,
+          "action": "learn",
+          "reason_code": "active_misconception",
+          "reason": "学习档案中有一条仍在活跃状态的误区记录，建议先通过解释、反例与概念澄清处理它（这不代表误区已经被验证修复）。",
+          "also_matches": [],
+          "evidence_basis": {
+            "state_label": "misconception",
+            "evidence_count": 1,
+            "has_active_misconception": true,
+            "provenance_limited": false,
+            "exposure_only": false
+          }
+        }
+      ],
+      "status": "ok",
+      "limit": 5
+    },
+    "S2": {
+      "as_of": "2026-12-01T07:19:54.291Z",
+      "generated_at": "2026-12-01T07:19:54.291Z",
+      "profile_version": 2,
+      "projection": {
+        "applied_seq": 1,
+        "rule_version": 2,
+        "as_of": "2026-12-01T07:19:54.179Z"
+      },
+      "recommendations": [
+        {
+          "concept_id": "concept_learn",
+          "course_id": "course_aeb2c294",
+          "concept_name": "significant 与 important 的语境区别",
+          "name_available": true,
+          "action": "learn",
+          "reason_code": "active_misconception",
+          "reason": "学习档案中有一条仍在活跃状态的误区记录，建议先通过解释、反例与概念澄清处理它（这不代表误区已经被验证修复）。",
+          "also_matches": [],
+          "evidence_basis": {
+            "state_label": "misconception",
+            "last_result": "partial",
+            "evidence_count": 3,
+            "has_active_misconception": true,
+            "provenance_limited": false,
+            "exposure_only": false
+          }
+        }
+      ],
+      "status": "ok",
+      "limit": 5
+    }
+  },
+  "mobile": [
+    {
+      "viewport": "390x844",
+      "overflow": 0
+    },
+    {
+      "viewport": "320x640",
+      "overflow": 0
+    }
+  ],
+  "teaching_session": "2026-12-01T07-19-51-008Z_01a23079-61e0-7432-b17d-aa3ec6c1f04e.jsonl",
+  "br211b": {
+    "url_before": "http://127.0.0.1:18971/?page=learn&course=course_aeb2c294&intent=action&action=learn&action_concept_id=concept_fail2&action_course_id=course_aeb2c294&action_reason=active_misconception",
+    "url_after": "http://127.0.0.1:18971/?page=learn&course=course_aeb2c294&intent=action&action=learn&action_concept_id=concept_fail2&action_course_id=course_aeb2c294&action_reason=active_misconception"
+  },
+  "review_session_a": "2026-12-01T07-20-35-664Z_01a2307a-1050-7432-b17d-aa56c323df24.jsonl",
+  "review_session_b": "2026-12-01T07-20-36-807Z_01a2307a-14c6-7432-b17d-aa5b508bfef0.jsonl"
+}

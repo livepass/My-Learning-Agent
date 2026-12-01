@@ -51,7 +51,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	vi.spyOn(settingsStore, "load").mockResolvedValue(undefined);
 	vi.spyOn(settingsStore, "switchModel").mockResolvedValue(true);
-	vi.spyOn(chatStore, "send").mockResolvedValue(undefined);
+	vi.spyOn(chatStore, "send").mockResolvedValue(undefined as never);
 	settingsStore.settings = settings();
 	settingsStore.isLoading = false;
 	settingsStore.isSavingModel = false;

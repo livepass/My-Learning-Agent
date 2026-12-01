@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PracticePage } from "./PracticePage.js";
 import { sessionsStore } from "../../stores/sessions-store.js";
@@ -106,11 +106,11 @@ function actionContext(overrides: Partial<Record<string, unknown>> = {}): Extrac
 	} as Extract<LearningActionContext, { status: "ok" }>;
 }
 
-function openActionUrl(query = "action=practice"): void {
+function openActionUrl(query = "action=practice", reason = "fragile_evidence"): void {
 	window.history.replaceState(
 		null,
 		"",
-		`/?page=practice&intent=action&${query}&action_concept_id=concept_a&action_course_id=course_b&action_reason=fragile_evidence`,
+		`/?page=practice&intent=action&${query}&action_concept_id=concept_a&action_course_id=course_b&action_reason=${reason}`,
 	);
 }
 
@@ -122,6 +122,7 @@ beforeEach(() => {
 	vi.spyOn(learnerStore, "loadConceptRecommendation").mockResolvedValue(undefined);
 	vi.spyOn(coursesStore, "loadCourses").mockResolvedValue(undefined);
 	vi.spyOn(coursesStore, "loadSessionContext").mockResolvedValue(undefined);
+	coursesStore.reset();
 	coursesStore.courses = [];
 	coursesStore.coursesLoading = false;
 	coursesStore.coursesError = null;
@@ -192,7 +193,7 @@ describe("practice action entry", () => {
 				suggested_kind: "transfer",
 			},
 		}));
-		openActionUrl("action=transfer");
+		openActionUrl("action=transfer", "stable_transfer");
 		render(<PracticePage />);
 
 		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习/ })).toBeTruthy());
@@ -214,7 +215,7 @@ describe("practice action entry", () => {
 				suggested_kind: "free_recall",
 			},
 		}));
-		openActionUrl("action=diagnose");
+		openActionUrl("action=diagnose", "learning_needs_diagnosis");
 		render(<PracticePage />);
 
 		await waitFor(() => expect(screen.getByText("补充诊断")).toBeTruthy());
@@ -250,6 +251,38 @@ describe("practice action entry", () => {
 		fireEvent.click(start);
 
 		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+	});
+
+
+	it("verification practice keeps the teaching concept but generates ordinary practice", async () => {
+		learnerApi.getLearningActionContext.mockResolvedValue(actionContext({
+			recommendation: {
+				...actionContext().recommendation,
+				action: "learn",
+				reason_code: "active_misconception",
+				suggested_kind: undefined,
+			},
+			misconceptions: [{ misconception_id: "m1", description: "把 significant 当成 important 的同义强调" }],
+		}));
+		openActionUrl("action=verification", "active_misconception");
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByText("验证练习")).toBeTruthy());
+		expect(screen.getByText("把 significant 当成 important 的同义强调")).toBeTruthy();
+		expect(learnerApi.getLearningActionContext).toHaveBeenCalledWith({
+			concept_id: "concept_a",
+			action: "learn",
+			reason_code: "active_misconception",
+			course_id: "course_b",
+		});
+
+		fireEvent.click(screen.getByRole("button", { name: /开始验证练习/ }));
+
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		const payload = api.generateLearningQuestion.mock.calls[0]![1];
+		expect(payload).toMatchObject({ concept_id: "concept_a", kind: "application" });
+		// Verification is not a rule-based recommendation: no action gate payload.
+		expect(payload).not.toHaveProperty("learning_action");
 	});
 
 	it("refuses a wrong-course session and offers a conversation in the target course", async () => {
@@ -361,6 +394,68 @@ describe("review entry with a course", () => {
 		});
 	});
 
+
+	it("shows the server's review-eligibility refusal instead of claiming success", async () => {
+		sessionsStore.sessions = [session("course_b")];
+		learnerStore.profile = {
+			learner_id: "default",
+			version: 1,
+			updated_at: "2026-11-29T08:00:00.000Z",
+			goals: [],
+			knowledge_states: [{
+				concept_id: "concept_a",
+				concept_name: "significant 与 important 的语境区别",
+				domain: "english",
+				course_id: "course_b",
+				mastery: 0.5,
+				confidence: 0.5,
+				stability: 0.5,
+				evidence_ids: ["ev1"],
+				diagnosis: "",
+				next_actions: [],
+				origin: "derived",
+				state_label: "review_due",
+				review_due_at: "2026-01-01T00:00:00.000Z",
+			}],
+			misconceptions: [],
+			preferences: { explanation_style: [], practice_style: [], feedback_tone: [], avoid: [] },
+			profile_summary: "",
+		};
+		const base = actionContext().recommendation;
+		learnerApi.getLearningRecommendations.mockResolvedValue({
+			as_of: "2026-11-29T08:00:00.000Z",
+			generated_at: "2026-11-29T08:00:00.000Z",
+			profile_version: 9,
+			recommendations: [{
+				...base,
+				action: "review",
+				reason_code: "review_due",
+				suggested_kind: "free_recall",
+				evidence_basis: {
+					...base.evidence_basis,
+					state_label: "review_due",
+					review_due_at: "2026-01-01T00:00:00.000Z",
+				},
+			}],
+			status: "ok",
+			limit: 3,
+			concept_id: "concept_a",
+		});
+		api.generateLearningQuestion.mockRejectedValue({
+			status: 409,
+			data: { error: "review_not_eligible", message: "这个知识点当前不满足正式复习资格。" },
+		});
+		render(<PracticePage />);
+
+		await waitFor(() => expect(screen.getByRole("button", { name: /生成复习题/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /生成复习题/ }));
+
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledTimes(1));
+		await waitFor(() => expect(screen.getByText(/不满足正式复习资格/)).toBeTruthy());
+		// The existing escape hatch to ordinary practice is still offered.
+		expect(screen.getByRole("button", { name: /改为普通练习/ })).toBeTruthy();
+	});
+
 	it("blocks generation when the open conversation belongs to a different course", async () => {
 		sessionsStore.sessions = [session("course_a")];
 		render(<PracticePage />);
@@ -368,5 +463,163 @@ describe("review entry with a course", () => {
 		await waitFor(() => expect(screen.getByText(/当前会话属于另一门课程/)).toBeTruthy());
 		expect((screen.getByRole("button", { name: /生成复习题/ }) as HTMLButtonElement).disabled).toBe(true);
 		expect(nav.navigate).not.toHaveBeenCalled();
+	});
+
+	/**
+	 * E5.1-R2 / F-05 — a review entry only carries `reviewIntent`. The session
+	 * button used to call a helper that returned early when `practiceActionIntent`
+	 * was absent, so the click did nothing at all.
+	 */
+	it("R2-101: creates the target course conversation from a cross-course review entry", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		const startSpy = vi.spyOn(coursesStore, "startLearning").mockResolvedValue({
+			request_id: "req_review",
+			session: { session_id: "s_review.jsonl", active: true, created: true, resumed: false },
+			course: { course_id: "course_b", title: "英语同义替换", status: "in_progress" },
+			task: null,
+			goal_id: null,
+			learning: { created: true, checkpoint: null },
+			context_ready: true,
+			warnings: [],
+		} as never);
+		const openSpy = vi.spyOn(sessionsStore, "openSession").mockImplementation(async (id: string) => {
+			// Real openSession moves currentSessionId; that must not invalidate the
+			// launch token that is still completing this same operation.
+			sessionsStore.selectSession(id);
+		});
+		const contextSpy = vi.spyOn(coursesStore, "loadSessionContext").mockResolvedValue(undefined);
+
+		render(<PracticePage />);
+		const create = await screen.findByRole("button", { name: /新建练习会话/ });
+		fireEvent.click(create);
+
+		await waitFor(() => expect(startSpy).toHaveBeenCalledWith("course_b", null));
+		await waitFor(() => expect(openSpy).toHaveBeenCalledWith(
+			"s_review.jsonl",
+			expect.objectContaining({ historyMode: "replace" }),
+		));
+		await waitFor(() => expect(contextSpy).toHaveBeenCalledWith("s_review.jsonl"));
+		// Creating the conversation is not generating a review question.
+		expect(api.generateLearningQuestion).not.toHaveBeenCalled();
+	});
+
+	const reviewStartPayload = (sessionId: string) => ({
+		request_id: "req_review",
+		session: { session_id: sessionId, active: true, created: true, resumed: false },
+		course: { course_id: "course_b", title: "英语同义替换", status: "in_progress" },
+		task: null,
+		goal_id: null,
+		learning: { created: true, checkpoint: null },
+		context_ready: true,
+		warnings: [],
+	});
+
+	function deferredReviewStart() {
+		let release!: (value: unknown) => void;
+		const promise = new Promise<unknown>((resolve) => { release = resolve; });
+		return { promise, release };
+	}
+
+	it("R2-103: a review conversation created after the page left is not opened", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		const gate = deferredReviewStart();
+		const startSpy = vi.spyOn(coursesStore, "startLearning").mockImplementation(() => gate.promise as never);
+		const openSpy = vi.spyOn(sessionsStore, "openSession").mockResolvedValue(undefined as never);
+
+		const view = render(<PracticePage />);
+		fireEvent.click(await screen.findByRole("button", { name: /新建练习会话/ }));
+		await waitFor(() => expect(startSpy).toHaveBeenCalledTimes(1));
+
+		view.unmount();
+		await act(async () => {
+			gate.release(reviewStartPayload("s_late.jsonl"));
+			await gate.promise;
+			await Promise.resolve();
+		});
+
+		expect(openSpy).not.toHaveBeenCalled();
+	});
+
+	it("R2-104: does not open a review conversation for a concept the learner switched away from", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		const gate = deferredReviewStart();
+		const startSpy = vi.spyOn(coursesStore, "startLearning").mockImplementation(() => gate.promise as never);
+		const openSpy = vi.spyOn(sessionsStore, "openSession").mockResolvedValue(undefined as never);
+
+		render(<PracticePage />);
+		fireEvent.click(await screen.findByRole("button", { name: /新建练习会话/ }));
+		await waitFor(() => expect(startSpy).toHaveBeenCalledTimes(1));
+
+		act(() => {
+			window.history.replaceState(
+				null,
+				"",
+				"/?page=practice&intent=review&review_concept_id=concept_other&review_course_id=course_b&session=s1.jsonl",
+			);
+			window.dispatchEvent(new PopStateEvent("popstate"));
+		});
+		await act(async () => {
+			gate.release(reviewStartPayload("s_wrong_concept.jsonl"));
+			await gate.promise;
+			await Promise.resolve();
+		});
+
+		expect(openSpy).not.toHaveBeenCalled();
+	});
+
+	it("R2-105: does not overwrite a conversation the learner moved to", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		const gate = deferredReviewStart();
+		const startSpy = vi.spyOn(coursesStore, "startLearning").mockImplementation(() => gate.promise as never);
+		const openSpy = vi.spyOn(sessionsStore, "openSession").mockResolvedValue(undefined as never);
+
+		render(<PracticePage />);
+		fireEvent.click(await screen.findByRole("button", { name: /新建练习会话/ }));
+		await waitFor(() => expect(startSpy).toHaveBeenCalledTimes(1));
+
+		act(() => { sessionsStore.selectSession("s_elsewhere.jsonl"); });
+		await act(async () => {
+			gate.release(reviewStartPayload("s_late_session.jsonl"));
+			await gate.promise;
+			await Promise.resolve();
+		});
+
+		expect(openSpy).not.toHaveBeenCalled();
+	});
+
+	it("R2-106: reports a failed review conversation and stays retryable", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		const startSpy = vi.spyOn(coursesStore, "startLearning").mockResolvedValue(null as never);
+		const openSpy = vi.spyOn(sessionsStore, "openSession").mockResolvedValue(undefined as never);
+		coursesStore.feedback = { message: "课程会话创建失败" } as never;
+
+		render(<PracticePage />);
+		fireEvent.click(await screen.findByRole("button", { name: /新建练习会话/ }));
+
+		await waitFor(() => expect(screen.getByText("课程会话创建失败")).toBeTruthy());
+		expect(startSpy).toHaveBeenCalledTimes(1);
+		expect(openSpy).not.toHaveBeenCalled();
+		// The button is enabled again for a retry.
+		expect((screen.getByRole("button", { name: /新建练习会话/ }) as HTMLButtonElement).disabled).toBe(false);
+	});
+
+	it("R2-107: a double click starts one review conversation, not two", async () => {
+		sessionsStore.sessions = [session("course_a")];
+		const gate = deferredReviewStart();
+		const startSpy = vi.spyOn(coursesStore, "startLearning").mockImplementation(() => gate.promise as never);
+		vi.spyOn(sessionsStore, "openSession").mockResolvedValue(undefined as never);
+
+		render(<PracticePage />);
+		const create = await screen.findByRole("button", { name: /新建练习会话/ });
+		fireEvent.click(create);
+		fireEvent.click(create);
+		await waitFor(() => expect(startSpy).toHaveBeenCalledTimes(1));
+
+		await act(async () => {
+			gate.release(reviewStartPayload("s_once.jsonl"));
+			await gate.promise;
+			await Promise.resolve();
+		});
+		expect(startSpy).toHaveBeenCalledTimes(1);
 	});
 });

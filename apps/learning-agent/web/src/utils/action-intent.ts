@@ -20,9 +20,17 @@ export const ACTION_CONCEPT_PARAM = "action_concept_id";
 export const ACTION_COURSE_PARAM = "action_course_id";
 export const ACTION_REASON_PARAM = "action_reason";
 
-export type ActionIntentAction = Exclude<LearningRecommendationAction, "review">;
+export type ActionIntentAction =
+	| Exclude<LearningRecommendationAction, "review">
+	/**
+	 * E5.1-R1: a follow-up of a `learn` action. It is **not** a recommendation
+	 * rule: it reuses the ordinary practice generation and only keeps the
+	 * teaching action's concept/course. The URL names it so refresh can restore
+	 * the offer, but the server never sees it as a rule code.
+	 */
+	| "verification";
 
-const ACTIONS: readonly ActionIntentAction[] = ["learn", "practice", "diagnose", "transfer"];
+const ACTIONS: readonly ActionIntentAction[] = ["learn", "practice", "diagnose", "transfer", "verification"];
 const REASONS: readonly LearningRecommendationReason[] = [
 	"active_misconception",
 	"review_due",

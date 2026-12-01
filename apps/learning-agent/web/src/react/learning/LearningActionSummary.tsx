@@ -41,10 +41,13 @@ function courseLine(t: TFunction, context: ResolvedLearningAction): string {
 export function LearningActionSummary({
 	context,
 	showMisconceptions = false,
+	methodLabel,
 }: {
 	context: ResolvedLearningAction;
 	/** The learn entry shows the recorded misconceptions it will teach against. */
 	showMisconceptions?: boolean;
+	/** Verification practice follows a `learn` action; it is not a new rule. */
+	methodLabel?: string;
 }) {
 	const { t } = useTranslation();
 	const recommendation = context.recommendation;
@@ -52,7 +55,7 @@ export function LearningActionSummary({
 		<div className="mla-stack" style={{ gap: 10 }}>
 			<div className="mla-inline" style={{ gap: 8, flexWrap: "wrap" }}>
 				<strong className="mla-review-concept">{context.concept.name ?? t("actionIntent.conceptPending")}</strong>
-				<Badge tone="accent">{t(ACTION_LABEL_KEY[recommendation.action])}</Badge>
+				<Badge tone="accent">{methodLabel ?? t(ACTION_LABEL_KEY[recommendation.action])}</Badge>
 				<Badge>{courseLine(t, context)}</Badge>
 				{recommendation.suggested_kind ? (
 					<Badge>

@@ -1,4 +1,5 @@
 import { apiFetch } from "./client.js";
+import type { LearningActionIntentInput } from "../types/learner.js";
 
 /**
  * Typed wrapper for the B2 learning-checkpoint API.
@@ -146,6 +147,12 @@ export interface GenerateQuestionInput {
 	after_attempt_id?: string;
 	/** C4-C: this generation is an explicit due-review request, not ordinary practice. */
 	intent?: "review";
+	/**
+	 * E5.1-R1: the recommendation action this question executes. Sent only for a
+	 * recommended practice; ordinary practice and verification practice omit it.
+	 * The server re-validates it after an idempotent replay.
+	 */
+	learning_action?: LearningActionIntentInput;
 }
 
 /** Generate one question. The server owns provenance, ids and the model identity. */

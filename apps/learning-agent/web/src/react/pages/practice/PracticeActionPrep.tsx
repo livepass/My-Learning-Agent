@@ -30,6 +30,7 @@ export function PracticeActionPrep({
 	onStart,
 	onCancel,
 	courseOptions,
+	verification = false,
 }: {
 	intent: ActionIntentLink;
 	state: { loading: boolean; failed: boolean; serverMessage: string | null; data: LearningActionContext | null };
@@ -48,6 +49,8 @@ export function PracticeActionPrep({
 	onCancel: () => void;
 	/** Courses that can accept a learning write right now (in progress only). */
 	courseOptions: Array<{ course_id: string; title: string }>;
+	/** A follow-up of a `learn` action: ordinary practice with a fixed goal. */
+	verification?: boolean;
 }) {
 	const { t } = useTranslation();
 	const data = state.data;
@@ -101,7 +104,11 @@ export function PracticeActionPrep({
 				</div>
 			) : ok ? (
 				<div className="mla-stack" style={{ gap: 14 }}>
-					<LearningActionSummary context={ok} />
+					<LearningActionSummary
+						context={ok}
+						showMisconceptions={verification}
+						methodLabel={verification ? t("actionIntent.verificationMethod") : undefined}
+					/>
 
 					{!ok.concept.name_available ? (
 						<div className="mla-stack" style={{ gap: 6 }}>
@@ -182,7 +189,9 @@ export function PracticeActionPrep({
 					<div className="mla-inline" style={{ gap: 8, flexWrap: "wrap" }}>
 						<Button variant="primary" disabled={!canStart} onClick={onStart}>
 							{busy ? <Loader2 size={14} className="mla-spin" /> : <Sparkles size={14} />}
-							{busy ? t("actionIntent.preparing") : t("actionIntent.startPractice")}
+							{busy
+							? t("actionIntent.preparing")
+							: verification ? t("actionIntent.startVerification") : t("actionIntent.startPractice")}
 						</Button>
 						<Button onClick={onCancel}>{t("actionIntent.cancel")}</Button>
 					</div>

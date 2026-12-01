@@ -1,0 +1,74 @@
+{
+  "note": "E5.1-R2-Final BR212 sanitized snapshots",
+  "teaching_session": "2026-12-01T07-19-51-008Z_01a23079-61e0-7432-b17d-aa3ec6c1f04e.jsonl",
+  "S0": {
+    "profile_version": 1,
+    "concept_id": "concept_learn",
+    "course_id": "course_aeb2c294",
+    "state_label": "misconception",
+    "mastery": 0.4,
+    "confidence": 0.5,
+    "evidence_ids": [
+      "ev1"
+    ]
+  },
+  "S1": {
+    "profile_version": 1,
+    "concept_id": "concept_learn",
+    "course_id": "course_aeb2c294",
+    "state_label": "misconception",
+    "mastery": 0.4,
+    "confidence": 0.5,
+    "evidence_ids": [
+      "ev1"
+    ]
+  },
+  "S2": {
+    "profile_version": 2,
+    "concept_id": "concept_learn",
+    "course_id": "course_aeb2c294",
+    "state_label": "misconception",
+    "mastery": 0.4238,
+    "confidence": 0.67,
+    "evidence_ids": [
+      "ev1",
+      "evt_e75c8804",
+      "evd_129271bc"
+    ]
+  },
+  "recommendation_S0": {
+    "concept_id": "concept_learn",
+    "course_id": "course_aeb2c294",
+    "concept_name": "significant 与 important 的语境区别",
+    "name_available": true,
+    "action": "learn",
+    "reason_code": "active_misconception",
+    "reason": "学习档案中有一条仍在活跃状态的误区记录，建议先通过解释、反例与概念澄清处理它（这不代表误区已经被验证修复）。",
+    "also_matches": [],
+    "evidence_basis": {
+      "state_label": "misconception",
+      "evidence_count": 1,
+      "has_active_misconception": true,
+      "provenance_limited": false,
+      "exposure_only": false
+    }
+  },
+  "recommendation_S2": {
+    "concept_id": "concept_learn",
+    "course_id": "course_aeb2c294",
+    "concept_name": "significant 与 important 的语境区别",
+    "name_available": true,
+    "action": "learn",
+    "reason_code": "active_misconception",
+    "reason": "学习档案中有一条仍在活跃状态的误区记录，建议先通过解释、反例与概念澄清处理它（这不代表误区已经被验证修复）。",
+    "also_matches": [],
+    "evidence_basis": {
+      "state_label": "misconception",
+      "last_result": "partial",
+      "evidence_count": 3,
+      "has_active_misconception": true,
+      "provenance_limited": false,
+      "exposure_only": false
+    }
+  }
+}
