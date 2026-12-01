@@ -22,6 +22,7 @@ import { updateProfile } from "./profile-updater.js";
 import {
 	MisconceptionIdentityError,
 	assertMisconceptionEvidenceTarget,
+	assessMisconceptionProvenance,
 	canonicalizeMisconceptionDescription,
 	createMisconceptionId,
 	findMisconceptionIdentityIssues,
@@ -39,6 +40,9 @@ const execFileAsync = promisify(execFile);
 const STORE_MODULE = pathToFileURL(fileURLToPath(new URL("./profile-store.ts", import.meta.url))).href;
 
 let dirs: string[] = [];
+
+/** Shared description used by the identity and provenance scenarios. */
+const D_SAME_FINAL = "混淆两个概念的适用条件";
 
 beforeEach(() => {
 	dirs = [];
@@ -312,7 +316,9 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 	it("W04: the agent evidence tool refuses a cross-concept declaration", async () => {
 		const dir = await freshDir();
 		await seed(dir, [misc({ misconception_id: "misc_a", concept_id: "concept_a" })]);
-		const tools = createLearnerTools(dir, "default");
+		const tools = createLearnerTools(dir, "default", () => true, undefined, undefined, {
+			resolveSessionCourse: async () => ({ status: "course", courseId: "course_a" }),
+		});
 		const tool = tools.find((item) => item.name === "record_learning_evidence")!;
 		await expect(tool.execute("call_1", {
 			concept_id: "concept_b",
@@ -321,7 +327,8 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 			evaluator: "rubric",
 			evaluator_confidence: 0.9,
 			misconception_id: "misc_a",
-		}, undefined, undefined, {} as never)).rejects.toMatchObject({ code: "MISCONCEPTION_OWNERSHIP_MISMATCH" });
+		}, undefined, undefined, { sessionManager: { getSessionFile: () => "/tmp/s1.jsonl" } } as never))
+			.rejects.toMatchObject({ code: "MISCONCEPTION_OWNERSHIP_MISMATCH" });
 		expect(await eventsCount(dir)).toBe(0);
 	});
 
@@ -330,7 +337,7 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 		await seed(dir, []);
 		const event = evidenceEvent({ misconception_id: "misc_missing" });
 		await expect(recordEventAndUpdateProfile(dir, event, {
-			validate: (profile) => assertMisconceptionEvidenceTarget(profile, event.evidence!),
+			validate: (profile) => { assertMisconceptionEvidenceTarget(profile, event.evidence!); },
 		})).rejects.toMatchObject({ code: "MISCONCEPTION_NOT_FOUND" });
 		expect(await eventsCount(dir)).toBe(0);
 	});
@@ -340,7 +347,7 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 		await seed(dir, [misc({ misconception_id: "misc_a", concept_id: "concept_a" })]);
 		const event = evidenceEvent({ concept_id: "concept_c", misconception_id: "misc_a" });
 		await expect(recordEventAndUpdateProfile(dir, event, {
-			validate: (profile) => assertMisconceptionEvidenceTarget(profile, event.evidence!),
+			validate: (profile) => { assertMisconceptionEvidenceTarget(profile, event.evidence!); },
 		})).rejects.toMatchObject({ code: "MISCONCEPTION_OWNERSHIP_MISMATCH" });
 		expect(await eventsCount(dir)).toBe(0);
 	});
@@ -350,7 +357,7 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 		await seed(dir, [misc({ misconception_id: "misc_a", concept_id: "concept_a" })]);
 		const event = evidenceEvent({ misconception_id: "misc_a", course_id: "course_b" });
 		await expect(recordEventAndUpdateProfile(dir, event, {
-			validate: (profile) => assertMisconceptionEvidenceTarget(profile, event.evidence!),
+			validate: (profile) => { assertMisconceptionEvidenceTarget(profile, event.evidence!); },
 		})).rejects.toMatchObject({ code: "MISCONCEPTION_COURSE_MISMATCH" });
 		expect(await eventsCount(dir)).toBe(0);
 	});
@@ -363,7 +370,7 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 		]);
 		const event = evidenceEvent({ misconception_id: "misc_dup" });
 		await expect(recordEventAndUpdateProfile(dir, event, {
-			validate: (profile) => assertMisconceptionEvidenceTarget(profile, event.evidence!),
+			validate: (profile) => { assertMisconceptionEvidenceTarget(profile, event.evidence!); },
 		})).rejects.toMatchObject({ code: "MISCONCEPTION_AMBIGUOUS" });
 		expect(await eventsCount(dir)).toBe(0);
 	});
@@ -373,7 +380,7 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 		await seed(dir, []);
 		const event = evidenceEvent();
 		const recorded = await recordEventAndUpdateProfile(dir, event, {
-			validate: (profile) => assertMisconceptionEvidenceTarget(profile, event.evidence!),
+			validate: (profile) => { assertMisconceptionEvidenceTarget(profile, event.evidence!); },
 		});
 		expect(recorded.status).toBe("recorded");
 		expect(await eventsCount(dir)).toBe(1);
@@ -383,7 +390,7 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 		const dir = await freshDir();
 		await seed(dir, [misc({ misconception_id: "misc_a", concept_id: "concept_a" })]);
 		const event = evidenceEvent({ misconception_id: "misc_a", dedupe_key: "dedupe_evidence" });
-		const validate = (profile: LearnerProfile) => assertMisconceptionEvidenceTarget(profile, event.evidence!);
+		const validate = (profile: LearnerProfile) => { assertMisconceptionEvidenceTarget(profile, event.evidence!, { provenancePolicy: "allow_unknown" }); };
 		const first = await recordEventAndUpdateProfile(dir, event, { validate });
 		expect(first.status).toBe("recorded");
 		const retry = await recordEventAndUpdateProfile(dir, { ...event, event_id: "evt_retry" }, { validate });
@@ -395,7 +402,7 @@ describe("E5.2-B0 W01–W12: write-path safety", () => {
 		const dir = await freshDir();
 		await seed(dir, [misc({ misconception_id: "misc_a", concept_id: "concept_a" })]);
 		const make = () => evidenceEvent({ misconception_id: "misc_a", dedupe_key: "dedupe_concurrent" });
-		const validate = (profile: LearnerProfile) => assertMisconceptionEvidenceTarget(profile, make().evidence!);
+		const validate = (profile: LearnerProfile) => { assertMisconceptionEvidenceTarget(profile, make().evidence!, { provenancePolicy: "allow_unknown" }); };
 		const results = await Promise.all([
 			recordEventAndUpdateProfile(dir, make(), { validate }),
 			recordEventAndUpdateProfile(dir, make(), { validate }),
@@ -468,7 +475,7 @@ describe("E5.2-B0 R01–R09: rebuild and correction identity", () => {
 		await seed(dir, [misc({ misconception_id: "misc_a", concept_id: "concept_a" })], []);
 		const event = evidenceEvent({ misconception_id: "misc_a" });
 		const first = await recordEventAndUpdateProfile(dir, event, {
-			validate: (profile) => assertMisconceptionEvidenceTarget(profile, event.evidence!),
+			validate: (profile) => { assertMisconceptionEvidenceTarget(profile, event.evidence!, { provenancePolicy: "allow_unknown" }); },
 		});
 		expect((await profileOf(dir)).misconceptions[0]?.status).toBe("repairing");
 		const correction = createEvidenceCorrectionEvent("identity_learner", {
@@ -550,5 +557,151 @@ describe("E5.2-B0 R01–R09: rebuild and correction identity", () => {
 		await recordEventAndUpdateProfile(dir, candidate("concept_a", "混淆两个概念的适用条件"));
 		const raw = JSON.parse(await readFile(join(dir, "profile.json"), "utf-8")) as LearnerProfile;
 		expect(raw.misconceptions[0]?.misconception_id).toBe("misc_old");
+	});
+});
+
+// ---------------------------------------------------------------- F02 / F05
+
+describe("E5.2-B0-Final F02: historical provenance is traced, not guessed", () => {
+	it("trusts a record whose candidate event matches its concept and description", async () => {
+		const dir = await freshDir();
+		await seed(dir, [], [state()]);
+		const recorded = await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
+		const profile = await loadProfile(dir);
+		const events = await loadEvents(dir);
+		const target = profile.misconceptions[0]!;
+		expect(target.evidence_ids).toEqual([recorded.event.event_id]);
+		expect(assessMisconceptionProvenance(profile, events, target).trust).toBe("trusted");
+		expect(() => assertMisconceptionEvidenceTarget(profile, {
+			concept_id: "concept_a",
+			misconception_id: target.misconception_id,
+		}, { events, provenancePolicy: "require_trusted" })).not.toThrow();
+	});
+
+	it("blocks a record that provably carries another concept's event", async () => {
+		const dir = await freshDir();
+		await seed(dir, [], [state(), state({ concept_id: "concept_b", concept_name: "Python 作用域", domain: "python", course_id: "course_b" })]);
+		const foreign = await recordEventAndUpdateProfile(dir, candidate("concept_b", D_SAME_FINAL));
+		// Model the historical merge: an A record that received B's candidate.
+		await mutateProfile(dir, (profile) => {
+			profile.misconceptions = [misc({
+				misconception_id: "misc_old",
+				concept_id: "concept_a",
+				description: D_SAME_FINAL,
+				evidence_ids: [foreign.event.event_id],
+			})];
+		});
+		const profile = await loadProfile(dir);
+		const events = await loadEvents(dir);
+		const provenance = assessMisconceptionProvenance(profile, events, profile.misconceptions[0]!);
+		expect(provenance.trust).toBe("provenance_conflict");
+		expect(provenance.conflict_refs).toEqual([foreign.event.event_id]);
+		expect(() => assertMisconceptionEvidenceTarget(profile, {
+			concept_id: "concept_a",
+			misconception_id: "misc_old",
+		}, { events, provenancePolicy: "require_trusted" })).toThrow(/来源/);
+	});
+
+	it("marks unresolvable and empty histories as provenance_unknown", async () => {
+		const dir = await freshDir();
+		await seed(dir, [], [state()]);
+		await mutateProfile(dir, (profile) => {
+			profile.misconceptions = [
+				misc({ misconception_id: "misc_missing", description: "缺失来源", evidence_ids: ["evt_not_in_ledger"] }),
+				misc({ misconception_id: "misc_empty", description: "无来源", evidence_ids: [] }),
+			];
+		});
+		const profile = await loadProfile(dir);
+		const events = await loadEvents(dir);
+		for (const target of profile.misconceptions) {
+			expect(assessMisconceptionProvenance(profile, events, target).trust).toBe("provenance_unknown");
+		}
+	});
+
+	it("does not call a conflicting record trusted just because it also has a valid ref", async () => {
+		const dir = await freshDir();
+		await seed(dir, [], [state(), state({ concept_id: "concept_b", course_id: "course_b" })]);
+		const own = await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
+		const foreign = await recordEventAndUpdateProfile(dir, candidate("concept_b", D_SAME_FINAL));
+		await mutateProfile(dir, (profile) => {
+			const target = profile.misconceptions.find((item) => item.concept_id === "concept_a")!;
+			target.evidence_ids = [own.event.event_id, foreign.event.event_id];
+		});
+		const profile = await loadProfile(dir);
+		const events = await loadEvents(dir);
+		const target = profile.misconceptions.find((item) => item.concept_id === "concept_a")!;
+		expect(assessMisconceptionProvenance(profile, events, target).trust).toBe("provenance_conflict");
+	});
+});
+
+describe("E5.2-B0-Final F05: identity changes under concurrency", () => {
+	it("creating the same description in another concept never lands on the linked record", async () => {
+		const dir = await freshDir();
+		await seed(dir, [], [state(), state({ concept_id: "concept_b", concept_name: "Python 作用域", domain: "python", course_id: "course_b" })]);
+		const created = await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
+		const profile = await loadProfile(dir);
+		const target = profile.misconceptions[0]!;
+		const evidence = evidenceEvent({ misconception_id: target.misconception_id });
+		await Promise.all([
+			recordEventAndUpdateProfile(dir, evidence, {
+				validate: (current, events) => {
+					assertMisconceptionEvidenceTarget(current, evidence.evidence!, { events, provenancePolicy: "require_trusted" });
+				},
+			}),
+			recordEventAndUpdateProfile(dir, candidate("concept_b", D_SAME_FINAL)),
+		]);
+		const after = await loadProfile(dir);
+		expect(after.misconceptions).toHaveLength(2);
+		const a = after.misconceptions.find((item) => item.concept_id === "concept_a")!;
+		const b = after.misconceptions.find((item) => item.concept_id === "concept_b")!;
+		expect(a.evidence_ids).toHaveLength(2);
+		expect(a.evidence_ids).toContain(created.event.event_id);
+		expect(a.evidence_ids).toContain(evidence.evidence!.evidence_id);
+		expect(b.evidence_ids).toHaveLength(1);
+		expect(b.evidence_ids[0]?.startsWith("evt_")).toBe(true);
+	});
+
+	it("two concurrent links to the same target both serialize", async () => {
+		const dir = await freshDir();
+		await seed(dir, [], [state()]);
+		await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
+		const target = (await loadProfile(dir)).misconceptions[0]!;
+		const make = (key: string) => evidenceEvent({ misconception_id: target.misconception_id, dedupe_key: key });
+		const first = make("link_one");
+		const second = make("link_two");
+		const guard = (event: LearningEvent) => (current: LearnerProfile, events: readonly LearningEvent[]) => {
+			assertMisconceptionEvidenceTarget(current, event.evidence!, { events, provenancePolicy: "require_trusted" });
+		};
+		const results = await Promise.all([
+			recordEventAndUpdateProfile(dir, first, { validate: guard(first) }),
+			recordEventAndUpdateProfile(dir, second, { validate: guard(second) }),
+		]);
+		expect(results.map((item) => item.status)).toEqual(["recorded", "recorded"]);
+		const after = await loadProfile(dir);
+		expect(after.misconceptions[0]?.status).toBe("repairing");
+		expect(after.misconceptions[0]?.evidence_ids.filter((id) => id.startsWith("evd_"))).toHaveLength(2);
+	});
+
+	it("a concurrent identity rewrite is refused while the link still commits", async () => {
+		const dir = await freshDir();
+		await seed(dir, [], [state(), state({ concept_id: "concept_b", course_id: "course_b" })]);
+		await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
+		const target = (await loadProfile(dir)).misconceptions[0]!;
+		const evidence = evidenceEvent({ misconception_id: target.misconception_id });
+		const outcomes = await Promise.allSettled([
+			recordEventAndUpdateProfile(dir, evidence, {
+				validate: (current, events) => {
+					assertMisconceptionEvidenceTarget(current, evidence.evidence!, { events, provenancePolicy: "require_trusted" });
+				},
+			}),
+			updateProfile(dir, {
+				misconceptions: [{ ...target, concept_id: "concept_b" }],
+			}),
+		]);
+		expect(outcomes.map((item) => item.status).sort()).toEqual(["fulfilled", "rejected"]);
+		const after = await loadProfile(dir);
+		expect(after.misconceptions).toHaveLength(1);
+		expect(after.misconceptions[0]?.concept_id).toBe("concept_a");
+		expect(after.misconceptions[0]?.evidence_ids).toContain(evidence.evidence!.evidence_id);
 	});
 });

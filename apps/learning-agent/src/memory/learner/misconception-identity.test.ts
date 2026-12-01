@@ -106,14 +106,14 @@ describe("E5.2-B0 ID09–ID18: deterministic misconception identity", () => {
 		expect(a).not.toBe(b);
 	});
 
-	it("ID17: an id collision is detected instead of overwritten", () => {
+	it("ID17: an id collision is reported as an identity conflict", () => {
 		// Simulate a collision: the stored id equals the computed one but the
-		// stored content is different. Creation must refuse to reuse it.
+		// stored content is different. Both resolvers must refuse it (F04).
 		const computed = createMisconceptionId("concept_a", "描述甲");
 		const stored = misc({ misconception_id: computed, concept_id: "concept_a", description: "描述乙" });
 		const byId = resolveMisconceptionById(profile([stored]), computed, "concept_a");
-		expect(byId.status).toBe("resolved");
-		expect(canonicalizeMisconceptionDescription(byId.misconception!.description)).not.toBe("描述甲");
+		expect(byId.status).toBe("identity_conflict");
+		expect(resolveMisconceptionByDescription(profile([stored]), "concept_a", "描述乙").status).toBe("identity_conflict");
 		expect(findMisconceptionIdentityIssues(profile([stored])).some((issue) => (
 			issue.kind === "versioned_id_content_mismatch"
 		))).toBe(true);
@@ -198,5 +198,40 @@ describe("E5.2-B0 identity resolution and guards", () => {
 	it("splits the mixed evidence id array without pretending to count", () => {
 		const split = describeMisconceptionEvidenceIds(["evt_1", "evd_2", "legacy_3"]);
 		expect(split).toEqual({ candidateEventIds: ["evt_1"], evidenceIds: ["evd_2"], otherIds: ["legacy_3"] });
+	});
+});
+
+describe("E5.2-B0-Final F03/F04: one trust standard for both resolvers", () => {
+	it("F04: a tampered versioned record is an identity conflict in both lookups", () => {
+		const id = createMisconceptionId("concept_a", "正确描述");
+		const tampered = misc({ misconception_id: id, concept_id: "concept_a", description: "被改过的描述" });
+		expect(resolveMisconceptionById(profile([tampered]), id, "concept_a").status).toBe("identity_conflict");
+		expect(resolveMisconceptionByDescription(profile([tampered]), "concept_a", "被改过的描述").status).toBe("identity_conflict");
+	});
+
+	it("F04: legacy records resolve through both paths (id is not self-verifying)", () => {
+		const legacy = misc({ misconception_id: "misc_old", concept_id: "concept_a", description: "旧描述" });
+		expect(resolveMisconceptionById(profile([legacy]), "misc_old", "concept_a").status).toBe("resolved");
+		expect(resolveMisconceptionByDescription(profile([legacy]), "concept_a", "旧描述").status).toBe("resolved");
+	});
+
+	it("F03: a brand-new record must use the verifiable id", () => {
+		expect(() => assertMisconceptionUpdateAllowed([], [
+			misc({ misconception_id: "misc_new_legacy", concept_id: "concept_a", description: "新误区" }),
+		])).toThrow(/版本化/);
+		expect(() => assertMisconceptionUpdateAllowed([], [
+			misc({ misconception_id: "misc_v2_deadbeef", concept_id: "concept_a", description: "新误区" }),
+		])).toThrow(/不一致/);
+		const correct = createMisconceptionId("concept_a", "新误区");
+		expect(() => assertMisconceptionUpdateAllowed([], [
+			misc({ misconception_id: correct, concept_id: "concept_a", description: "新误区" }),
+		])).not.toThrow();
+	});
+
+	it("F03: an existing legacy record may still be edited", () => {
+		const legacy = misc({ misconception_id: "misc_old", concept_id: "concept_a", description: "旧描述" });
+		expect(() => assertMisconceptionUpdateAllowed([legacy], [
+			misc({ misconception_id: "misc_old", concept_id: "concept_a", description: "旧描述", severity: 0.9 }),
+		])).not.toThrow();
 	});
 });

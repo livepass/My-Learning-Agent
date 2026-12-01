@@ -1,0 +1,5 @@
+B0BEFORE {"id":"F01","unboundSessionLinked":"rejected:MISCONCEPTION_SESSION_UNAVAILABLE","eventsBefore":0,"eventsAfter":0}
+B0BEFORE {"id":"F02","pollutedTargetLink":"rejected:MISCONCEPTION_PROVENANCE_UNTRUSTED","foreignEvent":"evt_0c494d9a"}
+B0BEFORE {"id":"F03","newLegacyId":"rejected:MISCONCEPTION_IDENTITY_CONFLICT"}
+B0BEFORE {"id":"F04","resolution":"identity_conflict"}
+EXIT=0

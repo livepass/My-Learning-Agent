@@ -29,6 +29,7 @@ import { serializeFrontmatter } from "../memory/l2/wiki-maintainer.js";
 import { loadEvents, loadProfile, saveProfile } from "../memory/learner/profile-store.js";
 import { createDefaultProfile } from "../memory/learner/types.js";
 import { createInnoExtension } from "./inno-extension.js";
+import { CourseStore } from "../courses/course-store.js";
 
 const TARGET = "physics.inclined_plane_acceleration";
 const PREREQUISITE = "physics.force_decomposition";
@@ -256,7 +257,10 @@ describe("teaching entry gate through a real AgentSession", () => {
 			thinkingLevel: "off",
 			modelRuntime,
 			resourceLoader,
-			sessionManager: SessionManager.inMemory(paths.workspaceDir),
+			// E5.2-B0-Final F01: a linked misconception needs a real, file-backed
+			// session, because the course scope is resolved from its persisted
+			// binding. An in-memory session has no file and therefore no identity.
+			sessionManager: SessionManager.create(paths.workspaceDir, paths.sessionDir),
 			settingsManager,
 			noTools: "builtin",
 		});
@@ -279,6 +283,15 @@ describe("teaching entry gate through a real AgentSession", () => {
 			expect(diagnostic.match(/[？?]/g)).toHaveLength(1);
 			expect(diagnostic).not.toContain("a = g sinθ");
 
+			// Bind this conversation to a course before the evidence turn: the
+			// agent tool must read the persisted binding, not a model claim.
+			const courseStore = new CourseStore({ dataDir: paths.dataDir });
+			const course = await courseStore.createCourse({ title: "物理" });
+			const sessionFile = session.sessionFile;
+			expect(sessionFile).toBeTruthy();
+			const sessionId = sessionFile!.split(/[\\/]/).pop()!;
+			await courseStore.bindSession({ courseId: course.course_id, sessionId });
+
 			await session.prompt("重力沿斜面方向的分力是 mg sinθ。 ");
 			const resumedAnswer = lastAssistantText(session);
 			expect(resumedAnswer).toContain("现在回到原题");
@@ -292,6 +305,10 @@ describe("teaching entry gate through a real AgentSession", () => {
 				result: "correct",
 				hint_level: 0,
 				misconception_id: MISCONCEPTION,
+				// The course and session come from the binding + runtime context,
+				// never from the model's `session_id`.
+				course_id: course.course_id,
+				session_id: sessionId,
 			});
 			const persistedProfile = await loadProfile(paths.learnerDataDir);
 			expect(persistedProfile.misconceptions[0].status).toBe("repairing");

@@ -100,7 +100,12 @@ export type LearnerStoreErrorCode =
 	| "MISCONCEPTION_OWNERSHIP_MISMATCH"
 	| "MISCONCEPTION_IDENTITY_CONFLICT"
 	| "MISCONCEPTION_COURSE_MISMATCH"
-	| "MISCONCEPTION_UNCLASSIFIED_TARGET";
+	| "MISCONCEPTION_UNCLASSIFIED_TARGET"
+	| "MISCONCEPTION_SESSION_REQUIRED"
+	| "MISCONCEPTION_COURSE_REQUIRED"
+	| "MISCONCEPTION_SESSION_UNAVAILABLE"
+	| "MISCONCEPTION_SESSION_CHANGED"
+	| "MISCONCEPTION_PROVENANCE_UNTRUSTED";
 
 /** Public store failure: `code` is safe to return to a client, `message` is not a path. */
 export class LearnerStoreError extends Error {
@@ -722,11 +727,16 @@ export interface RecordEventOptions {
 	/** Rotate the active segment once it reached this size (bytes). */
 	maxBytes?: number;
 	/**
-	 * Last check before the append, executed inside the writer critical section.
-	 * Callers use it to assert identities that must not change between the read
-	 * and the commit (E5.2-B0: a linked misconception).
+	 * Last check before the append, executed inside the writer critical section
+	 * with the ledger already read. Callers use it to assert identities that must
+	 * not change between the read and the commit (E5.2-B0). It may consult another
+	 * store (e.g. the course binding), which is not in the same transaction: the
+	 * check narrows that window, it does not make the two stores atomic.
+	 *
+	 * The ledger is passed in because reading it through `loadEvents` would
+	 * re-enter the same mutex.
 	 */
-	validate?: (profile: LearnerProfile) => void;
+	validate?: (profile: LearnerProfile, events: readonly LearningEvent[]) => void | Promise<void>;
 }
 
 export interface RecordEventResult {
@@ -800,7 +810,10 @@ export async function recordEventAndUpdateProfile(
 
 		// Runs after the dedupe replay (a legal retry must keep succeeding) and
 		// before the append, so a rejected identity leaves no trace in the ledger.
-		options.validate?.(profile);
+		if (options.validate) {
+			const { events } = await readEvents(state.dir);
+			await options.validate(profile, events);
+		}
 
 		const appended = await appendEvent(state.dir, event, { maxBytes: options.maxBytes });
 		state.lastSeq = lastSeqOf(appended.manifest);
