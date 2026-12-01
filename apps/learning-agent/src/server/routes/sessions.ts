@@ -921,6 +921,7 @@ export async function handleSessionsRoutes(
 						};
 					}
 				}
+				let trustedConceptLabel: string | undefined;
 				if (candidate.learning_action) {
 					const resolution = await resolveLearningAction({
 						profile,
@@ -943,6 +944,15 @@ export async function handleSessionsRoutes(
 							error: "learning_action_course_mismatch",
 							message: "这次学习属于另一门课程，不能在当前会话中出题。",
 						};
+					}
+					// E5.1-R2-Final: a trusted name is the generation topic. Keeping
+					// the identity but swapping the label would file Python practice
+					// evidence under an English concept. The override only changes
+					// what the model is asked to write about; the fingerprint and the
+					// evidence stay on `concept_id`.
+					const recommendationName = resolution.recommendation.concept_name?.trim();
+					if (resolution.recommendation.name_available !== false && recommendationName) {
+						trustedConceptLabel = recommendationName;
 					}
 					// E5.1-R2: when the recommendation names a kind, the declaration
 					// must name it too. Omitting `kind` used to skip this comparison
@@ -968,7 +978,10 @@ export async function handleSessionsRoutes(
 						}
 					}
 				}
-				return { ok: true };
+				return {
+					ok: true,
+					...(trustedConceptLabel ? { conceptLabel: trustedConceptLabel } : {}),
+				};
 			}
 			: undefined;
 

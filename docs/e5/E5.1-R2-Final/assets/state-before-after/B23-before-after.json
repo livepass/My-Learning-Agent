@@ -1,0 +1,39 @@
+{
+  "note": "E5.1-R2-Final B23 sanitized snapshot",
+  "after": {
+    "profile_version": 4,
+    "concept_id": "concept_evidence",
+    "course_id": "course_aeb2c294",
+    "state_label": "learning",
+    "mastery": 0.4238,
+    "confidence": 0.67,
+    "evidence_ids": [
+      "eve",
+      "evt_9c77f4b4",
+      "evd_0cf9395a"
+    ]
+  },
+  "finalize": {
+    "scenario": "B23",
+    "replayed": false,
+    "profile_version": 4,
+    "attempt": {
+      "attempt_id": "qg_dc2c5c6e6cfe4ca3898adf0d0de3b33e",
+      "stage": "completed"
+    },
+    "checkpoint": {
+      "revision": 8,
+      "status": "active",
+      "step": "feedback",
+      "updated_at": "2026-12-01T07:20:48.944Z",
+      "question": {
+        "question_id": "q_1a3949986a10434b",
+        "question_version": "1"
+      },
+      "last_completed_attempt_id": "qg_dc2c5c6e6cfe4ca3898adf0d0de3b33e",
+      "knowledge": {
+        "kind": "model_knowledge"
+      }
+    }
+  }
+}

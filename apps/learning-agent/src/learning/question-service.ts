@@ -59,7 +59,17 @@ export interface QuestionServiceDeps {
 }
 
 export type QuestionRequestGate =
-	| { ok: true }
+	| {
+		ok: true;
+		/**
+		 * E5.1-R2-Final: the server's trusted label for this concept. When a
+		 * recommendation names a concept, the client's topic text must not move
+		 * the generation away from it — the evidence would still land on the
+		 * concept id. The override changes only what the model is asked to write
+		 * about; the fingerprint, question id and evidence stay on the identity.
+		 */
+		conceptLabel?: string;
+	}
 	| {
 		ok: false;
 		status: 409 | 503;
@@ -149,12 +159,17 @@ export async function generateAndCommitQuestion(
 	// 2b. Execution gate: a declared recommendation action or a formal review is
 	//     judged against the stored L1 state here, after the replay above. A new
 	//     request cannot use an expired action; a replay never pays this check.
+	let trustedConceptLabel: string | undefined;
 	if (deps.validateRequest) {
 		const gate = await deps.validateRequest(request);
 		if (!gate.ok) {
 			return failure(gate.status, gate.error, gate.message);
 		}
+		trustedConceptLabel = gate.conceptLabel;
 	}
+	// The label the model and the retrieval see. The request's own label stays
+	// untouched for the fingerprint and the replay key.
+	const conceptLabel = trustedConceptLabel ?? request.concept_label;
 
 	// 3. Cheap state checks before spending a model call. The same pure decision
 	//    runs again inside the store's write boundary; this one only avoids a
@@ -199,7 +214,7 @@ export async function generateAndCommitQuestion(
 		}
 		candidates = resolution.candidates;
 	} else if (deps.search && deps.l2Enabled) {
-		const retrieval = await retrievalCandidates(deps.l2DataDir, request.concept_label, {
+		const retrieval = await retrievalCandidates(deps.l2DataDir, conceptLabel, {
 			...deps.lookup,
 			...(allowedSourceIds !== undefined ? { allowedSourceIds } : {}),
 			// The scope is pushed into the search itself (candidate filtering
@@ -216,7 +231,7 @@ export async function generateAndCommitQuestion(
 	const selection = selectKnowledgeSource({
 		request: {
 			...(request.designated ? { designated: request.designated } : {}),
-			query: request.concept_label,
+			query: conceptLabel,
 			...(request.goal_id ? { goal_id: request.goal_id } : {}),
 			concept_id: request.concept_id,
 			allow_model_fallback: request.allow_model_fallback && !request.designated,
@@ -255,7 +270,7 @@ export async function generateAndCommitQuestion(
 	const generation = await generateQuestion(
 		{ complete: deps.complete, now: deps.now },
 		{
-			concept_label: request.concept_label,
+			concept_label: conceptLabel,
 			concept_id: request.concept_id,
 			...(request.goal_id ? { goal_id: request.goal_id } : {}),
 			...(request.kind ? { kind: request.kind } : {}),
@@ -273,7 +288,7 @@ export async function generateAndCommitQuestion(
 	}
 
 	// 7. Commit inside the record store's serialized write boundary.
-	const question = toLearningQuestion(generation.question, request, deps.courseId);
+	const question = toLearningQuestion(generation.question, request, deps.courseId, conceptLabel);
 	try {
 		const committed = await deps.learningRecordStore.commitQuestion(sessionId, {
 			requestId: request.request_id,
@@ -337,6 +352,7 @@ function toLearningQuestion(
 	generated: GeneratedQuestion,
 	request: QuestionGenerationRequest,
 	courseId?: string | null,
+	conceptLabel?: string,
 ): LearningQuestion {
 	return {
 		question_id: generated.question_id,
@@ -345,7 +361,7 @@ function toLearningQuestion(
 		// E4.6: freeze the learner's own topic name on the question. `concept_id`
 		// is a hash, so the L1 projection has no other source for a readable name
 		// and would otherwise store the hash and render 「知识点名称待确认」.
-		concept_label: request.concept_label,
+		concept_label: conceptLabel ?? request.concept_label,
 		...(generated.goal_id ? { goal_id: generated.goal_id } : {}),
 		prompt: generated.prompt,
 		kind: generated.kind,

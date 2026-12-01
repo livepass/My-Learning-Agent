@@ -1,0 +1,198 @@
+{
+  "generated_at": "2026-12-01T07:21:41.899Z",
+  "browser": "159.0.8154.6",
+  "base_url": "http://127.0.0.1:18971",
+  "provider_calls": 44,
+  "courses": {
+    "english": "course_aeb2c294",
+    "math": "course_452bc909"
+  },
+  "results": [
+    {
+      "id": "BR205",
+      "ok": true,
+      "detail": "teaching success shows an enabled verification offer"
+    },
+    {
+      "id": "BR212",
+      "ok": true,
+      "detail": "evidence 1->3, profile 1->2"
+    },
+    {
+      "id": "BR211-A",
+      "ok": true,
+      "detail": "success + reload: no fabricated offer"
+    },
+    {
+      "id": "BR208",
+      "ok": true,
+      "detail": "failure: no offer, retry path present"
+    },
+    {
+      "id": "BR209",
+      "ok": true,
+      "detail": "retry after failure restores the offer"
+    },
+    {
+      "id": "BR211-B",
+      "ok": true,
+      "detail": "failure + reload: no offer, restart path kept"
+    },
+    {
+      "id": "BR210",
+      "ok": true,
+      "detail": "stop: no offer"
+    },
+    {
+      "id": "BR201",
+      "ok": true,
+      "detail": "course A conversation shows the mismatch"
+    },
+    {
+      "id": "BR202",
+      "ok": true,
+      "detail": "opened 2026-12-01T07-20-36-807Z_01a2307a-14c6-7432-b17d-aa5b508bfef0.jsonl bound to course_452bc909"
+    },
+    {
+      "id": "BR203",
+      "ok": true,
+      "detail": "review question q_f28c8adbd9164314"
+    },
+    {
+      "id": "BR204",
+      "ok": true,
+      "detail": "evidence 1->3, course course_452bc909"
+    },
+    {
+      "id": "B09",
+      "ok": true,
+      "detail": "free_recall question for concept_diagnose"
+    },
+    {
+      "id": "B10",
+      "ok": true,
+      "detail": "transfer question for concept_transfer"
+    },
+    {
+      "id": "B14",
+      "ok": true,
+      "detail": "cancel: provider delta 0"
+    },
+    {
+      "id": "B15",
+      "ok": true,
+      "detail": "double click: provider delta 1"
+    },
+    {
+      "id": "B22",
+      "ok": true,
+      "detail": "failure 502 -> retry 200"
+    },
+    {
+      "id": "B23",
+      "ok": true,
+      "detail": "500 injected -> no evidence -> retry 200 -> +1 evidence"
+    },
+    {
+      "id": "B18",
+      "ok": true,
+      "detail": "back/forward usable; refresh has no fabricated offer"
+    },
+    {
+      "id": "BR206",
+      "ok": true,
+      "detail": "old=2026-12-01T07-20-55-097Z_01a2307a-5c39-7432-b17d-aa77ff000179.jsonl final=welcome"
+    },
+    {
+      "id": "BR207",
+      "ok": true,
+      "detail": "in-app navigation to today; old turn did not navigate back"
+    },
+    {
+      "id": "MF01@390",
+      "ok": true,
+      "detail": "mismatch readable; create button visible/enabled"
+    },
+    {
+      "id": "MF02@390",
+      "ok": true,
+      "detail": "button click created the target-course conversation"
+    },
+    {
+      "id": "MF03@390",
+      "ok": true,
+      "detail": "confirmation shows concept/course/reason and an enabled start button"
+    },
+    {
+      "id": "MF04@390",
+      "ok": true,
+      "detail": "start button actually sent the teaching turn"
+    },
+    {
+      "id": "MF05@390",
+      "ok": true,
+      "detail": "offer opens the verification preparation page"
+    },
+    {
+      "id": "MF06@390",
+      "ok": true,
+      "detail": "verification confirmation is complete and operable"
+    },
+    {
+      "id": "MF07@390",
+      "ok": true,
+      "detail": "failure readable; retry available"
+    },
+    {
+      "id": "MF08@390",
+      "ok": true,
+      "detail": "overflow 0"
+    },
+    {
+      "id": "MF01@320",
+      "ok": true,
+      "detail": "mismatch readable; create button visible/enabled"
+    },
+    {
+      "id": "MF02@320",
+      "ok": true,
+      "detail": "button click created the target-course conversation"
+    },
+    {
+      "id": "MF03@320",
+      "ok": true,
+      "detail": "confirmation shows concept/course/reason and an enabled start button"
+    },
+    {
+      "id": "MF04@320",
+      "ok": true,
+      "detail": "start button actually sent the teaching turn"
+    },
+    {
+      "id": "MF05@320",
+      "ok": true,
+      "detail": "offer opens the verification preparation page"
+    },
+    {
+      "id": "MF06@320",
+      "ok": true,
+      "detail": "verification confirmation is complete and operable"
+    },
+    {
+      "id": "MF07@320",
+      "ok": true,
+      "detail": "failure readable; retry available"
+    },
+    {
+      "id": "MF08@320",
+      "ok": true,
+      "detail": "overflow 0"
+    },
+    {
+      "id": "B24",
+      "ok": true,
+      "detail": "profile and course pages render"
+    }
+  ],
+  "failures": 0
+}

@@ -1,0 +1,59 @@
+{
+  "note": "E5.1-R2-Final BR204 sanitized snapshots",
+  "before": {
+    "profile_version": 2,
+    "concept_id": "concept_review",
+    "course_id": "course_452bc909",
+    "state_label": "review_due",
+    "mastery": 0.4,
+    "confidence": 0.5,
+    "evidence_ids": [
+      "ev5"
+    ]
+  },
+  "after": {
+    "profile_version": 3,
+    "concept_id": "concept_review",
+    "course_id": "course_452bc909",
+    "state_label": "learning",
+    "mastery": 0.42100000000000004,
+    "confidence": 0.65,
+    "evidence_ids": [
+      "ev5",
+      "evt_28ac620a",
+      "evd_0fe91285"
+    ]
+  },
+  "question": {
+    "scenario": "BR203",
+    "question_id": "q_f28c8adbd9164314",
+    "question_version": "1",
+    "concept_id": "concept_review",
+    "prompt": "fixture question: 请说明这个知识点。",
+    "kind": "free_recall",
+    "review": true
+  },
+  "finalize": {
+    "scenario": "BR204",
+    "replayed": false,
+    "profile_version": 3,
+    "attempt": {
+      "attempt_id": "qg_0f2594d361d0470ab73f99d9360e3bd4",
+      "stage": "completed"
+    },
+    "checkpoint": {
+      "revision": 8,
+      "status": "active",
+      "step": "feedback",
+      "updated_at": "2026-12-01T07:20:37.849Z",
+      "question": {
+        "question_id": "q_f28c8adbd9164314",
+        "question_version": "1"
+      },
+      "last_completed_attempt_id": "qg_0f2594d361d0470ab73f99d9360e3bd4",
+      "knowledge": {
+        "kind": "model_knowledge"
+      }
+    }
+  }
+}

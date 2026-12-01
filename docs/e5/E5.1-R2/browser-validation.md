@@ -91,7 +91,7 @@ BR202 严禁用直接 API 创建目标会话替代点击：脚本先通过 UI �
 | 页面截图 | 30 张场景截图（+1 张历史 failure） |
 | 实际操作日志 | `browser-run.txt`（逐场景 PASS/FAIL、SHOT、PAGE_ERROR） |
 | API 请求/响应摘要 | 日志中的 409/502/500 注入与恢复记录；`browser-summary.json` |
-| 模型调用次数 | `provider_calls=27`；B14 delta 0、B15 delta 1 |
+| 模型调用次数 | `provider_calls=28`；B14 delta 0、B15 delta 1 |
 | 课程 ID | `course_4c6f7886`（英语）、`course_2247a906`（数学） |
 | 知识点 ID | `concept_learn`、`concept_review`、`concept_diagnose`、`concept_transfer` 等（脚本 seed） |
 | 会话 ID | BR206 记录迟到返回时的目标会话 `2026-11-30T12-30-57-242Z_01a22c6f-…jsonl` |

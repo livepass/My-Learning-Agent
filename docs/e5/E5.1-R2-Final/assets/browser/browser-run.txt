@@ -1,0 +1,89 @@
+[inno-server] listening on http://localhost:18971
+[inno-server] config: C:\Users\焦嘉鑫\AppData\Local\Temp\e51-r2f-browser-55kzr9\config\config.json
+SHOT BR205-confirm.png
+SHOT BR205-offer.png
+PASS BR205 teaching success shows an enabled verification offer
+SHOT BR212-confirm.png
+SHOT BR212-question.png
+SHOT BR212-after.png
+PASS BR212 evidence 1->3, profile 1->2
+SHOT BR211A-success-reload.png
+PASS BR211-A success + reload: no fabricated offer
+SHOT BR208-failed.png
+PASS BR208 failure: no offer, retry path present
+SHOT BR209-retry.png
+PASS BR209 retry after failure restores the offer
+SHOT BR211B-before-reload.png
+SHOT BR211B-after-reload.png
+PASS BR211-B failure + reload: no offer, restart path kept
+SHOT BR210-stopped.png
+PASS BR210 stop: no offer
+SHOT BR201-review-mismatch.png
+PASS BR201 course A conversation shows the mismatch
+SHOT BR202-review-session-created.png
+PASS BR202 opened 2026-12-01T07-20-36-807Z_01a2307a-14c6-7432-b17d-aa5b508bfef0.jsonl bound to course_452bc909
+SHOT BR203-review-question.png
+PASS BR203 review question q_f28c8adbd9164314
+SHOT BR204-review-recorded.png
+PASS BR204 evidence 1->3, course course_452bc909
+SHOT B09-question.png
+PASS B09 free_recall question for concept_diagnose
+SHOT B10-question.png
+PASS B10 transfer question for concept_transfer
+SHOT B14-cancelled.png
+PASS B14 cancel: provider delta 0
+SHOT B15-double-click.png
+PASS B15 double click: provider delta 1
+PAGE_ERROR Failed to load resource: the server responded with a status of 502 (Bad Gateway)
+SHOT B22-model-failure.png
+SHOT B22-recovered.png
+PASS B22 failure 502 -> retry 200
+PAGE_ERROR Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+SHOT B23-evidence-failure.png
+SHOT B23-evidence-recovered.png
+PASS B23 500 injected -> no evidence -> retry 200 -> +1 evidence
+SHOT B18-back.png
+SHOT B18-forward.png
+SHOT B18-refresh.png
+PASS B18 back/forward usable; refresh has no fabricated offer
+SHOT BR206-inapp-switch.png
+PASS BR206 old=2026-12-01T07-20-55-097Z_01a2307a-5c39-7432-b17d-aa77ff000179.jsonl final=welcome
+SHOT BR207-inapp-today.png
+PASS BR207 in-app navigation to today; old turn did not navigate back
+SHOT MF01-390.png
+PASS MF01@390 mismatch readable; create button visible/enabled
+SHOT MF02-390.png
+PASS MF02@390 button click created the target-course conversation
+SHOT MF03-390.png
+PASS MF03@390 confirmation shows concept/course/reason and an enabled start button
+SHOT MF04-390.png
+PASS MF04@390 start button actually sent the teaching turn
+SHOT MF05-390.png
+PASS MF05@390 offer opens the verification preparation page
+SHOT MF06-390.png
+PASS MF06@390 verification confirmation is complete and operable
+SHOT MF07-390.png
+PASS MF07@390 failure readable; retry available
+PASS MF08@390 overflow 0
+SHOT MF01-320.png
+PASS MF01@320 mismatch readable; create button visible/enabled
+SHOT MF02-320.png
+PASS MF02@320 button click created the target-course conversation
+SHOT MF03-320.png
+PASS MF03@320 confirmation shows concept/course/reason and an enabled start button
+SHOT MF04-320.png
+PASS MF04@320 start button actually sent the teaching turn
+SHOT MF05-320.png
+PASS MF05@320 offer opens the verification preparation page
+SHOT MF06-320.png
+PASS MF06@320 verification confirmation is complete and operable
+SHOT MF07-320.png
+PASS MF07@320 failure readable; retry available
+PASS MF08@320 overflow 0
+SHOT B24-profile.png
+SHOT B24-course.png
+PASS B24 profile and course pages render
+BROWSER_SUMMARY_WRITTEN
+PROVIDER_CALLS 44
+FAILURES 0
+EXIT=0
