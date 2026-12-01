@@ -6,6 +6,7 @@ import { buildContextPack } from "./context-pack.js";
 import { patchProfile, updateProfile } from "./profile-updater.js";
 import { createLearningEvent } from "./types.js";
 import { createLearningEvidenceEvent } from "./evidence.js";
+import { assertMisconceptionEvidenceTarget } from "./misconception-identity.js";
 import { projectLearnerKnowledge } from "./state-engine.js";
 import { loadPrerequisiteEdges } from "./prerequisite-store.js";
 import { evaluateTeachingEntry, formatTeachingEntryDecision } from "./teaching-entry-gate.js";
@@ -221,7 +222,12 @@ export function createLearnerTools(
 				// all happen inside the single owner commit; this tool must not
 				// write a second time or a crash between the two writes would lose
 				// part of the derived state.
-				const result = await recordEventAndUpdateProfile(dataDir, event);
+				// The identity check runs inside that same commit: a model-declared
+				// misconception_id must still exist, belong to this concept, and be
+				// unambiguous at append time (E5.2-B0).
+				const result = await recordEventAndUpdateProfile(dataDir, event, {
+					validate: (profile) => assertMisconceptionEvidenceTarget(profile, event.evidence!),
+				});
 				const state = result.profile.knowledge_states
 					.find((item) => item.concept_id === params.concept_id);
 

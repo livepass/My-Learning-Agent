@@ -1,0 +1,6 @@
+origin/main: 030c0621e509cc26c7cd3ad26fb4bdae7b31e9df
+origin/main^{tree}: c97bdf272554d8dc4026765ae96cf118097de548
+branch: fix/e52-b0-misconception-identity
+start HEAD: 030c0621e509cc26c7cd3ad26fb4bdae7b31e9df
+date: 2026-12-01T19:38:13+08:00
+previous stage: E5.2-A-Final 3f55867 (merged as PR #30 / 030c062)

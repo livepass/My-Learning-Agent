@@ -906,13 +906,14 @@ export async function handleCoursesRoutes(
 			}
 			// L1 is read through its owner (`loadProfile`); this route never writes
 			// and never copies B2 evidence into the profile.
-			let profile;
+			let scoped;
 			try {
-				profile = await loadProfile(paths.learnerDataDir);
+				scoped = await readLearnerScope(paths, snapshot.course.course_id);
 			} catch {
 				json(res, 503, { error: "learner_unavailable", category: "learner" });
 				return true;
 			}
+			const profile = scoped.profile;
 			const state = await courseStore.readState();
 			const boundGoalIds = new Set(state.goal_bindings.map((binding) => binding.goal_id));
 			const courseGoalIds = new Set(snapshot.goals.map((binding) => binding.goal_id));
@@ -923,7 +924,11 @@ export async function handleCoursesRoutes(
 				// Knowledge states are course-scoped only when their first evidence
 				// was recorded in a course-bound session. Pre-E4.1a states stay out
 				// of every course view instead of being guessed into one.
-				knowledge_states: profile.knowledge_states.filter((knowledge) => knowledge.course_id === snapshot.course.course_id),
+				knowledge_states: scoped.states,
+				// E5.2-B0: misconceptions follow their concept's course scope, so the
+				// same description in two courses stays two separate records. This is
+				// the same projection `readLearnerScope` already gives plan generation.
+				misconceptions: scoped.misconceptions,
 				// Shared across courses: teaching preferences are properties of the
 				// learner, not of one subject.
 				preferences: profile.preferences,

@@ -11,6 +11,7 @@ import type {
 } from "./types.js";
 import { mutateProfile } from "./profile-store.js";
 import { nextManualStamp } from "./projection.js";
+import { assertMisconceptionUpdateAllowed } from "./misconception-identity.js";
 
 /**
  * Describes a partial update to the learner profile.
@@ -118,9 +119,14 @@ export async function updateProfile(dataDir: string, update: ProfileUpdate): Pro
 		}
 
 		if (update.misconceptions) {
+			const incoming = update.misconceptions.map((item) => markMisconceptionManual(profile, item));
+			// `mergeById` replaces by id; the guard makes sure the id still means
+			// the same concept (E5.2-B0). A versioned id may not keep its id while
+			// its description changes — that would silently rebind the identity.
+			assertMisconceptionUpdateAllowed(profile.misconceptions, incoming);
 			profile.misconceptions = mergeById<Misconception>(
 				profile.misconceptions,
-				update.misconceptions.map((item) => markMisconceptionManual(profile, item)),
+				incoming,
 				"misconception_id",
 			);
 		}

@@ -500,7 +500,7 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 		expect(items[0]?.evidence_ids).toEqual([a.event.event_id, b.event.event_id]);
 	});
 
-	it("ID02: same description on another concept merges into the first concept (DEFECT)", async () => {
+	it("ID02: the same description on another concept stays a separate record", async () => {
 		const dir = await freshDir();
 		await seed(dir, [], [state(), state({ concept_id: "concept_b", concept_name: "Python 作用域", domain: "python", course_id: "course_b" })]);
 		const a = await recordCandidate(dir, "concept_a", D_SAME);
@@ -515,14 +515,15 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 			concept_a_event: a.event.event_id,
 			concept_b_event: b.event.event_id,
 		});
-		// DEFECT: the id is description-only, so concept B's candidate is folded
-		// into concept A's record and its event id lands there.
-		expect(items).toHaveLength(1);
-		expect(items[0]?.concept_id).toBe("concept_a");
-		expect(items[0]?.evidence_ids).toContain(b.event.event_id);
+		// E5.2-B0: identity includes the concept, so each concept owns its record
+		// and the other concept's event never lands on it.
+		expect(items).toHaveLength(2);
+		const byConcept = new Map(items.map((item) => [item.concept_id, item]));
+		expect(byConcept.get("concept_a")?.evidence_ids).toEqual([a.event.event_id]);
+		expect(byConcept.get("concept_b")?.evidence_ids).toEqual([b.event.event_id]);
 	});
 
-	it("ID03: the same description across two courses merges and loses the course-B record (DEFECT)", async () => {
+	it("ID03: the same description across two courses stays two records", async () => {
 		const dir = await freshDir();
 		await seed(dir, [], [
 			state({ concept_id: "concept_a", course_id: "course_a" }),
@@ -531,26 +532,25 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 		const a = await recordCandidate(dir, "concept_a", D_SAME);
 		const b = await recordCandidate(dir, "concept_b", D_SAME);
 		const p = b.profile;
-		const merged = p.misconceptions[0];
 		const courseOf = (conceptId: string) => p.knowledge_states.find((item) => item.concept_id === conceptId)?.course_id;
 		const scoped = (courseId: string) => p.misconceptions.filter((item) => courseOf(item.concept_id) === courseId);
 		log("ID03", {
 			id: "ID03",
 			count: p.misconceptions.length,
-			merged_id: merged?.misconception_id,
-			merged_concept: merged?.concept_id,
-			merged_course: merged ? courseOf(merged.concept_id) : null,
-			merged_evidence_counts: merged?.evidence_ids.length,
+			ids: p.misconceptions.map((item) => item.misconception_id),
+			merged_concept: p.misconceptions[0]?.concept_id,
+			merged_evidence_counts: p.misconceptions[0]?.evidence_ids.length,
 			course_a_events: [a.event.event_id],
 			course_b_events: [b.event.event_id],
 			course_a_scope: scoped("course_a").map((item) => item.misconception_id),
 			course_b_scope: scoped("course_b").map((item) => item.misconception_id),
 		});
-		expect(p.misconceptions).toHaveLength(1);
-		expect(scoped("course_b")).toHaveLength(0);
+		expect(p.misconceptions).toHaveLength(2);
+		expect(scoped("course_a")).toHaveLength(1);
+		expect(scoped("course_b")).toHaveLength(1);
 	});
 
-	it("ID04: two descriptions that normalize to the same id merge (DEFECT)", async () => {
+	it("ID04: punctuation is significant, so two spellings stay two records", async () => {
 		const dir = await freshDir();
 		await seed(dir, []);
 		await recordCandidate(dir, "concept_a", "混淆: 适用条件");
@@ -562,11 +562,11 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 			ids: items.map((item) => item.misconception_id),
 			descriptions: items.map((item) => item.description),
 		});
-		expect(items).toHaveLength(1);
-		expect(items[0]?.misconception_id).toBe("misc_混淆_适用条件");
+		expect(items).toHaveLength(2);
+		expect(new Set(items.map((item) => item.misconception_id)).size).toBe(2);
 	});
 
-	it("ID05: descriptions sharing the first 24 normalized characters merge (DEFECT)", async () => {
+	it("ID05: descriptions sharing a long prefix stay distinct", async () => {
 		const dir = await freshDir();
 		await seed(dir, []);
 		const prefix = "abcdefghijklmnopqrstuvwx"; // exactly 24 chars
@@ -579,11 +579,10 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 			ids: items.map((item) => item.misconception_id),
 			descriptions: items.map((item) => item.description),
 		});
-		expect(items).toHaveLength(1);
-		expect(items[0]?.misconception_id).toBe(`misc_${prefix}`);
+		expect(items).toHaveLength(2);
 	});
 
-	it("ID06: Chinese descriptions get stable ids but collide after the 24-char cut (DEFECT)", async () => {
+	it("ID06: Chinese descriptions past 24 characters stay distinct", async () => {
 		const dir = await freshDir();
 		await seed(dir, []);
 		const prefix = Array.from("中文误区描述截断验证前缀超过二十四个字符的两种情况").slice(0, 24).join("");
@@ -598,8 +597,8 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 			id_lengths: items.map((item) => [...item.misconception_id].length),
 			descriptions: items.map((item) => item.description),
 		});
-		expect(items).toHaveLength(1);
-		expect(items[0]?.misconception_id.startsWith("misc_中文")).toBe(true);
+		expect(items).toHaveLength(2);
+		expect(items.every((item) => item.misconception_id.startsWith("misc_v2_"))).toBe(true);
 	});
 
 	it("ID07: a new candidate does not resurrect a repairing record", async () => {
@@ -619,7 +618,7 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 		expect(item?.status).toBe("repairing");
 	});
 
-	it("ID08: after the cross-course merge, course B cannot read its own record", async () => {
+	it("ID08: course B reads its own record and course A keeps its own", async () => {
 		const dir = await freshDir();
 		await seed(dir, [], [
 			state({ concept_id: "concept_a", course_id: "course_a" }),
@@ -629,16 +628,17 @@ describe("E5.2-A-Final ID: misconception identity collisions", () => {
 		const b = await recordCandidate(dir, "concept_b", D_SAME);
 		const p = b.profile;
 		const courseOf = (conceptId: string) => p.knowledge_states.find((item) => item.concept_id === conceptId)?.course_id;
-		const merged = p.misconceptions[0];
+		const courseB = p.misconceptions.filter((item) => courseOf(item.concept_id) === "course_b");
 		log("ID08", {
 			id: "ID08",
 			concept_a_event: a.event.event_id,
 			concept_b_event: b.event.event_id,
-			merged_concept: merged?.concept_id,
-			merged_evidence_counts: merged?.evidence_ids.length,
+			count: p.misconceptions.length,
 			course_a_scope: p.misconceptions.filter((item) => courseOf(item.concept_id) === "course_a").length,
-			course_b_scope: p.misconceptions.filter((item) => courseOf(item.concept_id) === "course_b").length,
+			course_b_scope: courseB.length,
+			course_b_evidence: courseB.map((item) => item.evidence_ids),
 		});
-		expect(p.misconceptions.filter((item) => courseOf(item.concept_id) === "course_b")).toHaveLength(0);
+		expect(courseB).toHaveLength(1);
+		expect(courseB[0]?.evidence_ids).toEqual([b.event.event_id]);
 	});
 });

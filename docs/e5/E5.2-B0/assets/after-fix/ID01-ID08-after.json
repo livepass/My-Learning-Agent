@@ -1,0 +1,119 @@
+[
+  {
+    "id": "ID01",
+    "count": 1,
+    "ids": [
+      "misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"
+    ],
+    "concept_ids": [
+      "concept_a"
+    ],
+    "evidence_counts": [
+      2
+    ],
+    "evidence_ids": [
+      "evt_f9cc7cd8",
+      "evt_be7a3f32"
+    ],
+    "first_event": "evt_f9cc7cd8",
+    "second_event": "evt_be7a3f32"
+  },
+  {
+    "id": "ID02",
+    "count": 2,
+    "ids": [
+      "misc_v2_71d366ad4a4c07a39b2ef2c332c8572d",
+      "misc_v2_d6edf43c2a528260384395567f0d5e08"
+    ],
+    "concept_ids": [
+      "concept_a",
+      "concept_b"
+    ],
+    "evidence_counts": [
+      1,
+      1
+    ],
+    "concept_a_event": "evt_e28e839a",
+    "concept_b_event": "evt_831584e9"
+  },
+  {
+    "id": "ID03",
+    "count": 2,
+    "ids": [
+      "misc_v2_71d366ad4a4c07a39b2ef2c332c8572d",
+      "misc_v2_d6edf43c2a528260384395567f0d5e08"
+    ],
+    "merged_concept": "concept_a",
+    "merged_evidence_counts": 1,
+    "course_a_events": [
+      "evt_1f7a8ec1"
+    ],
+    "course_b_events": [
+      "evt_de0678cc"
+    ],
+    "course_a_scope": [
+      "misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"
+    ],
+    "course_b_scope": [
+      "misc_v2_d6edf43c2a528260384395567f0d5e08"
+    ]
+  },
+  {
+    "id": "ID04",
+    "count": 2,
+    "ids": [
+      "misc_v2_a7e95f0c7832270974cc5c0964cf71cc",
+      "misc_v2_94c38e8b69c4c0424c7f2c06ddb1c813"
+    ],
+    "descriptions": [
+      "混淆: 适用条件",
+      "混淆/适用条件"
+    ]
+  },
+  {
+    "id": "ID05",
+    "count": 2,
+    "ids": [
+      "misc_v2_d136362325044732c0c1d773b6591114",
+      "misc_v2_9e0dd032a01fd29d6fd08d9ec044b317"
+    ],
+    "descriptions": [
+      "abcdefghijklmnopqrstuvwx-one",
+      "abcdefghijklmnopqrstuvwx-two"
+    ]
+  },
+  {
+    "id": "ID06",
+    "count": 2,
+    "ids": [
+      "misc_v2_68ab03ffbac766867a3d7b0f83bfc295",
+      "misc_v2_6c62b00c89e5d16567380a2466c3248f"
+    ],
+    "id_lengths": [
+      40,
+      40
+    ],
+    "descriptions": [
+      "中文误区描述截断验证前缀超过二十四个字符的两种情情况甲",
+      "中文误区描述截断验证前缀超过二十四个字符的两种情情况乙"
+    ]
+  },
+  {
+    "id": "ID07",
+    "status": "repairing",
+    "evidence_counts": 1
+  },
+  {
+    "id": "ID08",
+    "concept_a_event": "evt_7654d7ce",
+    "concept_b_event": "evt_e705f50d",
+    "count": 2,
+    "course_a_scope": 1,
+    "course_b_scope": 1,
+    "course_b_evidence": [
+      [
+        "evt_e705f50d"
+      ]
+    ]
+  }
+]
