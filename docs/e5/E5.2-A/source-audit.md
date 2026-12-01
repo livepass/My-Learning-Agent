@@ -128,8 +128,8 @@ KIND_WEIGHT × HINT_WEIGHT[hint] × clamp01(evaluator_confidence) × spacingWeig
 ### 4.3 人工保护与重放
 
 - `manual.status.at_seq` 大于事件 `eventSeq` 时，证据不能改状态（A17：seq 50 保持 `resolved`，seq 101 才改 `active`）；
-- 证据修正（correction）通过 projection 重放；本轮未重新构造 correction 事件（A19 登记为限制，现有 correction 测试覆盖）；
-- `projectLearnerKnowledge` 对同一 profile 两次投影结果一致（A20）。
+- 证据修正（correction）通过 projection 重放；**E5.2-A-Final 已用真实 correction 补测**：有效证据变为 `unknown` 后，`repairing` 被撤销回 `active`（A19F）；
+- **E5.2-A-Final 已用真实持久化重建补测**：A20-F1–F4 业务字段一致，A20-F5 发现无账本来源的 derived 掌握度会被重置（详见 `docs/e5/E5.2-A-Final/correction-rebuild-validation.md`）。
 
 ---
 

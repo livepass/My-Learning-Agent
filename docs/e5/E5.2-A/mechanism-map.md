@@ -115,6 +115,17 @@ applyEvidenceToLinkedMisconception() → return false（无 ID）
 
 **断点**：`action-context` 之后的第一跳（`LearnPage` 的 `VerificationOffer`）就丢掉了 `misconception_id`；即使补上，出题/题目/评分/适配器也都没有承载字段。
 
+### 3.1 前提修正：`misconception_id` 本身不保证唯一
+
+上表的“有 ID”只在**单条记录内**成立。E5.2-A-Final 实测（`docs/e5/E5.2-A-Final/misconception-identity-validation.md`）：
+
+```text
+misc_<前 24 个规范化字符(description)>
+find 只比较 misconception_id，不比较 concept_id
+```
+
+因此不同知识点/不同课程的同名误区会合并为一条，课程 B 作用域读不到自己的误区，且其事件 ID 会挂到课程 A 的记录上。**在修好这一层之前，矩阵里“补上 misconception_id 就能关联”的推论不成立**——ID 只能证明“某个知识点下有这条描述”，不能证明“就是我正在验证的这条”。
+
 ---
 
 ## 4. 正式证据关联断点（按层）
@@ -132,7 +143,7 @@ applyEvidenceToLinkedMisconception() → return false（无 ID）
 | `LearningEvidence` | 有可选字段 | 正式路径恒为 undefined |
 | `applyEvidenceToLinkedMisconception` | 有则可用 | 永远不满足前置 |
 
-单点补字段不够：至少需要「题目目标 + 证据适配器」两处，否则题目无法证明针对该误区，证据也无法携带已验证 ID。
+单点补字段不够：至少需要「题目目标 + 证据适配器」两处，否则题目无法证明针对该误区，证据也无法携带已验证 ID。此外 §3.1 的 ID 唯一性必须先修复，否则“已验证”本身就是假命题。
 
 ---
 

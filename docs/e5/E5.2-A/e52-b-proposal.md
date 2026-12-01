@@ -76,6 +76,31 @@ LearningQuestion.generation?.target?: {
 LearningEvidence.misconception_id?: string;
 ```
 
+### 3.0 前置门禁：误区身份修复（E5.2-B 第 0 步）
+
+E5.2-A-Final 已复现误区 ID 冲突（`docs/e5/E5.2-A-Final/misconception-identity-validation.md`）：
+
+- 不同知识点、相同描述 → 合并为 1 条，事件挂到首个知识点；
+- 不同课程、相同描述 → 课程 B 作用域读取到 0 条误区；
+- 规范化相同（`混淆: 适用条件` vs `混淆/适用条件`）与 24 字符截断相同 → 合并；
+- 中文描述可生成 ID，但同样受 24 字符截断影响。
+
+因此**在写入任何正式误区证据之前**，必须先满足：
+
+```text
+concept_id + misconception_id → 唯一、可校验的归属
+```
+
+最小修复建议（只给方向，不在本轮实施）：
+
+1. 新 ID 生成纳入 `concept_id`（例如 `misc_<conceptHash>_<slug>`），保留 `miscenario` 前缀可读性；
+2. 查找时同时匹配 `misconception_id` 与 `concept_id`，避免跨知识点复用同一条记录；
+3. 历史记录不批量重命名；在读路径按 `(concept_id, misconception_id)` 解析，冲突历史记录标记为 `legacy_collision` 并在 E5.2-B 提供人工确认，不做自动迁移；
+4. 重建时以 `event.context.concept_ids[0]` 归属，禁止把不同 concept 的候选事件写进同一条记录；
+5. 在信任 `misconception_id` 前，服务端必须回查 `(concept_id, misconception_id, course_id)` 三元组；客户端 ID 仅是声明。
+
+未完成第 0 步前，方案二的“可信误区目标”不成立。
+
 ### 3.3 身份与安全
 
 1. 服务端只接受属于该 `concept_id` 的已存在误区；不存在 → 400/409；
@@ -83,7 +108,8 @@ LearningEvidence.misconception_id?: string;
 3. 普通自主练习不携带该字段；
 4. 题目一旦生成，目标 ID 冻结；评分/证据只复制题目上的 ID，不接受客户端二次声明；
 5. 幂等重放返回原题，不重新校验目标状态；
-6. 旧题无 ID 时行为与现在完全一致。
+6. 旧题无 ID 时行为与现在完全一致；
+7. **Agent `record_learning_evidence` 不得作为正式修复证据通道**：它当前对 `misconception_id` 没有存在性/归属校验（`A04/A05`：状态引擎静默忽略，但事件照常写入）。E5.2-B 需二选一：校验后写入，或标记录入但不参与 `repairing` 推进。
 
 ### 3.4 推荐语义
 

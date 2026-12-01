@@ -2,8 +2,10 @@
 
 日期：2026-12-01
 脚本：`apps/learning-agent/src/e52-a-misconception-audit.test.ts`
-原始日志：`assets/controlled-tests/audit.log`
+原始日志：`docs/e5/E5.2-A-Final/assets/original-test-logs/audit-run-original.txt`（原 `assets/controlled-tests/audit.log` 被 `.gitignore` 的 `*.log` 排除，未进入原提交；此为字节级副本，sha256 `e12db70b…`）
 性质：纯函数 + 隔离内存画像；**未修改生产代码、未写真实用户数据**。
+
+用例数：**35 个测试函数**（A01–A20 = 20，R01–R08 = 8，G0–G5 = 6，G1−G0 = 1）。日志中 `E52A {}` 观测行为 37 条（G0/G1 各多一次 `*-again` 复核 + 1 条 `G1-G0` 汇总），原报告“36”为统计错误，已更正。
 
 ---
 
@@ -55,12 +57,18 @@
 | A16 | repairing → incorrect | `active` | 可重新激活 |
 | A17 | 人工 `resolved`（seq 100）→ 错误证据 seq 50 / seq 101 | seq50 保持 `resolved`；seq101 `active` | 人工保护按 `at_seq` |
 | A18 | 同一 `evidence_id` 再次 apply | 第二次 `changed=false`，ID 不重复 | 幂等 |
-| A19 | 正确证据修正为 unknown | **未重新构造 correction 事件** | 限制：现有 correction 测试覆盖；本轮只记录“状态停留在 repairing” |
-| A20 | 同一 profile 两次投影 | 两次结果完全一致 | 投影确定性 |
+| A19 | 正确证据修正为 unknown | 原测试只记录“状态停留在 repairing”，**未构造 correction 事件** | 已在 E5.2-A-Final 补测（A19F）：真实 correction 后 `repairing → active` |
+| A20 | 同一 profile 两次投影 | 两次结果完全一致 | 只证明投影确定性；持久化重建见 E5.2-A-Final A20-F1–F5 |
 
-### 3.1 A19 的说明
+### 3.1 A19/A20 的说明
 
-本轮没有找到无需构造 correction 事件的轻量入口，因此没有把“修正为 unknown 后是否撤销 repairing”纳入实测；该路径由 `memory/learner/corrections` 相关既有测试覆盖。它不影响“自动 resolved 不存在”的结论，但**不能**用本轮数据声称 correction 重放一定正确。
+原 A19 没有构造 correction 事件，原 A20 只是在同一内存画像上执行两次 `projectLearnerKnowledge`，两者都不能作为“修正/重建正确性”的证据。E5.2-A-Final 用隔离临时目录 + 真实 `recordEventAndUpdateProfile` / `rebuildLearnerProjection` 补测：
+
+- A19F：`active → repairing → active`，有效证据为 `unknown`；
+- A20-F1–F4：业务字段在重建前后完全一致（含人工 `resolved` 保护）；
+- A20-F5：无账本来源的 `origin:"derived"` 掌握度会被重建重写为基线 0.05 + 重放增益。
+
+详见 `docs/e5/E5.2-A-Final/correction-rebuild-validation.md`。
 
 ---
 
@@ -120,8 +128,10 @@ R05/R06 说明：只要同一知识点还有任一 `active` 误区，误区专�
 
 ## 6. 实验限制
 
-1. 实验调用纯函数，不起真实服务；正式 B2 用 adapter 构造事件，未走 HTTP/评分模型。
+1. 实验调用纯函数，不起真实服务；正式 B2 用 adapter 构造事件，未走 HTTP/评分模型。**本组实验属于“适配器 + 状态机制”层级，不是 B2 业务闭环验证。**
 2. 评分结果由夹具控制，不代表真实 rubric 对误区的判断能力。
-3. A19 correction 未重新构造。
+3. ~~A19 correction 未重新构造~~ → E5.2-A-Final 已补测（A19F/A20-F1–F5）。
 4. `recognized`/`manual_override` 等 kind 未逐一覆盖；`isRetrieval` 的边界由源码确认。
-5. 未修改生产代码；所有结果可在 `audit.log` 的 `E52A {...}` 行复现。
+5. 未修改生产代码；所有结果可在 `audit-run-original.txt` 的 `E52A {...}` 行复现。
+6. 原 G0/G1 的评价者置信度不同（0.9 vs 0.8，B2 adapter 常量 `RUBRIC_EVALUATION_CONFIDENCE = 0.8`），属于控制变量不足；E5.2-A-Final 的 G0C/G1C 已用同一事件、仅改 `misconception_id` 重做，结论不变。
+7. **本组未覆盖误区 ID 冲突**；E5.2-A-Final ID01–ID08 已复现跨知识点/跨课程合并。
