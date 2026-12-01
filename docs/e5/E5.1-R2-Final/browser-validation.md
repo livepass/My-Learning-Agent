@@ -135,7 +135,7 @@ B09/B10 已真实生成诊断/迁移题目（响应 `kind` 校验）；B14 取�
 
 ## 11. 证据索引
 
-- 50 张 PNG：37 个场景 + 负向 `FAIL-BR204.png` + 历史诊断 `failure.png`（首次运行 BR202 令牌问题，已修复）；
+- 50 张 PNG：44 张最终场景截图 + 6 张早期运行诊断（`FAIL-BR202/BR204/BR212/B23/MF02-390/MF02-320.png`，均为断言或契约修正前的失败记录；最终运行为 0 FAIL，未删除）；负向检查的 `FAIL-BR204.png` 另存 `assets/script-negative-check/`；
 - `browser-summary.json`：37 条结果、0 失败、44 次 Provider 调用；
 - `evidence.json`：S0/S1/S2、题目、finalize、BR204 前后、BR211-B URL、移动端溢出；
 - `browser-run.txt`：逐场景 PASS/FAIL 与 HTTP 错误注入记录。
