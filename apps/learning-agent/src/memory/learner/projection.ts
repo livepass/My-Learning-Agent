@@ -103,6 +103,12 @@ function resetDerivedKnowledgeState(state: KnowledgeState): KnowledgeState {
 		concept_id: state.concept_id,
 		concept_name: state.concept_name,
 		domain: state.domain,
+		// E5.2-B0-Closure: the course attribution is provenance, not a derived
+		// number. No replay step can re-derive it (E4.1a forbids retroactive
+		// attribution, and a state outlives the event that created it), so
+		// dropping it here would silently change which course owns the concept
+		// and downgrade every misconception target of this concept.
+		...(state.course_id ? { course_id: state.course_id } : {}),
 		mastery: 0.05,
 		confidence: 0.35,
 		stability: 0.1,

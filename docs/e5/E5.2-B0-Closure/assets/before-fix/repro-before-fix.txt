@@ -1,0 +1,11 @@
+# E5.2-B0-Closure R01–R06 baseline (parent commit acfdf84)
+# Command: npx tsx e52-closure-repro.ts
+# Captured on 2026-12-02 before any production change.
+# Exit code: 0
+{"probe":"R01.resolution","byDescription":"ambiguous","byIdM1":"resolved","byIdM2":"resolved"}
+{"probe":"R01.gate","m1Accepted":true,"m1LedgerDelta":1,"m2Accepted":true,"m2LedgerDelta":1,"m1EvidenceCount":1,"m2EvidenceCount":1}
+{"probe":"R02","v2Id":"misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","updateAccepted":true,"count":2,"ids":["misc_old_a","misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"byDescription":"ambiguous","persistedVersion":3,"persistedCount":2}
+{"probe":"R03","evidenceConcept":"concept_a","evidenceMisconceptionId":null,"trust":"trusted","refKinds":["evd_c71474d5:evidence"]}
+{"probe":"R04","rawEventEvidence":["evd_ed2b46b5:correct"],"effectiveResult":"unknown","effectiveConcept":"concept_a","effectiveMisconceptionId":"misc_link","effectiveCorrectedFlag":true,"trustBeforeCorrection":"trusted","trustAfterCorrection":"trusted","refKinds":["evd_ed2b46b5:evidence"],"statusAfterCorrection":"active"}
+{"probe":"R05","expectedId":"misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","whitespaceIdAccepted":true,"whitespaceIdStored":["\"misc_v2_71d366ad4a4c07a39b2ef2c332c8572d \""],"whitespaceIdResolvable":"not_found","whitespaceConceptAccepted":true,"whitespaceConceptStored":["\" concept_a\""],"whitespaceConceptResolvable":"ownership_mismatch","spacedDescriptionAccepted":true,"spacedDescriptionStored":["\"混淆  两个概念的适用条件\""],"spacedDescriptionCanonicalEqual":true,"spacedDescriptionResolvable":"resolved"}
+{"probe":"R06","trustBeforeLink":"provenance_unknown","linkAccepted":true,"trustAfterLink":"trusted","refKinds":["evd_b2b621e8:evidence"],"requireTrustedStillRejected":false,"ledgerEvents":1}

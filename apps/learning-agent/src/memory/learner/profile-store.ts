@@ -105,7 +105,10 @@ export type LearnerStoreErrorCode =
 	| "MISCONCEPTION_COURSE_REQUIRED"
 	| "MISCONCEPTION_SESSION_UNAVAILABLE"
 	| "MISCONCEPTION_SESSION_CHANGED"
-	| "MISCONCEPTION_PROVENANCE_UNTRUSTED";
+	| "MISCONCEPTION_PROVENANCE_UNTRUSTED"
+	| "MISCONCEPTION_PROVENANCE_CONFLICT"
+	| "MISCONCEPTION_COURSE_UNVERIFIED"
+	| "MISCONCEPTION_CONTEXT_MISSING";
 
 /** Public store failure: `code` is safe to return to a client, `message` is not a path. */
 export class LearnerStoreError extends Error {

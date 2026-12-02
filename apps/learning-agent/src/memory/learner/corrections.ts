@@ -1,9 +1,9 @@
 import { stableStringify } from "../../utils/stable-json.js";
 import { evidenceFromEvent } from "./evidence.js";
-import type { StoredEvent } from "./event-log.js";
 import type {
 	EvidenceResult,
 	LearningEvidence,
+	LearningEvent,
 	LearningEvidenceCorrection,
 } from "./types.js";
 
@@ -108,15 +108,30 @@ function applyCorrection(evidence: LearningEvidence, correction: LearningEvidenc
 	};
 }
 
-export function buildEffectiveEvidence(events: StoredEvent[]): EffectiveEvidenceView {
+/** Ledger position of a row; a caller that only holds plain events keeps array order. */
+function ledgerSeq(event: LearningEvent & { seq?: number }, index: number): number {
+	return typeof event.seq === "number" && Number.isFinite(event.seq) ? event.seq : index + 1;
+}
+
+/**
+ * Build the effective view for a set of ledger rows.
+ *
+ * `seq` is only used to order revisions and to expose the position of the row
+ * that decides the effective value, so callers that hold `LearningEvent`s
+ * without a ledger cursor (E5.2-B0-Closure provenance tracing) may pass them
+ * in ledger order; nothing else about the view changes.
+ */
+export function buildEffectiveEvidence(
+	events: readonly (LearningEvent & { seq?: number })[],
+): EffectiveEvidenceView {
 	const evidenceById = new Map<string, EffectiveEvidenceItem>();
-	for (const event of events) {
+	events.forEach((event, index) => {
 		for (const evidence of evidenceFromEvent(event)) {
 			if (!evidenceById.has(evidence.evidence_id)) {
-				evidenceById.set(evidence.evidence_id, { evidence, seq: event.seq });
+				evidenceById.set(evidence.evidence_id, { evidence, seq: ledgerSeq(event, index) });
 			}
 		}
-	}
+	});
 
 	const seen = new Map<string, string>();
 	const heads = new Map<string, string>();
@@ -124,7 +139,7 @@ export function buildEffectiveEvidence(events: StoredEvent[]): EffectiveEvidence
 	const corrections: LearningEvidenceCorrection[] = [];
 	let duplicated = 0;
 
-	for (const event of events) {
+	for (const [index, event] of events.entries()) {
 		const correction = event.correction;
 		if (!correction) continue;
 		validateCorrection(correction);
@@ -158,7 +173,7 @@ export function buildEffectiveEvidence(events: StoredEvent[]): EffectiveEvidence
 		applied.set(correction.evidence_id, {
 			evidence: applyCorrection(original.evidence, correction),
 			// The revision is the newer fact; manual stamps must compare against it.
-			seq: event.seq,
+			seq: ledgerSeq(event, index),
 		});
 		corrections.push(correction);
 	}

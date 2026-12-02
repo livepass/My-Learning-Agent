@@ -85,6 +85,9 @@ function sendStoreError(res: ServerResponse, err: unknown): boolean {
 		"MISCONCEPTION_SESSION_UNAVAILABLE",
 		"MISCONCEPTION_SESSION_CHANGED",
 		"MISCONCEPTION_PROVENANCE_UNTRUSTED",
+		"MISCONCEPTION_PROVENANCE_CONFLICT",
+		"MISCONCEPTION_COURSE_UNVERIFIED",
+		"MISCONCEPTION_CONTEXT_MISSING",
 	]);
 	const status = conflictCodes.has(err.code) ? 409 : 503;
 	json(res, status, { error: err.code, category: "learner-store" });

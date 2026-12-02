@@ -8,7 +8,7 @@ import { createLearningEvent } from "./types.js";
 import { createLearningEvidenceEvent } from "./evidence.js";
 import {
 	MisconceptionIdentityError,
-	assertMisconceptionEvidenceTarget,
+	assertTrustedMisconceptionTarget,
 } from "./misconception-identity.js";
 import { projectLearnerKnowledge } from "./state-engine.js";
 import { loadPrerequisiteEdges } from "./prerequisite-store.js";
@@ -285,10 +285,7 @@ export function createLearnerTools(
 				// part of the derived state.
 				const result = await recordEventAndUpdateProfile(dataDir, event, {
 					validate: async (profile, events) => {
-						if (!event.evidence?.misconception_id) {
-							assertMisconceptionEvidenceTarget(profile, event.evidence!);
-							return;
-						}
+						if (!event.evidence?.misconception_id) return;
 						// Re-resolve at commit time: the binding may have changed while
 						// the tool was working. This is not cross-store atomicity, but
 						// it does reject a link whose course no longer matches.
@@ -298,17 +295,22 @@ export function createLearnerTools(
 						if (again.status !== "course" || again.courseId !== resolvedCourseId) {
 							throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_CHANGED", "会话课程归属已变化，已拒绝关联");
 						}
-						const trust = assertMisconceptionEvidenceTarget(profile, event.evidence, {
+						// E5.2-B0-Closure C01: the agent does not re-implement any
+						// identity, ambiguity, course or provenance rule. It calls the
+						// same authoritative resolver B1/B3 will use, with the session's
+						// server-resolved course, and only `allow_unknown` (a history
+						// with no contradiction may still be linked).
+						const target = assertTrustedMisconceptionTarget(profile, {
+							misconception_id: event.evidence.misconception_id,
+							concept_id: event.evidence.concept_id,
+							course_id: resolvedCourseId,
+							provenance_policy: "allow_unknown",
 							events,
-							// Agent evidence may link a record whose history has no
-							// contradiction but could not be fully traced. The evidence
-							// payload stays unchanged (a retry must hash identically), so
-							// the level is logged rather than stamped.
-							provenancePolicy: "allow_unknown",
 						});
-						if (trust) {
-							logger.info({ misconceptionId: event.evidence.misconception_id, trust }, "misconception evidence linked");
-						}
+						logger.info(
+							{ misconceptionId: event.evidence.misconception_id, status: target.status },
+							"misconception evidence linked",
+						);
 					},
 				});
 				const state = result.profile.knowledge_states

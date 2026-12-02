@@ -1,0 +1,30 @@
+# E5.2-B0-Closure git baseline
+date: 2026-12-02T13:42:01+08:00
+branch: fix/e52-b0-misconception-identity
+head: acfdf84d6b575807bd0bff600d49071dffdf06f5
+head_tree: bc12e65f3536d2c1f9ec502066ad3c56c76dcfd5
+remote_main: 030c0621e509cc26c7cd3ad26fb4bdae7b31e9df	refs/heads/main
+remote_branch: acfdf84d6b575807bd0bff600d49071dffdf06f5	refs/heads/fix/e52-b0-misconception-identity
+local_main: 19e16e41ddc067efccd96885e3355b4be66ecd4f
+local_main_tree: 811e824f33b8894e3f72e36217ebd786fbf27177
+remote_main_tree: c97bdf272554d8dc4026765ae96cf118097de548
+local_main_behind_remote:
+030c062 Merge pull request #30 from livepass/research/e52-a-misconception-audit
+3f55867 docs(e5.2-a-final): 补交原始日志并完成严格对照、修正/重建与误区身份验证
+fdec654 docs(e5.2-a): 误区机制与正式证据关联能力审查
+58766c3 Merge pull request #29 from livepass/fix/e51-r2-final-regression
+781d592 docs(e5.1-r2-final): 区分最终场景截图与早期诊断截图
+810c87f test(e5.1-r2-final): 严格浏览器断言与验收证据补正
+worktree_dirty:
+ M apps/learning-agent/src/memory/learner/corrections.ts
+ M apps/learning-agent/src/memory/learner/learner-tools.ts
+ M apps/learning-agent/src/memory/learner/misconception-identity.store.test.ts
+ M apps/learning-agent/src/memory/learner/misconception-identity.ts
+ M apps/learning-agent/src/memory/learner/profile-store.ts
+ M apps/learning-agent/src/memory/learner/profile-updater.ts
+ M apps/learning-agent/src/memory/learner/projection.ts
+ M apps/learning-agent/src/server.e52-b0-identity.test.ts
+ M apps/learning-agent/src/server/routes/learner.ts
+?? apps/learning-agent/src/memory/learner/misconception-trusted-target.test.ts
+?? apps/learning-agent/src/memory/learner/misconception-write-guard.test.ts
+?? docs/e5/E5.2-B0-Closure/

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { evidenceFromEvent } from "./evidence.js";
-import type { LearnerProfile, LearningEvidence, LearningEvent, Misconception } from "./types.js";
+import { buildEffectiveEvidence } from "./corrections.js";
+import type { EvidenceResult, LearnerProfile, LearningEvidence, LearningEvent, Misconception } from "./types.js";
 
 /**
  * Misconception identity (E5.2-B0).
@@ -43,7 +43,13 @@ export type MisconceptionIdentityErrorCode =
 	| "MISCONCEPTION_SESSION_UNAVAILABLE"
 	| "MISCONCEPTION_SESSION_CHANGED"
 	/** Historical provenance proves the record was merged across concepts. */
-	| "MISCONCEPTION_PROVENANCE_UNTRUSTED";
+	| "MISCONCEPTION_PROVENANCE_UNTRUSTED"
+	/** Historical provenance is provably another concept's or another target's. */
+	| "MISCONCEPTION_PROVENANCE_CONFLICT"
+	/** The concept has no verifiable course attribution (E5.2-B0-Closure). */
+	| "MISCONCEPTION_COURSE_UNVERIFIED"
+	/** The caller did not supply the ledger or course a formal decision needs. */
+	| "MISCONCEPTION_CONTEXT_MISSING";
 
 export class MisconceptionIdentityError extends Error {
 	readonly code: MisconceptionIdentityErrorCode;
@@ -190,7 +196,23 @@ export type MisconceptionTargetTrust =
 
 export interface MisconceptionProvenanceRef {
 	id: string;
-	kind: "candidate" | "evidence" | "foreign" | "missing" | "unverified";
+	/**
+	 * - `candidate`: the event named this description under this concept;
+	 * - `evidence`: a server-owned attempt evidence that links this target;
+	 * - `asserted`: a link the writer declared, with no server-owned attempt
+	 *   provenance behind it — a claim, never a proof;
+	 * - `unverified`: the record exists but says nothing about this target;
+	 * - `foreign`: provably another concept's or another target's record;
+	 * - `missing`: no ledger row has this id.
+	 */
+	kind: "candidate" | "evidence" | "asserted" | "foreign" | "missing" | "unverified";
+	/** The record's first stored reference: the observation it was created from. */
+	origin: boolean;
+	/** Only a proof reference can make a record trusted. */
+	proof: boolean;
+	/** Effective result after corrections; never the raw pre-correction result. */
+	effective_result?: EvidenceResult;
+	corrected?: boolean;
 }
 
 export interface MisconceptionProvenance {
@@ -200,14 +222,36 @@ export interface MisconceptionProvenance {
 	conflict_refs: string[];
 	/** References that exist but cannot be tied to this record. */
 	unverified_refs: string[];
+	/** References that establish the record's identity. */
+	proof_refs: string[];
+}
+
+/** Does this evidence carry the server-owned provenance of a real attempt? */
+function hasServerAttemptProvenance(evidence: LearningEvidence): boolean {
+	const attempt = evidence.learning_attempt;
+	return Boolean(attempt && attempt.attempt_id && attempt.session_id && attempt.question_id);
 }
 
 /**
  * Trace a misconception's stored references through the real ledger.
  *
  * This is a provenance check, not an educational one: `trusted` means "the
- * identity matches and every stored reference resolves to this concept", not
+ * identity is confirmed by a ledger fact and nothing contradicts it", not
  * "the misconception is pedagogically correct".
+ *
+ * E5.2-B0-Closure C03. Three rules keep this honest:
+ *
+ * 1. A reference proves identity only when it is the record's *origin*
+ *    observation (the candidate event the record was created from) or a
+ *    server-owned attempt evidence. A later `misconception_id` assertion —
+ *    including one the agent itself wrote through `allow_unknown` — is a
+ *    claim, so an unknown record cannot launder itself into `trusted`
+ *    (R06/P11).
+ * 2. Concept-only evidence is not an association: the same concept being
+ *    studied says nothing about *this* misconception (R03/P03).
+ * 3. Results are read from the effective evidence view, so a correction is
+ *    visible as `effective_result`, while the historical identity
+ *    attribution (concept, target) is never rewritten by a correction.
  *
  * Classification order matters — a single provable cross-concept reference is
  * a conflict even when other references look fine.
@@ -220,76 +264,364 @@ export function assessMisconceptionProvenance(
 	const refs: MisconceptionProvenanceRef[] = [];
 	const conflictRefs: string[] = [];
 	const unverifiedRefs: string[] = [];
+	const proofRefs: string[] = [];
 
 	const canonical = canonicalizeMisconceptionDescription(target.description);
-	const duplicateId = profile.misconceptions.some((item) => (
-		item !== target && item.misconception_id === target.misconception_id
-	));
+	// Count, never object identity: a caller may hold a projected copy of the
+	// target rather than the instance inside `profile`.
+	const duplicateId = profile.misconceptions.filter((item) => (
+		item.misconception_id === target.misconception_id
+	)).length > 1;
 	if (duplicateId || !hasConsistentMisconceptionIdentity(target) || !canonical) {
-		return { trust: "identity_conflict", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs };
+		return {
+			trust: "identity_conflict",
+			refs,
+			conflict_refs: conflictRefs,
+			unverified_refs: unverifiedRefs,
+			proof_refs: proofRefs,
+		};
 	}
 	if (target.concept_id === UNCLASSIFIED_CONCEPT_ID) {
-		return { trust: "unclassified", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs };
+		return {
+			trust: "unclassified",
+			refs,
+			conflict_refs: conflictRefs,
+			unverified_refs: unverifiedRefs,
+			proof_refs: proofRefs,
+		};
 	}
 
 	const eventById = new Map<string, LearningEvent>();
-	const evidenceById = new Map<string, LearningEvidence>();
-	for (const event of events) {
-		eventById.set(event.event_id, event);
-		for (const evidence of evidenceFromEvent(event)) evidenceById.set(evidence.evidence_id, evidence);
-	}
+	for (const event of events) eventById.set(event.event_id, event);
+	// The effective view is the only honest source for a correction: the raw
+	// row keeps the first answer, and reading it would report a corrected
+	// result as if the correction never happened.
+	const effectiveById = new Map<string, LearningEvidence>();
+	for (const item of buildEffectiveEvidence(events).items) effectiveById.set(item.evidence.evidence_id, item.evidence);
 
-	let trustedRefs = 0;
+	const originId = target.evidence_ids[0];
+	const classifyEvidence = (evidence: LearningEvidence): { kind: MisconceptionProvenanceRef["kind"]; proof: boolean } => {
+		if (evidence.concept_id !== target.concept_id) return { kind: "foreign", proof: false };
+		if (evidence.misconception_id && evidence.misconception_id !== target.misconception_id) {
+			return { kind: "foreign", proof: false };
+		}
+		if (evidence.misconception_id === target.misconception_id) {
+			// A server-owned attempt is authoritative; a bare assertion is not.
+			return hasServerAttemptProvenance(evidence)
+				? { kind: "evidence", proof: true }
+				: { kind: "asserted", proof: false };
+		}
+		return { kind: "unverified", proof: false };
+	};
+
 	for (const id of target.evidence_ids) {
+		const origin = id === originId;
 		const event = eventById.get(id);
 		if (event) {
 			const eventConcept = event.context.concept_ids?.[0];
 			const candidates = (event.derived_signals?.misconception_candidates ?? [])
 				.map((item) => canonicalizeMisconceptionDescription(item));
 			if (eventConcept && eventConcept !== target.concept_id) {
-				refs.push({ id, kind: "foreign" });
+				refs.push({ id, kind: "foreign", origin, proof: false });
 				conflictRefs.push(id);
 				continue;
 			}
 			if (eventConcept === target.concept_id && candidates.includes(canonical)) {
-				refs.push({ id, kind: "candidate" });
-				trustedRefs += 1;
+				// Only the observation the record was born from proves identity;
+				// a later candidate is an extra observation, not a birth record.
+				refs.push({ id, kind: "candidate", origin, proof: origin });
+				if (origin) proofRefs.push(id);
 				continue;
 			}
-			refs.push({ id, kind: "unverified" });
+			const linked = event.evidence ? effectiveById.get(event.evidence.evidence_id) : undefined;
+			if (linked) {
+				// A citation that points at the *event* of a linked evidence is
+				// classified exactly like a citation of its evidence id.
+				const classified = classifyEvidence(linked);
+				refs.push({
+					id,
+					kind: classified.kind,
+					origin,
+					proof: classified.proof,
+					effective_result: linked.result,
+					corrected: linked.metadata?.corrected === true,
+				});
+				if (classified.kind === "foreign") conflictRefs.push(id);
+				else if (classified.proof) proofRefs.push(id);
+				else unverifiedRefs.push(id);
+				continue;
+			}
+			refs.push({ id, kind: "unverified", origin, proof: false });
 			unverifiedRefs.push(id);
 			continue;
 		}
 
-		const evidence = evidenceById.get(id);
+		const evidence = effectiveById.get(id);
 		if (evidence) {
-			if (evidence.concept_id !== target.concept_id
-				|| (evidence.misconception_id && evidence.misconception_id !== target.misconception_id)) {
-				refs.push({ id, kind: "foreign" });
-				conflictRefs.push(id);
-				continue;
-			}
-			refs.push({ id, kind: "evidence" });
-			trustedRefs += 1;
+			const classified = classifyEvidence(evidence);
+			refs.push({
+				id,
+				kind: classified.kind,
+				origin,
+				proof: classified.proof,
+				effective_result: evidence.result,
+				corrected: evidence.metadata?.corrected === true,
+			});
+			if (classified.kind === "foreign") conflictRefs.push(id);
+			else if (classified.proof) proofRefs.push(id);
+			else unverifiedRefs.push(id);
 			continue;
 		}
 
-		refs.push({ id, kind: "missing" });
+		refs.push({ id, kind: "missing", origin, proof: false });
 		unverifiedRefs.push(id);
 	}
 
 	if (conflictRefs.length > 0) {
-		return { trust: "provenance_conflict", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs };
+		return { trust: "provenance_conflict", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs, proof_refs: proofRefs };
 	}
-	if (unverifiedRefs.length > 0) {
-		return { trust: "provenance_unknown", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs };
+	if (proofRefs.length === 0) {
+		// No origin and no authoritative link: nothing contradicts the record,
+		// but nothing proves it either. Never call it trusted.
+		return { trust: "provenance_unknown", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs, proof_refs: proofRefs };
 	}
-	if (trustedRefs === 0) {
-		// No references at all: nothing contradicts the record, but nothing
-		// proves it either. Do not call it trusted.
-		return { trust: "provenance_unknown", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs };
+	return { trust: "trusted", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs, proof_refs: proofRefs };
+}
+
+/** How the target's course attribution was verified. */
+export type MisconceptionCourseVerdict = "matched" | "mismatch" | "unverified" | "not_asserted";
+
+export type TrustedMisconceptionTargetStatus =
+	| "trusted"
+	| "provenance_unknown"
+	| "not_found"
+	| "ambiguous"
+	| "identity_conflict"
+	| "ownership_mismatch"
+	| "course_mismatch"
+	/** The concept has no verified course attribution, so nothing can be claimed. */
+	| "course_unverified"
+	| "provenance_conflict"
+	/** The caller did not supply the ledger or the course the decision needs. */
+	| "context_missing"
+	| "unclassified";
+
+export interface TrustedMisconceptionTargetRequest {
+	misconception_id: string;
+	concept_id: string;
+	/** The course the caller is acting in; required for a formal decision. */
+	course_id?: string;
+	/**
+	 * `require_trusted`: identity, ownership, course and history must all be
+	 * verified (B1/B3 formal use). `allow_unknown`: a record whose history has
+	 * no contradiction may still be linked, but the result is never reported
+	 * as `trusted` unless it really is.
+	 */
+	provenance_policy: "require_trusted" | "allow_unknown";
+	/** Ledger rows used to verify historical references. */
+	events?: readonly LearningEvent[];
+}
+
+export interface TrustedMisconceptionTargetResult {
+	/** `trusted` is the only status that carries formal teaching authority. */
+	status: TrustedMisconceptionTargetStatus;
+	misconception?: Misconception;
+	/** Records under the same concept that claim the same canonical description. */
+	competitors: Misconception[];
+	course: { verdict: MisconceptionCourseVerdict; course_id?: string };
+	provenance?: MisconceptionProvenance;
+	/** Human-readable reason for the status; never contains user text. */
+	detail: string;
+}
+
+function assessTargetCourse(
+	profile: LearnerProfile,
+	conceptId: string,
+	requestedCourseId: string | undefined,
+): TrustedMisconceptionTargetResult["course"] {
+	const requested = typeof requestedCourseId === "string" ? requestedCourseId.trim() : "";
+	if (!requested) return { verdict: "not_asserted" };
+	const state = profile.knowledge_states.find((item) => item.concept_id === conceptId);
+	const stored = typeof state?.course_id === "string" ? state.course_id.trim() : "";
+	if (!stored) {
+		// A concept with no recorded attribution may be seeing its first
+		// evidence, or its history may predate course binding. The resolver
+		// cannot tell them apart, so it refuses to claim an attribution.
+		return { verdict: "unverified" };
 	}
-	return { trust: "trusted", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs };
+	return stored === requested
+		? { verdict: "matched", course_id: stored }
+		: { verdict: "mismatch", course_id: stored };
+}
+
+/**
+ * The single authoritative resolver for "may this be a misconception target
+ * for this scenario?" (E5.2-B0-Closure C01).
+ *
+ * It composes the existing identity primitives instead of duplicating them:
+ * id resolution, the versioned-id/content check, same-description ambiguity,
+ * unclassified targets, the stored course attribution and historical
+ * provenance. Callers must not re-implement any of these checks; B1/B3 call
+ * this function and branch on `status`.
+ *
+ * Plain historical reads stay on `resolveMisconceptionById` /
+ * `resolveMisconceptionByDescription` and are deliberately unaffected.
+ */
+export function resolveTrustedMisconceptionTarget(
+	profile: LearnerProfile,
+	request: TrustedMisconceptionTargetRequest,
+): TrustedMisconceptionTargetResult {
+	const conceptId = typeof request.concept_id === "string" ? request.concept_id.trim() : "";
+	const base: TrustedMisconceptionTargetResult = {
+		status: "not_found",
+		competitors: [],
+		course: { verdict: "not_asserted" },
+		detail: "误区目标不存在",
+	};
+
+	if (!conceptId) {
+		return { ...base, status: "ownership_mismatch", detail: "请求缺少知识点，无法确认误区归属" };
+	}
+
+	const resolution = resolveMisconceptionById(profile, request.misconception_id, conceptId);
+	if (resolution.status === "not_found") return base;
+	if (resolution.status === "ambiguous" || resolution.status === "legacy_conflict") {
+		return {
+			...base,
+			status: "ambiguous",
+			misconception: resolution.misconception,
+			competitors: resolution.matches,
+			detail: "同一 ID 对应多条误区记录，无法确定唯一目标",
+		};
+	}
+	if (resolution.status === "ownership_mismatch") {
+		return {
+			...base,
+			status: "ownership_mismatch",
+			misconception: resolution.misconception,
+			detail: "误区不属于该知识点",
+		};
+	}
+	if (resolution.status === "identity_conflict") {
+		return {
+			...base,
+			status: "identity_conflict",
+			misconception: resolution.misconception,
+			detail: "误区 ID 与其知识点或描述不一致",
+		};
+	}
+
+	const target = resolution.misconception!;
+	// Same concept + same canonical description owned by more than one id: an
+	// id alone must never pick a winner (R01/T05/T06).
+	const byDescription = resolveMisconceptionByDescription(profile, target.concept_id, target.description);
+	const competitors = byDescription.matches.filter((item) => item !== target);
+	if (byDescription.status === "ambiguous" || competitors.length > 0) {
+		return {
+			...base,
+			status: "ambiguous",
+			misconception: target,
+			competitors: byDescription.matches,
+			detail: "同一知识点下存在相同描述的多条误区，无法确定唯一目标",
+		};
+	}
+	if (target.concept_id === UNCLASSIFIED_CONCEPT_ID) {
+		return { ...base, status: "unclassified", misconception: target, detail: "未归类误区不能作为可信目标" };
+	}
+
+	const course = assessTargetCourse(profile, target.concept_id, request.course_id);
+	const withTarget = (status: TrustedMisconceptionTargetStatus, detail: string, provenance?: MisconceptionProvenance) => ({
+		...base,
+		status,
+		misconception: target,
+		course,
+		...(provenance ? { provenance } : {}),
+		detail,
+	});
+
+	if (course.verdict === "mismatch") {
+		return withTarget("course_mismatch", "误区所属课程与本次请求不一致");
+	}
+	if (request.provenance_policy === "require_trusted") {
+		if (course.verdict === "not_asserted") {
+			return withTarget("context_missing", "正式可信解析缺少课程上下文");
+		}
+		if (course.verdict !== "matched") {
+			return withTarget("course_unverified", "知识点尚未形成可验证的课程归属");
+		}
+		if (!request.events) {
+			return withTarget("context_missing", "正式可信解析缺少历史账本");
+		}
+	}
+
+	const provenance = request.events
+		? assessMisconceptionProvenance(profile, request.events, target)
+		: undefined;
+	if (provenance) {
+		if (provenance.trust === "identity_conflict") {
+			return withTarget("identity_conflict", "误区身份与账本不一致", provenance);
+		}
+		if (provenance.trust === "unclassified") {
+			return withTarget("unclassified", "未归类误区不能作为可信目标", provenance);
+		}
+		if (provenance.trust === "provenance_conflict") {
+			return withTarget("provenance_conflict", "误区历史来源与其他知识点或其他误区冲突", provenance);
+		}
+		if (provenance.trust !== "trusted") {
+			return withTarget("provenance_unknown", "误区历史来源无法核验", provenance);
+		}
+	} else if (request.provenance_policy === "require_trusted") {
+		return withTarget("context_missing", "正式可信解析缺少历史账本");
+	} else {
+		return withTarget("provenance_unknown", "未提供历史账本，来源未核验");
+	}
+
+	if (course.verdict !== "matched") {
+		return withTarget("course_unverified", "知识点尚未形成可验证的课程归属", provenance);
+	}
+	return withTarget("trusted", "目标身份、归属与来源均通过校验", provenance);
+}
+
+const ACCEPTABLE_TARGET_STATUS: Record<
+	TrustedMisconceptionTargetRequest["provenance_policy"],
+	readonly TrustedMisconceptionTargetStatus[]
+> = {
+	require_trusted: ["trusted"],
+	allow_unknown: ["trusted", "provenance_unknown", "course_unverified"],
+};
+
+/** Stable public code per refusal; `trusted` is unreachable here (it never throws). */
+const TARGET_STATUS_ERROR_CODE: Record<TrustedMisconceptionTargetStatus, MisconceptionIdentityErrorCode> = {
+	trusted: "MISCONCEPTION_INVALID",
+	not_found: "MISCONCEPTION_NOT_FOUND",
+	ambiguous: "MISCONCEPTION_AMBIGUOUS",
+	ownership_mismatch: "MISCONCEPTION_OWNERSHIP_MISMATCH",
+	identity_conflict: "MISCONCEPTION_IDENTITY_CONFLICT",
+	course_mismatch: "MISCONCEPTION_COURSE_MISMATCH",
+	course_unverified: "MISCONCEPTION_COURSE_UNVERIFIED",
+	unclassified: "MISCONCEPTION_UNCLASSIFIED_TARGET",
+	provenance_conflict: "MISCONCEPTION_PROVENANCE_CONFLICT",
+	provenance_unknown: "MISCONCEPTION_PROVENANCE_UNTRUSTED",
+	context_missing: "MISCONCEPTION_CONTEXT_MISSING",
+};
+
+function targetStatusError(result: TrustedMisconceptionTargetResult): MisconceptionIdentityError {
+	return new MisconceptionIdentityError(TARGET_STATUS_ERROR_CODE[result.status], result.detail);
+}
+
+/**
+ * Apply one resolution result to a write. Only the statuses the policy accepts
+ * return; everything else is a refusal with a stable code.
+ */
+export function assertTrustedMisconceptionTarget(
+	profile: LearnerProfile,
+	request: TrustedMisconceptionTargetRequest,
+): TrustedMisconceptionTargetResult {
+	const result = resolveTrustedMisconceptionTarget(profile, request);
+	if (!ACCEPTABLE_TARGET_STATUS[request.provenance_policy].includes(result.status)) {
+		throw targetStatusError(result);
+	}
+	return result;
 }
 
 export interface MisconceptionEvidenceGateOptions {
@@ -309,82 +641,94 @@ export interface MisconceptionEvidenceGateOptions {
  *
  * Runs inside the learner-store critical section (see `recordEventAndUpdateProfile`
  * `validate`), so the identity cannot change between this check and the append.
+ * It delegates to the single authoritative resolver so the identity, ambiguity,
+ * course and provenance rules cannot drift from B1/B3.
  */
 export function assertMisconceptionEvidenceTarget(
 	profile: LearnerProfile,
 	evidence: Pick<LearningEvidence, "concept_id" | "misconception_id" | "course_id">,
 	options: MisconceptionEvidenceGateOptions = {},
-): MisconceptionTargetTrust | undefined {
+): TrustedMisconceptionTargetStatus | undefined {
 	const misconceptionId = evidence.misconception_id;
 	if (!misconceptionId) return undefined;
+	const result = assertTrustedMisconceptionTarget(profile, {
+		misconception_id: misconceptionId,
+		concept_id: evidence.concept_id,
+		course_id: evidence.course_id,
+		provenance_policy: options.provenancePolicy ?? "require_trusted",
+		events: options.events,
+	});
+	return result.status;
+}
 
-	const resolution = resolveMisconceptionById(profile, misconceptionId, evidence.concept_id);
-	if (resolution.status === "not_found") {
-		throw new MisconceptionIdentityError("MISCONCEPTION_NOT_FOUND", "证据关联的误区不存在");
-	}
-	if (resolution.status === "ambiguous" || resolution.status === "legacy_conflict") {
-		throw new MisconceptionIdentityError("MISCONCEPTION_AMBIGUOUS", "误区身份存在歧义，已拒绝关联");
-	}
-	if (resolution.status === "ownership_mismatch") {
-		throw new MisconceptionIdentityError("MISCONCEPTION_OWNERSHIP_MISMATCH", "误区不属于该知识点");
-	}
-	if (resolution.status === "identity_conflict") {
-		throw new MisconceptionIdentityError("MISCONCEPTION_IDENTITY_CONFLICT", "误区 ID 与其内容不一致，已拒绝关联");
-	}
+function normalizedId(value: string): string {
+	return typeof value === "string" ? value.trim() : "";
+}
 
-	const target = resolution.misconception!;
-	if (target.concept_id === UNCLASSIFIED_CONCEPT_ID) {
-		throw new MisconceptionIdentityError("MISCONCEPTION_UNCLASSIFIED_TARGET", "未归类误区不能作为证据目标");
+/**
+ * The one merge rule for one profile batch: replace by id, append when absent.
+ *
+ * `profile-updater` uses this instead of the generic `mergeById` so the set the
+ * guard validates is exactly the set that will be persisted.
+ */
+export function mergeMisconceptionRecords(
+	existing: readonly Misconception[],
+	incoming: readonly Misconception[],
+): Misconception[] {
+	const result = [...existing];
+	for (const item of incoming) {
+		const id = normalizedId(item.misconception_id);
+		const index = result.findIndex((record) => normalizedId(record.misconception_id) === id);
+		if (index >= 0) result[index] = item;
+		else result.push(item);
 	}
-	if (evidence.course_id) {
-		const state = profile.knowledge_states.find((item) => item.concept_id === evidence.concept_id);
-		// A missing or still-unclassified state is not a mismatch: the course
-		// comes from the authoritative session, and a first evidence in a course
-		// has no state yet. Only a concept already attributed to another course
-		// is refused.
-		if (state?.course_id && state.course_id !== evidence.course_id) {
-			throw new MisconceptionIdentityError("MISCONCEPTION_COURSE_MISMATCH", "证据课程与误区所属课程不一致");
-		}
+	return result;
+}
+
+function groupCounts(
+	records: readonly Misconception[],
+	keyOf: (item: Misconception) => string,
+): Map<string, number> {
+	const counts = new Map<string, number>();
+	for (const item of records) {
+		const key = keyOf(item);
+		counts.set(key, (counts.get(key) ?? 0) + 1);
 	}
-	const policy = options.provenancePolicy ?? "require_trusted";
-	if (policy === "require_trusted") {
-		if (!options.events) {
-			throw new MisconceptionIdentityError("MISCONCEPTION_PROVENANCE_UNTRUSTED", "缺少历史账本，无法核验误区来源");
-		}
-		const provenance = assessMisconceptionProvenance(profile, options.events, target);
-		if (provenance.trust === "unclassified") {
-			throw new MisconceptionIdentityError("MISCONCEPTION_UNCLASSIFIED_TARGET", "未归类误区不能作为证据目标");
-		}
-		if (provenance.trust !== "trusted") {
-			throw new MisconceptionIdentityError(
-				"MISCONCEPTION_PROVENANCE_UNTRUSTED",
-				`误区历史来源未通过可信性校验（${provenance.trust}）`,
-			);
-		}
-		return provenance.trust;
+	return counts;
+}
+
+/**
+ * A batch may keep a collision that already existed, but must never create one
+ * or add a member to it. Phrased as "the group may not grow", this allows an
+ * unrelated legal edit on a profile that already holds historical ambiguity
+ * (U11) while still refusing the request that produces the ambiguity (U05/U08).
+ */
+function assertNoNewCollision(
+	before: readonly Misconception[],
+	after: readonly Misconception[],
+	keyOf: (item: Misconception) => string,
+	message: string,
+): void {
+	const previous = groupCounts(before, keyOf);
+	for (const [key, count] of groupCounts(after, keyOf)) {
+		if (count < 2) continue;
+		if ((previous.get(key) ?? 0) >= count) continue;
+		throw new MisconceptionIdentityError("MISCONCEPTION_AMBIGUOUS", message);
 	}
-	// Explicit `allow_unknown`: only a provable contradiction blocks the link.
-	if (!options.events) return undefined;
-	const provenance = assessMisconceptionProvenance(profile, options.events, target);
-	if (provenance.trust === "unclassified") {
-		throw new MisconceptionIdentityError("MISCONCEPTION_UNCLASSIFIED_TARGET", "未归类误区不能作为证据目标");
-	}
-	if (provenance.trust === "identity_conflict" || provenance.trust === "provenance_conflict") {
-		throw new MisconceptionIdentityError(
-			"MISCONCEPTION_PROVENANCE_UNTRUSTED",
-			`误区历史来源未通过可信性校验（${provenance.trust}）`,
-		);
-	}
-	return provenance.trust;
 }
 
 /**
  * Validate an explicit profile write (`updateProfile`) before it is merged.
  *
  * Rules:
+ * - the persisted identity fields must be exactly the fields that were
+ *   validated: an id or concept with surrounding whitespace would create a
+ *   record nothing can address (R05);
  * - an id may only be updated by the concept that owns it;
  * - a versioned id may not keep its id while its description changes;
- * - duplicate ids in the payload, or ambiguous ids in the profile, are refused.
+ * - duplicate ids in the payload, or ambiguous ids in the profile, are refused;
+ * - the *final* record set must not gain a new same-id or
+ *   same-concept-same-description collision (E5.2-B0-Closure C02).
  */
 export function assertMisconceptionUpdateAllowed(
 	existing: readonly Misconception[],
@@ -392,23 +736,42 @@ export function assertMisconceptionUpdateAllowed(
 ): void {
 	const seen = new Set<string>();
 	for (const item of incoming) {
-		const id = typeof item.misconception_id === "string" ? item.misconception_id.trim() : "";
-		const concept = typeof item.concept_id === "string" ? item.concept_id.trim() : "";
+		const rawId = typeof item.misconception_id === "string" ? item.misconception_id : "";
+		const rawConcept = typeof item.concept_id === "string" ? item.concept_id : "";
+		const id = normalizedId(rawId);
+		const concept = normalizedId(rawConcept);
 		const canonical = canonicalizeMisconceptionDescription(item.description);
 		if (!id || !concept || !canonical) {
 			throw new MisconceptionIdentityError("MISCONCEPTION_INVALID", "误区缺少 ID、知识点或描述");
+		}
+		if (id !== rawId) {
+			throw new MisconceptionIdentityError("MISCONCEPTION_INVALID", "误区 ID 首尾不能有空白");
+		}
+		if (concept !== rawConcept) {
+			throw new MisconceptionIdentityError("MISCONCEPTION_INVALID", "误区知识点 ID 首尾不能有空白");
 		}
 		if (seen.has(id)) {
 			throw new MisconceptionIdentityError("MISCONCEPTION_AMBIGUOUS", "同一请求内出现重复的误区 ID");
 		}
 		seen.add(id);
 
-		const sameId = existing.filter((record) => record.misconception_id === id);
+		// Exact stored id, never a normalized match: rewriting a historical id
+		// into its canonical form would silently rename an existing record.
+		const sameId = existing.filter((record) => record.misconception_id === rawId);
 		if (sameId.length > 1) {
 			throw new MisconceptionIdentityError("MISCONCEPTION_AMBIGUOUS", "画像中存在重复的误区 ID，已拒绝更新");
 		}
 		const current = sameId[0];
 		if (!current) {
+			// A stored id with surrounding whitespace can only come from data
+			// written before this guard. Refuse to address it through its
+			// canonical form instead of silently renaming the record (R05).
+			if (existing.some((record) => normalizedId(record.misconception_id) === id)) {
+				throw new MisconceptionIdentityError(
+					"MISCONCEPTION_IDENTITY_CONFLICT",
+					"画像中该误区的持久化 ID 与请求不一致，需要人工修复",
+				);
+			}
 			// E5.2-B0-Final F03: legacy ids are only acceptable on records that
 			// already exist. A brand-new record must carry the verifiable id its
 			// own concept + description produce, otherwise it could claim an
@@ -422,7 +785,7 @@ export function assertMisconceptionUpdateAllowed(
 			}
 			continue;
 		}
-		if (current.concept_id !== concept) {
+		if (normalizedId(current.concept_id) !== concept) {
 			throw new MisconceptionIdentityError("MISCONCEPTION_OWNERSHIP_MISMATCH", "不能用同一 ID 覆盖其他知识点的误区");
 		}
 		if (isVersionedMisconceptionId(id)) {
@@ -432,6 +795,20 @@ export function assertMisconceptionUpdateAllowed(
 			}
 		}
 	}
+
+	const final = mergeMisconceptionRecords(existing, incoming);
+	assertNoNewCollision(
+		existing,
+		final,
+		(item) => normalizedId(item.misconception_id),
+		"同一请求会使多条误区共用同一个 ID，已拒绝整批更新",
+	);
+	assertNoNewCollision(
+		existing,
+		final,
+		(item) => JSON.stringify([item.concept_id, canonicalizeMisconceptionDescription(item.description)]),
+		"同一知识点下已存在相同描述的误区，请复用已有目标而不是新增重复目标",
+	);
 }
 
 /** Advisory split of the mixed `evidence_ids` array; counts still belong to the effective view. */
@@ -454,6 +831,8 @@ export function describeMisconceptionEvidenceIds(ids: readonly string[]): {
 export type MisconceptionIdentityIssueKind =
 	| "duplicate_id"
 	| "cross_concept_shared_description"
+	/** E5.2-B0-Closure: two ids claim one description inside one concept. */
+	| "same_concept_shared_description"
 	| "versioned_id_content_mismatch"
 	| "legacy_id_format";
 
@@ -520,6 +899,21 @@ export function findMisconceptionIdentityIssues(profile: LearnerProfile): Miscon
 				concept_ids: concepts,
 				description: list[0]?.description,
 			});
+		}
+		for (const concept of concepts) {
+			const ids = list
+				.filter((item) => item.concept_id === concept)
+				.map((item) => item.misconception_id);
+			if (ids.length > 1) {
+				// Report only: nothing is merged, renamed or split. The resolver
+				// refuses these targets until a human resolves them.
+				issues.push({
+					kind: "same_concept_shared_description",
+					misconception_ids: ids,
+					concept_ids: [concept],
+					description: list[0]?.description,
+				});
+			}
 		}
 	}
 	return issues;

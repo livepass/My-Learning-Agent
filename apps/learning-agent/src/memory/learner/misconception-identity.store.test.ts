@@ -572,9 +572,13 @@ describe("E5.2-B0-Final F02: historical provenance is traced, not guessed", () =
 		const target = profile.misconceptions[0]!;
 		expect(target.evidence_ids).toEqual([recorded.event.event_id]);
 		expect(assessMisconceptionProvenance(profile, events, target).trust).toBe("trusted");
+		// E5.2-B0-Closure T14: a formal (require_trusted) decision must state the
+		// course it is acting in; without it the resolver refuses instead of
+		// guessing an attribution.
 		expect(() => assertMisconceptionEvidenceTarget(profile, {
 			concept_id: "concept_a",
 			misconception_id: target.misconception_id,
+			course_id: "course_a",
 		}, { events, provenancePolicy: "require_trusted" })).not.toThrow();
 	});
 
@@ -599,6 +603,7 @@ describe("E5.2-B0-Final F02: historical provenance is traced, not guessed", () =
 		expect(() => assertMisconceptionEvidenceTarget(profile, {
 			concept_id: "concept_a",
 			misconception_id: "misc_old",
+			course_id: "course_a",
 		}, { events, provenancePolicy: "require_trusted" })).toThrow(/来源/);
 	});
 
@@ -641,7 +646,7 @@ describe("E5.2-B0-Final F05: identity changes under concurrency", () => {
 		const created = await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
 		const profile = await loadProfile(dir);
 		const target = profile.misconceptions[0]!;
-		const evidence = evidenceEvent({ misconception_id: target.misconception_id });
+		const evidence = evidenceEvent({ misconception_id: target.misconception_id, course_id: "course_a" });
 		await Promise.all([
 			recordEventAndUpdateProfile(dir, evidence, {
 				validate: (current, events) => {
@@ -666,7 +671,7 @@ describe("E5.2-B0-Final F05: identity changes under concurrency", () => {
 		await seed(dir, [], [state()]);
 		await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
 		const target = (await loadProfile(dir)).misconceptions[0]!;
-		const make = (key: string) => evidenceEvent({ misconception_id: target.misconception_id, dedupe_key: key });
+		const make = (key: string) => evidenceEvent({ misconception_id: target.misconception_id, course_id: "course_a", dedupe_key: key });
 		const first = make("link_one");
 		const second = make("link_two");
 		const guard = (event: LearningEvent) => (current: LearnerProfile, events: readonly LearningEvent[]) => {
@@ -687,7 +692,7 @@ describe("E5.2-B0-Final F05: identity changes under concurrency", () => {
 		await seed(dir, [], [state(), state({ concept_id: "concept_b", course_id: "course_b" })]);
 		await recordEventAndUpdateProfile(dir, candidate("concept_a", D_SAME_FINAL));
 		const target = (await loadProfile(dir)).misconceptions[0]!;
-		const evidence = evidenceEvent({ misconception_id: target.misconception_id });
+		const evidence = evidenceEvent({ misconception_id: target.misconception_id, course_id: "course_a" });
 		const outcomes = await Promise.allSettled([
 			recordEventAndUpdateProfile(dir, evidence, {
 				validate: (current, events) => {

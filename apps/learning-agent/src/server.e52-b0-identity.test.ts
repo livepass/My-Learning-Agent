@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { createMisconceptionId } from "./memory/learner/misconception-identity.js";
+import { createMisconceptionId, resolveMisconceptionByDescription } from "./memory/learner/misconception-identity.js";
 import type { KnowledgeState, LearnerProfile, Misconception } from "./memory/learner/types.js";
 
 /**
@@ -183,6 +183,32 @@ it("B0-W08: duplicate ids are ambiguous until the concept scope is supplied", as
 	const profile = await readProfile();
 	expect(profile.misconceptions.find((item) => item.misconception_id === "misc_dup" && item.concept_id === "concept_b")?.severity).toBe(0.7);
 	expect(profile.misconceptions.find((item) => item.misconception_id === "misc_dup" && item.concept_id === "concept_a")?.severity).toBe(0.5);
+});
+
+it("B0-Closure/G14: the HTTP route has no identity write surface", async () => {
+	// The only misconception write endpoint patches human-owned fields. An
+	// attempt to smuggle a new id, description or concept through it must be
+	// ignored: the closure guard would otherwise be bypassable over HTTP.
+	const before = await readProfile();
+	const beforeRecord = before.misconceptions.find((item) => item.misconception_id === "misc_legacy")!;
+	const response = await patch("/api/learner/profile/misconceptions/misc_legacy", {
+		description: "被 HTTP 试图改写的描述",
+		misconception_id: createMisconceptionId("concept_a", "另一个身份"),
+		concept_id: beforeRecord.concept_id,
+		severity: 0.6,
+	});
+	expect(response.status).toBe(200);
+	const body = await response.json() as Misconception;
+	expect(body.misconception_id).toBe("misc_legacy");
+	expect(body.description).toBe(beforeRecord.description);
+	expect(body.concept_id).toBe(beforeRecord.concept_id);
+	expect(body.severity).toBe(0.6);
+
+	const after = await readProfile();
+	expect(after.misconceptions).toHaveLength(before.misconceptions.length);
+	const afterRecord = after.misconceptions.find((item) => item.misconception_id === "misc_legacy")!;
+	expect(afterRecord.description).toBe(beforeRecord.description);
+	expect(resolveMisconceptionByDescription(after, "concept_a", SHARED).status).toBe("resolved");
 });
 
 it("B0-C01/C02/C03: each course reads only its own misconceptions", async () => {
