@@ -1,0 +1,176 @@
+date: 2026-12-01T19:37:15+08:00
+commit: 030c0621e509cc26c7cd3ad26fb4bdae7b31e9df
+branch: fix/e52-b0-misconception-identity
+command: npx vitest run <21 identity-related files> --reporter=dot
+---
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG0C: formal B2 event, no misconception link
+[22m[39mE52AF {"id":"G0C","path":"b2-adapter","evidence_id":"evd_c4fd4388","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C: identical event with only misconception_id added
+[22m[39mE52AF {"id":"G1C","path":"b2-adapter","evidence_id":"evd_c4fd4388","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_c4fd4388"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C vs G0C: only the link differs, so every quality input is equal
+[22m[39mE52AF {"id":"G0C-again","path":"b2-adapter","evidence_id":"evd_c4fd4388","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+E52AF {"id":"G1C-again","path":"b2-adapter","evidence_id":"evd_c4fd4388","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_c4fd4388"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+E52AF {"id":"G1C-G0C","labelDelta":"misconception->fragile","reasonDelta":"active_misconception->fragile_evidence","M1Delta":"active->repairing"}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A19F: a real correction revokes the repair transition[2m > [22m[2mA19F: correct(linked) -> repairing, then correction to unknown -> active
+[22m[39mE52AF {"id":"A19F","s0_status":"active","s0_version":2,"evidence_event_id":"evt_1511ee7c","evidence_id":"evd_74751c4f","correction_event_id":"evt_e333a5bc","correction_id":"cor_31a1e2623d4c4c47","s1_status":"repairing","s1_version":3,"s2_status":"active","s2_version":4,"s2_evidence_ids":["evd_74751c4f"],"effective_result":"unknown","s2_label":"misconception","s2_recommendation":{"action":"learn","reason":"active_misconception"}}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F1: repairing survives a real rebuild
+[22m[39mE52AF {"id":"A20-F1","before":{"status":"repairing","evidence_ids":["evd_722191ae"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"after":{"status":"repairing","evidence_ids":["evd_722191ae"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F2: a later error reactivates and the rebuild keeps it active
+[22m[39mE52AF {"id":"A20-F2","before":{"status":"active","evidence_ids":["evd_f6b847ff","evd_4e1b409d"],"label":"misconception","mastery":0.22286944062499997,"confidence":0.7521509375,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_f6b847ff","evd_4e1b409d"],"label":"misconception","mastery":0.22286944062499997,"confidence":0.7521509375,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F3: a corrected-to-unknown evidence rebuilds to active
+[22m[39mE52AF {"id":"A20-F3","before":{"status":"active","evidence_ids":["evd_5cea7844"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_5cea7844"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":1,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F4: a human-owned status is preserved by the rebuild
+[22m[39mE52AF {"id":"A20-F4","before":{"status":"resolved","evidence_ids":["evd_cb902392"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"after":{"status":"resolved","evidence_ids":["evd_cb902392"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":false,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F5: a derived mastery without ledger backing is rewritten by the rebuild (DEFECT)
+[22m[39mE52AF {"id":"A20-F5","before":{"status":"repairing","evidence_ids":["evd_03814062"],"label":"fragile","mastery":0.56065,"confidence":0.69125,"action":"practice","reason":"fragile_evidence"},"after":{"status":"repairing","evidence_ids":["evd_03814062"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID01: same concept and description appends evidence without duplicating
+[22m[39mE52AF {"id":"ID01","count":1,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"concept_ids":["concept_a"],"evidence_counts":[2],"evidence_ids":["evt_bd2dbb7e","evt_fdfa3a4e"],"first_event":"evt_bd2dbb7e","second_event":"evt_fdfa3a4e"}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID02: the same description on another concept stays a separate record
+[22m[39mE52AF {"id":"ID02","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"concept_ids":["concept_a","concept_b"],"evidence_counts":[1,1],"concept_a_event":"evt_b884b120","concept_b_event":"evt_bfa4c763"}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA01: correct evidence without a misconception id keeps M1 active
+[22m[39mE52A {"id":"A01","changed":false,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA02: qualified correct evidence linked to M1 moves it to repairing
+[22m[39mE52A {"id":"A02","changed":true,"M1":"repairing","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA03: M1 evidence leaves the sibling M2 untouched
+[22m[39mE52A {"id":"A03","M1":"repairing","M2":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA04: an unknown misconception id changes nothing
+[22m[39mE52A {"id":"A04","changed":false,"M1":"active","evidenceIds":0}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA05: a misconception id under another concept is ignored
+[22m[39mE52A {"id":"A05","changed":false,"M2":"active","concept":"concept_b"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA06: a course-A evidence cannot move a course-B concept's misconception
+[22m[39mE52A {"id":"A06","changed":false,"M3":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA07: a revealed-answer success is exposure, not retrieval
+[22m[39mE52A {"id":"A07","kind":"exposure","hint":3,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA08: low evaluator confidence does not repair
+[22m[39mE52A {"id":"A08","confidence":0.6,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA09: hint level 2 does not repair, hint level 1 does
+[22m[39mE52A {"id":"A09","hint2":"active","hint1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA10: partial evidence keeps/returns M1 to active
+[22m[39mE52A {"id":"A10","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA11: incorrect evidence returns M1 to active
+[22m[39mE52A {"id":"A11","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA12: unknown evidence records the id but does not change status
+[22m[39mE52A {"id":"A12","M1":"active","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA13: active -> qualified correct becomes repairing
+[22m[39mE52A {"id":"A13","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA14: a second qualified correct does NOT resolve (no auto-resolved path)
+[22m[39mE52A {"id":"A14","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA15: a transfer success does NOT resolve
+[22m[39mE52A {"id":"A15","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA16: an error after repairing reactivates
+[22m[39mE52A {"id":"A16","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA17: a manual status stamp protects until a newer event sequence
+[22m[39mE52A {"id":"A17","afterSeq50":"resolved","afterSeq101":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA18: the same evidence id is not duplicated and does not change twice
+[22m[39mE52A {"id":"A18","firstIds":["evd_a3bff262"],"secondChanged":false,"secondIds":["evd_a3bff262"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA19: this audit does not construct a correction event (see limitation note)
+[22m[39mE52A {"id":"A19","M1":"repairing","note":"correction replay covered by existing correction tests; not re-constructed here"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA20: projecting the same profile twice is deterministic
+[22m[39mE52A {"id":"A20","first":"fragile","second":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR01: active
+[22m[39mE52A {"id":"R01","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR02: repairing
+[22m[39mE52A {"id":"R02","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR03: resolved
+[22m[39mE52A {"id":"R03","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR04: stale
+[22m[39mE52A {"id":"R04","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR05: repairing+active
+[22m[39mE52A {"id":"R05","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR06: resolved+active
+[22m[39mE52A {"id":"R06","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR07: an error after repairing reactivates and is recommended again
+[22m[39mE52A {"id":"R07","action":"learn","reason":"active_misconception","label":"misconception","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR08: no misconception, low mastery stays a non-misconception recommendation
+[22m[39mE52A {"id":"R08","action":"diagnose","reason":"learning_needs_diagnosis","label":"learning"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG0: formal B2 correct, no link
+[22m[39mE52A {"id":"G0","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1: L1 correct linked to M1
+[22m[39mE52A {"id":"G1","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG2: formal B2 partial, no link
+[22m[39mE52A {"id":"G2","path":"b2-formal","evidenceMisconception":"N/A","result":"partial","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG3: L1 partial linked to M1
+[22m[39mE52A {"id":"G3","path":"l1-evidence","evidenceMisconception":"M1","result":"partial","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG4: L1 incorrect linked to M1
+[22m[39mE52A {"id":"G4","path":"l1-evidence","evidenceMisconception":"M1","result":"incorrect","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG5: L1 correct linked but hint level 2 (low quality)
+[22m[39mE52A {"id":"G5","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":2,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1 vs G0: linking changes the misconception and the knowledge label
+[22m[39mE52A {"id":"G0-again","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+E52A {"id":"G1-again","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+E52A {"id":"G1-G0","labelDelta":"misconception->fragile","reasonDelta":"active_misconception->fragile_evidence"}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID03: the same description across two courses stays two records
+[22m[39mE52AF {"id":"ID03","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"merged_concept":"concept_a","merged_evidence_counts":1,"course_a_events":["evt_d5ad779e"],"course_b_events":["evt_dcc2046a"],"course_a_scope":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"course_b_scope":["misc_v2_d6edf43c2a528260384395567f0d5e08"]}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID04: punctuation is significant, so two spellings stay two records
+[22m[39mE52AF {"id":"ID04","count":2,"ids":["misc_v2_a7e95f0c7832270974cc5c0964cf71cc","misc_v2_94c38e8b69c4c0424c7f2c06ddb1c813"],"descriptions":["混淆: 适用条件","混淆/适用条件"]}
+
+[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID05: descriptions sharing a long prefix stay distinct
+[22m[39mE52AF {"id":"ID05","count":2,"ids":["misc_v2_d136362325044732c0c1d773b6591114","misc_v2_9e0dd032a01fd29d6fd08d9ec044b317"],"descriptions":["abcdefghijklmnopqrstuvwx-one","abcdefghijklmnopqrstuvwx-two"]}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID06: Chinese descriptions past 24 characters stay distinct
+[22m[39mE52AF {"id":"ID06","count":2,"ids":["misc_v2_68ab03ffbac766867a3d7b0f83bfc295","misc_v2_6c62b00c89e5d16567380a2466c3248f"],"id_lengths":[40,40],"descriptions":["中文误区描述截断验证前缀超过二十四个字符的两种情情况甲","中文误区描述截断验证前缀超过二十四个字符的两种情情况乙"]}
+
+[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID07: a new candidate does not resurrect a repairing record
+[22m[39mE52AF {"id":"ID07","status":"repairing","evidence_counts":1}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID08: course B reads its own record and course A keeps its own
+[22m[39mE52AF {"id":"ID08","concept_a_event":"evt_1b105977","concept_b_event":"evt_376d0ae3","count":2,"course_a_scope":1,"course_b_scope":1,"course_b_evidence":[["evt_376d0ae3"]]}
+
+[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m[33m[39m[32m·[39m
+
+[2m Test Files [22m [1m[32m21 passed[39m[22m[90m (21)[39m
+[2m      Tests [22m [1m[32m327 passed[39m[22m[90m (327)[39m
+[2m   Start at [22m 19:37:20
+[2m   Duration [22m 44.98s[2m (transform 3.56s, setup 4.52s, collect 18.16s, tests 241.17s, environment 7ms, prepare 9.57s)[22m
+
+EXIT=0

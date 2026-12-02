@@ -6,6 +6,10 @@ import { buildContextPack } from "./context-pack.js";
 import { patchProfile, updateProfile } from "./profile-updater.js";
 import { createLearningEvent } from "./types.js";
 import { createLearningEvidenceEvent } from "./evidence.js";
+import {
+	MisconceptionIdentityError,
+	assertTrustedMisconceptionTarget,
+} from "./misconception-identity.js";
 import { projectLearnerKnowledge } from "./state-engine.js";
 import { loadPrerequisiteEdges } from "./prerequisite-store.js";
 import { evaluateTeachingEntry, formatTeachingEntryDecision } from "./teaching-entry-gate.js";
@@ -75,6 +79,36 @@ const PreferencesSchema = Type.Object({
 // Tool Factory
 // ============================================================================
 
+export type SessionCourseScope =
+	| { status: "course"; courseId: string }
+	| { status: "unclassified" }
+	| { status: "unavailable" };
+
+export interface LearnerToolDependencies {
+	/**
+	 * Server-side session → course resolution (E5.2-B0-Final).
+	 *
+	 * The model cannot pass a course, and the session id used here comes from the
+	 * runtime context, not from tool parameters. `unavailable` means the binding
+	 * could not be read (or the session is unknown): the caller must fail closed.
+	 */
+	resolveSessionCourse?: (sessionId: string) => Promise<SessionCourseScope>;
+}
+
+/**
+ * The session that is actually executing this tool call, taken from the runtime
+ * context. Never read `params.session_id` here: that is a model claim.
+ */
+function executingSessionId(ctx: unknown): string | undefined {
+	try {
+		const manager = (ctx as { sessionManager?: { getSessionFile?: () => string | undefined } } | undefined)?.sessionManager;
+		const file = manager?.getSessionFile?.();
+		return file ? file.split(/[\\/]/).pop() ?? undefined : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 /**
  * Create the L1 learner tools.
  * The dataDir and learnerId are captured in closure. When `isEnabled` is
@@ -87,6 +121,7 @@ export function createLearnerTools(
 	isEnabled?: () => boolean,
 	l2DataDir?: string,
 	isL2Enabled?: () => boolean,
+	deps: LearnerToolDependencies = {},
 ): ToolDefinition[] {
 	const L1_DISABLED_TEXT = "L1 学习者画像已在设置中关闭，当前不读取也不更新学习者画像。";
 	const disabledResult = () => ({
@@ -210,18 +245,74 @@ export function createLearnerTools(
 			dedupe_key: Type.Optional(Type.String({ description: "Stable key for retry-safe writes" })),
 			metadata: Type.Optional(Type.Record(Type.String(), Type.Unknown())),
 		}),
-		async execute(_toolCallId, params) {
+		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			try {
 				if (isEnabled && !isEnabled()) return disabledResult();
 				const event = createLearningEvidenceEvent(learnerId, {
 					...params,
 					hint_level: (params.hint_level ?? 0) as 0 | 1 | 2 | 3,
 				});
+				// E5.2-B0-Final F01: a linked misconception must be tied to the
+				// session that is actually executing, and to that session's
+				// persisted course. The model's `session_id` / topic / claim cannot
+				// widen this: the evidence gets the server-resolved course and the
+				// runtime session, and the gate runs again at commit time.
+				let sessionId: string | undefined;
+				let resolvedCourseId: string | undefined;
+				if (params.misconception_id) {
+					sessionId = executingSessionId(ctx);
+					if (!sessionId) {
+						throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_REQUIRED", "关联误区需要真实执行会话");
+					}
+					if (!deps.resolveSessionCourse) {
+						throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_UNAVAILABLE", "当前运行环境无法解析会话课程");
+					}
+					const scope = await deps.resolveSessionCourse(sessionId);
+					if (scope.status === "unavailable") {
+						throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_UNAVAILABLE", "会话课程归属暂时不可读，已拒绝关联");
+					}
+					if (scope.status === "unclassified") {
+						throw new MisconceptionIdentityError("MISCONCEPTION_COURSE_REQUIRED", "该会话尚未归属课程，不能写入误区关联");
+					}
+					resolvedCourseId = scope.courseId;
+					event.evidence!.course_id = resolvedCourseId;
+					event.context.session_id = sessionId;
+					event.evidence!.session_id = sessionId;
+				}
 				// Deduplication, evidence projection and misconception transitions
 				// all happen inside the single owner commit; this tool must not
 				// write a second time or a crash between the two writes would lose
 				// part of the derived state.
-				const result = await recordEventAndUpdateProfile(dataDir, event);
+				const result = await recordEventAndUpdateProfile(dataDir, event, {
+					validate: async (profile, events) => {
+						if (!event.evidence?.misconception_id) return;
+						// Re-resolve at commit time: the binding may have changed while
+						// the tool was working. This is not cross-store atomicity, but
+						// it does reject a link whose course no longer matches.
+						const again = deps.resolveSessionCourse
+							? await deps.resolveSessionCourse(sessionId!)
+							: { status: "unavailable" as const };
+						if (again.status !== "course" || again.courseId !== resolvedCourseId) {
+							throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_CHANGED", "会话课程归属已变化，已拒绝关联");
+						}
+						// E5.2-B0-Closure C01: the agent does not re-implement any
+						// identity, ambiguity, course or provenance rule. It calls the
+						// same authoritative resolver B1/B3 will use, with the session's
+						// server-resolved course, and only `allow_unknown` (a history
+						// with no contradiction may still be linked).
+						const target = assertTrustedMisconceptionTarget(profile, {
+							misconception_id: event.evidence.misconception_id,
+							concept_id: event.evidence.concept_id,
+							course_id: resolvedCourseId,
+							provenance_policy: "allow_unknown",
+							events,
+						});
+						logger.info(
+							{ misconceptionId: event.evidence.misconception_id, status: target.status },
+							"misconception evidence linked",
+						);
+					},
+				});
 				const state = result.profile.knowledge_states
 					.find((item) => item.concept_id === params.concept_id);
 

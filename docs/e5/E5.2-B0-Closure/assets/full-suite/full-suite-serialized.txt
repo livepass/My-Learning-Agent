@@ -1,0 +1,1013 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.course-learning.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 46265[2mms[22m[39m
+   [33m[2m✓[22m[39m creates two courses with one active task each [33m 789[2mms[22m[39m
+   [33m[2m✓[22m[39m starts a task session, binds it and moves the task to in_progress [33m 1847[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses a manual bind that would give one task a second session [33m 826[2mms[22m[39m
+   [33m[2m✓[22m[39m collapses two concurrent starts of one task into one session [33m 1095[2mms[22m[39m
+   [33m[2m✓[22m[39m never leaks a task or a session into the other course [33m 1085[2mms[22m[39m
+   [33m[2m✓[22m[39m opens free chat without adopting a task [33m 997[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps an unconfirmed draft out of learning records over HTTP (E4.6-R1) [33m 2335[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps working after a restart and resumes the same sessions [33m 15847[2mms[22m[39m
+   [33m[2m✓[22m[39m removes a deleted session's binding and never keeps a dangling task reference [33m 1538[2mms[22m[39m
+   [33m[2m✓[22m[39m reports a legacy duplicate task binding and continues the oldest session [33m 1558[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.course-plans.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 49903[2mms[22m[39m
+   [33m[2m✓[22m[39m creates two courses and ingests their own material [33m 886[2mms[22m[39m
+   [33m[2m✓[22m[39m generates a Python draft grounded only in Python material [33m 1068[2mms[22m[39m
+   [33m[2m✓[22m[39m confirms a draft, protects the active plan and keeps it across a restart [33m 12801[2mms[22m[39m
+   [33m[2m✓[22m[39m still reads a legacy course task that has none of the new fields [33m 551[2mms[22m[39m
+   [33m[2m✓[22m[39m still supports a manual plan when the model endpoint is unreachable [33m 16018[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-http.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 51766[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mcreates a session, initialises its record, and reads a public state [33m 2068[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mpersists the first auto-generated title for a brand-new session [33m 2341[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mpersists the first auto title after the learning record was initialised first [33m 1627[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mrejects illegal session ids on DELETE without touching any other session [33m 2469[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mrecovers a saved question and awaiting-answer checkpoint, exposing only public material [33m 971[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mpauses and resumes with revision conflict detection [33m 1472[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mreturns 404 for a missing session and 400 for a bad revision [33m 1155[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mpause/resume without a learning record return 404 instead of creating one [33m 1130[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mpause and resume are idempotent over HTTP [33m 945[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mcleans up a session whose learning record read fails, without reporting success [33m 1976[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mrepairs a stale projection and survives a process restart [33m 16335[2mms[22m[39m
+   [33m[2m✓[22m[39m learning checkpoint HTTP API[2m > [22mdeletes a session and clears both the record and its projection [33m 1215[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.session-archive.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 55449[2mms[22m[39m
+   [33m[2m✓[22m[39m validates archive and unarchive ids, is idempotent and never writes a ghost entry [33m 2008[2mms[22m[39m
+   [33m[2m✓[22m[39m brings a restored zero-message session back into the daily list [33m 14877[2mms[22m[39m
+   [33m[2m✓[22m[39m archives and restores without touching chat, B2 or L1 bytes [33m 20498[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.session-delete-audit.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 63026[2mms[22m[39m
+   [33m[2m✓[22m[39m deleting the active session switches to an existing conversation instead of creating one [33m 5571[2mms[22m[39m
+   [33m[2m✓[22m[39m does not treat a hidden blank session as a replacement [33m 2847[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses to delete the only session: 409, no file, no B2/L1 change [33m 2583[2mms[22m[39m
+   [33m[2m✓[22m[39m deleting a non-active session does not move the runtime or the view [33m 1820[2mms[22m[39m
+   [33m[2m✓[22m[39m never falls back to the runtime's current session for an explicit deleted id [33m 4358[2mms[22m[39m
+   [33m[2m✓[22m[39m does not recreate a deleted session's metadata when a late title lands [33m 2917[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses to delete a session with a live stream, and the file survives [33m 3620[2mms[22m[39m
+   [33m[2m✓[22m[39m deletes B2 but leaves L1 evidence intact when the active session has C3 history [33m 4917[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the deleted id gone after a restart and the replacement usable [33m 16168[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-answer.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 75443[2mms[22m[39m
+   [33m[2m✓[22m[39m saves an answer, scores it, and never leaks the reference answer [33m 3150[2mms[22m[39m
+   [33m[2m✓[22m[39m replays a repeated submit and evaluate without a second write [33m 1081[2mms[22m[39m
+   [33m[2m✓[22m[39m restores a saved answer after a server restart [33m 14096[2mms[22m[39m
+   [33m[2m✓[22m[39m recovers the assessment after a restart and does not re-score on a plain read [33m 17365[2mms[22m[39m
+   [33m[2m✓[22m[39m a failed score can be explicitly retried and then succeeds [33m 2499[2mms[22m[39m
+   [33m[2m✓[22m[39m C3 end-to-end: finalizes evaluated attempt, updates L1 profile and survives restart [33m 18920[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.recommendations.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 38318[2mms[22m[39m
+   [33m[2m✓[22m[39m recommends from the latest real L1 evidence without writing anything [33m 24263[2mms[22m[39m
+ [31m❯[39m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts [2m([22m[2m15 tests[22m[2m | [22m[31m7 failed[39m[2m)[22m[33m 35101[2mms[22m[39m
+   [33m[2m✓[22m[39m starts a course session that the daily list can show [33m 4208[2mms[22m[39m
+   [32m✓[39m archives and restores a session through the existing API[32m 58[2mms[22m[39m
+   [32m✓[39m hides a session with its archived course without rewriting its own flag[32m 44[2mms[22m[39m
+   [32m✓[39m refuses to restore the child session while the course is archived[32m 19[2mms[22m[39m
+   [32m✓[39m restores the course to paused and brings unarchived sessions back[32m 43[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps a manually archived session hidden after the course is restored [33m 1147[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the derived state and the paused course across a restart [33m 13925[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.7-R1c — two independent archive states[2m > [22mleaves a free conversation governed only by its own flag [33m 1210[2mms[22m[39m
+[31m   [31m×[31m E4.7-R1c — two independent archive states[2m > [22mnever rewrites child session flags when the course is archived[39m[32m 28[2mms[22m[39m
+[31m     → expected 503 to be 200 // Object.is equality[39m
+[31m   [31m×[31m E4.7-R1c — two independent archive states[2m > [22mrefuses new learning records inside an archived course and leaves B2 untouched[39m[32m 7[2mms[22m[39m
+[31m     → expected 503 to be 200 // Object.is equality[39m
+[31m   [31m×[31m E4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mresumes a restored course explicitly and starts nothing[39m[32m 11[2mms[22m[39m
+[31m     → expected 503 to be 200 // Object.is equality[39m
+[31m   [31m×[31m E4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mdeletes an archived course that never held learning history[39m[32m 32[2mms[22m[39m
+[31m     → expected { error: 'course_not_found', …(2) } to match object { deletable: true, blockers: [] }
+(3 matching properties omitted from actual)[39m
+[31m   [31m×[31m E4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mdeletes an archived course together with its learning session (E4.8d)[39m[32m 23[2mms[22m[39m
+[31m     → expected { course_id: 'course_e4a72b30', …(11) } to match object { archived: true, …(2) }
+(16 matching properties omitted from actual)[39m
+[31m   [31m×[31m E4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mkeeps a manually archived session readable but refuses every learning write[39m[33m 633[2mms[22m[39m
+[31m     → expected 503 to be 200 // Object.is equality[39m
+[31m   [31m×[31m E4.7-R2a — unreadable B2 is a hard refusal[2m > [22mreturns 503 for both preview and delete when a bound learning record is corrupt[39m[32m 17[2mms[22m[39m
+[31m     → Cannot read properties of undefined (reading '0')[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-generate.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 37765[2mms[22m[39m
+   [33m[2m✓[22m[39m generates, persists and restores one question with its knowledge basis [33m 3423[2mms[22m[39m
+   [33m[2m✓[22m[39m replays a repeated request without generating a second question [33m 1030[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects a stale revision and an invalid payload [33m 1563[2mms[22m[39m
+   [33m[2m✓[22m[39m restores the same question after a server restart [33m 15581[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the same concept name apart in two courses and freezes each course on its question [33m 2581[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.review-loop.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 33461[2mms[22m[39m
+   [33m[2m✓[22m[39m completes a due review through the real C2/C3 path and updates L1 exactly once [33m 19112[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e48-workbench.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 35690[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a course owns several free conversations[2m > [22mcreates two independent conversations, both bound with no task [33m 4800[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a course owns several free conversations[2m > [22mreturns the same conversation when a create is retried with its request id [33m 1018[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a new Web conversation needs a course[2m > [22mrefuses the first turn of an unbound session, without calling the model [33m 761[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a new Web conversation needs a course[2m > [22mrefuses a new conversation in a paused, archived or completed course [33m 1576[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mallows an in_progress course to continue chatting [33m 1536[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mrefuses paused, archived and completed courses on both endpoints, writing nothing [33m 3307[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mfails closed with 503 when the course state cannot be read [33m 1559[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mstays readable, cannot continue, cannot be edited and is not rebound [33m 2064[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mleaves course-bound conversations of A and B working [33m 3823[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.session-branch.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 31875[2mms[22m[39m
+   [33m[2m✓[22m[39m branches before an edited user turn and never reuses the abandoned answer [33m 4955[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects an entry that is no longer on the active branch [33m 3284[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses the branch when B2 already holds formal evidence, leaving chat/B2/L1 untouched [33m 1500[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses the branch while an answer is still pending or being evaluated [33m 1324[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses a real saved answer produced by the learning API [33m 1116[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses the branch when evidence lands after the client's own pre-check [33m 1133[2mms[22m[39m
+   [33m[2m✓[22m[39m appends the replacement only while the branch marker is still the head [33m 1586[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects a replacement whose branch was replaced by another request [33m 2272[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects a stale branch marker on the streaming path used by the editor [33m 1797[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.courses.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 28733[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps course ownership explicit across a restart and never infers it from a title [33m 15082[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps L1/L2/L3/B2 scoped to the persisted course of a session [33m 419[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 31406[2mms[22m[39m
+   [33m[2m✓[22m[39m R301/R308: rejects a review with no evidence, even with a due date [33m 1946[2mms[22m[39m
+   [33m[2m✓[22m[39m R302/R303: rejects a manual state and a provenance-unknown state [33m 2501[2mms[22m[39m
+   [33m[2m✓[22m[39m R304: rejects a missing, invalid or future due date [33m 3241[2mms[22m[39m
+   [33m[2m✓[22m[39m R305/R306/R307: allows derived evidence that is due, whatever the label [33m 4899[2mms[22m[39m
+   [33m[2m✓[22m[39m R309: an active misconception does not block a due review [33m 979[2mms[22m[39m
+   [33m[2m✓[22m[39m R310: a course-B concept cannot be reviewed in a course-A session [33m 900[2mms[22m[39m
+   [33m[2m✓[22m[39m R312: a rejected review writes no question and calls no model [33m 931[2mms[22m[39m
+   [33m[2m✓[22m[39m R314: replaying an already generated review returns the original question [33m 784[2mms[22m[39m
+   [33m[2m✓[22m[39m R313: ordinary practice for the same concept is still allowed [33m 892[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.course-sources.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 29766[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps two courses' material isolated from upload through retrieval [33m 16556[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-continuation.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 32537[2mms[22m[39m
+   [33m[2m✓[22m[39m completes two different questions in one session, survives a restart, and replays idempotently [33m 19276[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 25216[2mms[22m[39m
+   [33m[2m✓[22m[39m R101/R108: allows the matching action and refuses a stale action or kind [33m 4125[2mms[22m[39m
+   [33m[2m✓[22m[39m R108: a declared action for another concept is a client error [33m 861[2mms[22m[39m
+   [33m[2m✓[22m[39m R109: ordinary practice without a declaration is still allowed [33m 938[2mms[22m[39m
+   [33m[2m✓[22m[39m R110: replaying a committed action request returns the original question [33m 936[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses an action from a different course than the session [33m 1196[2mms[22m[39m
+   [33m[2m✓[22m[39m R2-403: a recommended action without a kind is refused before the model [33m 1244[2mms[22m[39m
+   [33m[2m✓[22m[39m R2-405: ordinary practice may still omit the kind [33m 1254[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e48d-course-delete.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 24511[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8d — archived course delete[2m > [22m1. deletes an archived course that never held history [33m 666[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8d — archived course delete[2m > [22m2. deletes an archived course with several conversations and tasks [33m 4845[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8d — archived course delete[2m > [22m3. does not refuse a confirmed delete because of formal B2/L1 history [33m 2357[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8d — archived course delete[2m > [22m4. leaves another course, shared material and shared memory untouched [33m 2255[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8d — archived course delete[2m > [22m5. refuses with 503 and removes nothing when B2 cannot be read [33m 1170[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 22082[2mms[22m[39m
+   [33m[2m✓[22m[39m creates two courses and one free learning session in each [33m 3289[2mms[22m[39m
+   [33m[2m✓[22m[39m records the first formal evidence inside course B [33m 1173[2mms[22m[39m
+   [33m[2m✓[22m[39m completes the due review in course B and attributes the new evidence to B [33m 1245[2mms[22m[39m
+   [33m[2m✓[22m[39m injects the verified course, concept and misconception into the teaching turn [33m 1384[2mms[22m[39m
+   [33m[2m✓[22m[39m closes the weak-knowledge loop: first evidence → practice advice → application question → new evidence → re-read advice [33m 1193[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.course-plans-r1.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 19295[2mms[22m[39m
+   [33m[2m✓[22m[39m sets up a course, goal and material [33m 1729[2mms[22m[39m
+   [33m[2m✓[22m[39m generates a baseline draft [33m 1023[2mms[22m[39m
+   [33m[2m✓[22m[39m single-flights concurrent identical requests [33m 710[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses to delete a task bound to a learning session [33m 1428[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 23948[2mms[22m[39m
+   [33m[2m✓[22m[39m FN01: a matching trusted name generates from that name [33m 2717[2mms[22m[39m
+   [33m[2m✓[22m[39m FN02: a trusted name cannot be replaced by an unrelated client topic [33m 1141[2mms[22m[39m
+   [33m[2m✓[22m[39m FN03: harmless whitespace/case differences normalize to the trusted name [33m 1123[2mms[22m[39m
+   [33m[2m✓[22m[39m FN04: without a trusted name, the learner-confirmed label is used [33m 987[2mms[22m[39m
+   [33m[2m✓[22m[39m FN05: ordinary practice keeps its free topic [33m 861[2mms[22m[39m
+   [33m[2m✓[22m[39m FN06: a committed recommendation request replays without a new generation [33m 837[2mms[22m[39m
+   [33m[2m✓[22m[39m FN07: a concept id that disagrees with the action is refused [33m 885[2mms[22m[39m
+   [33m[2m✓[22m[39m FN08: a concept from another course is refused [33m 699[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 17729[2mms[22m[39m
+   [33m[2m✓[22m[39m returns one effective policy and rejects direct disabled APIs before initialization [33m 300[2mms[22m[39m
+   [33m[2m✓[22m[39m cannot create a preset workspace or reopen a disabled plugin through settings [33m 1487[2mms[22m[39m
+   [33m[2m✓[22m[39m supports real local-provider chat, session replacements and configuration saves without widening the profile [33m 2064[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/acceptance-regressions.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 22824[2mms[22m[39m
+   [33m[2m✓[22m[39m formal attempt identity (G1)[2m > [22mcannot be renamed by a different caller key [33m 1284[2mms[22m[39m
+   [33m[2m✓[22m[39m formal attempt identity (G1)[2m > [22mstill honours session scoping for non-formal events [33m 419[2mms[22m[39m
+   [33m[2m✓[22m[39m dedupe index is never authoritative (G1)[2m > [22mdoes not trust an index whose entries were emptied [33m 4811[2mms[22m[39m
+   [33m[2m✓[22m[39m dedupe index is never authoritative (G1)[2m > [22mreports a history conflict instead of keeping the first record [33m 365[2mms[22m[39m
+   [33m[2m✓[22m[39m projection completeness (G2)[2m > [22mrecovers the same complete state a full rebuild produces [33m 1486[2mms[22m[39m
+   [33m[2m✓[22m[39m human ownership (G3)[2m > [22mkeeps a manually reactivated goal active across a rebuild [33m 467[2mms[22m[39m
+   [33m[2m✓[22m[39m missing profile (G5)[2m > [22mfails closed instead of silently emptying human fields, then recovers explicitly [33m 323[2mms[22m[39m
+   [33m[2m✓[22m[39m missing profile (G5)[2m > [22mallows an explicit recovery from a process that booted against the loss [33m 4302[2mms[22m[39m
+   [33m[2m✓[22m[39m missing profile (G5)[2m > [22mrefuses an inconsistent directory with history but no marker [33m 2292[2mms[22m[39m
+   [33m[2m✓[22m[39m store-state interruption points (G5)[2m > [22mresumes an interrupted first initialisation [33m 2589[2mms[22m[39m
+   [33m[2m✓[22m[39m store-state interruption points (G5)[2m > [22mpromotes a profile written before the ready flag [33m 2317[2mms[22m[39m
+   [33m[2m✓[22m[39m correction retries (G1)[2m > [22mtreats an identical correction retry as duplicate before chain validation [33m 305[2mms[22m[39m
+   [33m[2m✓[22m[39m correction retries (G1)[2m > [22mrejects a different revision without an explicit supersedes [33m 358[2mms[22m[39m
+(node:2060) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.course-daily.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 17574[2mms[22m[39m
+   [33m[2m✓[22m[39m builds one real evidence-backed concept inside a Python course [33m 4193[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e52-b0-identity.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 13200[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/projection-recovery.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 9896[2mms[22m[39m
+   [33m[2m✓[22m[39m cross-process idempotency (S2-G1)[2m > [22mdoes not record or score the same answer twice after a real restart [33m 2897[2mms[22m[39m
+   [33m[2m✓[22m[39m projection recovery (S2-G2)[2m > [22mprojects an event that was committed before the profile, without a resubmission [33m 1345[2mms[22m[39m
+   [33m[2m✓[22m[39m projection recovery (S2-G2)[2m > [22msurvives two interrupted writes and still applies each event once [33m 2397[2mms[22m[39m
+   [33m[2m✓[22m[39m projection recovery (S2-G2)[2m > [22mkeeps manual fields while repairing the projection [33m 1582[2mms[22m[39m
+   [33m[2m✓[22m[39m projection recovery (S2-G2)[2m > [22mreplays a profile write that never landed exactly once [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m projection recovery (S2-G2)[2m > [22mprojects an event committed after the empty profile was initialised [33m 1203[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/question-service.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 12320[2mms[22m[39m
+   [33m[2m✓[22m[39m failure and races leave the record untouched[2m > [22mwrites nothing on provider error [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m failure and races leave the record untouched[2m > [22mrefuses to commit when the checkpoint is paused during generation [33m 644[2mms[22m[39m
+   [33m[2m✓[22m[39m model identity binding[2m > [22mpersists the identity of the model that actually served the reply [33m 900[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mgenerates the next question bound to the completed attempt and keeps history intact [33m 1062[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mrefuses to continue without naming the completed attempt, before spending a model call [33m 839[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mrefuses an attempt that is not the checkpoint's last completed one [33m 506[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mleaves the feedback checkpoint untouched when the continuation model call fails [33m 1335[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22msaves one question when the same continuation request runs twice at once [33m 853[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mrejects the same request id used with a different after_attempt_id [33m 408[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mreturns the current checkpoint when an older generation request is replayed [33m 571[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.1a course provenance[2m > [22mfreezes the course on the question, the evidence event and the L1 state [33m 613[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.1a course provenance[2m > [22mkeeps a question generated without a course unclassified [33m 606[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-trusted-target.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 5115[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C01: authoritative target resolution[2m > [22mT01 + P01: a unique versioned target is trusted and its origin proves the identity [33m 452[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C01: authoritative target resolution[2m > [22mT06: a historical id and a versioned twin with the same description are refused by the write path [33m 320[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/record-store.test.ts [2m([22m[2m57 tests[22m[2m)[22m[33m 6906[2mms[22m[39m
+   [33m[2m✓[22m[39m LearningRecordStore[2m > [22mserializes concurrent updates without losing the winning revision [33m 325[2mms[22m[39m
+   [33m[2m✓[22m[39m LearningRecordStore[2m > [22mrefuses to write while another process owns the data directory [33m 1029[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/profile-store.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 8252[2mms[22m[39m
+   [33m[2m✓[22m[39m loadRecentEvents[2m > [22mreturns the last N events in order [33m 497[2mms[22m[39m
+   [33m[2m✓[22m[39m loadRecentEvents[2m > [22mstill sees the tail after the active segment is rotated [33m 418[2mms[22m[39m
+   [33m[2m✓[22m[39m durable deduplication (S2-G1)[2m > [22mkeeps the key valid across two real rotations [33m 1142[2mms[22m[39m
+   [33m[2m✓[22m[39m durable deduplication (S2-G1)[2m > [22mrebuilds from history when the cache file is deleted [33m 645[2mms[22m[39m
+   [33m[2m✓[22m[39m durable deduplication (S2-G1)[2m > [22mallows the same attempt id in another learner or session [33m 385[2mms[22m[39m
+   [33m[2m✓[22m[39m ledger integrity (S2-G5)[2m > [22mrefuses to continue when a sealed archive is missing [33m 768[2mms[22m[39m
+   [33m[2m✓[22m[39m ledger integrity (S2-G5)[2m > [22mstops writing and preserves the original bytes when profile.json is corrupt [33m 320[2mms[22m[39m
+   [33m[2m✓[22m[39m inspectEvidenceProjection[2m > [22mcloses a 16/15 cursor gap through the existing owner recovery path [33m 1366[2mms[22m[39m
+   [33m[2m✓[22m[39m inspectEvidenceProjection[2m > [22mreports a missing event instead of assuming it exists [33m 384[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-identity.store.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 8105[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 R01–R09: rebuild and correction identity[2m > [22mR02: two concepts with one description do not re-merge on rebuild [33m 328[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 R01–R09: rebuild and correction identity[2m > [22mR09: a fresh process reads the same identity and evidence references [33m 1392[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F02: historical provenance is traced, not guessed[2m > [22mtrusts a record whose candidate event matches its concept and description [33m 341[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F05: identity changes under concurrency[2m > [22mcreating the same description in another concept never lands on the linked record [33m 453[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F05: identity changes under concurrency[2m > [22mtwo concurrent links to the same target both serialize [33m 325[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/evidence-recovery.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 7173[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow A: nothing recorded yet — writes one event, projects it, advances [33m 432[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow A2: the ledger holds the event but the projection never covered it — replay repairs the cursor [33m 582[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow B/C: L1 already holds the event but B2 is still evaluated — dedupes, never double-writes [33m 482[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow D: B2 at evidence_recorded with a lagging L1 cursor is repaired by the L1 owner [33m 764[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow E: B2 at profile_projected with the checkpoint not yet advanced — completes it [33m 628[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow F: a completed attempt replays without another L1 write [33m 678[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22ma process that died mid-evidence recovers on restart without duplicating mastery [33m 449[2mms[22m[39m
+   [33m[2m✓[22m[39m concurrent finalize and deletion[2m > [22mtwo concurrent finalizes produce exactly one evidence event and one mastery delta [33m 673[2mms[22m[39m
+   [33m[2m✓[22m[39m concurrent finalize and deletion[2m > [22mlosing the race to a session delete never resurrects the learning record [33m 531[2mms[22m[39m
+   [33m[2m✓[22m[39m P4 checkpoint boundary[2m > [22mrefuses to mark an attempt completed when the checkpoint cannot advance [33m 808[2mms[22m[39m
+   [33m[2m✓[22m[39m non-atomic cross-store policy[2m > [22ma failure after the L1 append leaves B2 at evaluated, and recovery is re-execution [33m 697[2mms[22m[39m
+   [33m[2m✓[22m[39m non-atomic cross-store policy[2m > [22ma failure after the B2 evidence write is repaired by the projection check [33m 443[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-identity.tool.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 3245[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF01: a course-A session may link a course-A misconception [33m 480[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF02: a course-A session may not link a course-B misconception [33m 611[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF03: a model-declared session id does not replace the executing session [33m 362[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF04: an extra course claim in the parameters enlarges nothing [33m 442[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 6599[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22menforces the retry budget [33m 410[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-4 pause during evaluation does not strand the attempt[2m > [22mcompletes a score that finished while the checkpoint was paused [33m 314[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mconverts evaluated attempt into formal L1 evidence and completes checkpoint (Windows A, B, C) [33m 376[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mrecovers at Window D (already evidence_recorded) [33m 414[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/course-store.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2336[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/courses.lifecycle.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 3465[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/storage/writer-lock.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 3616[2mms[22m[39m
+   [33m[2m✓[22m[39m single writer process (S2-G5)[2m > [22mrefuses a second process, including an alias of the data directory [33m 973[2mms[22m[39m
+   [33m[2m✓[22m[39m single writer process (S2-G5)[2m > [22mtakes over after the owning process is killed [33m 1062[2mms[22m[39m
+   [33m[2m✓[22m[39m cross-process stale reclaim (S2-G5)[2m > [22mlets only one concurrent reclaimer commit the record [33m 1134[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/shared/session-meta-store.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 4972[2mms[22m[39m
+   [33m[2m✓[22m[39m SessionMetaStore[2m > [22mserializes concurrent title and learning writes without dropping either field [33m 483[2mms[22m[39m
+   [33m[2m✓[22m[39m SessionMetaStore[2m > [22mrefuses to write while another process owns the data directory [33m 942[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/course-store.lifecycle.test.ts [2m([22m[2m27 tests[22m[2m)[22m[33m 3190[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/course-learning-context.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1869[2mms[22m[39m
+   [33m[2m✓[22m[39m course learning context[2m > [22minjects course, task, L1, L2 and L3 with no cross-course content [33m 420[2mms[22m[39m
+   [33m[2m✓[22m[39m course learning context[2m > [22mbounds the number of L1 states and material snippets [33m 329[2mms[22m[39m
+   [33m[2m✓[22m[39m course learning context[2m > [22mexplains an empty course instead of borrowing material [33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m course learning context[2m > [22mlabels L3 states instead of pretending there is no history [33m 323[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/course-store.integrity.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1836[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/rebuild-profile.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 2105[2mms[22m[39m
+   [33m[2m✓[22m[39m full rebuild (S2-G3)[2m > [22mreplays two archives plus the active segment and preserves manual fields [33m 720[2mms[22m[39m
+   [33m[2m✓[22m[39m full rebuild (S2-G3)[2m > [22mrefuses to rebuild and leaves the profile untouched when an archive is missing [33m 381[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/learning-start.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 2919[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG0C: formal B2 event, no misconception link
+[22m[39mE52AF {"id":"G0C","path":"b2-adapter","evidence_id":"evd_62c92d7f","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C: identical event with only misconception_id added
+[22m[39mE52AF {"id":"G1C","path":"b2-adapter","evidence_id":"evd_62c92d7f","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_62c92d7f"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C vs G0C: only the link differs, so every quality input is equal
+[22m[39mE52AF {"id":"G0C-again","path":"b2-adapter","evidence_id":"evd_62c92d7f","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+E52AF {"id":"G1C-again","path":"b2-adapter","evidence_id":"evd_62c92d7f","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_62c92d7f"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+E52AF {"id":"G1C-G0C","labelDelta":"misconception->fragile","reasonDelta":"active_misconception->fragile_evidence","M1Delta":"active->repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A19F: a real correction revokes the repair transition[2m > [22m[2mA19F: correct(linked) -> repairing, then correction to unknown -> active
+[22m[39mE52AF {"id":"A19F","s0_status":"active","s0_version":2,"evidence_event_id":"evt_8564b65a","evidence_id":"evd_78903952","correction_event_id":"evt_66193ba9","correction_id":"cor_9b04c25a9eb89e77","s1_status":"repairing","s1_version":3,"s2_status":"active","s2_version":4,"s2_evidence_ids":["evd_78903952"],"effective_result":"unknown","s2_label":"misconception","s2_recommendation":{"action":"learn","reason":"active_misconception"}}
+
+(node:12120) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F1: repairing survives a real rebuild
+[22m[39mE52AF {"id":"A20-F1","before":{"status":"repairing","evidence_ids":["evd_f4e4558a"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"after":{"status":"repairing","evidence_ids":["evd_f4e4558a"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F2: a later error reactivates and the rebuild keeps it active
+[22m[39mE52AF {"id":"A20-F2","before":{"status":"active","evidence_ids":["evd_3c1a26b2","evd_de112e84"],"label":"misconception","mastery":0.22286944062499997,"confidence":0.7521509375,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_3c1a26b2","evd_de112e84"],"label":"misconception","mastery":0.22286944062499997,"confidence":0.7521509375,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/chat-store.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 4064[2mms[22m[39m
+   [33m[2m✓[22m[39m ChatStore stream ownership[2m > [22mre-arms an exhausted recovery when the page resumes [33m 1775[2mms[22m[39m
+   [33m[2m✓[22m[39m ChatStore edit branch commit check (E1.1)[2m > [22mforwards a recommendation action on the turn and keeps it for a retry [33m 1783[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F3: a corrected-to-unknown evidence rebuilds to active
+[22m[39mE52AF {"id":"A20-F3","before":{"status":"active","evidence_ids":["evd_d64554b6"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_d64554b6"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":1,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F4: a human-owned status is preserved by the rebuild
+[22m[39mE52AF {"id":"A20-F4","before":{"status":"resolved","evidence_ids":["evd_e645342a"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"after":{"status":"resolved","evidence_ids":["evd_e645342a"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":false,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F5: a derived mastery without ledger backing is rewritten by the rebuild (DEFECT)
+[22m[39mE52AF {"id":"A20-F5","before":{"status":"repairing","evidence_ids":["evd_d5f33771"],"label":"fragile","mastery":0.56065,"confidence":0.69125,"action":"practice","reason":"fragile_evidence"},"after":{"status":"repairing","evidence_ids":["evd_d5f33771"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/learner.goal-priority.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1602[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID01: same concept and description appends evidence without duplicating
+[22m[39mE52AF {"id":"ID01","count":1,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"concept_ids":["concept_a"],"evidence_counts":[2],"evidence_ids":["evt_48908c22","evt_83397759"],"first_event":"evt_48908c22","second_event":"evt_83397759"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID02: the same description on another concept stays a separate record
+[22m[39mE52AF {"id":"ID02","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"concept_ids":["concept_a","concept_b"],"evidence_counts":[1,1],"concept_a_event":"evt_f8bc524a","concept_b_event":"evt_eb57ff42"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID03: the same description across two courses stays two records
+[22m[39mE52AF {"id":"ID03","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"merged_concept":"concept_a","merged_evidence_counts":1,"course_a_events":["evt_4b65c27b"],"course_b_events":["evt_74b3e53d"],"course_a_scope":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"course_b_scope":["misc_v2_d6edf43c2a528260384395567f0d5e08"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID04: punctuation is significant, so two spellings stay two records
+[22m[39mE52AF {"id":"ID04","count":2,"ids":["misc_v2_a7e95f0c7832270974cc5c0964cf71cc","misc_v2_94c38e8b69c4c0424c7f2c06ddb1c813"],"descriptions":["混淆: 适用条件","混淆/适用条件"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-write-guard.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 1360[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID05: descriptions sharing a long prefix stay distinct
+[22m[39mE52AF {"id":"ID05","count":2,"ids":["misc_v2_d136362325044732c0c1d773b6591114","misc_v2_9e0dd032a01fd29d6fd08d9ec044b317"],"descriptions":["abcdefghijklmnopqrstuvwx-one","abcdefghijklmnopqrstuvwx-two"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID06: Chinese descriptions past 24 characters stay distinct
+[22m[39mE52AF {"id":"ID06","count":2,"ids":["misc_v2_68ab03ffbac766867a3d7b0f83bfc295","misc_v2_6c62b00c89e5d16567380a2466c3248f"],"id_lengths":[40,40],"descriptions":["中文误区描述截断验证前缀超过二十四个字符的两种情情况甲","中文误区描述截断验证前缀超过二十四个字符的两种情情况乙"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID07: a new candidate does not resurrect a repairing record
+[22m[39mE52AF {"id":"ID07","status":"repairing","evidence_counts":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID08: course B reads its own record and course A keeps its own
+[22m[39mE52AF {"id":"ID08","concept_a_event":"evt_f163c89c","concept_b_event":"evt_b1575c1d","count":2,"course_a_scope":1,"course_b_scope":1,"course_b_evidence":[["evt_b1575c1d"]]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 3260[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID03: the same description across two courses stays two records [33m 313[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID04: punctuation is significant, so two spellings stay two records [33m 304[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID05: descriptions sharing a long prefix stay distinct [33m 362[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID08: course B reads its own record and course A keeps its own [33m 319[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/course-ingest.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 3079[2mms[22m[39m
+   [33m[2m✓[22m[39m PDF ingest[2m > [22mparses a real PDF and records the parser's page number [33m 2174[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/course-store.binding.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1617[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/course-store.plan.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1450[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/course-context.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 675[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/learning-action-channel.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1122[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/l2-tools.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 4310[2mms[22m[39m
+   [33m[2m✓[22m[39m l2_archive[2m > [22mdowngrades excess wikilinks instead of persisting broken links [33m 1016[2mms[22m[39m
+   [33m[2m✓[22m[39m l2_archive[2m > [22mkeeps post-completeness retrieval index failures non-critical and continues the archive queue [33m 332[2mms[22m[39m
+   [33m[2m✓[22m[39m l2_archive[2m > [22mdoes not serialize archives that target different L2 directories [33m 495[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/learner.action-context.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 889[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/courses.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 964[2mms[22m[39m
+(node:14904) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l3/recall-scope.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 239[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l3/l3.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 967[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/static-serve.test.ts [2m([22m[2m21 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[33m 669[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/wiki-maintainer.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 813[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/route-dispatch.test.ts [2m([22m[2m46 tests[22m[2m)[22m[33m 701[2mms[22m[39m
+   [33m[2m✓[22m[39m route prefix dispatch[2m > [22mregisters every route domain and every registry entry covers a declared URL [33m 421[2mms[22m[39m
+(node:20724) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/learning-profile.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1294[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/settings.magpie.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 602[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/session-delete-runtime.test.ts [2m([22m[2m16 tests[22m[2m)[22m[33m 940[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/l2-query-scope.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 646[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/session-delete-races.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 969[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/utils/fetch-logger.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 513[2mms[22m[39m
+(node:7996) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/i18n/locales.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 425[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/wiki-graph.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 569[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/thinking-settings.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 696[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/teaching-entry-agent.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 970[2mms[22m[39m
+   [33m[2m✓[22m[39m teaching entry gate through a real AgentSession[2m > [22mrepairs once, records evidence, resumes the original problem, then avoids repeated diagnosis [33m 968[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/l2-lint.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 630[2mms[22m[39m
+(node:14568) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/storage/file-store.test.ts [2m([22m[2m11 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 726[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/wiki-linker.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 581[2mms[22m[39m
+   [33m[2m✓[22m[39m L2 wiki link maintenance[2m > [22mcloses summary links when the planner omits candidates and adds only validated peer links [33m 401[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/l2-index-store.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 388[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m electron/main.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 346[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/workspace-activity-store.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 296[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/attachments.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 212[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/overview.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 289[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/session-cleanup-store.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/summarizer.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 253[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/permission-system-config.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 211[2mms[22m[39m
+(node:21196) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/learning-extension.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 423[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/sessions-store.test.ts [2m([22m[2m26 tests[22m[2m)[22m[32m 181[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/magpie.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 150[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/btw-store.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 168[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/app.drag-overlay.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/sessions.cwd.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 246[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/prerequisite-store.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 190[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/provider-sync.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/test-utils/symlink-capability.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 171[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/trace-store.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 122[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/session-replacement.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 138[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/session-branch-runtime.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 357[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/utils/path-safety.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/codemode-settings.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 270[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/wiki-query.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/knowledge-lookup.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/http-helpers.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/contracts.test.ts [2m([22m[2m65 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/learning-store.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA01: correct evidence without a misconception id keeps M1 active
+[22m[39mE52A {"id":"A01","changed":false,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA02: qualified correct evidence linked to M1 moves it to repairing
+[22m[39mE52A {"id":"A02","changed":true,"M1":"repairing","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA03: M1 evidence leaves the sibling M2 untouched
+[22m[39mE52A {"id":"A03","M1":"repairing","M2":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA04: an unknown misconception id changes nothing
+[22m[39mE52A {"id":"A04","changed":false,"M1":"active","evidenceIds":0}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA05: a misconception id under another concept is ignored
+[22m[39mE52A {"id":"A05","changed":false,"M2":"active","concept":"concept_b"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA06: a course-A evidence cannot move a course-B concept's misconception
+[22m[39mE52A {"id":"A06","changed":false,"M3":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA07: a revealed-answer success is exposure, not retrieval
+[22m[39mE52A {"id":"A07","kind":"exposure","hint":3,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA08: low evaluator confidence does not repair
+[22m[39mE52A {"id":"A08","confidence":0.6,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA09: hint level 2 does not repair, hint level 1 does
+[22m[39mE52A {"id":"A09","hint2":"active","hint1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA10: partial evidence keeps/returns M1 to active
+[22m[39mE52A {"id":"A10","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA11: incorrect evidence returns M1 to active
+[22m[39mE52A {"id":"A11","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA12: unknown evidence records the id but does not change status
+[22m[39mE52A {"id":"A12","M1":"active","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA13: active -> qualified correct becomes repairing
+[22m[39mE52A {"id":"A13","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA14: a second qualified correct does NOT resolve (no auto-resolved path)
+[22m[39mE52A {"id":"A14","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA15: a transfer success does NOT resolve
+[22m[39mE52A {"id":"A15","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA16: an error after repairing reactivates
+[22m[39mE52A {"id":"A16","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA17: a manual status stamp protects until a newer event sequence
+[22m[39mE52A {"id":"A17","afterSeq50":"resolved","afterSeq101":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA18: the same evidence id is not duplicated and does not change twice
+[22m[39mE52A {"id":"A18","firstIds":["evd_b6dee96e"],"secondChanged":false,"secondIds":["evd_b6dee96e"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA19: this audit does not construct a correction event (see limitation note)
+[22m[39mE52A {"id":"A19","M1":"repairing","note":"correction replay covered by existing correction tests; not re-constructed here"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA20: projecting the same profile twice is deterministic
+[22m[39mE52A {"id":"A20","first":"fragile","second":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR01: active
+[22m[39mE52A {"id":"R01","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR02: repairing
+[22m[39mE52A {"id":"R02","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR03: resolved
+[22m[39mE52A {"id":"R03","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR04: stale
+[22m[39mE52A {"id":"R04","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR05: repairing+active
+[22m[39mE52A {"id":"R05","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR06: resolved+active
+[22m[39mE52A {"id":"R06","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR07: an error after repairing reactivates and is recommended again
+[22m[39mE52A {"id":"R07","action":"learn","reason":"active_misconception","label":"misconception","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR08: no misconception, low mastery stays a non-misconception recommendation
+[22m[39mE52A {"id":"R08","action":"diagnose","reason":"learning_needs_diagnosis","label":"learning"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG0: formal B2 correct, no link
+[22m[39mE52A {"id":"G0","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1: L1 correct linked to M1
+[22m[39mE52A {"id":"G1","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG2: formal B2 partial, no link
+[22m[39mE52A {"id":"G2","path":"b2-formal","evidenceMisconception":"N/A","result":"partial","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG3: L1 partial linked to M1
+[22m[39mE52A {"id":"G3","path":"l1-evidence","evidenceMisconception":"M1","result":"partial","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG4: L1 incorrect linked to M1
+[22m[39mE52A {"id":"G4","path":"l1-evidence","evidenceMisconception":"M1","result":"incorrect","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG5: L1 correct linked but hint level 2 (low quality)
+[22m[39mE52A {"id":"G5","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":2,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1 vs G0: linking changes the misconception and the knowledge label
+[22m[39mE52A {"id":"G0-again","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+E52A {"id":"G1-again","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+E52A {"id":"G1-G0","labelDelta":"misconception->fragile","reasonDelta":"active_misconception->fragile_evidence"}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/knowledge-source.test.ts [2m([22m[2m43 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/question-generator.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/chat/stream-registry.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/courses-store.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l3/l3-tools.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/recommendations.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/queued-operation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/action-context.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/prerequisite-resolver.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/agent-command-store.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/plan-generator.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/sessions.list-scopes.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/sessions.context-usage.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/utils/process-fallback.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/chat-trace.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/daily-plan.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-identity.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/question-request.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/auto-profile.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/app.css.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/question-bridge.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/permission-bridge.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/evidence-adapter.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/document-tools.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/state-engine.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/shell/shell.css.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/scoring.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/courses/plan-adjustments.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/learn-workbench-store.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/learner-store.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/profile/profile-overview.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/profile/knowledge-filter.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/l2-search.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/settings.theme.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m electron/open-with.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/context-usage.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/session-queue.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/questionnaire.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/capability-policy.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/context-pack.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/markdown-math.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/markdown-svg.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/sessions.creation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/structural-chunker.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/branch-edit-guard.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/review-intent.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/attachment-render.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/shared/capabilities.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/passage-builder.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/action-intent.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/mermaid-runtime.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l3/recall.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m electron/window-resize.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/projection-concept-name.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/settings-store.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/pi-runner.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/review-eligibility.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/shared/concept-id.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/upload-limits.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/session-model.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/l2/wiki-paths.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/upload-prefix.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/inno-slash-commands.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/sessions.topic.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.test.tsx [2m([22m[2m89 tests[22m[2m)[22m[33m 11432[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page question generation[2m > [22moffers the generation entry when no question is pending [33m 498[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page answering and evaluation[2m > [22mrestores original answer and scoring feedback together after refresh [33m 346[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page review request identity (C4-C patch)[2m > [22mretries a failed review generation with the same request identity [33m 328[2mms[22m[39m
+[90mstderr[2m | apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx[2m > [22m[2mMarkdownArtifact[2m > [22m[2mroutes the additional Cherry-style diagram languages to special views
+[22m[39m[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload.
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeFilter.page.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 10440[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG01 switches with no draft without asking [33m 918[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG02 asks once when a dirty draft would be unmounted [33m 623[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG03 keeps the filter, the editor and the draft when the switch is refused [33m 576[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG04 switches once the discard is confirmed [33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG05 asks once for two dirty drafts, not once per row [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG06 refuses the switch while a save is in flight, without a confirm [33m 752[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG07 switches freely after a successful save [33m 1036[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG08 keeps the failed draft protected after a failed save [33m 833[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG10 does not ask when the current filter is selected again [33m 795[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI01 filters the all-courses list [33m 381[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI05 resets the filter to 全部 after a successful course switch [33m 713[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI06 keeps the filter when a course switch is refused [33m 715[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI07 leaves the overview conclusion unchanged when filtering [33m 391[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI08 leaves the weak-knowledge card unchanged when filtering [33m 354[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI09 recomputes counts after a refresh [33m 447[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mkeeps the filter when a refresh fails and does not invent matches [33m 358[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/GoalPriority.test.tsx [2m([22m[2m41 tests[22m[2m)[22m[33m 15305[2mms[22m[39m
+   [33m[2m✓[22m[39m D — reading an anomalous priority[2m > [22mshows 0, 50 and 100 percent for normal values [33m 480[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22mopening the editor leaves the stored value untouched [33m 543[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22mediting only the title omits priority from the PATCH [33m 398[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22mediting only the status omits priority from the PATCH [33m 580[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22ma title-only edit on a normal goal does not send priority either [33m 345[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22ma title-only edit on a negative anomaly does not send priority [33m 331[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22ma goal whose priority is missing saves a title without inventing one [33m 319[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22maccepts 0 and 0.4 as chosen values by moving the slider [33m 618[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22ma normal goal edits exactly as before [33m 333[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22mthe endpoint button makes 100% an explicit choice on an anomalous goal [33m 366[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22mthe endpoint button makes 0% an explicit choice on a negative anomaly [33m 336[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22mreopening the editor resets the touch state [33m 421[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22ma failed save keeps the draft and the chosen priority [33m 318[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22ma priority updated on the server while editing is not overwritten by a title save [33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22man anomalous priority updated on the server while editing is not overwritten [33m 358[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS01 — the server changes the title, the user changes the priority [33m 426[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS02 — the server changes the status, the user changes the priority [33m 421[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS03 — the server changes the type, the user changes the title [33m 397[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS04 — the server changes the success criteria, the user changes the title [33m 507[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS05 — the server changes the priority, the user changes the title [33m 340[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS06 — several fields change on the server, the user changes only the priority [33m 531[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS07 — every editable field changes on the server, the user saves nothing [33m 344[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS08 — the server changes the title, the user changes the status [33m 510[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS09 — the server changes the status, the user changes the title [33m 354[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS10 — the server changes the success criteria, the user changes the priority [33m 348[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS11 — a title restored to its opening value is not submitted [33m 302[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS12 — a passive update followed by cancel sends nothing [33m 320[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS13 — reopening after a cancel starts from the newest server record [33m 699[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS14 — after a failed save and a passive update, a retry sends only the user's field [33m 559[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS15 — editing the success criteria leaves the opening array intact [33m 343[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS16 — an anomalous 3 explicitly set to 1 is submitted after a passive status change [33m 370[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS17 — an anomalous -0.2 explicitly set to 0 is submitted [33m 338[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS18 — the same field changed by the user and the server follows the manual-patch rule [33m 332[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeFilter.lifecycle.test.tsx [2m([22m[2m32 tests[22m[2m)[22m[33m 15727[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR01 keeps the draft when a learning concept refreshes to stable [33m 1020[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR02 keeps the draft when a review_due concept refreshes to unknown [33m 534[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR03 keeps the editor when the refresh still matches the filter [33m 516[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR04 keeps the filter and draft when the refresh fails [33m 452[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR06 does not count a protected row as a filter result [33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR07 removes the protected row after the edit ends [33m 580[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR08 keeps two protected rows, each exactly once [33m 591[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR09 keeps the draft when the concept disappears from the latest profile [33m 482[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR11/G09 removes the row and updates counts after an async save changes the state [33m 741[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR12 returns to reading mode when the saved state still matches [33m 566[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR13 keeps the draft when a save fails after the state changed [33m 452[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR14 refuses a filter switch while the save is in flight [33m 423[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR16 sends exactly one write for one save [33m 481[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR17 keeps a draft whose concept still matches after a confirmed switch [33m 508[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR19 keeps the matching draft and drops only the non-matching one [33m 688[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR20 keeps both drafts when the switch is cancelled [33m 552[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR22 keeps a non-all filter and its draft when a course switch is refused [33m 830[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — empty states and guard regressions (R23–R30)[2m > [22mR25 keeps zero-count filters selectable on a non-empty profile [33m 342[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — empty states and guard regressions (R23–R30)[2m > [22mR27 keeps protection working across a language switch [33m 413[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS01–S04 keeps the draft, disables save, sends no write and says saving is unavailable [33m 504[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS05 keeps the editor when the learner declines to discard the draft [33m 498[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS06 closes the editor safely when the learner confirms the discard [33m 585[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS07–S08 restores saving and the draft when the concept comes back [33m 573[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS09–S11 lets an in-flight save finish without a second request or a re-created record [33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS10 keeps the draft and blocks a retry when the in-flight save fails [33m 579[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS12 keeps the draft and blocks saving when the whole list becomes empty [33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a save that still has a record behind it is unchanged (S17–S18)[2m > [22mS17 saves an ordinary concept exactly as before [33m 351[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a save that still has a record behind it is unchanged (S17–S18)[2m > [22mS18 still saves when a refresh changed the state but kept the record [33m 337[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.course-bar.test.tsx [2m([22m[2m39 tests[22m[2m)[22m[33m 8116[2mms[22m[39m
+   [33m[2m✓[22m[39m learn course bar — integration[2m > [22mshows the server-bound task and stage inside the bar [33m 694[2mms[22m[39m
+   [33m[2m✓[22m[39m learn course bar — integration[2m > [22mswitches course without creating a session and clears the draft [33m 462[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — conversation permission authority[2m > [22moffers no new-conversation entry unless the server confirms an in-progress course [33m 357[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — history drawer modality[2m > [22mT09/T10 — a session's more-menu and rename dialog still work inside the drawer [33m 441[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx [2m([22m[2m25 tests[22m[2m)[22m[33m 14445[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mrenders the high-value response formats on one surface [33m 1051[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mopens only one tools menu for a fullscreen Mermaid diagram [33m 1323[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22muses one language header in fullscreen and restores the inline code on exit [33m 546[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mkeeps an HTML artifact when it is followed by an SVG artifact [33m 577[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mrenders a completed HTML fence in a restricted artifact frame [33m 462[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mroutes the additional Cherry-style diagram languages to special views [33m 4221[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mfits generated PlantUML SVGs to the available preview width [33m 766[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/ProfilePage.courses.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 7529[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope[2m > [22mrenders the selected course's learner view instead of an empty body [33m 798[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope[2m > [22mnever shows another course's goal in a course-scoped view [33m 345[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope[2m > [22mreturns to the shared profile when the scope goes back to all courses [33m 654[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC02 — switching to A shows only A's record [33m 375[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC03 — A→B leaves nothing of A behind [33m 548[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC04 — B→全部课程 restores the global record [33m 591[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC05 — the same concept_id is not merged across scopes [33m 365[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC06 — filter counts come from the visible scope, not from the other one [33m 824[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC07 — origin labels are the scope's own, including its unknown-source flag [33m 575[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC08 — evidence counts are never backfilled from the global record [33m 378[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC09 — an empty course shows its own empty state, not other scopes' data [33m 361[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC10 — a failed course read renders an error, not a fabricated success [33m 385[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC11 — a late response for the previous course cannot overwrite the current one [33m 575[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC12 — the course-scoped view stays read-only [33m 512[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 5987[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page learning state[2m > [22mshows the current question and the pause action, without private scoring material [33m 562[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page learning state[2m > [22mnever paints a previous session's checkpoint after a fast switch [33m 345[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mdeletes a conversation only after an explicit confirmation [33m 335[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mdeletes the last conversation and enters a new blank one after confirmation [33m 335[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mrequests a successor for any open-conversation delete, so a vanishing peer is not a 409 [33m 343[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mkeeps the last conversation and its messages when the blank replacement cannot be created [33m 377[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mkeeps the row when the replacement disappears during deletion [33m 398[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mreports a failed delete and keeps the row [33m 348[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mkeeps a conversation visible when archiving fails [33m 301[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeProvenance.lifecycle.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 5423[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC01 shows the stored source before editing [33m 755[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC02 opening the editor does not change the source [33m 376[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC04 shows the server's origin after a successful save [33m 536[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC05 keeps the draft and the original source when the save fails [33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC06 cancelling an unchanged draft leaves the source alone [33m 403[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC07 a passive refresh shows the latest server source [33m 525[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC08 a concept that left the profile still cannot be saved [33m 381[2mms[22m[39m
+   [33m[2m✓[22m[39m E — the course scope reads its own records[2m > [22mE01 shows the course's own origin and evidence, not the global profile's [33m 504[2mms[22m[39m
+   [33m[2m✓[22m[39m E — the course scope reads its own records[2m > [22mE02 shows 来源不明 from the course record [33m 343[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/MagpieSettings.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 6101[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mrenders title, current-model card, channel tabs, then the vendor grid [33m 536[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mswitches the current model across both channels and shows its source [33m 320[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mkeeps the old model and surfaces the error when switching fails [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mnever equates a reachable gateway with a ready model [33m 325[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mlists discovered models with real metadata and marks the current one [33m 392[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22msaves only the magpie provider with per-model protocol and base URL [33m 487[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mallows an unverified manual model id when discovery returns nothing [33m 316[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayPage.courses.test.tsx [2m([22m[2m27 tests[22m[2m)[22m[33m 5764[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — course cards[2m > [22mshows each course's own task and progress [33m 356[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — course cards[2m > [22mkeeps two remaining tasks on the first screen and reveals the rest on demand [33m 661[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — course cards[2m > [22mkeeps deletion behind the more-actions menu and a confirmation (E4.7) [33m 547[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — primary course and plan completion (E4.9f-R1)[2m > [22mT13 does not blame a session failure for another write's error [33m 368[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.mermaid-cold.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 5322[2mms[22m[39m
+   [33m[2m✓[22m[39m loads the real Mermaid runtime from its cold placeholder and preserves the complete response [33m 5321[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeDraftGuard.page.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 4885[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mG08 asks before collapsing the section with a dirty editor [33m 821[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mG09 keeps the section open and the draft intact when the discard is refused [33m 423[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mcollapses an unchanged section without asking [33m 326[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mG15 refuses the section collapse while a save is in flight [33m 592[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG11 refuses the switch and keeps the draft when the discard is declined [33m 554[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG12 switches normally once the discard is confirmed [33m 565[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG13 keeps the Select on the original course after a refusal [33m 459[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG16 refuses the switch while a save is in flight [33m 608[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mswitches freely when nothing is being edited [33m 427[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearnerProfilePanel.knowledge-state.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 4980[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT01 translates all six server states [33m 1007[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT12 uses the English labels when the language switches [33m 397[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT13 keeps expand and edit working [33m 434[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT14 sends the same patch payload as before [33m 409[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearnerProfilePanel.summary.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 4096[2mms[22m[39m
+   [33m[2m✓[22m[39m profile summary section[2m > [22mshows a compact empty state instead of a textarea [33m 688[2mms[22m[39m
+   [33m[2m✓[22m[39m profile summary section[2m > [22mopens the editor on request and saves through patchSummary [33m 387[2mms[22m[39m
+   [33m[2m✓[22m[39m profile summary section[2m > [22mkeeps the editor open with the learner's text when saving fails [33m 324[2mms[22m[39m
+   [33m[2m✓[22m[39m profile overview integration[2m > [22mI06 suspends the conclusion and the weak advice after a failed refresh [33m 350[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.workbench.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 3189[2mms[22m[39m
+   [33m[2m✓[22m[39m learn workbench — course gate[2m > [22mshows the conversation-style home with a disabled composer and no courses [33m 478[2mms[22m[39m
+   [33m[2m✓[22m[39m learn workbench — course gate[2m > [22mcreates the first course from the empty state and selects it [33m 344[2mms[22m[39m
+   [33m[2m✓[22m[39m learn workbench — course gate[2m > [22mkeeps legacy unclassified conversations reachable without rebinding them [33m 420[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/CourseDetailPage.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 4663[2mms[22m[39m
+   [33m[2m✓[22m[39m course detail page[2m > [22mrenders the four tabs and opens the one named by the URL [33m 553[2mms[22m[39m
+   [33m[2m✓[22m[39m course detail page[2m > [22moffers a source that belongs to another course in 关联已有资料 (E4.6a) [33m 306[2mms[22m[39m
+   [33m[2m✓[22m[39m course detail page[2m > [22mdoes not carry one dialog's failure into the other dialog (E4.6b) [33m 569[2mms[22m[39m
+   [33m[2m✓[22m[39m course detail — plan lifecycle actions (E4.7)[2m > [22moffers edit, confirm and delete for a draft [33m 455[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearningWorkspace.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 4483[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mkeeps the existing chat owner and offers no removed workbench controls [33m 830[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mnavigates the four learning pages from the main navigation [33m 968[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mkeeps settings out of the navigation but reachable from the top bar [33m 336[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mkeeps the composer draft when switching pages [33m 383[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in dark[2m > [22mnavigates the four learning pages from the main navigation [33m 753[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 2524[2mms[22m[39m
+   [33m[2m✓[22m[39m learn action entry (E5.1)[2m > [22mstarts the course conversation and sends the targeted teaching turn only on confirmation [33m 336[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearningWorkspace.e1.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 2589[2mms[22m[39m
+   [33m[2m✓[22m[39m E1 message display and copy[2m > [22mcopies a user message and an assistant reply with visible feedback [33m 489[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 2261[2mms[22m[39m
+   [33m[2m✓[22m[39m practice action entry[2m > [22mshows the verified course, concept, reason and kind, and generates only after confirmation [33m 444[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.welcome.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1599[2mms[22m[39m
+   [33m[2m✓[22m[39m learn welcome home (E4.8b)[2m > [22mgreets the learner and lists every non-archived course as a card [33m 511[2mms[22m[39m
+   [33m[2m✓[22m[39m learn welcome home (E4.8b)[2m > [22mshows the course conversation list only after a conversation is open [33m 305[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/SettingsPage.archived.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 2038[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8e — settings navigation[2m > [22mshows one 归档 tab before 关于 [33m 519[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8e — delete[2m > [22mremoves an archived course and its conversations after the shared confirmation [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8e — delete[2m > [22mkeeps the course and its conversations when the delete fails [33m 334[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.streaming.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2676[2mms[22m[39m
+   [33m[2m✓[22m[39m streaming code block stability[2m > [22mkeeps the code-block chrome mounted and never drops a header button mid-stream [33m 1597[2mms[22m[39m
+   [33m[2m✓[22m[39m streaming code block stability[2m > [22mdoes not offer restore-original on a pristine static render [33m 545[2mms[22m[39m
+   [33m[2m✓[22m[39m streaming code block stability[2m > [22mkeeps the code body mounted while the cold highlighter resolves [33m 532[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeList.test.tsx [2m([22m[2m39 tests[22m[2m)[22m[33m 2028[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeList.page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1704[2mms[22m[39m
+   [33m[2m✓[22m[39m all-courses container[2m > [22msaves through learnerStore.patchKnowledge with the unchanged payload [33m 809[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeDraftGuard.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1645[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — knowledge row exits[2m > [22mG01 collapses an unchanged editor without asking [33m 466[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayPage.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1466[2mms[22m[39m
+   [33m[2m✓[22m[39m today page recommendations (C4-B)[2m > [22mshows the name, action, reason and evidence basis, and only navigates on click [33m 650[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/EChartsPreview.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1214[2mms[22m[39m
+   [33m[2m✓[22m[39m ECharts preview lifecycle[2m > [22mauto-previews a completed fence while the message is streaming [33m 463[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnCourseBar.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1360[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayPage.action-intent.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1385[2mms[22m[39m
+   [33m[2m✓[22m[39m today action entry (E5.1)[2m > [22mnames the course on the recommendation card [33m 540[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnContextSheet.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 1047[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnContextSheet — modality[2m > [22mis a non-modal region on desktop and a modal dialog on a phone [33m 395[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/DeletionDialog.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1219[2mms[22m[39m
+   [33m[2m✓[22m[39m course deletion dialog[2m > [22mshows what would be deleted and needs a second confirmation [33m 493[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/EnhancedCodeRenderer.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1382[2mms[22m[39m
+   [33m[2m✓[22m[39m code block header actions[2m > [22mkeeps the normal header compact and leaves secondary tools in More [33m 645[2mms[22m[39m
+   [33m[2m✓[22m[39m code block header actions[2m > [22mdoes not expose completion-only actions while a fence is streaming [33m 664[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnStartPanel.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1131[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnStartPanel — welcome[2m > [22mfills the draft from a quick start without selecting or sending anything [33m 516[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeAnswerPanel.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 1126[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeStateFilters.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 661[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeGeneratorForm.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 864[2mms[22m[39m
+   [33m[2m✓[22m[39m PracticeGeneratorForm — values[2m > [22mT01 reports every choice to the page [33m 370[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnSessionRow.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 946[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnSessionRow[2m > [22mrenders the name, preview, course-task label and the active state [33m 349[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnSessionRow[2m > [22mroutes rename, archive and delete through the menu callbacks [33m 399[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 871[2mms[22m[39m
+   [33m[2m✓[22m[39m F-01: generate only after a fresh eligibility read[2m > [22mrefuses to generate when the recommendation changed while the learner waited [33m 442[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnHistoryRail.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 834[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/CourseRow.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 649[2mms[22m[39m
+   [33m[2m✓[22m[39m CourseRow — one statement per fact[2m > [22mT15 keeps the row open action and the more-actions menu [33m 379[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Tabs.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 619[2mms[22m[39m
+   [33m[2m✓[22m[39m shows only the close hint when hovering a closable tab's close icon (from tab=false) [33m 433[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.course-context.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 602[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — course context[2m > [22mshows the course, task and stage above the chat [33m 486[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/GeneralSettings.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 574[2mms[22m[39m
+   [33m[2m✓[22m[39m system appearance setting[2m > [22mkeeps the resolved light appearance when turning following off, then allows manual selection [33m 432[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeFeedback.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 619[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/CourseCard.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 554[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/markdown/special-renderers.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m special markdown renderer failures[2m > [22mkeeps the rest of the message and shows HTML source when its renderer fails [33m 324[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Dialog.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 602[2mms[22m[39m
+   [33m[2m✓[22m[39m Dialog[2m > [22mopens through native showModal [33m 356[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Tooltip.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 585[2mms[22m[39m
+   [33m[2m✓[22m[39m Tooltip focus restoration[2m > [22mrestores focus silently and retains ordinary focus hints in light [33m 474[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/ThinkingLevelField.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 443[2mms[22m[39m
+   [33m[2m✓[22m[39m manual thinking strength[2m > [22mdefaults to no override and allows choosing and clearing a value [33m 415[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnContextPanel.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 571[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnContextPanel — content[2m > [22mrenders its heading as a labelled section, without owning an open state [33m 352[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeQuestionCard.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 509[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/WeakKnowledgeSection.test.tsx [2m([22m[2m35 tests[22m[2m)[22m[33m 470[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeProgress.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 408[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Switch.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 349[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/ProfileConclusion.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[32m 270[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/primitives.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 436[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/markdown/shared.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 331[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeProvenance.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 393[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/stores/navigation-history.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 187[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayHero.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 196[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/course-error-text.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 117[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/language-switch-live.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 137[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/CourseCover.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/ProviderIcon.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 123[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/learning/use-learning-action-context.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/daily-plan-copy.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 81[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/shell/navigation.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 118[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.error-boundary.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/stores/theme-store.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/profile/knowledge-provenance.test.ts [2m([22m[2m49 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/i18n/index.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/profile/knowledge-format.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 7 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts[2m > [22mE4.7-R1c — two independent archive states[2m > [22mnever rewrites child session flags when the course is archived
+[31m[1mAssertionError[22m: expected 503 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 503[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.course-archive.test.ts:[2m237:75[22m[39m
+    [90m235| [39m
+    [90m236| [39m it("never rewrites child session flags when the course is archived", …
+    [90m237| [39m  expect((await post(`/api/courses/${course.course_id}/archive`)).stat…
+    [90m   | [39m                                                                          [31m^[39m
+    [90m238| [39m
+    [90m239| [39m  [35mconst[39m archives [33m=[39m [33mJSON[39m[33m.[39m[34mparse[39m(
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts[2m > [22mE4.7-R1c — two independent archive states[2m > [22mrefuses new learning records inside an archived course and leaves B2 untouched
+[31m[1mAssertionError[22m: expected 503 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 503[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.course-archive.test.ts:[2m251:75[22m[39m
+    [90m249| [39m
+    [90m250| [39m it("refuses new learning records inside an archived course and leaves…
+    [90m251| [39m  expect((await post(`/api/courses/${course.course_id}/archive`)).stat…
+    [90m   | [39m                                                                          [31m^[39m
+    [90m252| [39m  const recordPath = join(home, "data", "learning", `${courseSession}.…
+    [90m253| [39m  [35mconst[39m before [33m=[39m [35mawait[39m [34mreadFile[39m(recordPath[33m,[39m [32m"utf-8"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts[2m > [22mE4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mresumes a restored course explicitly and starts nothing
+[31m[1mAssertionError[22m: expected 503 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 503[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.course-archive.test.ts:[2m285:26[22m[39m
+    [90m283| [39m  }[33m;[39m
+    [90m284| [39m  const resumed = await post(`/api/courses/${course.course_id}/resume`…
+    [90m285| [39m  [34mexpect[39m(resumed[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m286| [39m  expect(await resumed.json()).toMatchObject({ course_id: course.cours…
+    [90m287| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts[2m > [22mE4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mdeletes an archived course that never held learning history
+[31m[1mAssertionError[22m: expected { error: 'course_not_found', …(2) } to match object { deletable: true, blockers: [] }
+(3 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "blockers": [],[39m
+[32m-   "deletable": true,[39m
+[31m+   "category": "courses",[39m
+[31m+   "error": "course_not_found",[39m
+[31m+   "message": "课程不存在",[39m
+[2m  }[22m
+
+[36m [2m❯[22m apps/learning-agent/src/server.course-archive.test.ts:[2m320:19[22m[39m
+    [90m318| [39m   blockers[33m:[39m unknown[][33m;[39m
+    [90m319| [39m  }[33m;[39m
+    [90m320| [39m  [34mexpect[39m(preview)[33m.[39m[34mtoMatchObject[39m({ deletable[33m:[39m [35mtrue[39m[33m,[39m blockers[33m:[39m [] })[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m321| [39m
+    [90m322| [39m  expect((await request(`/api/courses/${empty.course_id}`, { method: "…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts[2m > [22mE4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mdeletes an archived course together with its learning session (E4.8d)
+[31m[1mAssertionError[22m: expected { course_id: 'course_e4a72b30', …(11) } to match object { archived: true, …(2) }
+(16 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "archived": true,[39m
+[32m-   "blockers": [],[39m
+[32m-   "deletable": true,[39m
+[31m+   "archived": false,[39m
+[31m+   "blockers": [[39m
+[31m+     {[39m
+[31m+       "code": "course_not_archived",[39m
+[31m+       "message": "只有已归档的课程可以永久删除。请先归档课程，再回到「系统设置 → 归档课程」删除。",[39m
+[31m+     },[39m
+[31m+   ],[39m
+[31m+   "deletable": false,[39m
+[2m  }[22m
+
+[36m [2m❯[22m apps/learning-agent/src/server.course-archive.test.ts:[2m342:19[22m[39m
+    [90m340| [39m   b2_evidence_sessions[33m?[39m[33m:[39m number[33m;[39m
+    [90m341| [39m  }[33m;[39m
+    [90m342| [39m  expect(preview).toMatchObject({ archived: true, deletable: true, blo…
+    [90m   | [39m                  [31m^[39m
+    [90m343| [39m  [90m// This fixture course accumulates conversations across the file; the[39m
+    [90m344| [39m  [90m// point is that every one of them is counted and then removed.[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts[2m > [22mE4.7-R1 final — resume, archive-centre delete and history-only sessions[2m > [22mkeeps a manually archived session readable but refuses every learning write
+[31m[1mAssertionError[22m: expected 503 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 503[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.course-archive.test.ts:[2m364:95[22m[39m
+    [90m362| [39m it("keeps a manually archived session readable but refuses every lear…
+    [90m363| [39m  const created = await (await post("/api/sessions", {})).json() as { …
+    [90m364| [39m  expect((await post(`/api/sessions/${encodeURIComponent(created.id)}/…
+    [90m   | [39m                                                                                              [31m^[39m
+    [90m365| [39m  const recordPath = join(home, "data", "learning", `${created.id}.jso…
+    [90m366| [39m  [35mconst[39m recordBefore [33m=[39m [35mawait[39m [34mreadFile[39m(recordPath[33m,[39m [32m"utf-8"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.course-archive.test.ts[2m > [22mE4.7-R2a — unreadable B2 is a hard refusal[2m > [22mreturns 503 for both preview and delete when a bound learning record is corrupt
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading '0')[39m
+[36m [2m❯[22m apps/learning-agent/src/server.course-archive.test.ts:[2m413:24[22m[39m
+    [90m411| [39m  }))[33m.[39m[34mjson[39m() [35mas[39m [33mPlanBody[39m[33m;[39m
+    [90m412| [39m  const started = await (await post(`/api/courses/${target.course_id}/…
+    [90m413| [39m   task_id[33m:[39m targetPlan[33m.[39mtasks[[34m0[39m][33m.[39mtask_id[33m,[39m
+    [90m   | [39m                       [31m^[39m
+    [90m414| [39m   request_id[33m:[39m [32m"req_r2a_b2_corrupt"[39m[33m,[39m
+    [90m415| [39m  }))[33m.[39m[34mjson[39m() [35mas[39m [33mStartBody[39m[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m238 passed[39m[22m[90m (239)[39m
+[2m      Tests [22m [1m[31m7 failed[39m[22m[2m | [22m[1m[32m2958 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (2968)[39m
+[2m   Start at [22m 13:41:56
+[2m   Duration [22m 368.19s[2m (transform 19.19s, setup 31.80s, collect 426.64s, tests 1183.88s, environment 358.11s, prepare 79.11s)[22m
+
+exit=1

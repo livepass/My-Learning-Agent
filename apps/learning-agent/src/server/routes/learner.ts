@@ -72,6 +72,22 @@ function sendStoreError(res: ServerResponse, err: unknown): boolean {
 		"ATTEMPT_IDENTITY_MISMATCH",
 		"CORRECTION_CONFLICT",
 		"PROJECTION_CONFLICT",
+		// E5.2-B0: an identity refusal is a client conflict, not an outage.
+		"MISCONCEPTION_INVALID",
+		"MISCONCEPTION_NOT_FOUND",
+		"MISCONCEPTION_AMBIGUOUS",
+		"MISCONCEPTION_OWNERSHIP_MISMATCH",
+		"MISCONCEPTION_IDENTITY_CONFLICT",
+		"MISCONCEPTION_COURSE_MISMATCH",
+		"MISCONCEPTION_UNCLASSIFIED_TARGET",
+		"MISCONCEPTION_SESSION_REQUIRED",
+		"MISCONCEPTION_COURSE_REQUIRED",
+		"MISCONCEPTION_SESSION_UNAVAILABLE",
+		"MISCONCEPTION_SESSION_CHANGED",
+		"MISCONCEPTION_PROVENANCE_UNTRUSTED",
+		"MISCONCEPTION_PROVENANCE_CONFLICT",
+		"MISCONCEPTION_COURSE_UNVERIFIED",
+		"MISCONCEPTION_CONTEXT_MISSING",
 	]);
 	const status = conflictCodes.has(err.code) ? 409 : 503;
 	json(res, status, { error: err.code, category: "learner-store" });
@@ -308,11 +324,30 @@ export async function handleLearnerRoutes(
 		const misconceptionPatchMatch = matchRoute("PATCH", method, url, "/api/learner/profile/misconceptions/:miscId");
 		if (misconceptionPatchMatch) {
 			const body = await readBody(req) as Partial<Misconception>;
+			// E5.2-B0: an id alone is not an identity. `?concept_id=` disambiguates
+			// historical duplicate ids; a profile that still holds two records for
+			// one id is refused instead of editing the first one by accident.
+			const scopeConcept = new URL(url, "http://localhost").searchParams.get("concept_id")?.trim() || undefined;
+			let outcome: "ok" | "not_found" | "ambiguous" | "concept_mismatch" = "not_found";
+			let ambiguousConcepts: string[] = [];
 			let updated: Misconception | undefined;
 			await mutateProfile(dataDir, (current) => {
-				const index = current.misconceptions.findIndex((m) => m.misconception_id === misconceptionPatchMatch.miscId);
-				if (index < 0) return false;
-				const item = current.misconceptions[index];
+				const candidates = current.misconceptions.filter((item) => (
+					item.misconception_id === misconceptionPatchMatch.miscId
+					&& (!scopeConcept || item.concept_id === scopeConcept)
+				));
+				if (candidates.length === 0) return false;
+				if (candidates.length > 1) {
+					outcome = "ambiguous";
+					ambiguousConcepts = [...new Set(candidates.map((item) => item.concept_id))];
+					return false;
+				}
+				const item = candidates[0];
+				if (typeof body.concept_id === "string" && body.concept_id.trim() && body.concept_id !== item.concept_id) {
+					outcome = "concept_mismatch";
+					return false;
+				}
+				const index = current.misconceptions.indexOf(item);
 				const manual = { ...(item.manual ?? {}) };
 				if (body.status !== undefined) manual.status = nextManualStamp(current);
 				if (body.severity !== undefined) manual.severity = nextManualStamp(current);
@@ -326,10 +361,19 @@ export async function handleLearnerRoutes(
 					manual,
 				};
 				updated = current.misconceptions[index];
+				outcome = "ok";
 				return true;
 			});
-			if (!updated) {
+			if (outcome === "not_found") {
 				json(res, 404, { error: "Misconception not found" });
+				return true;
+			}
+			if (outcome === "ambiguous") {
+				json(res, 409, { error: "misconception_ambiguous", concept_ids: ambiguousConcepts });
+				return true;
+			}
+			if (outcome === "concept_mismatch") {
+				json(res, 409, { error: "misconception_concept_mismatch" });
 				return true;
 			}
 			json(res, 200, updated);

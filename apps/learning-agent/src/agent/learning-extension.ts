@@ -1,8 +1,10 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import type { RuntimePaths } from "../runtime.js";
 import type { InnoConfig } from "../config.js";
 import { learningToolNames, LEARNING_SYSTEM_PROMPT, type EffectiveCapabilities } from "../shared/capabilities.js";
-import { createLearnerTools } from "../memory/learner/learner-tools.js";
+import { createLearnerTools, type SessionCourseScope } from "../memory/learner/learner-tools.js";
 import { createL2Tools } from "../memory/l2/l2-tools.js";
 import { getL2Memory } from "../memory/l2/l2-memory.js";
 import { createL3Tools, getL3Memory } from "../memory/l3/l3-tools.js";
@@ -29,7 +31,35 @@ export function registerLearningExtension(pi: ExtensionAPI, config: InnoConfig, 
 	const register = (tools: ReturnType<typeof createLearnerTools>) => {
 		for (const tool of tools) if (allowed.has(tool.name)) pi.registerTool(tool);
 	};
-	if (caps.capabilities.learnerRead.enabled) register(createLearnerTools(paths.learnerDataDir, "default", () => true, paths.l2DataDir, () => caps.capabilities.memoryL2.enabled));
+	/**
+	 * E5.2-B0-Final F01: the only authority for a misconception link's course is
+	 * the persisted session binding of the session that is actually executing.
+	 * A missing session file, an unreadable store, and a non-active course all
+	 * fail closed; an unbound session is 未归类, never "any course".
+	 */
+	const resolveSessionCourse = async (sessionId: string): Promise<SessionCourseScope> => {
+		if (!sessionId || !isSafeRecordId(sessionId)) return { status: "unavailable" };
+		if (!existsSync(join(paths.sessionDir, sessionId))) return { status: "unavailable" };
+		try {
+			const context = await resolveCourseContext(courseStore, sessionId);
+			if (context.status !== "course") return { status: "unclassified" };
+			if (context.courseArchived || context.courseStatus !== "in_progress") return { status: "unavailable" };
+			return { status: "course", courseId: context.courseId };
+		} catch (err) {
+			logger.warn({ err, sessionId }, "learner: course scope unavailable");
+			return { status: "unavailable" };
+		}
+	};
+	if (caps.capabilities.learnerRead.enabled) {
+		register(createLearnerTools(
+			paths.learnerDataDir,
+			"default",
+			() => true,
+			paths.l2DataDir,
+			() => caps.capabilities.memoryL2.enabled,
+			{ resolveSessionCourse },
+		));
+	}
 	if (caps.capabilities.memoryL2.enabled) {
 		const memory = getL2Memory(paths.l2DataDir);
 		// E4.2d: course scope for l2_query comes from the persisted session

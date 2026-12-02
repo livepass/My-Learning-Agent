@@ -1,0 +1,55 @@
+date: 2026-12-01T19:26:51+08:00
+commit: 030c0621e509cc26c7cd3ad26fb4bdae7b31e9df
+command: npx vitest run apps/learning-agent/src/e52-a-final-verification.test.ts -t ID --reporter=verbose
+---
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID01: same concept and description appends evidence without duplicating
+[22m[39mE52AF {"id":"ID01","count":1,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"concept_ids":["concept_a"],"evidence_counts":[2],"evidence_ids":["evt_f9cc7cd8","evt_be7a3f32"],"first_event":"evt_f9cc7cd8","second_event":"evt_be7a3f32"}
+
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22mG0C: formal B2 event, no misconception link
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22mG1C: identical event with only misconception_id added
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22mG1C vs G0C: only the link differs, so every quality input is equal
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A19F: a real correction revokes the repair transition[2m > [22mA19F: correct(linked) -> repairing, then correction to unknown -> active
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F1: repairing survives a real rebuild
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F2: a later error reactivates and the rebuild keeps it active
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F3: a corrected-to-unknown evidence rebuilds to active
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F4: a human-owned status is preserved by the rebuild
+ [2m[90m↓[39m[22m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F5: a derived mastery without ledger backing is rewritten by the rebuild (DEFECT)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID01: same concept and description appends evidence without duplicating[32m 189[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID02: the same description on another concept stays a separate record
+[22m[39mE52AF {"id":"ID02","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"concept_ids":["concept_a","concept_b"],"evidence_counts":[1,1],"concept_a_event":"evt_e28e839a","concept_b_event":"evt_831584e9"}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID02: the same description on another concept stays a separate record[32m 140[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID03: the same description across two courses stays two records
+[22m[39mE52AF {"id":"ID03","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"merged_concept":"concept_a","merged_evidence_counts":1,"course_a_events":["evt_1f7a8ec1"],"course_b_events":["evt_de0678cc"],"course_a_scope":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"course_b_scope":["misc_v2_d6edf43c2a528260384395567f0d5e08"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID03: the same description across two courses stays two records[32m 220[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID04: punctuation is significant, so two spellings stay two records
+[22m[39mE52AF {"id":"ID04","count":2,"ids":["misc_v2_a7e95f0c7832270974cc5c0964cf71cc","misc_v2_94c38e8b69c4c0424c7f2c06ddb1c813"],"descriptions":["混淆: 适用条件","混淆/适用条件"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID04: punctuation is significant, so two spellings stay two records[32m 137[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID05: descriptions sharing a long prefix stay distinct
+[22m[39mE52AF {"id":"ID05","count":2,"ids":["misc_v2_d136362325044732c0c1d773b6591114","misc_v2_9e0dd032a01fd29d6fd08d9ec044b317"],"descriptions":["abcdefghijklmnopqrstuvwx-one","abcdefghijklmnopqrstuvwx-two"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID05: descriptions sharing a long prefix stay distinct[32m 154[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID06: Chinese descriptions past 24 characters stay distinct
+[22m[39mE52AF {"id":"ID06","count":2,"ids":["misc_v2_68ab03ffbac766867a3d7b0f83bfc295","misc_v2_6c62b00c89e5d16567380a2466c3248f"],"id_lengths":[40,40],"descriptions":["中文误区描述截断验证前缀超过二十四个字符的两种情情况甲","中文误区描述截断验证前缀超过二十四个字符的两种情情况乙"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID06: Chinese descriptions past 24 characters stay distinct[32m 144[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID07: a new candidate does not resurrect a repairing record
+[22m[39mE52AF {"id":"ID07","status":"repairing","evidence_counts":1}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID07: a new candidate does not resurrect a repairing record[32m 106[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID08: course B reads its own record and course A keeps its own
+[22m[39mE52AF {"id":"ID08","concept_a_event":"evt_7654d7ce","concept_b_event":"evt_e705f50d","count":2,"course_a_scope":1,"course_b_scope":1,"course_b_evidence":[["evt_e705f50d"]]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22mE5.2-A-Final ID: misconception identity collisions[2m > [22mID08: course B reads its own record and course A keeps its own[32m 176[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[2m | [22m[33m9 skipped[39m[90m (17)[39m
+[2m   Start at [22m 19:26:55
+[2m   Duration [22m 3.23s[2m (transform 378ms, setup 289ms, collect 804ms, tests 1.27s, environment 1ms, prepare 292ms)[22m
+
+EXIT=0

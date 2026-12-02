@@ -1,0 +1,5 @@
+B0BEFORE {"id":"F01","unboundSessionLinked":"recorded","eventsBefore":0,"eventsAfter":1}
+B0BEFORE {"id":"F02","pollutedTargetLink":"allowed","foreignEvent":"evt_b787a1b7"}
+B0BEFORE {"id":"F03","newLegacyId":"allowed"}
+B0BEFORE {"id":"F04","resolution":"resolved"}
+EXIT=0

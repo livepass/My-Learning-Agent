@@ -17,7 +17,12 @@ export function disabledRouteCapability(method: string, url: string, caps: Effec
 	}
 	if (prefix === "learner") {
 		if (!caps.capabilities.learnerRead.enabled) return "learnerRead";
-		if (/\/knowledge\//.test(path) || /\/misconceptions\//.test(path)) return "learnerManage";
+		// E5.2-B0: these are learner-data writes, not a removed workbench
+		// capability. Returning the id unconditionally made every profile edit
+		// (and the web client that calls it) fail with 403 even when
+		// `learnerManage` was enabled, so only a disabled capability blocks.
+		if ((/\/knowledge\//.test(path) || /\/misconceptions\//.test(path))
+			&& !caps.capabilities.learnerManage.enabled) return "learnerManage";
 	}
 	// E4.1 course data is part of the learning product, like the learner profile:
 	// reads follow learnerRead, and mutations require learnerManage. Course

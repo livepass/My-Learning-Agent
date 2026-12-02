@@ -1,4 +1,11 @@
 import { isDerivedConceptId } from "../../shared/concept-id.js";
+import { logger } from "../../logger.js";
+import {
+	UNCLASSIFIED_CONCEPT_ID,
+	canonicalizeMisconceptionDescription,
+	createMisconceptionId,
+	resolveMisconceptionByDescription,
+} from "./misconception-identity.js";
 import type {
 	KnowledgeState,
 	LearnerPreferences,
@@ -458,35 +465,74 @@ function updatePreferencesFromEvent(profile: LearnerProfile, event: LearningEven
 function updateMisconceptionsFromEvent(profile: LearnerProfile, event: LearningEvent): boolean {
 	const candidates = event.derived_signals?.misconception_candidates ?? [];
 	if (candidates.length === 0) return false;
-	const conceptId = event.context.concept_ids?.[0] ?? "general";
+	// A blank concept id is not an identity: keep the legacy `general` bucket
+	// instead of creating `misc_v2_` under an empty concept.
+	const contextConcept = event.context.concept_ids?.[0];
+	const conceptId = typeof contextConcept === "string" && contextConcept.trim()
+		? contextConcept.trim()
+		: UNCLASSIFIED_CONCEPT_ID;
 	let changed = false;
 	for (const description of candidates) {
 		const trimmed = description.trim();
 		if (!trimmed) continue;
-		const id = `misc_${normalizeIdPart(trimmed).slice(0, 24)}`;
-		let m = profile.misconceptions.find((x) => x.misconception_id === id);
-		if (!m) {
-			m = {
-				misconception_id: id,
-				concept_id: conceptId,
-				description: trimmed,
-				status: "active",
-				severity: 0.5,
-				confidence: 0.4,
-				first_seen_at: event.timestamp,
-				last_seen_at: event.timestamp,
-				evidence_ids: [event.event_id],
-				repair_strategy: "",
-			} satisfies Misconception;
-			profile.misconceptions.push(m);
-			changed = true;
-		} else if (!m.evidence_ids.includes(event.event_id)) {
-			m.evidence_ids.push(event.event_id);
-			m.last_seen_at = event.timestamp;
-			changed = true;
+		const canonical = canonicalizeMisconceptionDescription(trimmed);
+		if (!canonical) continue;
+
+		// Match by (concept, full canonical description), never by id alone.
+		// A record under another concept is a `foreign` match and must not be
+		// extended with this event (E5.2-B0): that was the cross-concept merge.
+		const resolution = resolveMisconceptionByDescription(profile, conceptId, trimmed);
+		if (resolution.status === "ambiguous") {
+			logger.warn({ conceptId, description: canonical }, "misconception candidate matches several records; left untouched");
+			continue;
 		}
+		if (resolution.status === "resolved") {
+			if (appendMisconceptionEvidence(resolution.misconception!, event)) changed = true;
+			continue;
+		}
+
+		const id = createMisconceptionId(conceptId, canonical);
+		const existing = profile.misconceptions.find((item) => item.misconception_id === id);
+		if (existing) {
+			// Same id but different identity can only come from a hash collision
+			// or a hand-edited record: refuse instead of overwriting it.
+			const sameIdentity = existing.concept_id === conceptId
+				&& canonicalizeMisconceptionDescription(existing.description) === canonical;
+			if (!sameIdentity) {
+				logger.warn({ conceptId, id }, "misconception id points at a different identity; candidate skipped");
+				continue;
+			}
+			if (appendMisconceptionEvidence(existing, event)) changed = true;
+			continue;
+		}
+
+		profile.misconceptions.push({
+			misconception_id: id,
+			concept_id: conceptId,
+			description: trimmed,
+			status: "active",
+			severity: 0.5,
+			confidence: 0.4,
+			first_seen_at: event.timestamp,
+			last_seen_at: event.timestamp,
+			evidence_ids: [event.event_id],
+			repair_strategy: "",
+		} satisfies Misconception);
+		changed = true;
 	}
 	return changed;
+}
+
+/**
+ * Attach a candidate event without touching status, severity, confidence,
+ * repair strategy or manual stamps. A `repairing` record therefore stays
+ * `repairing` when the same candidate appears again.
+ */
+function appendMisconceptionEvidence(item: Misconception, event: LearningEvent): boolean {
+	if (item.evidence_ids.includes(event.event_id)) return false;
+	item.evidence_ids.push(event.event_id);
+	item.last_seen_at = event.timestamp;
+	return true;
 }
 
 function appendSummary(profile: LearnerProfile, event: LearningEvent): boolean {
