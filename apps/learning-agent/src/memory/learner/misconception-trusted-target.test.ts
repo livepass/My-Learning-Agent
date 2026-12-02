@@ -234,6 +234,11 @@ describe("E5.2-B0-Closure C01: authoritative target resolution", () => {
 		const dir = await freshDir();
 		await seed(dir, []);
 		const origin = await recordEventAndUpdateProfile(dir, candidate("concept_a", D));
+		// E5.2-B1-Final F01 — contract change, not a regression. A pre-B1 row has
+		// no creation marker, so its first reference keeps the *historical*
+		// classification but is not a verified creation source. Formal use
+		// (`require_trusted`) therefore refuses it; `trust` stays `trusted` so
+		// plain reads and the B0 compatibility surface are unchanged.
 		await mutateProfile(dir, (profile) => {
 			profile.misconceptions = [misc({
 				misconception_id: "misc_old_a",
@@ -243,16 +248,30 @@ describe("E5.2-B0-Closure C01: authoritative target resolution", () => {
 		});
 		let profile = await loadProfile(dir);
 		let events = await loadEvents(dir);
+		const historical = assessMisconceptionProvenance(profile, events, profile.misconceptions[0]!);
+		expect(historical.trust).toBe("trusted");
+		expect(historical.authoritative_proof).toBe(false);
 		expect(resolveTrustedMisconceptionTarget(profile, request(profile.misconceptions[0]!, { events })).status)
-			.toBe("trusted");
+			.toBe("provenance_unknown");
 		expect(resolveTrustedMisconceptionTarget(profile, request(profile.misconceptions[0]!, {
 			events,
 			course_id: undefined,
 		})).status).toBe("context_missing");
 
+		// The same ledger row *is* a formal proof once the server recorded that it
+		// created this record: that is what B1 rows carry.
+		await mutateProfile(dir, (current) => {
+			current.misconceptions[0]!.origin_event_id = origin.event.event_id;
+		});
+		profile = await loadProfile(dir);
+		events = await loadEvents(dir);
+		expect(resolveTrustedMisconceptionTarget(profile, request(profile.misconceptions[0]!, { events })).status)
+			.toBe("trusted");
+
 		// Same record without a traceable origin: readable, but never trusted.
 		await mutateProfile(dir, (current) => {
 			current.misconceptions[0]!.evidence_ids = [];
+			current.misconceptions[0]!.origin_event_id = null;
 		});
 		profile = await loadProfile(dir);
 		events = await loadEvents(dir);

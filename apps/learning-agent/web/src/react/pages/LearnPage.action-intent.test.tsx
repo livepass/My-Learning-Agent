@@ -36,7 +36,12 @@ vi.mock("../../api/learner.js", async () => {
 	return { ...actual, ...learnerApi };
 });
 
-const learningApi = vi.hoisted(() => ({ getLearningState: vi.fn(), initLearning: vi.fn() }));
+const learningApi = vi.hoisted(() => ({
+	getLearningState: vi.fn(),
+	initLearning: vi.fn(),
+	getTeachingVerificationOffer: vi.fn(),
+	acceptTeachingOffer: vi.fn(),
+}));
 vi.mock("../../api/learning.js", async () => {
 	const actual = await vi.importActual<typeof import("../../api/learning.js")>("../../api/learning.js");
 	return { ...actual, ...learningApi };
@@ -119,6 +124,38 @@ function setUrl(query: string) {
 let sendSpy: MockInstance;
 
 const ACTION_URL = "page=learn&course=course_english&intent=action&action=learn&action_concept_id=concept_a&action_course_id=course_english&action_reason=active_misconception";
+/**
+ * E5.2-B1-Final F02: the learner picked a concrete misconception in the panel.
+ * The turn carries only the candidate id; the server decides whether the
+ * completed lesson produces an invitation.
+ */
+const TARGETED_ACTION_URL = `${ACTION_URL}&action_misconception_id=misc_1`;
+const TARGET_DESCRIPTION = "把 significant 当成 important 的同义强调";
+const REPAIR_TARGET = {
+	target_version: 1,
+	misconception_id: "misc_1",
+	concept_id: "concept_a",
+	course_id: "course_english",
+	description: TARGET_DESCRIPTION,
+	profile_version: 9,
+	confirmed_at: "2026-11-29T08:00:00.000Z",
+	source: "learner_selected" as const,
+};
+const SERVER_OFFER = {
+	offer_id: "rto_9f8e7d6c5b4a39281706f5e4",
+	misconception_id: "misc_1",
+	concept_id: "concept_a",
+	course_id: "course_english",
+	description: TARGET_DESCRIPTION,
+	confirmed_at: "2026-11-29T08:00:00.000Z",
+	teaching_completed_at: "2026-11-29T08:05:00.000Z",
+};
+
+/** The page may only show a card that the server actually recorded. */
+function mockServerInvitation(): void {
+	learnerApi.getLearningActionContext.mockResolvedValue(actionContext({ repair_target: REPAIR_TARGET }));
+	learningApi.getTeachingVerificationOffer.mockResolvedValue(SERVER_OFFER);
+}
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -151,6 +188,9 @@ beforeEach(() => {
 		ownerGeneration: 1,
 	});
 	learningApi.getLearningState.mockResolvedValue({ exists: false });
+	// No invitation until a test explicitly models a completed teaching turn.
+	learningApi.getTeachingVerificationOffer.mockResolvedValue(null);
+	learningApi.acceptTeachingOffer.mockResolvedValue(SERVER_OFFER);
 	coursesApi.listCourses.mockResolvedValue([
 		course("course_english", "英语同义替换"),
 		course("course_math", "高等数学"),
@@ -233,14 +273,51 @@ describe("learn action entry (E5.1)", () => {
 	});
 
 
-	it("offers the verification practice entry after the teaching turn started", async () => {
-		setUrl(ACTION_URL);
+	it("offers the verification practice entry only after the server recorded a completed teaching turn", async () => {
+		setUrl(TARGETED_ACTION_URL);
+		mockServerInvitation();
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+		// The turn names the candidate; it never declares the lesson complete.
+		const [, , , , , action] = sendSpy.mock.calls[0]!;
+		expect(action).toEqual(expect.objectContaining({ misconception_id: "misc_1" }));
 		await waitFor(() => expect(screen.getByRole("button", { name: /进行验证练习/ })).toBeTruthy());
+		expect(learningApi.getTeachingVerificationOffer).toHaveBeenCalledWith("s_new.jsonl");
+		// The card names the exact target of the stored invitation.
+		expect(screen.getAllByText(new RegExp(TARGET_DESCRIPTION)).length).toBeGreaterThan(0);
+	});
+
+	it("V02/V03: shows no verification card when the server recorded no completed teaching", async () => {
+		setUrl(TARGETED_ACTION_URL);
+		learnerApi.getLearningActionContext.mockResolvedValue(actionContext({ repair_target: REPAIR_TARGET }));
+		learningApi.getTeachingVerificationOffer.mockResolvedValue(null);
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+
+		await waitFor(() => expect(learningApi.getTeachingVerificationOffer).toHaveBeenCalled());
+		expect(sendSpy).toHaveBeenCalledTimes(1);
+		expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull();
+	});
+
+	it("V04/V11: the practice link carries the server invitation handle, not a client target", async () => {
+		setUrl(TARGETED_ACTION_URL);
+		mockServerInvitation();
+		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		await waitFor(() => expect(screen.getByRole("button", { name: /进行验证练习/ })).toBeTruthy());
+
+		nav.navigate.mockClear();
+		fireEvent.click(screen.getByRole("button", { name: /进行验证练习/ }));
+		expect(nav.navigate).toHaveBeenCalledWith("practice", expect.objectContaining({
+			actionIntent: expect.objectContaining({ repairOfferId: SERVER_OFFER.offer_id }),
+		}));
+		const intent = (nav.navigate.mock.calls[0]![1] as { actionIntent?: Record<string, unknown> }).actionIntent;
+		expect(intent?.misconceptionId).toBeUndefined();
 	});
 
 
@@ -253,7 +330,8 @@ describe("learn action entry (E5.1)", () => {
 	});
 
 	it("drops the verification offer when the learner moves to another conversation", async () => {
-		setUrl(ACTION_URL);
+		setUrl(TARGETED_ACTION_URL);
+		mockServerInvitation();
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));

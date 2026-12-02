@@ -224,6 +224,17 @@ export interface MisconceptionProvenance {
 	unverified_refs: string[];
 	/** References that establish the record's identity. */
 	proof_refs: string[];
+	/**
+	 * E5.2-B1-Final F01: at least one proof is a *server fact* — the creation
+	 * marker the projection wrote, or a server-owned attempt evidence — rather
+	 * than the pre-B1 compatibility rule "the first reference must be it".
+	 *
+	 * `trust === "trusted"` with `authoritative_proof === false` describes a
+	 * historical record whose ledger row matches but whose creation cannot be
+	 * proven. Plain reads keep that classification (B0 compatibility); a
+	 * *formal* target must not accept it.
+	 */
+	authoritative_proof: boolean;
 }
 
 /** Does this evidence carry the server-owned provenance of a real attempt? */
@@ -265,6 +276,7 @@ export function assessMisconceptionProvenance(
 	const conflictRefs: string[] = [];
 	const unverifiedRefs: string[] = [];
 	const proofRefs: string[] = [];
+	let authoritativeProof = false;
 
 	const canonical = canonicalizeMisconceptionDescription(target.description);
 	// Count, never object identity: a caller may hold a projected copy of the
@@ -279,6 +291,7 @@ export function assessMisconceptionProvenance(
 			conflict_refs: conflictRefs,
 			unverified_refs: unverifiedRefs,
 			proof_refs: proofRefs,
+			authoritative_proof: false,
 		};
 	}
 	if (target.concept_id === UNCLASSIFIED_CONCEPT_ID) {
@@ -288,6 +301,7 @@ export function assessMisconceptionProvenance(
 			conflict_refs: conflictRefs,
 			unverified_refs: unverifiedRefs,
 			proof_refs: proofRefs,
+			authoritative_proof: false,
 		};
 	}
 
@@ -305,10 +319,16 @@ export function assessMisconceptionProvenance(
 	// promoted by the observation that happened to arrive first, and pre-B1 rows
 	// fall back to the only signal they have — their first reference.
 	const declaredOrigin = target.origin_event_id;
-	const provesOrigin = (id: string): boolean => {
-		if (declaredOrigin === null) return false;
-		if (typeof declaredOrigin === "string") return declaredOrigin === id;
-		return id === originId;
+	const provesOrigin = (id: string): { proof: boolean; authoritative: boolean } => {
+		if (declaredOrigin === null) return { proof: false, authoritative: false };
+		if (typeof declaredOrigin === "string") {
+			const match = declaredOrigin === id;
+			return { proof: match, authoritative: match };
+		}
+		// Pre-B1 rows carry no creation marker. Their first reference keeps the
+		// historical classification, but it is not a server fact and therefore
+		// never qualifies a formal (B1/B3) target on its own.
+		return { proof: id === originId, authoritative: false };
 	};
 	const classifyEvidence = (evidence: LearningEvidence): { kind: MisconceptionProvenanceRef["kind"]; proof: boolean } => {
 		if (evidence.concept_id !== target.concept_id) return { kind: "foreign", proof: false };
@@ -339,10 +359,12 @@ export function assessMisconceptionProvenance(
 			if (eventConcept === target.concept_id && candidates.includes(canonical)) {
 				// Only the observation the record was born from proves identity; a
 				// later candidate is an extra observation, not a birth record.
-				const proof = provesOrigin(id);
-				refs.push({ id, kind: "candidate", origin, proof });
-				if (proof) proofRefs.push(id);
-				else unverifiedRefs.push(id);
+				const originProof = provesOrigin(id);
+				refs.push({ id, kind: "candidate", origin, proof: originProof.proof });
+				if (originProof.proof) {
+					proofRefs.push(id);
+					if (originProof.authoritative) authoritativeProof = true;
+				} else unverifiedRefs.push(id);
 				continue;
 			}
 			const linked = event.evidence ? effectiveById.get(event.evidence.evidence_id) : undefined;
@@ -359,8 +381,10 @@ export function assessMisconceptionProvenance(
 					corrected: linked.metadata?.corrected === true,
 				});
 				if (classified.kind === "foreign") conflictRefs.push(id);
-				else if (classified.proof) proofRefs.push(id);
-				else unverifiedRefs.push(id);
+				else if (classified.proof) {
+					proofRefs.push(id);
+					authoritativeProof = true;
+				} else unverifiedRefs.push(id);
 				continue;
 			}
 			refs.push({ id, kind: "unverified", origin, proof: false });
@@ -380,8 +404,10 @@ export function assessMisconceptionProvenance(
 				corrected: evidence.metadata?.corrected === true,
 			});
 			if (classified.kind === "foreign") conflictRefs.push(id);
-			else if (classified.proof) proofRefs.push(id);
-			else unverifiedRefs.push(id);
+			else if (classified.proof) {
+				proofRefs.push(id);
+				authoritativeProof = true;
+			} else unverifiedRefs.push(id);
 			continue;
 		}
 
@@ -390,14 +416,23 @@ export function assessMisconceptionProvenance(
 	}
 
 	if (conflictRefs.length > 0) {
-		return { trust: "provenance_conflict", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs, proof_refs: proofRefs };
+		return {
+			trust: "provenance_conflict", refs, conflict_refs: conflictRefs,
+			unverified_refs: unverifiedRefs, proof_refs: proofRefs, authoritative_proof: false,
+		};
 	}
 	if (proofRefs.length === 0) {
 		// No origin and no authoritative link: nothing contradicts the record,
 		// but nothing proves it either. Never call it trusted.
-		return { trust: "provenance_unknown", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs, proof_refs: proofRefs };
+		return {
+			trust: "provenance_unknown", refs, conflict_refs: conflictRefs,
+			unverified_refs: unverifiedRefs, proof_refs: proofRefs, authoritative_proof: false,
+		};
 	}
-	return { trust: "trusted", refs, conflict_refs: conflictRefs, unverified_refs: unverifiedRefs, proof_refs: proofRefs };
+	return {
+		trust: "trusted", refs, conflict_refs: conflictRefs,
+		unverified_refs: unverifiedRefs, proof_refs: proofRefs, authoritative_proof: authoritativeProof,
+	};
 }
 
 /** How the target's course attribution was verified. */
@@ -581,6 +616,16 @@ export function resolveTrustedMisconceptionTarget(
 		}
 		if (provenance.trust !== "trusted") {
 			return withTarget("provenance_unknown", "误区历史来源无法核验", provenance);
+		}
+		// E5.2-B1-Final F01: a pre-B1 record whose only "proof" is that its first
+		// reference happens to match is still a historical compatibility reading,
+		// not a verified creation source. Formal targets require a server fact.
+		if (request.provenance_policy === "require_trusted" && !provenance.authoritative_proof) {
+			return withTarget(
+				"provenance_unknown",
+				"误区历史来源只有首条引用，缺少可验证的创建证明",
+				provenance,
+			);
 		}
 	} else if (request.provenance_policy === "require_trusted") {
 		return withTarget("context_missing", "正式可信解析缺少历史账本");

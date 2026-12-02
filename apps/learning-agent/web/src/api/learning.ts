@@ -184,23 +184,39 @@ export interface RepairTargetOffer {
 	course_id: string;
 	description: string;
 	confirmed_at: string;
+	teaching_completed_at?: string;
 }
 
 /**
- * Confirm (or re-confirm) the misconception this session is repairing.
+ * E5.2-B1-Final F02 — the invitation the server created after a teaching turn.
  *
- * The candidate id is the only client field; the server decides whether it
- * becomes a formal target and returns the offer handle a generation request may
- * echo. A refusal is an HTTP error — callers must degrade to ordinary practice
- * rather than claim a verification.
+ * The client never constructs one. It asks the stored conversation, which is
+ * also what a reload does: no local state and no URL can fabricate a completed
+ * lesson.
  */
-export async function confirmRepairTarget(
+export async function getTeachingVerificationOffer(
 	sessionId: string,
-	input: { concept_id: string; misconception_id: string },
+): Promise<RepairTargetOffer | null> {
+	const body = await apiFetch<{ offer: RepairTargetOffer | null }>(`${base(sessionId)}/repair-target`, {
+		method: "GET",
+	});
+	return body.offer;
+}
+
+/**
+ * Accept the invitation as this session's practice target.
+ *
+ * Only the server-issued handle travels; the target, concept and course are read
+ * from the stored invitation. A refusal is an HTTP error — callers must degrade
+ * to ordinary practice rather than claim a verification.
+ */
+export async function acceptTeachingOffer(
+	sessionId: string,
+	teachingOfferId: string,
 ): Promise<RepairTargetOffer> {
 	const body = await apiFetch<{ offer: RepairTargetOffer }>(`${base(sessionId)}/repair-target`, {
 		method: "POST",
-		body: JSON.stringify(input),
+		body: JSON.stringify({ teaching_offer_id: teachingOfferId }),
 	});
 	return body.offer;
 }

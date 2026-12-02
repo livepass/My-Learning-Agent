@@ -46,7 +46,10 @@ import { WORKSPACE_IGNORES } from "../file-helpers.js";
 import { json, matchRoute, readBody } from "../http-helpers.js";
 import { refuseChatWrite } from "../chat-write-guard.js";
 import { buildChatLearningActionContext } from "../learning-action-channel.js";
+import { randomUUID } from "node:crypto";
 import type { CourseStore } from "../../courses/course-store.js";
+import type { LearningRecordStore } from "../../learning/record-store.js";
+import type { MisconceptionRepairTarget } from "../../memory/learner/types.js";
 import type {
 	SessionChannel,
 	SessionMessageSummary,
@@ -84,6 +87,11 @@ export interface ChatRouteContext {
 	 * course status; optional for route tests that never touch courses.
 	 */
 	courseStore?: CourseStore;
+	/**
+	 * E5.2-B1-Final F02: the teaching completion fact lives in the session's
+	 * learning record. Optional for route tests that never run a teaching turn.
+	 */
+	learningRecordStore?: LearningRecordStore;
 }
 
 // ---------------------------------------------------------------------------
@@ -521,14 +529,19 @@ async function refusesChatWrite(
  * Returns the model-visible block, `""` when the request carries no action, or
  * `null` when a refusal was already written (the caller must stop).
  */
+interface ChatActionPayload {
+	text: string;
+	target?: MisconceptionRepairTarget;
+}
+
 async function chatLearningActionText(
 	ctx: ChatRouteContext,
 	req: HttpReq,
 	res: ServerResponse,
 	raw: unknown,
 	requestedSessionId: string | null,
-): Promise<string | null> {
-	if (raw === undefined || raw === null) return "";
+): Promise<ChatActionPayload | null> {
+	if (raw === undefined || raw === null) return { text: "" };
 	if (!requestedSessionId) {
 		json(res, 400, {
 			error: "learning_action_requires_session",
@@ -546,7 +559,7 @@ async function chatLearningActionText(
 		json(res, resolved.refusal.status, resolved.refusal.body);
 		return null;
 	}
-	return resolved.text;
+	return { text: resolved.text, ...(resolved.target ? { target: resolved.target } : {}) };
 }
 
 /** Compose the model-visible context blocks in a stable order. */
@@ -622,14 +635,14 @@ export async function handleChatRoutes(
 		// E5.1: a recommendation-driven turn is validated before any model call.
 		// It must name its conversation explicitly: the runtime's "current"
 		// session is not a target a course-scoped action may rely on.
-		const learningActionText = await chatLearningActionText(
+		const learningAction = await chatLearningActionText(
 			ctx,
 			req,
 			res,
 			body.learning_action,
 			requestedSessionId,
 		);
-		if (learningActionText === null) return true;
+		if (learningAction === null) return true;
 		const imageWorkspaceId = workspaceRegistry.getSessionWorkspaceId(imageSessionId);
 		const imageWorkspaceRoot = workspaceRegistry.resolveWorkspaceDir(imageWorkspaceId) ?? paths.workspaceDir;
 		const imagePaths = persistInlineImages(images, imageWorkspaceRoot);
@@ -650,7 +663,7 @@ export async function handleChatRoutes(
 		const attachments = parsedAttachments ? validateChatAttachments(parsedAttachments, imageWorkspaceRoot) : null;
 		const attachmentContext = composeModelContext(
 			attachments ? buildAttachmentContext(attachments) : "",
-			learningActionText,
+			learningAction.text,
 		);
 		if (attachments) {
 			recordSessionAttachments(dataDir, imageSessionId, {
@@ -669,6 +682,18 @@ export async function handleChatRoutes(
 		// Use atomic switch+prompt when a specific session is requested. Only a
 		// request that genuinely omitted `sessionId` may use the runtime's
 		// current session.
+		// E5.2-B1-Final F02: record the teaching target before the model runs.
+		// Only a persisted conversation may host one; the claim is abandoned on
+		// every failure path below, so it never becomes an invitation by itself.
+		const teachingExecutionId = learningAction.target ? `chat_${randomUUID()}` : undefined;
+		if (teachingExecutionId && requestedSessionId && ctx.learningRecordStore) {
+			await ctx.learningRecordStore.beginTeachingTarget(requestedSessionId, {
+				executionId: teachingExecutionId,
+				target: learningAction.target!,
+			}).catch((err: unknown) => {
+				logger.warn({ err, sessionId: requestedSessionId }, "teaching target could not be recorded");
+			});
+		}
 		let output: string;
 		try {
 			if (requestedSessionId) {
@@ -688,6 +713,9 @@ export async function handleChatRoutes(
 				output = await runPromptSerialized(prompt, images.length ? images : undefined, attachmentContext || undefined);
 			}
 		} catch (err) {
+			if (teachingExecutionId && requestedSessionId && ctx.learningRecordStore) {
+				await ctx.learningRecordStore.abandonTeachingTarget(requestedSessionId, teachingExecutionId).catch(() => undefined);
+			}
 			// A delete lease may have started after the cheap pre-check. The
 			// queue-entry guard refused to bind; report the real cause instead of
 			// a 500 and never retry against the current runtime.
@@ -704,6 +732,11 @@ export async function handleChatRoutes(
 			logger.error({ err, sessionId: requestedSessionId }, "Non-streaming chat LLM call failed");
 			json(res, 500, { error: err instanceof Error ? err.message : "LLM API call failed" });
 			return true;
+		}
+		if (teachingExecutionId && requestedSessionId && ctx.learningRecordStore) {
+			await ctx.learningRecordStore.completeTeachingTarget(requestedSessionId, teachingExecutionId).catch((err: unknown) => {
+				logger.warn({ err, sessionId: requestedSessionId }, "teaching completion could not be recorded");
+			});
 		}
 		recordCurrentSessionChannel("web", requestedSessionId || undefined, { setOriginIfEmpty: true });
 		maybeAutoGenerateTopic(requestedSessionId || getCurrentSessionId());
@@ -893,14 +926,14 @@ export async function handleChatRoutes(
 		// E5.1: the action is validated against this session's course and the
 		// stored L1 state before a stream turn exists, so a stale card or a
 		// cross-course action never reaches the model.
-		const streamLearningActionText = await chatLearningActionText(
+		const streamLearningAction = await chatLearningActionText(
 			ctx,
 			req,
 			res,
 			body.learning_action,
 			requestedSessionId,
 		);
-		if (streamLearningActionText === null) return true;
+		if (streamLearningAction === null) return true;
 		const streamWorkspaceId = workspaceRegistry.getSessionWorkspaceId(requestedSessionId);
 		const streamWorkspaceRoot = workspaceRegistry.resolveWorkspaceDir(streamWorkspaceId);
 		if (!streamWorkspaceRoot) {
@@ -933,7 +966,7 @@ export async function handleChatRoutes(
 			: null;
 		const attachmentContext = composeModelContext(
 			streamAttachments ? buildAttachmentContext(streamAttachments) : "",
-			streamLearningActionText,
+			streamLearningAction.text,
 		);
 		const baseline = readSessionBaseline(parseSessionFile, sessionRevision, targetSessionPath);
 		let state: SessionStreamState;
@@ -955,6 +988,19 @@ export async function handleChatRoutes(
 		} catch {
 			json(res, 409, { error: "Session already has an active chat turn" });
 			return true;
+		}
+		// E5.2-B1-Final F02: the turn identity is the execution identity. The
+		// claim is written before the model runs and completed only after the
+		// final history is confirmed below.
+		if (streamLearningAction.target && ctx.learningRecordStore) {
+			await ctx.learningRecordStore.beginTeachingTarget(requestedSessionId, {
+				executionId: state.turnId,
+				target: streamLearningAction.target,
+			}, {
+				sessionExists: () => existsSync(targetSessionPath) && !sessionLifecycle.isBlocked(requestedSessionId),
+			}).catch((err: unknown) => {
+				logger.warn({ err, sessionId: requestedSessionId }, "teaching target could not be recorded");
+			});
 		}
 		// Accepted — record sidecar metadata for the session-detail merge. Even
 		// if this turn later fails, an unmatched entry is inert.
@@ -1154,6 +1200,20 @@ export async function handleChatRoutes(
 						persistPendingUserTurn(state.sessionId);
 					}
 					const persistence = confirmTurnPersistence(parseSessionFile, sessionRevision, state, targetSessionPath, outcome);
+					// E5.2-B1-Final F02: only a completed turn whose history is
+					// confirmed becomes a verification invitation. Aborts, errors and
+					// unconfirmed persistence clear the claim instead.
+					if (ctx.learningRecordStore && streamLearningAction.target) {
+						try {
+							if (outcome.type === "completed" && persistence.persisted) {
+								await ctx.learningRecordStore.completeTeachingTarget(state.sessionId, state.turnId);
+							} else {
+								await ctx.learningRecordStore.abandonTeachingTarget(state.sessionId, state.turnId);
+							}
+						} catch (err) {
+							logger.warn({ err, sessionId: state.sessionId, turnId: state.turnId }, "teaching completion could not be recorded");
+						}
+					}
 					questionBridge.unbindTurn({ sessionId: state.sessionId, turnId: state.turnId, reason: outcome.type });
 					permissionBridge.unbindTurn({ sessionId: state.sessionId, turnId: state.turnId, reason: outcome.type });
 					closeWorkspaceChangeMonitor();

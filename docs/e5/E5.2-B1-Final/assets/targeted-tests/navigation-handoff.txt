@@ -1,0 +1,11 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/utils/action-intent.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/web/src/react/shell/navigation.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m38 passed[39m[22m[90m (38)[39m
+[2m   Start at [22m 17:49:15
+[2m   Duration [22m 3.71s[2m (transform 206ms, setup 306ms, collect 412ms, tests 64ms, environment 2.65s, prepare 423ms)[22m
+

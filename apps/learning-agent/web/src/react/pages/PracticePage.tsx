@@ -21,7 +21,7 @@ import { PracticeActionPrep } from "./practice/PracticeActionPrep.js";
 import { PracticeFeedback } from "./practice/PracticeFeedback.js";
 import { PracticeGeneratorForm } from "./practice/PracticeGeneratorForm.js";
 import { PracticeQuestionCard } from "./practice/PracticeQuestionCard.js";
-import { confirmRepairTarget } from "../../api/learning.js";
+import { acceptTeachingOffer } from "../../api/learning.js";
 
 /**
  * 练习与反馈 — C1 出题、C2 作答与评分、C3 证据记录、C4 连续出题与建议。
@@ -723,16 +723,14 @@ export function PracticePage() {
 				return;
 			}
 			const afterAttemptId = cp.step === "feedback" ? cp.last_completed_attempt_id : undefined;
-			// E5.2-B1: a verification click re-confirms the candidate on the server.
-			// Only a confirmed offer turns this into a formal verification; a
+			// E5.2-B1-Final F02: the click trades the invitation handle for the
+			// stored teaching invitation. Only an invitation the server issued
+			// after a persisted lesson turns this into a formal verification; any
 			// refusal degrades to ordinary practice instead of claiming one.
 			let verification: { intent: "misconception_verification"; repair_offer_id: string } | null = null;
-			if (intent.action === "verification" && intent.misconceptionId) {
+			if (intent.action === "verification" && intent.repairOfferId) {
 				try {
-					const offer = await confirmRepairTarget(sessionId, {
-						concept_id: fresh.concept.concept_id,
-						misconception_id: intent.misconceptionId,
-					});
+					const offer = await acceptTeachingOffer(sessionId, intent.repairOfferId);
 					verification = { intent: "misconception_verification", repair_offer_id: offer.offer_id };
 				} catch {
 					verification = null;

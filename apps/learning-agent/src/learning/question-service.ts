@@ -88,6 +88,11 @@ export type QuestionRequestGate =
 		 * refused instead of being answered as ordinary practice.
 		 */
 		repairTarget?: MisconceptionRepairTarget;
+		/**
+		 * E5.2-B1-Final F03: the offer handle the server read for this request.
+		 * The commit compares it with the record inside the write boundary.
+		 */
+		repairOfferId?: string;
 	}
 	| {
 		ok: false;
@@ -180,6 +185,7 @@ export async function generateAndCommitQuestion(
 	//     request cannot use an expired action; a replay never pays this check.
 	let trustedConceptLabel: string | undefined;
 	let repairTarget: MisconceptionRepairTarget | undefined;
+	let repairOfferId: string | undefined;
 	if (deps.validateRequest) {
 		const gate = await deps.validateRequest(request);
 		if (!gate.ok) {
@@ -187,6 +193,7 @@ export async function generateAndCommitQuestion(
 		}
 		trustedConceptLabel = gate.conceptLabel;
 		repairTarget = gate.repairTarget;
+		repairOfferId = gate.repairOfferId;
 	}
 	// A verification request without a confirmed target is a server inconsistency,
 	// never a silent ordinary question: the caller would otherwise believe it
@@ -307,6 +314,17 @@ export async function generateAndCommitQuestion(
 			knowledge: selection.source,
 			snippet_text: adoptedText,
 			snippet_title: selection.source.kind === "model_knowledge" ? undefined : selection.source.snippet.page_path,
+			// E5.2-B1-Final F04: the target is written by the server's resolution,
+			// never by the request or the model. Ordinary practice omits it, so the
+			// generator cannot invent a repair condition.
+			...(repairTarget
+				? {
+					misconception: {
+						target_description: repairTarget.description,
+						verification_goal: "检查学习者是否已经用正确概念取代这条错误认知，而不是复述它。",
+					},
+				}
+				: {}),
 		},
 	);
 	if (!generation.ok) {
@@ -338,6 +356,9 @@ export async function generateAndCommitQuestion(
 			expectedRevision: request.expected_revision,
 			question,
 			...(request.after_attempt_id ? { afterAttemptId: request.after_attempt_id } : {}),
+			// Inside the record lock: a target switched while the model was
+			// writing wins, and this stale request publishes nothing.
+			...(repairOfferId ? { expectedRepairOfferId: repairOfferId } : {}),
 			sessionExists: () => deps.sessionExists(sessionId),
 		});
 		return {

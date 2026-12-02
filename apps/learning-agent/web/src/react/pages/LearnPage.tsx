@@ -17,6 +17,7 @@ import { useCourseErrorText } from "../courses/use-course-error-text.js";
 import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
 import type { LearningActionContext, LearningRecommendationReason, MisconceptionRepairTarget } from "../../types/learner.js";
 import { getLearningActionContext } from "../../api/learner.js";
+import { getTeachingVerificationOffer } from "../../api/learning.js";
 import { looksLikeSyntheticConceptLabel } from "../../utils/concept-label.js";
 import { useLearningActionContext } from "../learning/use-learning-action-context.js";
 import { LearnContextSheet } from "./learn/LearnContextSheet.js";
@@ -122,8 +123,14 @@ export function LearnPage() {
 		courseId?: string;
 		reasonCode: LearningRecommendationReason;
 		sessionId: string;
-		/** E5.2-B1: the server-confirmed repair target this offer verifies. */
-		repairTarget?: MisconceptionRepairTarget;
+		/**
+		 * E5.2-B1-Final F02: the invitation the server created after this exact
+		 * teaching turn. It is read back from the session record, never built
+		 * here, so a failed or unfinished turn cannot produce one.
+		 */
+		offerId: string;
+		/** Display snapshot of that invitation's target. */
+		repairTarget: MisconceptionRepairTarget;
 	}
 	/**
 	 * E5.1-R2: the offer is **only** published by a send that this page watched
@@ -864,6 +871,10 @@ export function LearnPage() {
 				action: "learn",
 				reason_code: data.recommendation.reason_code,
 				course_id: courseId,
+				// E5.2-B1-Final F02: the candidate is what makes this a targeted
+				// teaching turn. The server resolves it, records the turn and only
+				// then creates the invitation the card below reads back.
+				...(learnAction?.misconceptionId ? { misconception_id: learnAction.misconceptionId } : {}),
 			});
 			// E5.1-R2: `send` resolves on failure too, and the learner may have
 			// switched course (or left and come back) while the turn was in flight.
@@ -905,15 +916,23 @@ export function LearnPage() {
 					reasonCode: data.recommendation.reason_code,
 				},
 			});
-			setVerificationOffer({
-				conceptId: data.concept.concept_id,
-				courseId,
-				reasonCode: data.recommendation.reason_code,
-				sessionId,
-				// E5.2-B1: only a target the server confirmed in this send travels
-				// with the offer; the card can therefore name what it will verify.
-				...(fresh.repair_target ? { repairTarget: fresh.repair_target } : {}),
-			});
+			// E5.2-B1-Final F02: the invitation is read from the session record the
+			// server just wrote. A completed lesson that produced no invitation
+			// (e.g. the target lost qualification mid-turn) shows no card at all.
+			const serverOffer = await getTeachingVerificationOffer(sessionId).catch(() => null);
+			if (serverOffer && fresh.repair_target
+				&& serverOffer.misconception_id === fresh.repair_target.misconception_id) {
+				setVerificationOffer({
+					conceptId: data.concept.concept_id,
+					courseId,
+					reasonCode: data.recommendation.reason_code,
+					sessionId,
+					offerId: serverOffer.offer_id,
+					repairTarget: fresh.repair_target,
+				});
+			} else {
+				setVerificationOffer(null);
+			}
 			setLearnAction(null);
 			setActionName("");
 			setActionNameConfirmed(false);
@@ -1038,11 +1057,9 @@ export function LearnPage() {
 				conceptId: visibleVerificationOffer.conceptId,
 				...(visibleVerificationOffer.courseId ? { courseId: visibleVerificationOffer.courseId } : {}),
 				reasonCode: visibleVerificationOffer.reasonCode,
-				// E5.2-B1: the practice page re-confirms this candidate on the
-				// server before freezing it into the question.
-				...(visibleVerificationOffer.repairTarget
-					? { misconceptionId: visibleVerificationOffer.repairTarget.misconception_id }
-					: {}),
+				// E5.2-B1-Final F02: the practice page trades this handle for the
+				// stored invitation; it never re-chooses a target.
+				repairOfferId: visibleVerificationOffer.offerId,
 			},
 		});
 	};
@@ -1152,11 +1169,9 @@ export function LearnPage() {
 						<div>
 							<strong>{t("actionIntent.verificationOfferTitle")}</strong>
 							<p className="mla-small mla-muted" style={{ margin: 0 }}>
-								{verificationOffer?.repairTarget
-									? t("actionIntent.verificationOfferTarget", {
-										target: verificationOffer.repairTarget.description,
-									})
-									: t("actionIntent.verificationOfferBody")}
+								{t("actionIntent.verificationOfferTarget", {
+									target: visibleVerificationOffer.repairTarget.description,
+								})}
 							</p>
 						</div>
 						<Button size="xs" onClick={openVerificationPractice}>

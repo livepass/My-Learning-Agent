@@ -176,6 +176,31 @@ export interface MisconceptionRepairOffer extends MisconceptionRepairTarget {
 	offer_id: string;
 }
 
+/**
+ * E5.2-B1-Final F02 — a targeted teaching turn the server is running.
+ *
+ * Written before the model call and cleared on failure/abort, so its presence
+ * alone proves nothing; only `TeachingVerificationOffer` (created after the turn
+ * completed and its history was confirmed) may be handed to a learner.
+ */
+export interface TeachingVerificationClaim extends MisconceptionRepairOffer {
+	/** The chat turn that carries this teaching (server-issued, not client). */
+	teaching_execution_id: string;
+	/** The conversation the teaching actually ran in. */
+	teaching_session_id: string;
+}
+
+/**
+ * The verification invitation of one completed teaching turn.
+ *
+ * It exists only after the server saw the turn finish and its final history
+ * persist. The client may display it and echo `offer_id`; it cannot create,
+ * retarget or complete one.
+ */
+export interface TeachingVerificationOffer extends TeachingVerificationClaim {
+	teaching_completed_at: string;
+}
+
 export interface LearnerPreferences {
 	explanation_style: string[];
 	practice_style: string[];
@@ -470,6 +495,19 @@ export interface LearningSessionRecord {
 	 * the repair or the target no longer resolves.
 	 */
 	pending_repair_target?: MisconceptionRepairOffer;
+	/**
+	 * E5.2-B1-Final F02: the targeted teaching turn currently running in this
+	 * conversation. Present only between "turn accepted" and its terminal event,
+	 * and never sufficient on its own to invite a verification.
+	 */
+	pending_teaching_target?: TeachingVerificationClaim;
+	/**
+	 * E5.2-B1-Final F02: the one invitation produced by the last teaching turn
+	 * that the server confirmed as completed and persisted. This is the only
+	 * object a practice request may accept; a new completed teaching turn
+	 * replaces it, and a failed/aborted one never creates it.
+	 */
+	teaching_offer?: TeachingVerificationOffer;
 }
 
 export type KnowledgeStateLabel =

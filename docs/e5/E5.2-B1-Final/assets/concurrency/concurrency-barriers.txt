@@ -1,0 +1,10 @@
+# E5.2-B1-Final deterministic concurrency barriers
+# source: docs/e5/E5.2-B1-Final/assets/targeted-tests/specialized.txt
+# evidence: raw structured assertions from the specialized HTTP/Provider/concurrency test
+
+[CONCURRENCY] {"case":"C04/C12","initial_offer":"rto_60db7561e0d96d05d0651cb0","current_offer":"rto_2a7e8b36c809a1f32bf6159a","changed":true,"revision_before":1,"revision_after":1,"response_status":409,"error":"repair_target_changed","questions":0,"frozen":null}
+[CONCURRENCY] {"case":"C05","archive_status":200,"response_status":409,"error":"course_mismatch","questions":0,"frozen":null}
+
+--- vitest summary ---
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Duration [22m 39.97s[2m (transform 101ms, setup 159ms, collect 79ms, tests 39.20s, environment 0ms, prepare 158ms)[22m

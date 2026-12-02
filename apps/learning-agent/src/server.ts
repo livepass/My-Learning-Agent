@@ -809,6 +809,9 @@ const { dispatch: dispatchRoutes } = createRouteDispatcher({
 		// E4.7-R1: an archived course also makes its conversations read-only,
 		// so the chat guard resolves the parent course through the same store.
 		courseStore,
+		// E5.2-B1-Final F02: a completed teaching turn becomes a server-side
+		// invitation in the session's learning record.
+		learningRecordStore,
 	}),
 });
 

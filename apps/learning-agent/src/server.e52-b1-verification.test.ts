@@ -183,6 +183,57 @@ async function readRecord(sessionId: string): Promise<Record<string, unknown>> {
 	return JSON.parse(await readFile(recordPath(sessionId), "utf-8")) as Record<string, unknown>;
 }
 
+/**
+ * E5.2-B1-Final F02: a formal invitation only exists after a completed teaching
+ * turn. Every test that needs one runs the real chat endpoint first.
+ */
+async function teach(sessionId: string, conceptId: string, courseId: string, misconceptionId: string, tag: string): Promise<void> {
+	const response = await post("/api/chat/stream", {
+		prompt: "请针对这条误区做一次针对性讲解。",
+		sessionId,
+		clientRequestId: `req_teach_${tag}`,
+		learning_action: {
+			concept_id: conceptId,
+			action: "learn",
+			reason_code: "active_misconception",
+			course_id: courseId,
+			misconception_id: misconceptionId,
+		},
+	});
+	expect(response.status).toBe(200);
+	const text = await response.text();
+	expect(text).toContain('"type":"done"');
+}
+
+async function teachingOffer(sessionId: string): Promise<{ offer_id: string; misconception_id: string; description: string } | null> {
+	const response = await get(`/api/sessions/${sessionId}/learning/repair-target`);
+	expect(response.status).toBe(200);
+	return ((await response.json()) as { offer: { offer_id: string; misconception_id: string; description: string } | null }).offer;
+}
+
+async function acceptOffer(sessionId: string, teachingOfferId: string): Promise<string> {
+	const response = await post(`/api/sessions/${sessionId}/learning/repair-target`, {
+		teaching_offer_id: teachingOfferId,
+	});
+	expect(response.status).toBe(200);
+	return ((await response.json()) as { offer: { offer_id: string } }).offer.offer_id;
+}
+
+/** Teach → read the server invitation → accept it as the practice target. */
+async function prepareTarget(
+	sessionId: string,
+	conceptId: string,
+	courseId: string,
+	misconceptionId: string,
+	tag: string,
+): Promise<string> {
+	await teach(sessionId, conceptId, courseId, misconceptionId, tag);
+	const offer = await teachingOffer(sessionId);
+	expect(offer).not.toBeNull();
+	expect(offer!.misconception_id).toBe(misconceptionId);
+	return acceptOffer(sessionId, offer!.offer_id);
+}
+
 beforeAll(async () => {
 	home = await mkdtemp(join(tmpdir(), "inno-b1-http-"));
 	provider = createServer((req, res) => {
@@ -245,16 +296,11 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 		const init = await post(`/api/sessions/${sessionA}/learning`, {});
 		expect(init.status).toBe(200);
 
-		const offer = await post(`/api/sessions/${sessionA}/learning/repair-target`, {
-			concept_id: CONCEPT_A,
-			misconception_id: miscA,
-		});
-		expect(offer.status).toBe(200);
-		const offerBody = await offer.json() as { offer: { offer_id: string; description: string; misconception_id: string } };
-		offerId = offerBody.offer.offer_id;
+		offerId = await prepareTarget(sessionA, CONCEPT_A, courseA, miscA, "e01");
 		expect(offerId).toMatch(/^rto_[0-9a-f]{24}$/);
-		expect(offerBody.offer.description).toBe(D_A);
-		expect(offerBody.offer.misconception_id).toBe(miscA);
+		const confirmed = await teachingOffer(sessionA);
+		expect(confirmed?.description).toBe(D_A);
+		expect(confirmed?.misconception_id).toBe(miscA);
 
 		const generated = await post(`/api/sessions/${sessionA}/learning/questions/generate`, {
 			concept: "Python 变量赋值与复制",
@@ -404,12 +450,7 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 		// A second session on the same concept confirms the *other* target.
 		const secondSession = await startSession(courseB, "对象模型");
 		await post(`/api/sessions/${secondSession}/learning`, {});
-		const offerB = await post(`/api/sessions/${secondSession}/learning/repair-target`, {
-			concept_id: CONCEPT_B,
-			misconception_id: miscB,
-		});
-		expect(offerB.status).toBe(200);
-		const offerBBody = await offerB.json() as { offer: { offer_id: string } };
+		const offerB = await prepareTarget(secondSession, CONCEPT_B, courseB, miscB, "e02");
 
 		// The first session's offer is still tied to its own target.
 		const stale = await post(`/api/sessions/${secondSession}/learning/questions/generate`, {
@@ -431,7 +472,7 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 			expected_revision: 1,
 			allow_model_fallback: true,
 			intent: "misconception_verification",
-			repair_offer_id: offerBBody.offer.offer_id,
+			repair_offer_id: offerB,
 		});
 		expect(ok.status).toBe(200);
 		const record = await readRecord(secondSession);
@@ -440,27 +481,31 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 		expect(frozen?.misconception_id).not.toBe(miscA);
 	}, 120_000);
 
-	it("E03/Q07: a target from another course is refused", async () => {
+	it("E03/Q07: a teaching turn cannot reach another course's concept", async () => {
 		const thirdSession = await startSession(courseA, "跨课程隔离");
 		await post(`/api/sessions/${thirdSession}/learning`, {});
-		// The session lives in course A; this target belongs to course B.
-		const refused = await post(`/api/sessions/${thirdSession}/learning/repair-target`, {
-			concept_id: CONCEPT_B,
-			misconception_id: miscB,
+		// The session lives in course A; this concept belongs to course B, so the
+		// action gate refuses before any teaching or offer exists.
+		const refused = await post("/api/chat/stream", {
+			prompt: "请讲一下 Python 对象模型。",
+			sessionId: thirdSession,
+			clientRequestId: "req_teach_cross_course",
+			learning_action: {
+				concept_id: CONCEPT_B,
+				action: "learn",
+				reason_code: "active_misconception",
+				course_id: courseA,
+				misconception_id: miscB,
+			},
 		});
 		expect(refused.status).toBe(409);
-		expect(await refused.json()).toMatchObject({ error: "course_mismatch" });
+		expect(await teachingOffer(thirdSession)).toBeNull();
 	}, 120_000);
 
 	it("E05/Q05: a target invalidated after the offer is refused before generation", async () => {
 		const fourthSession = await startSession(courseA, "目标失效");
 		await post(`/api/sessions/${fourthSession}/learning`, {});
-		const offer = await post(`/api/sessions/${fourthSession}/learning/repair-target`, {
-			concept_id: CONCEPT_A,
-			misconception_id: miscA,
-		});
-		expect(offer.status).toBe(200);
-		const offered = await offer.json() as { offer: { offer_id: string } };
+		const offeredId = await prepareTarget(fourthSession, CONCEPT_A, courseA, miscA, "e05");
 
 		// A legal invalidation outside this request: the record disappears from the
 		// learner profile while the session keeps its confirmed offer.
@@ -476,7 +521,7 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 			expected_revision: 1,
 			allow_model_fallback: true,
 			intent: "misconception_verification",
-			repair_offer_id: offered.offer.offer_id,
+			repair_offer_id: offeredId,
 		});
 		expect(refused.status).toBe(409);
 		expect(await refused.json()).toMatchObject({ error: "not_found" });
@@ -490,12 +535,7 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 	it("Q06: a target invalidated while the model generates is not frozen", async () => {
 		const session = await startSession(courseA, "生成期间失效");
 		await post(`/api/sessions/${session}/learning`, {});
-		const offer = await post(`/api/sessions/${session}/learning/repair-target`, {
-			concept_id: CONCEPT_A,
-			misconception_id: miscA,
-		});
-		expect(offer.status).toBe(200);
-		const offered = await offer.json() as { offer: { offer_id: string } };
+		const offeredId = await prepareTarget(session, CONCEPT_A, courseA, miscA, "q06");
 
 		heldSignal = new Promise<void>((yes) => { signalHeld = yes; });
 		holdNextCompletion = true;
@@ -506,7 +546,7 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 			expected_revision: 1,
 			allow_model_fallback: true,
 			intent: "misconception_verification",
-			repair_offer_id: offered.offer.offer_id,
+			repair_offer_id: offeredId,
 		});
 		// The model call is now parked; the target is invalidated before it returns.
 		await heldSignal;

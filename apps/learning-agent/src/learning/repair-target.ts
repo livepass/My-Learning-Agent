@@ -10,6 +10,7 @@ import type {
 	Misconception,
 	MisconceptionRepairOffer,
 	MisconceptionRepairTarget,
+	TeachingVerificationClaim,
 } from "../memory/learner/types.js";
 
 /**
@@ -168,6 +169,46 @@ export function repairOfferId(sessionId: string, target: MisconceptionRepairTarg
 
 export function withRepairOffer(sessionId: string, target: MisconceptionRepairTarget): MisconceptionRepairOffer {
 	return { ...target, offer_id: repairOfferId(sessionId, target) };
+}
+
+/**
+ * E5.2-B1-Final F02 — handle of a verification invitation produced by one
+ * completed teaching turn.
+ *
+ * The execution id is part of the digest, so two teaching turns about the same
+ * misconception in the same conversation get different invitations: re-running
+ * a lesson never looks like the old invitation still being valid.
+ */
+export function teachingOfferId(
+	sessionId: string,
+	executionId: string,
+	target: MisconceptionRepairTarget,
+): string {
+	const payload = JSON.stringify([
+		"teaching-verification-offer-1",
+		sessionId,
+		executionId,
+		target.misconception_id,
+		target.concept_id,
+		target.course_id,
+		canonicalizeMisconceptionDescription(target.description),
+		target.profile_version,
+		target.confirmed_at,
+	]);
+	return `rto_${createHash("sha256").update(payload, "utf8").digest("hex").slice(0, 24)}`;
+}
+
+export function withTeachingOffer(
+	sessionId: string,
+	executionId: string,
+	target: MisconceptionRepairTarget,
+): TeachingVerificationClaim {
+	return {
+		...target,
+		offer_id: teachingOfferId(sessionId, executionId, target),
+		teaching_execution_id: executionId,
+		teaching_session_id: sessionId,
+	};
 }
 
 /** The frozen snapshot still describes the same record and the same meaning. */

@@ -45,6 +45,45 @@ beforeEach(() => {
 });
 
 describe("shell navigation", () => {
+	it("E5.2-B1-Final: writes and clears the server invitation handle", () => {
+		const stop = startShellNavigation();
+		navigate("practice", {
+			history: "push",
+			actionIntent: {
+				action: "verification",
+				conceptId: "concept_a",
+				courseId: "course_english",
+				reasonCode: "active_misconception",
+				repairOfferId: "rto_9f8e7d6c5b4a39281706f5e4",
+			},
+		});
+		let params = new URL(window.location.href).searchParams;
+		expect(params.get("action")).toBe("verification");
+		expect(params.get("action_repair_offer_id")).toBe("rto_9f8e7d6c5b4a39281706f5e4");
+
+		// A page that is not an action entry must not inherit a stale handle.
+		navigate("today", { history: "push" });
+		params = new URL(window.location.href).searchParams;
+		expect(params.get("action_repair_offer_id")).toBeNull();
+		expect(params.get("action_misconception_id")).toBeNull();
+		stop();
+	});
+
+	it("E5.2-B1-Final: keeps the chosen misconception candidate in the learn URL", () => {
+		const stop = startShellNavigation();
+		navigate("learn", {
+			history: "replace",
+			actionIntent: {
+				action: "learn",
+				conceptId: "concept_a",
+				reasonCode: "active_misconception",
+				misconceptionId: "misc_1",
+			},
+		});
+		expect(new URL(window.location.href).searchParams.get("action_misconception_id")).toBe("misc_1");
+		stop();
+	});
+
 	it("reads the page from the URL and treats ?session= as the learn page", () => {
 		window.history.replaceState(null, "", "/?page=practice");
 		expect(pageFromLocation()).toBe("practice");

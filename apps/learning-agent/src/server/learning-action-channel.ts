@@ -1,6 +1,7 @@
-import { loadProfile } from "../memory/learner/profile-store.js";
+import { loadEvents, loadProfile } from "../memory/learner/profile-store.js";
 import { resolveCourseContext } from "../courses/course-context.js";
 import type { CourseStore } from "../courses/course-store.js";
+import type { LearningEvent, MisconceptionRepairTarget } from "../memory/learner/types.js";
 import type { RuntimePaths } from "../runtime.js";
 import {
 	LearningActionIntentError,
@@ -30,7 +31,16 @@ export interface ChatActionRefusal {
 }
 
 export type ChatActionContextResult =
-	| { ok: true; text: string }
+	| {
+		ok: true;
+		text: string;
+		/**
+		 * E5.2-B1-Final F02: the target the server confirmed for this teaching
+		 * turn. The chat route records it as the turn starts; the model block is
+		 * built from the same resolution, so both name one target.
+		 */
+		target?: MisconceptionRepairTarget;
+	}
 	| { ok: false; refusal: ChatActionRefusal };
 
 export interface ChatActionContextInput {
@@ -77,9 +87,32 @@ export async function buildChatLearningActionContext(
 		};
 	}
 
+	// E5.2-B1-Final F02: a targeted teaching turn needs the real ledger, because
+	// the formal target is resolved with `require_trusted`. Reading it only when
+	// the turn names a candidate keeps ordinary chat turns free of the extra IO.
+	let events: readonly LearningEvent[] | undefined;
+	if (intent.misconception_id) {
+		try {
+			events = await loadEvents(input.paths.learnerDataDir);
+		} catch {
+			return {
+				ok: false,
+				refusal: {
+					status: 503,
+					body: {
+						error: "learner_unavailable",
+						message: "学习账本暂不可用，无法确认本次教学目标；请稍后重试。",
+						category: "learner-store",
+					},
+				},
+			};
+		}
+	}
+
 	const resolution = await resolveLearningAction({
 		profile,
 		courseStore: input.courseStore,
+		...(events ? { events } : {}),
 		now: new Date(),
 	}, intent);
 	if (resolution.status !== "ok") {
@@ -129,5 +162,9 @@ export async function buildChatLearningActionContext(
 		};
 	}
 
-	return { ok: true, text: formatActionContextForModel(resolution) };
+	return {
+		ok: true,
+		text: formatActionContextForModel(resolution),
+		...(resolution.repair_target ? { target: resolution.repair_target } : {}),
+	};
 }

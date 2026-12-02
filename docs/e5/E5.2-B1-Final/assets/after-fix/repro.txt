@@ -1,0 +1,37 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+
+[R01-baseline] [{"label":"G0_new","origin_event_id":"evt_098a4be6","evidence_refs":1,"provenance":"trusted","authoritative":true,"trusted_status":"trusted","repair":"ok"},{"label":"G1_no_refs","origin_event_id":"undefined","evidence_refs":0,"provenance":"provenance_unknown","authoritative":false,"trusted_status":"provenance_unknown","repair":"provenance_unknown"},{"label":"G2_historical_first_ref","origin_event_id":"undefined","evidence_refs":1,"provenance":"trusted","authoritative":false,"trusted_status":"provenance_unknown","repair":"provenance_unknown"}]
+
+[R01-http-historical] {"status":409,"error":"teaching_offer_missing"}
+
+[R01-http-offer-list] {"status":200,"offer":null}
+
+[R02-record-after-teach] {"schema_version":1,"checkpoint":{"schema_version":1,"session_id":"2026-12-02T09-00-12-658Z_01a235fb-9ff2-744d-8d16-c20e2b0d5f53.jsonl","revision":1,"status":"active","step":"conversation","exposure_sequence":0,"updated_at":"2026-12-02T09:00:12.925Z"},"questions":[],"exposures":[],"attempts":[],"teaching_offer":{"target_version":1,"misconception_id":"misc_v2_f26b6d979125c8cfdfc8889ef0161d57","concept_id":"concept_a","course_id":"course_38831fa3","description":"把浅拷贝当成深拷贝","profile_version":7,"confirmed_at":"2026-12-02T09:00:12.970Z","source":"learner_selected","offer_id":"rto_b9cafa27e4edd0e635a14b9d","teaching_execution_id":"c9b015a0-ce40-450c-a43f-e9d11c43d5f9","teaching_session_id":"2026-12-02T09-00-12-658Z_01a235fb-9ff2-744d-8d16-c20e2b0d5f53.jsonl","teaching_completed_at":"2026-12-02T09:00:13.310Z"}}
+
+[R02-teaching-offer] {"teaching_status":200,"offer":{"offer_id":"rto_b9cafa27e4edd0e635a14b9d","misconception_id":"misc_v2_f26b6d979125c8cfdfc8889ef0161d57","concept_id":"concept_a","course_id":"course_38831fa3","description":"把浅拷贝当成深拷贝","confirmed_at":"2026-12-02T09:00:12.970Z","teaching_completed_at":"2026-12-02T09:00:13.310Z"},"accepted_status":200}
+
+[R02-body-switch] {"status":409,"error":"teaching_offer_target_mismatch"}
+
+[R02-foreign-offer] {"status":409,"error":"teaching_offer_mismatch"}
+
+[R02-offer-without-teaching] {"status":409,"error":"teaching_offer_missing"}
+
+[R03-offer-switch] {"initial_offer":"rto_fb16e3c2118b8c6ce09e8e6b","current_offer_before_release":"rto_376598b9e51b9667cceaa93a","changed":true,"m2_status":200,"revision_before":1,"revision_after":1,"response_status":409,"questions":0,"frozen":null}
+
+[R04-course-archive-during-generation] {"archive_status":200,"response_status":409,"error":"course_mismatch","questions":0,"frozen":null}
+
+[R05-provider-input] {"ordinary_is_generation":true,"m1_is_generation":true,"m2_is_generation":true,"ordinary_has_m1":false,"ordinary_has_m2":false,"m1_has_m1":true,"m1_has_m2":false,"m2_has_m1":false,"m2_has_m2":true,"m1_equals_m2":false,"m1_equals_ordinary":false}
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-b1f-repro.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 15398[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR02: teaching M1 then asking for M2 [33m 1559[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR03: switching the current offer while the model generates [33m 472[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR04: course binding changes while the model generates [33m 424[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR05: what the generator actually receives [33m 1122[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 17:00:00
+[2m   Duration [22m 16.13s[2m (transform 91ms, setup 151ms, collect 64ms, tests 15.40s, environment 0ms, prepare 180ms)[22m
+
+exit=0

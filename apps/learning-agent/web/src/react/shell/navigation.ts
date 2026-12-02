@@ -17,6 +17,8 @@ import {
 	ACTION_COURSE_PARAM,
 	ACTION_INTENT,
 	ACTION_INTENT_PARAM,
+	ACTION_MISCONCEPTION_PARAM,
+	ACTION_OFFER_PARAM,
 	ACTION_PARAM,
 	ACTION_REASON_PARAM,
 	type ActionIntentLink,
@@ -160,6 +162,11 @@ function clearActionIntent(url: URL): void {
 	url.searchParams.delete(ACTION_CONCEPT_PARAM);
 	url.searchParams.delete(ACTION_COURSE_PARAM);
 	url.searchParams.delete(ACTION_REASON_PARAM);
+	// E5.2-B1-Final: both identifiers are part of the action intent. Leaving a
+	// stale handle in the address would let an old verification invitation be
+	// replayed against a different action after navigation.
+	url.searchParams.delete(ACTION_MISCONCEPTION_PARAM);
+	url.searchParams.delete(ACTION_OFFER_PARAM);
 }
 
 /** E5.1: writes the recommendation-action parameters onto a URL. */
@@ -171,6 +178,13 @@ function setActionIntent(url: URL, link: ActionIntentLink): void {
 	else url.searchParams.delete(ACTION_COURSE_PARAM);
 	if (link.reasonCode) url.searchParams.set(ACTION_REASON_PARAM, link.reasonCode);
 	else url.searchParams.delete(ACTION_REASON_PARAM);
+	// E5.2-B1-Final: the server-issued invitation handle must survive the
+	// in-app navigation, and the chosen candidate must survive a refresh. The
+	// URL is the only hand-off between the learn and practice pages.
+	if (link.misconceptionId) url.searchParams.set(ACTION_MISCONCEPTION_PARAM, link.misconceptionId);
+	else url.searchParams.delete(ACTION_MISCONCEPTION_PARAM);
+	if (link.repairOfferId) url.searchParams.set(ACTION_OFFER_PARAM, link.repairOfferId);
+	else url.searchParams.delete(ACTION_OFFER_PARAM);
 }
 
 /**
