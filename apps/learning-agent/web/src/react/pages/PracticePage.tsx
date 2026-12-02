@@ -21,6 +21,7 @@ import { PracticeActionPrep } from "./practice/PracticeActionPrep.js";
 import { PracticeFeedback } from "./practice/PracticeFeedback.js";
 import { PracticeGeneratorForm } from "./practice/PracticeGeneratorForm.js";
 import { PracticeQuestionCard } from "./practice/PracticeQuestionCard.js";
+import { confirmRepairTarget } from "../../api/learning.js";
 
 /**
  * 练习与反馈 — C1 出题、C2 作答与评分、C3 证据记录、C4 连续出题与建议。
@@ -722,12 +723,33 @@ export function PracticePage() {
 				return;
 			}
 			const afterAttemptId = cp.step === "feedback" ? cp.last_completed_attempt_id : undefined;
+			// E5.2-B1: a verification click re-confirms the candidate on the server.
+			// Only a confirmed offer turns this into a formal verification; a
+			// refusal degrades to ordinary practice instead of claiming one.
+			let verification: { intent: "misconception_verification"; repair_offer_id: string } | null = null;
+			if (intent.action === "verification" && intent.misconceptionId) {
+				try {
+					const offer = await confirmRepairTarget(sessionId, {
+						concept_id: fresh.concept.concept_id,
+						misconception_id: intent.misconceptionId,
+					});
+					verification = { intent: "misconception_verification", repair_offer_id: offer.offer_id };
+				} catch {
+					verification = null;
+				}
+				const scopeAfterOffer = scopeProblem();
+				if (scopeAfterOffer) {
+					fail(scopeAfterOffer);
+					return;
+				}
+			}
 			const ok = await learningStore.generate({
 				concept: freshLabel,
 				concept_id: fresh.concept.concept_id,
 				...(kind ? { kind } : {}),
 				allow_model_fallback: true,
 				...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),
+				...(verification ?? {}),
 				// Verification practice is ordinary practice tied to the teaching
 				// action; it must not masquerade as a current rule-based recommendation.
 				...(intent.action === "verification" ? {} : {
@@ -1500,6 +1522,7 @@ export function PracticePage() {
 							noRecord={!hasRecord}
 							onInit={() => void learningStore.init()}
 							initBusy={learning.isSaving}
+							verification={question?.verification}
 						>
 							<PracticeAnswerPanel
 								answerRef={answerRef}

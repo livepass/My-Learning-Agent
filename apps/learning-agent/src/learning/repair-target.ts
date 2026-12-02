@@ -1,0 +1,226 @@
+import { createHash } from "node:crypto";
+import {
+	canonicalizeMisconceptionDescription,
+	resolveTrustedMisconceptionTarget,
+	type TrustedMisconceptionTargetStatus,
+} from "../memory/learner/misconception-identity.js";
+import type {
+	LearnerProfile,
+	LearningEvent,
+	Misconception,
+	MisconceptionRepairOffer,
+	MisconceptionRepairTarget,
+} from "../memory/learner/types.js";
+
+/**
+ * E5.2-B1 — server-authoritative misconception repair targets.
+ *
+ * This module is the only place a repair target comes into existence. It does
+ * not re-implement identity, ambiguity, course or provenance rules: the
+ * candidate is resolved by the B0 entry (`assertTrustedMisconceptionTarget`,
+ * `provenance_policy: "require_trusted"`), and this module only adds the two
+ * things B1 needs on top:
+ *
+ * - the learner lifecycle contract (a `resolved` / `stale` record is no longer
+ *   something to repair, so it cannot become a formal target);
+ * - the frozen, serialisable snapshot plus the opaque offer handle that a later
+ *   verification request may echo.
+ *
+ * Trust boundary: a model or client may supply `misconception_id` as a
+ * *candidate*. Everything else in the target — concept, course, description,
+ * profile version — is written from the stored profile by the server.
+ */
+
+/** Why a candidate did not become a formal target. */
+export type RepairTargetRefusalCode =
+	/** Every non-`trusted` status of the B0 entry keeps its own meaning here. */
+	| Exclude<TrustedMisconceptionTargetStatus, "trusted">
+	/** The caller asked for repair mode without naming a candidate record. */
+	| "no_candidate"
+	/** The record is `resolved` or `stale`: there is nothing left to repair. */
+	| "not_repairable"
+	/** The offer exists but the record changed since it was confirmed. */
+	| "target_changed"
+	/** The request did not carry the offer handle of the pending target. */
+	| "offer_missing"
+	| "offer_mismatch";
+
+export type RepairTargetResolution =
+	| { status: "ok"; target: MisconceptionRepairTarget }
+	| { status: "refused"; code: RepairTargetRefusalCode; message: string };
+
+export interface ResolveRepairTargetDeps {
+	profile: LearnerProfile;
+	/** Ledger rows of the same store: required for a formal trust decision. */
+	events: readonly LearningEvent[];
+	concept_id: string;
+	/** Course of the session asking for the target; never inferred from the client body. */
+	course_id: string | null;
+	candidate_id: string | undefined;
+	source: MisconceptionRepairTarget["source"];
+	now: Date;
+}
+
+const REFUSAL_MESSAGE: Record<RepairTargetRefusalCode, string> = {
+	no_candidate: "本次没有指定要修复的误区，按普通教学处理。",
+	not_found: "指定的误区已不存在，无法作为本次验证目标。",
+	ambiguous: "同一知识点下有相同描述的多个误区，无法确定唯一验证目标。",
+	ownership_mismatch: "指定的误区不属于当前知识点。",
+	identity_conflict: "该误区的身份与其内容不一致，不能作为验证目标。",
+	course_mismatch: "该误区属于另一门课程，不能在当前课程中验证。",
+	course_unverified: "该知识点还没有可验证的课程归属，暂时不能作为正式验证目标。",
+	provenance_conflict: "该误区的历史来源存在冲突，不能作为正式验证目标。",
+	provenance_unknown: "该误区的历史来源无法核验，暂时不能作为正式验证目标。",
+	unclassified: "未归类的误区不能作为正式验证目标。",
+	context_missing: "缺少学习档案或账本上下文，本次不能建立正式验证目标。",
+	not_repairable: "该误区已经标记为已解决或已过期，不需要再验证修复。",
+	target_changed: "这条误区的描述或归属已经变化，请重新确认验证目标。",
+	offer_missing: "本次请求没有带上已确认的验证目标。",
+	offer_mismatch: "本次验证目标已经更新，请重新确认后再出题。",
+};
+
+function refusal(code: RepairTargetRefusalCode, message?: string): RepairTargetResolution {
+	return { status: "refused", code, message: message ?? REFUSAL_MESSAGE[code] };
+}
+
+/** Only a record that still needs repair can host a formal verification. */
+function repairable(item: Misconception): boolean {
+	return item.status === "active" || item.status === "repairing";
+}
+
+/**
+ * Resolve one candidate into a formal target, or refuse with a stable code.
+ *
+ * The concept and course are the caller's *server-resolved* context; the
+ * candidate id is the only field that may come from a model or client.
+ */
+export function resolveRepairTarget(deps: ResolveRepairTargetDeps): RepairTargetResolution {
+	const candidateId = typeof deps.candidate_id === "string" ? deps.candidate_id.trim() : "";
+	if (!candidateId) return refusal("no_candidate");
+	const courseId = typeof deps.course_id === "string" ? deps.course_id.trim() : "";
+	if (!courseId) {
+		// A formal target always belongs to a course. A legacy session with no
+		// binding cannot host one, and the reason must be explicit rather than
+		// silently downgraded to "trusted in no course".
+		return refusal("context_missing", "当前会话尚未归属课程，不能建立正式验证目标。");
+	}
+
+	let resolved: ReturnType<typeof resolveTrustedMisconceptionTarget>;
+	try {
+		resolved = resolveTrustedMisconceptionTarget(deps.profile, {
+			misconception_id: candidateId,
+			concept_id: deps.concept_id,
+			course_id: courseId,
+			provenance_policy: "require_trusted",
+			events: deps.events,
+		});
+	} catch {
+		// The resolver is pure; a throw here means the caller handed it a broken
+		// context, which must fail closed rather than become a target.
+		return refusal("context_missing");
+	}
+	// `trusted` is the only status that carries formal qualification; every
+	// other status is already a precise refusal code.
+	if (resolved.status !== "trusted") return refusal(resolved.status, resolved.detail);
+	const item = resolved.misconception;
+	if (!item) return refusal("not_found");
+	if (!repairable(item)) return refusal("not_repairable");
+
+	const description = canonicalizeMisconceptionDescription(item.description);
+	if (!description) return refusal("identity_conflict");
+
+	return {
+		status: "ok",
+		target: {
+			target_version: 1,
+			misconception_id: item.misconception_id,
+			concept_id: item.concept_id,
+			course_id: courseId,
+			description: item.description,
+			profile_version: deps.profile.version,
+			confirmed_at: deps.now.toISOString(),
+			source: deps.source,
+		},
+	};
+}
+
+/**
+ * Opaque, deterministic handle for one confirmed target.
+ *
+ * It binds the target to the session that confirmed it, so an offer from one
+ * conversation cannot be replayed into another. It is not a bearer token: the
+ * server always compares it with its own stored offer, so guessing it gains
+ * nothing.
+ */
+export function repairOfferId(sessionId: string, target: MisconceptionRepairTarget): string {
+	const payload = JSON.stringify([
+		"misconception-repair-offer-1",
+		sessionId,
+		target.misconception_id,
+		target.concept_id,
+		target.course_id,
+		canonicalizeMisconceptionDescription(target.description),
+		target.profile_version,
+		target.confirmed_at,
+	]);
+	return `rto_${createHash("sha256").update(payload, "utf8").digest("hex").slice(0, 24)}`;
+}
+
+export function withRepairOffer(sessionId: string, target: MisconceptionRepairTarget): MisconceptionRepairOffer {
+	return { ...target, offer_id: repairOfferId(sessionId, target) };
+}
+
+/** The frozen snapshot still describes the same record and the same meaning. */
+export function sameRepairTarget(a: MisconceptionRepairTarget | undefined, b: MisconceptionRepairTarget | undefined): boolean {
+	if (!a || !b) return false;
+	return a.misconception_id === b.misconception_id
+		&& a.concept_id === b.concept_id
+		&& a.course_id === b.course_id
+		&& canonicalizeMisconceptionDescription(a.description) === canonicalizeMisconceptionDescription(b.description);
+}
+
+export interface RevalidateRepairTargetDeps {
+	profile: LearnerProfile;
+	events: readonly LearningEvent[];
+	/** The target as confirmed (an offer handle is not needed to re-resolve it). */
+	offer: MisconceptionRepairTarget;
+	/** Course of the session performing the verification, from the binding. */
+	course_id: string | null;
+	now: Date;
+}
+
+/**
+ * Re-check a previously confirmed offer against the live profile.
+ *
+ * Used twice: before the model is asked to write the question, and again after
+ * generation, immediately before the question is committed. The second call
+ * narrows the window; it is not a cross-store transaction (the L1 profile and
+ * the per-session record have separate owners).
+ */
+export function revalidateRepairTarget(deps: RevalidateRepairTargetDeps): RepairTargetResolution {
+	const courseId = typeof deps.course_id === "string" ? deps.course_id.trim() : "";
+	if (!courseId || courseId !== deps.offer.course_id) return refusal("course_mismatch");
+	const resolution = resolveRepairTarget({
+		profile: deps.profile,
+		events: deps.events,
+		concept_id: deps.offer.concept_id,
+		course_id: courseId,
+		candidate_id: deps.offer.misconception_id,
+		source: deps.offer.source,
+		now: deps.now,
+	});
+	if (resolution.status === "refused") return resolution;
+	if (!sameRepairTarget(resolution.target, deps.offer)) return refusal("target_changed");
+	return resolution;
+}
+
+/**
+ * The one-line learner-facing summary of what a verification checks.
+ *
+ * It is built from the frozen description, never from a model response, and it
+ * deliberately carries no ids or trust vocabulary.
+ */
+export function repairTargetSummary(target: MisconceptionRepairTarget, maxChars = 240): string {
+	const description = target.description.trim().replace(/\s+/gu, " ");
+	return description.length > maxChars ? `${description.slice(0, maxChars)}…` : description;
+}

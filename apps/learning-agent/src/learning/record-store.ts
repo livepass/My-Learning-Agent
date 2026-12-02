@@ -12,6 +12,7 @@ import type {
 	LearningQuestion,
 	LearningQuestionRef,
 	LearningSessionRecord,
+	MisconceptionRepairOffer,
 	PublicLearningQuestion,
 	ValidatedLearningAssessment,
 } from "../memory/learner/types.js";
@@ -306,6 +307,27 @@ function validateQuestionRef(ref: unknown, context: string): void {
 }
 
 /**
+ * E5.2-B1: the frozen/pending repair target must be structurally complete.
+ *
+ * A half-written target would be frozen into a question and later read by B2/B3,
+ * so an unreadable one stops the store instead of being served as `undefined`.
+ */
+function validateRepairTarget(value: unknown, context: string): void {
+	const target = value as Record<string, unknown> | null;
+	if (!isPlainObject(target)
+		|| target.target_version !== 1
+		|| typeof target.misconception_id !== "string" || !target.misconception_id
+		|| typeof target.concept_id !== "string" || !target.concept_id
+		|| typeof target.course_id !== "string" || !target.course_id
+		|| typeof target.description !== "string" || !target.description.trim()
+		|| typeof target.confirmed_at !== "string" || !target.confirmed_at
+		|| !Number.isSafeInteger(target.profile_version)
+		|| !["learner_selected", "agent_proposed"].includes(String(target.source))) {
+		throw new LearningRecordError("RECORD_CORRUPT", `学习记录${context}中的验证目标结构非法`);
+	}
+}
+
+/**
  * Structural validation of the authoritative record. A corrupt record must
  * surface a clear error and must never be silently replaced with an empty one
  * or overwritten (callers throw before any write path is reached).
@@ -357,11 +379,22 @@ function validateRecord(value: unknown): LearningSessionRecord {
 			|| !Array.isArray(question.hints) || typeof question.reference_answer !== "string") {
 			throw new LearningRecordError("RECORD_CORRUPT", "学习记录中存在结构非法的题目");
 		}
+		// E5.2-B1: a frozen repair target must be readable, never half-written.
+		if (question.repair_target !== undefined) {
+			validateRepairTarget(question.repair_target, "题目");
+		}
 		const key = `${question.question_id}@${question.question_version}`;
 		if (questionIds.has(key)) {
 			throw new LearningRecordError("RECORD_CORRUPT", "学习记录中存在重复的题目版本");
 		}
 		questionIds.add(key);
+	}
+	// E5.2-B1: the pending target is written by the offer endpoint only.
+	if (record.pending_repair_target !== undefined) {
+		validateRepairTarget(record.pending_repair_target, "待验证目标");
+		if (typeof (record.pending_repair_target as { offer_id?: unknown }).offer_id !== "string") {
+			throw new LearningRecordError("RECORD_CORRUPT", "待验证目标缺少 offer_id");
+		}
 	}
 	// The checkpoint's question ref, when present, must resolve to a saved question.
 	if (cp.question) {
@@ -626,6 +659,60 @@ export class LearningRecordStore {
 			// Authority first, projection second. A crash here leaves a newer
 			// authoritative record with a stale projection; the next access
 			// re-projects and converges.
+			await this.refreshProjection(sessionId, record).catch((err: unknown) => {
+				logger.warn({ err, sessionId }, "learning projection refresh failed (recoverable)");
+			});
+			return record;
+		});
+	}
+
+	/**
+	 * E5.2-B1: store (or clear) the confirmed repair target of this session.
+	 *
+	 * This is not a checkpoint transition: questions, attempts and the revision
+	 * are untouched, so an idempotent question retry keeps working and a target
+	 * confirmation never looks like progress. The record is created when it does
+	 * not exist yet — confirming a target is the first write of a verification
+	 * flow, and requiring a separate init call would only add a round trip.
+	 */
+	async setPendingRepairTarget(
+		sessionId: string,
+		offer: MisconceptionRepairOffer | null,
+		options?: { sessionExists?: () => boolean },
+	): Promise<LearningSessionRecord> {
+		assertSessionId(sessionId);
+		this.assertOpen();
+		const filePath = this.filePath(sessionId);
+		return runExclusive(filePath, async () => {
+			await this.ensureWriteLock();
+			if (options?.sessionExists && !options.sessionExists()) {
+				throw new LearningRecordError("RECORD_NOT_FOUND", "会话不存在，无法确认验证目标", { sessionId });
+			}
+			const existing = await this.get(sessionId);
+			const record: LearningSessionRecord = existing ?? {
+				schema_version: 1,
+				checkpoint: {
+					schema_version: 1,
+					session_id: sessionId,
+					revision: 1,
+					status: "active",
+					step: "conversation",
+					exposure_sequence: 0,
+					updated_at: this.now().toISOString(),
+				},
+				questions: [],
+				exposures: [],
+				attempts: [],
+			};
+			const unchanged = offer
+				? record.pending_repair_target?.offer_id === offer.offer_id
+				: record.pending_repair_target === undefined;
+			if (unchanged) return record;
+			if (offer) record.pending_repair_target = offer;
+			else delete record.pending_repair_target;
+			await writeJsonDurable(filePath, record).catch((err: unknown) => {
+				throw mapFileStoreError(err);
+			});
 			await this.refreshProjection(sessionId, record).catch((err: unknown) => {
 				logger.warn({ err, sessionId }, "learning projection refresh failed (recoverable)");
 			});

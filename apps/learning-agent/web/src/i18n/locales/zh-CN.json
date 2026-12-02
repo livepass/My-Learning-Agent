@@ -1340,7 +1340,8 @@
         "library": "L2 学习资料",
         "model": "模型知识"
       },
-      "title": "当前题目"
+      "title": "当前题目",
+      "verificationLabel": "本次练习检查的误解："
     },
     "recommendation": {
       "action": {
@@ -2030,6 +2031,11 @@
     "startVerification": "开始验证练习",
     "verificationOfferTitle": "针对性教学已开始",
     "verificationOfferBody": "想确认是否真的掌握了？用一道新题检验这个知识点；误区是否修复仍由真实作答决定。",
-    "verificationAction": "进行验证练习"
+    "verificationAction": "进行验证练习",
+    "verificationOfferTarget": "本次练习将检查你是否正确理解：{{target}}；是否修复仍由真实作答决定。",
+    "repairThis": "针对这条误解学习",
+    "repairSelected": "已选中",
+    "repairTargetLabel": "本次教学目标：纠正这条误解",
+    "repairUnavailable": "暂不能建立正式验证目标：{{reason}}"
   }
 }

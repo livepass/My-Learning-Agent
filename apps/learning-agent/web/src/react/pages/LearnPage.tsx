@@ -15,7 +15,7 @@ import type { SessionMeta } from "../../api/sessions.js";
 import { isDailyVisible } from "../../utils/session-visibility.js";
 import { useCourseErrorText } from "../courses/use-course-error-text.js";
 import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
-import type { LearningActionContext, LearningRecommendationReason } from "../../types/learner.js";
+import type { LearningActionContext, LearningRecommendationReason, MisconceptionRepairTarget } from "../../types/learner.js";
 import { getLearningActionContext } from "../../api/learner.js";
 import { looksLikeSyntheticConceptLabel } from "../../utils/concept-label.js";
 import { useLearningActionContext } from "../learning/use-learning-action-context.js";
@@ -122,6 +122,8 @@ export function LearnPage() {
 		courseId?: string;
 		reasonCode: LearningRecommendationReason;
 		sessionId: string;
+		/** E5.2-B1: the server-confirmed repair target this offer verifies. */
+		repairTarget?: MisconceptionRepairTarget;
 	}
 	/**
 	 * E5.1-R2: the offer is **only** published by a send that this page watched
@@ -142,6 +144,9 @@ export function LearnPage() {
 			action: "learn" as const,
 			reason_code: learnAction.reasonCode,
 			...(learnAction.courseId ? { course_id: learnAction.courseId } : {}),
+			// E5.2-B1: a candidate id, never a target. The server answers with the
+			// confirmed target (or the reason it refused one).
+			...(learnAction.misconceptionId ? { misconception_id: learnAction.misconceptionId } : {}),
 		}
 		: null;
 	const actionContext = useLearningActionContext(actionContextInput);
@@ -753,6 +758,22 @@ export function LearnPage() {
 		learnWorkbenchStore.applyLocation();
 	};
 
+	/** E5.2-B1: a chosen misconception is a candidate; the card re-reads it. */
+	const chooseActionMisconception = (misconceptionId: string) => {
+		if (!learnAction) return;
+		const next = learnAction.misconceptionId === misconceptionId
+			? (({ misconceptionId: _dropped, ...rest }) => rest)(learnAction)
+			: { ...learnAction, misconceptionId };
+		setLearnAction(next);
+		setActionError(null);
+		navigate("learn", {
+			history: "replace",
+			learn: { courseId: learnWorkbenchStore.courseId, session: null },
+			actionIntent: next,
+		});
+		learnWorkbenchStore.applyLocation();
+	};
+
 	const cancelLearnAction = () => {
 		actionLaunchToken.current += 1;
 		setLearnAction(null);
@@ -798,6 +819,7 @@ export function LearnPage() {
 					concept_id: data.concept.concept_id,
 					action: "learn",
 					reason_code: data.recommendation.reason_code,
+					...(learnAction?.misconceptionId ? { misconception_id: learnAction.misconceptionId } : {}),
 					course_id: courseId,
 				});
 			} catch (err) {
@@ -888,6 +910,9 @@ export function LearnPage() {
 				courseId,
 				reasonCode: data.recommendation.reason_code,
 				sessionId,
+				// E5.2-B1: only a target the server confirmed in this send travels
+				// with the offer; the card can therefore name what it will verify.
+				...(fresh.repair_target ? { repairTarget: fresh.repair_target } : {}),
 			});
 			setLearnAction(null);
 			setActionName("");
@@ -968,6 +993,7 @@ export function LearnPage() {
 									onNameChange={setActionName}
 									onNameConfirmedChange={setActionNameConfirmed}
 									onChooseCourse={chooseActionCourse}
+									onSelectMisconception={chooseActionMisconception}
 									onStart={() => void startLearnAction()}
 									onCancel={cancelLearnAction}
 									courseOptions={activeCourses.filter((course) => course.status === "in_progress")}
@@ -1012,6 +1038,11 @@ export function LearnPage() {
 				conceptId: visibleVerificationOffer.conceptId,
 				...(visibleVerificationOffer.courseId ? { courseId: visibleVerificationOffer.courseId } : {}),
 				reasonCode: visibleVerificationOffer.reasonCode,
+				// E5.2-B1: the practice page re-confirms this candidate on the
+				// server before freezing it into the question.
+				...(visibleVerificationOffer.repairTarget
+					? { misconceptionId: visibleVerificationOffer.repairTarget.misconception_id }
+					: {}),
 			},
 		});
 	};
@@ -1121,7 +1152,11 @@ export function LearnPage() {
 						<div>
 							<strong>{t("actionIntent.verificationOfferTitle")}</strong>
 							<p className="mla-small mla-muted" style={{ margin: 0 }}>
-								{t("actionIntent.verificationOfferBody")}
+								{verificationOffer?.repairTarget
+									? t("actionIntent.verificationOfferTarget", {
+										target: verificationOffer.repairTarget.description,
+									})
+									: t("actionIntent.verificationOfferBody")}
 							</p>
 						</div>
 						<Button size="xs" onClick={openVerificationPractice}>

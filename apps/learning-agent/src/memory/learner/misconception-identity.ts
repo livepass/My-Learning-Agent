@@ -300,6 +300,16 @@ export function assessMisconceptionProvenance(
 	for (const item of buildEffectiveEvidence(events).items) effectiveById.set(item.evidence.evidence_id, item.evidence);
 
 	const originId = target.evidence_ids[0];
+	// E5.2-B1 S04: only the server's own creation marker proves the origin. A
+	// record the server marked as "no creation event" (`null`) can never be
+	// promoted by the observation that happened to arrive first, and pre-B1 rows
+	// fall back to the only signal they have — their first reference.
+	const declaredOrigin = target.origin_event_id;
+	const provesOrigin = (id: string): boolean => {
+		if (declaredOrigin === null) return false;
+		if (typeof declaredOrigin === "string") return declaredOrigin === id;
+		return id === originId;
+	};
 	const classifyEvidence = (evidence: LearningEvidence): { kind: MisconceptionProvenanceRef["kind"]; proof: boolean } => {
 		if (evidence.concept_id !== target.concept_id) return { kind: "foreign", proof: false };
 		if (evidence.misconception_id && evidence.misconception_id !== target.misconception_id) {
@@ -327,10 +337,12 @@ export function assessMisconceptionProvenance(
 				continue;
 			}
 			if (eventConcept === target.concept_id && candidates.includes(canonical)) {
-				// Only the observation the record was born from proves identity;
-				// a later candidate is an extra observation, not a birth record.
-				refs.push({ id, kind: "candidate", origin, proof: origin });
-				if (origin) proofRefs.push(id);
+				// Only the observation the record was born from proves identity; a
+				// later candidate is an extra observation, not a birth record.
+				const proof = provesOrigin(id);
+				refs.push({ id, kind: "candidate", origin, proof });
+				if (proof) proofRefs.push(id);
+				else unverifiedRefs.push(id);
 				continue;
 			}
 			const linked = event.evidence ? effectiveById.get(event.evidence.evidence_id) : undefined;
@@ -665,6 +677,12 @@ function normalizedId(value: string): string {
 	return typeof value === "string" ? value.trim() : "";
 }
 
+/** Same members in the same order; the ledger reference list has no set semantics. */
+function sameReferenceList(a: readonly string[] | undefined, b: readonly string[] | undefined): boolean {
+	if (!a || !b) return false;
+	return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
 /**
  * The one merge rule for one profile batch: replace by id, append when absent.
  *
@@ -763,6 +781,15 @@ export function assertMisconceptionUpdateAllowed(
 		}
 		const current = sameId[0];
 		if (!current) {
+			// E5.2-B1 S03: the ledger references are server-owned. A brand-new
+			// record may not arrive with references already attached — that is how
+			// an unknown record would borrow another record's creation event.
+			if (!sameReferenceList(item.evidence_ids, [])) {
+				throw new MisconceptionIdentityError(
+					"MISCONCEPTION_IDENTITY_CONFLICT",
+					"新增误区不能自带证据引用，引用只能由服务端投影写入",
+				);
+			}
 			// A stored id with surrounding whitespace can only come from data
 			// written before this guard. Refuse to address it through its
 			// canonical form instead of silently renaming the record (R05).
@@ -787,6 +814,23 @@ export function assertMisconceptionUpdateAllowed(
 		}
 		if (normalizedId(current.concept_id) !== concept) {
 			throw new MisconceptionIdentityError("MISCONCEPTION_OWNERSHIP_MISMATCH", "不能用同一 ID 覆盖其他知识点的误区");
+		}
+		// E5.2-B1 S03/S05: adding or deleting a reference is exactly what would let
+		// an unverified record claim (or launder) a creation source, so the list is
+		// compared verbatim. An omitted list is a refusal, not "clear it".
+		if (!sameReferenceList(item.evidence_ids, current.evidence_ids)) {
+			throw new MisconceptionIdentityError(
+				"MISCONCEPTION_IDENTITY_CONFLICT",
+				"误区证据引用由服务端维护，画像更新只能原样保留",
+			);
+		}
+		// The creation marker is server-owned in exactly the same way: rewriting it
+		// would replace the record's origin without touching a single reference.
+		if ((item.origin_event_id ?? null) !== (current.origin_event_id ?? null)) {
+			throw new MisconceptionIdentityError(
+				"MISCONCEPTION_IDENTITY_CONFLICT",
+				"误区创建来源由服务端维护，不能用画像更新改写",
+			);
 		}
 		if (isVersionedMisconceptionId(id)) {
 			const expected = createMisconceptionId(concept, canonical);

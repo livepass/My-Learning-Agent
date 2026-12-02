@@ -129,7 +129,51 @@ export interface Misconception {
 	last_seen_at: string;
 	evidence_ids: string[];
 	repair_strategy: string;
+	/**
+	 * E5.2-B1: the event the server created this record from, or `null` when the
+	 * server confirmed there is none.
+	 *
+	 * - a string: that candidate event is this record's creation source;
+	 * - `null`: the record existed without references and later gained one, so
+	 *   no stored observation created it (a manual/legacy record);
+	 * - absent: pre-B1 data, where only the reference order is available.
+	 *
+	 * Server-owned: the projection writes it at creation time and an explicit
+	 * profile update can never set or clear it.
+	 */
+	origin_event_id?: string | null;
 	manual?: Partial<Record<MisconceptionManualField, ManualStamp>>;
+}
+
+/**
+ * E5.2-B1 — the server-confirmed target of one misconception repair.
+ *
+ * Only the server writes this object: it is produced by resolving a candidate
+ * id through the authoritative B0 resolver and is then frozen into the
+ * teaching context and the verification question. A model or client may name a
+ * candidate; it can never author these fields.
+ *
+ * `description` is a snapshot because the live record may later be edited or
+ * removed — a frozen question must still be able to say what it was checking.
+ */
+export interface MisconceptionRepairTarget {
+	/** Identity shape of the frozen target; a bump requires a new reader. */
+	target_version: 1;
+	misconception_id: string;
+	concept_id: string;
+	course_id: string;
+	/** Canonical-ish description snapshot taken at confirmation time. */
+	description: string;
+	/** L1 profile version the target was confirmed against. */
+	profile_version: number;
+	confirmed_at: string;
+	/** Who proposed the candidate; the qualification always comes from the server. */
+	source: "learner_selected" | "agent_proposed";
+}
+
+/** A confirmed target plus the opaque handle a later request may echo. */
+export interface MisconceptionRepairOffer extends MisconceptionRepairTarget {
+	offer_id: string;
 }
 
 export interface LearnerPreferences {
@@ -228,12 +272,23 @@ export interface LearningQuestion extends LearningQuestionRef {
 	knowledge?: LearningQuestionKnowledge;
 	/** C1 only. Private request identity used for idempotent retries. */
 	generation?: LearningQuestionGeneration;
+	/**
+	 * E5.2-B1: the misconception this question verifies, frozen by the server at
+	 * commit time. Absent on every ordinary question and on all pre-B1 rows, so
+	 * a question without it stays an ordinary practice question.
+	 */
+	repair_target?: MisconceptionRepairTarget;
 }
 
 export type PublicLearningQuestion = Pick<LearningQuestion,
 	"question_id" | "question_version" | "concept_id" | "goal_id" | "prompt" | "kind">
 	/** Server-recorded review provenance, so a refresh restores it without the URL. */
-	& { review?: true };
+	& { review?: true }
+	/**
+	 * E5.2-B1: learner-facing verification target. Only the description and the
+	 * concept are exposed — never ids, ledger references or trust classifications.
+	 */
+	& { verification?: { description: string } };
 
 export type LearningExposure = LearningQuestionRef & {
 	exposure_id: string;
@@ -406,6 +461,15 @@ export interface LearningSessionRecord {
 	questions: LearningQuestion[];
 	exposures: LearningExposure[];
 	attempts: LearningAttempt[];
+	/**
+	 * E5.2-B1: the misconception repair target the learner is currently working
+	 * on in this session. Written only by the offer endpoint; read by the
+	 * verification generator and never trusted from a client claim.
+	 *
+	 * Absent until a target is confirmed, and cleared when the learner abandons
+	 * the repair or the target no longer resolves.
+	 */
+	pending_repair_target?: MisconceptionRepairOffer;
 }
 
 export type KnowledgeStateLabel =

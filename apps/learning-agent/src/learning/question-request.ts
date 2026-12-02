@@ -18,6 +18,17 @@ import type { LearningQuestion } from "../memory/learner/types.js";
 export const MAX_CONCEPT_LABEL_CHARS = 120;
 export const MAX_REQUEST_ID_CHARS = 128;
 
+/**
+ * Why a question is being generated.
+ *
+ * - `review`: the learner opened a due review (C4-C).
+ * - `misconception_verification`: E5.2-B1 formal verification of the repair
+ *   target this session has already confirmed. The request may only echo the
+ *   offer handle; the target itself is read from the session record.
+ */
+export const QUESTION_INTENTS = ["review", "misconception_verification"] as const;
+export type QuestionIntent = (typeof QUESTION_INTENTS)[number];
+
 const DESIGNATION_KINDS: readonly KnowledgeDesignationKind[] = ["source_id", "content_hash", "source_identity"];
 
 export interface QuestionGenerationRequest {
@@ -43,8 +54,19 @@ export interface QuestionGenerationRequest {
 	 * Only `"review"` is accepted, and it is stored as question provenance. It is
 	 * *not* proof that the concept is due any more — the review entry re-reads the
 	 * L1 profile before generating — and it never adds evidence of its own.
+	 *
+	 * E5.2-B1 adds `"misconception_verification"`: the formal verification of the
+	 * session's confirmed repair target. It never carries a target of its own.
 	 */
-	intent?: "review";
+	intent?: QuestionIntent;
+	/**
+	 * E5.2-B1: the offer handle the client is acting on.
+	 *
+	 * Required for `misconception_verification` and forbidden otherwise. It is an
+	 * opaque echo, not a credential: the server compares it with its own stored
+	 * offer, so a guessed or swapped handle is refused rather than trusted.
+	 */
+	repair_offer_id?: string;
 	/**
 	 * E5.1-R1: a recommendation-driven practice declares which action it is
 	 * executing. Optional so ordinary practice and every historical request keep
@@ -131,6 +153,7 @@ export function requestFingerprint(request: Omit<QuestionGenerationRequest, "req
 		allow_model_fallback: request.allow_model_fallback,
 		...(request.after_attempt_id ? { after_attempt_id: request.after_attempt_id } : {}),
 		...(request.intent ? { intent: request.intent } : {}),
+		...(request.repair_offer_id ? { repair_offer_id: request.repair_offer_id } : {}),
 		...(request.learning_action ? { learning_action: request.learning_action } : {}),
 	});
 	return createHash("sha256").update(canonical).digest("hex").slice(0, 32);
@@ -140,7 +163,7 @@ export function parseQuestionRequest(value: unknown, scope: ConceptIdScope = {})
 	const record = objectOf(value, [
 		"concept", "concept_id", "goal_id", "kind", "designated",
 		"allow_model_fallback", "request_id", "expected_revision", "after_attempt_id", "intent",
-		"learning_action",
+		"repair_offer_id", "learning_action",
 	]);
 
 	const conceptLabel = trimmedText(record.concept, "知识点", MAX_CONCEPT_LABEL_CHARS);
@@ -187,13 +210,29 @@ export function parseQuestionRequest(value: unknown, scope: ConceptIdScope = {})
 		? undefined
 		: identifierOf(record.after_attempt_id, "上一题作答 ID");
 
-	// Only a review intent exists today; anything else is a client error rather
-	// than silently ignored, so a typo cannot look like a normal request.
-	if (record.intent !== undefined && record.intent !== "review") bad("intent 只接受 review");
+	// Only the intents that exist today are accepted; anything else is a client
+	// error rather than silently ignored, so a typo cannot look like a normal
+	// request.
+	if (record.intent !== undefined
+		&& (typeof record.intent !== "string" || !(QUESTION_INTENTS as readonly string[]).includes(record.intent))) {
+		bad("intent 只接受 review 或 misconception_verification");
+	}
+	const intent = record.intent as QuestionIntent | undefined;
+
+	// E5.2-B1: the offer handle is an echo of the session's confirmed target, so
+	// it travels only with the verification intent and is mandatory there.
+	let repairOfferId: string | undefined;
+	if (record.repair_offer_id !== undefined) {
+		if (intent !== "misconception_verification") bad("repair_offer_id 只能用于误区验证请求");
+		repairOfferId = identifierOf(record.repair_offer_id, "验证目标标识");
+	}
+	if (intent === "misconception_verification" && !repairOfferId) {
+		bad("误区验证请求必须带上已确认的验证目标");
+	}
 
 	let learningAction: LearningActionIntent | undefined;
 	if (record.learning_action !== undefined) {
-		if (record.intent === "review") bad("正式复习请求不能同时携带学习行动");
+		if (intent) bad("正式复习或误区验证请求不能同时携带学习行动");
 		try {
 			learningAction = parseLearningActionIntent(record.learning_action);
 		} catch (err) {
@@ -216,7 +255,8 @@ export function parseQuestionRequest(value: unknown, scope: ConceptIdScope = {})
 		request_id: record.request_id,
 		expected_revision: revision,
 		...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),
-		...(record.intent === "review" ? { intent: "review" as const } : {}),
+		...(intent ? { intent } : {}),
+		...(repairOfferId ? { repair_offer_id: repairOfferId } : {}),
 		...(learningAction ? { learning_action: learningAction } : {}),
 	};
 }

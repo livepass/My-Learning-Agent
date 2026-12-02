@@ -93,6 +93,8 @@ export type LearnerStoreErrorCode =
 	| "ATTEMPT_IDENTITY_MISMATCH"
 	| "CORRECTION_CONFLICT"
 	| "PROJECTION_CONFLICT"
+	/** E5.2-B1: an explicit profile update tried to write a server-owned field. */
+	| "PROFILE_FIELD_PROTECTED"
 	/** E5.2-B0: evidence or profile writes that would corrupt misconception identity. */
 	| "MISCONCEPTION_INVALID"
 	| "MISCONCEPTION_NOT_FOUND"

@@ -11,7 +11,14 @@ import {
 import type {
 	KnowledgeState,
 	LearnerProfile,
+	LearningEvent,
+	MisconceptionRepairTarget,
 } from "../memory/learner/types.js";
+import {
+	repairTargetSummary,
+	resolveRepairTarget,
+	type RepairTargetRefusalCode,
+} from "./repair-target.js";
 
 /**
  * E5.1 — the server-side contract for one recommendation-driven learning action.
@@ -65,6 +72,15 @@ export interface LearningActionIntent {
 	 * missing or different value is refused instead of guessed.
 	 */
 	course_id?: string;
+	/**
+	 * E5.2-B1: the misconception the learner wants to repair.
+	 *
+	 * A *candidate* only. When present, the server resolves it through the B0
+	 * authoritative entry and answers with a confirmed target (or the reason it
+	 * could not). Its presence is what puts the action into repair-teaching
+	 * mode; its absence never implies repair mode.
+	 */
+	misconception_id?: string;
 	/** The snapshot instant the card was rendered at. Informational only. */
 	as_of?: string;
 }
@@ -113,6 +129,18 @@ export type LearningActionResolution =
 		 * in a course the learner picked, but that never re-attributes the state.
 		 */
 		unclassified: boolean;
+		/**
+		 * E5.2-B1: the confirmed misconception repair target of this teaching
+		 * action. Present only when the intent named a candidate *and* the server
+		 * qualified it; ordinary teaching never carries one.
+		 */
+		repair_target?: MisconceptionRepairTarget;
+		/**
+		 * Why a requested target was not established. The action itself still
+		 * succeeds as ordinary teaching — the learner is never blocked from
+		 * learning, only from a formal verification claim.
+		 */
+		repair_target_refusal?: { code: RepairTargetRefusalCode; message: string };
 	}
 	| {
 		status: "stale" | "rejected";
@@ -151,7 +179,7 @@ function readObject(value: unknown, allowed: readonly string[]): Record<string, 
  * use the same identifier alphabet as the rest of the learning API.
  */
 export function parseLearningActionIntent(value: unknown): LearningActionIntent {
-	const record = readObject(value, ["concept_id", "action", "reason_code", "course_id", "as_of"]);
+	const record = readObject(value, ["concept_id", "action", "reason_code", "course_id", "misconception_id", "as_of"]);
 	const conceptId = record.concept_id;
 	// `concept_<hash>` is a legitimate derived identity here (unlike a *name*),
 	// so only the shared identifier alphabet is enforced.
@@ -173,6 +201,10 @@ export function parseLearningActionIntent(value: unknown): LearningActionIntent 
 	if (record.course_id !== undefined && !isSafeRecordId(record.course_id)) {
 		fail("course_id 不合法");
 	}
+	// E5.2-B1: a candidate record id, not a target. It is resolved below.
+	if (record.misconception_id !== undefined && !isSafeRecordId(record.misconception_id)) {
+		fail("misconception_id 不合法");
+	}
 	let asOf: string | undefined;
 	if (record.as_of !== undefined) {
 		if (typeof record.as_of !== "string" || !Number.isFinite(Date.parse(record.as_of))) {
@@ -185,6 +217,7 @@ export function parseLearningActionIntent(value: unknown): LearningActionIntent 
 		action: action as LearningAction,
 		reason_code: typedReason,
 		...(record.course_id !== undefined ? { course_id: record.course_id as string } : {}),
+		...(record.misconception_id !== undefined ? { misconception_id: record.misconception_id as string } : {}),
 		...(asOf ? { as_of: asOf } : {}),
 	};
 }
@@ -233,6 +266,8 @@ function courseView(course: { course_id: string; title: string; status: CourseSt
 export interface ResolveLearningActionDeps {
 	profile: LearnerProfile;
 	courseStore: CourseStore | undefined;
+	/** Ledger rows; needed only to qualify a misconception repair target. */
+	events?: readonly LearningEvent[];
 	/** Injected for deterministic tests; the route passes `new Date()`. */
 	now: Date;
 }
@@ -360,6 +395,25 @@ export async function resolveLearningAction(
 		}
 	}
 
+	// E5.2-B1: a named candidate may become the formal repair target of this
+	// teaching turn. The refusal is reported, not thrown: the learner keeps an
+	// ordinary explanation and only loses the formal verification claim.
+	let repairTarget: MisconceptionRepairTarget | undefined;
+	let repairTargetRefusal: { code: RepairTargetRefusalCode; message: string } | undefined;
+	if (intent.misconception_id) {
+		const target = resolveRepairTarget({
+			profile: deps.profile,
+			events: deps.events ?? [],
+			concept_id: intent.concept_id,
+			course_id: course?.course_id ?? null,
+			candidate_id: intent.misconception_id,
+			source: "learner_selected",
+			now: deps.now,
+		});
+		if (target.status === "ok") repairTarget = target.target;
+		else repairTargetRefusal = { code: target.code, message: target.message };
+	}
+
 	return {
 		status: "ok",
 		intent,
@@ -368,6 +422,8 @@ export async function resolveLearningAction(
 		recommendation: current,
 		misconceptions: activeMisconceptions(deps.profile, intent.concept_id),
 		unclassified: !stateCourseId,
+		...(repairTarget ? { repair_target: repairTarget } : {}),
+		...(repairTargetRefusal ? { repair_target_refusal: repairTargetRefusal } : {}),
 	};
 }
 
@@ -401,6 +457,7 @@ export function formatActionContextForModel(
 	resolution: Extract<LearningActionResolution, { status: "ok" }>,
 ): string {
 	const { concept, course, recommendation, misconceptions, unclassified } = resolution;
+	const repairTarget = resolution.repair_target;
 	const courseLine = unclassified
 		? course
 			? `未归类知识点，本次在《${course.title}》中学习（不会改变它的课程归属）`
@@ -423,6 +480,24 @@ export function formatActionContextForModel(
 		}
 	} else {
 		lines.push("- 学习档案中没有该知识点的活跃误区记录；不要凭空假设一个误区。");
+	}
+	if (repairTarget) {
+		// E5.2-B1: the target is the server's, not the model's. It is written here
+		// so the explanation can be specific without ever naming an id.
+		lines.push(
+			"",
+			"## 本次教学目标（服务端已确认的误区修复目标）",
+			`- 要纠正的具体误区：${repairTargetSummary(repairTarget)}`,
+			"- 这是本轮唯一的修复目标；不要改成其他误区，也不要扩大成整章复习。",
+			"- 讲解结束时提出一道针对该误区的检查题，用于验证学习者是否真正理解正确概念。",
+			"- 只有学习者作答后才可能改变学习记录；讲解本身不代表误区已修复。",
+		);
+	} else if (resolution.repair_target_refusal) {
+		lines.push(
+			"",
+			`说明：本次没有建立正式的误区修复目标（${resolution.repair_target_refusal.message}）`,
+			"请按普通讲解进行，不要宣称正在修复某条具体误区，也不要承诺这次会验证修复结果。",
+		);
 	}
 	lines.push(
 		"",

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { Badge } from "../ui/index.js";
+import { Badge, Button } from "../ui/index.js";
 import { recommendationReasonText } from "../pages/recommendation-copy.js";
 import type { LearningActionContext } from "../../types/learner.js";
 
@@ -42,12 +42,21 @@ export function LearningActionSummary({
 	context,
 	showMisconceptions = false,
 	methodLabel,
+	onSelectMisconception,
+	selectedMisconceptionId,
 }: {
 	context: ResolvedLearningAction;
 	/** The learn entry shows the recorded misconceptions it will teach against. */
 	showMisconceptions?: boolean;
 	/** Verification practice follows a `learn` action; it is not a new rule. */
 	methodLabel?: string;
+	/**
+	 * E5.2-B1: choosing one recorded misconception turns the teaching turn into
+	 * a targeted repair. The id is only a candidate; the server decides whether
+	 * it becomes a formal target.
+	 */
+	onSelectMisconception?: (misconceptionId: string) => void;
+	selectedMisconceptionId?: string;
 }) {
 	const { t } = useTranslation();
 	const recommendation = context.recommendation;
@@ -69,6 +78,17 @@ export function LearningActionSummary({
 				<p className="mla-text" style={{ margin: 0 }}>{recommendationReasonText(t, recommendation)}</p>
 			</div>
 
+			{context.repair_target ? (
+				<div className="mla-stack" style={{ gap: 2 }}>
+					<span className="mla-small mla-muted">{t("actionIntent.repairTargetLabel")}</span>
+					<p className="mla-text" style={{ margin: 0 }}>{context.repair_target.description}</p>
+				</div>
+			) : context.repair_target_refusal ? (
+				<p className="mla-small mla-muted" style={{ margin: 0 }}>
+					{t("actionIntent.repairUnavailable", { reason: context.repair_target_refusal.message })}
+				</p>
+			) : null}
+
 			<span className="mla-small mla-muted">
 				{t("actionIntent.evidenceCount", { count: recommendation.evidence_basis.evidence_count })}
 				{recommendation.evidence_basis.exposure_only ? ` · ${t("today.basis.exposureOnly")}` : ""}
@@ -80,11 +100,23 @@ export function LearningActionSummary({
 					<span className="mla-small mla-muted">{t("actionIntent.misconceptions")}</span>
 					{context.misconceptions.length > 0 ? (
 						<ul className="mla-list">
-							{context.misconceptions.map((item) => (
-								<li key={item.misconception_id}>
-									<span>{item.description}</span>
-								</li>
-							))}
+							{context.misconceptions.map((item) => {
+								const selected = item.misconception_id === selectedMisconceptionId;
+								return (
+									<li key={item.misconception_id}>
+										<span>{item.description}</span>
+										{onSelectMisconception ? (
+											<Button
+												size="xs"
+												variant={selected ? "primary" : undefined}
+												onClick={() => onSelectMisconception(item.misconception_id)}
+											>
+												{selected ? t("actionIntent.repairSelected") : t("actionIntent.repairThis")}
+											</Button>
+										) : null}
+									</li>
+								);
+							})}
 						</ul>
 					) : (
 						<p className="mla-small mla-muted" style={{ margin: 0 }}>{t("actionIntent.noMisconceptions")}</p>

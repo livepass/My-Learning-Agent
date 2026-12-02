@@ -1,0 +1,333 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-action-gate.test.ts [2m([22m[2m7 tests[22m[2m)[22m[33m 31379[2mms[22m[39m
+   [33m[2m✓[22m[39m R101/R108: allows the matching action and refuses a stale action or kind [33m 5000[2mms[22m[39m
+   [33m[2m✓[22m[39m R108: a declared action for another concept is a client error [33m 1184[2mms[22m[39m
+   [33m[2m✓[22m[39m R109: ordinary practice without a declaration is still allowed [33m 1390[2mms[22m[39m
+   [33m[2m✓[22m[39m R110: replaying a committed action request returns the original question [33m 1366[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses an action from a different course than the session [33m 1324[2mms[22m[39m
+   [33m[2m✓[22m[39m R2-403: a recommended action without a kind is refused before the model [33m 1445[2mms[22m[39m
+   [33m[2m✓[22m[39m R2-405: ordinary practice may still omit the kind [33m 1241[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r1-review-gate.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 37712[2mms[22m[39m
+   [33m[2m✓[22m[39m R301/R308: rejects a review with no evidence, even with a due date [33m 1307[2mms[22m[39m
+   [33m[2m✓[22m[39m R302/R303: rejects a manual state and a provenance-unknown state [33m 2299[2mms[22m[39m
+   [33m[2m✓[22m[39m R304: rejects a missing, invalid or future due date [33m 3929[2mms[22m[39m
+   [33m[2m✓[22m[39m R305/R306/R307: allows derived evidence that is due, whatever the label [33m 5240[2mms[22m[39m
+   [33m[2m✓[22m[39m R309: an active misconception does not block a due review [33m 1425[2mms[22m[39m
+   [33m[2m✓[22m[39m R310: a course-B concept cannot be reviewed in a course-A session [33m 1262[2mms[22m[39m
+   [33m[2m✓[22m[39m R312: a rejected review writes no question and calls no model [33m 1313[2mms[22m[39m
+   [33m[2m✓[22m[39m R314: replaying an already generated review returns the original question [33m 1416[2mms[22m[39m
+   [33m[2m✓[22m[39m R313: ordinary practice for the same concept is still allowed [33m 1240[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-continuation.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 41791[2mms[22m[39m
+   [33m[2m✓[22m[39m completes two different questions in one session, survives a restart, and replays idempotently [33m 23968[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-generate.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 46023[2mms[22m[39m
+   [33m[2m✓[22m[39m generates, persists and restores one question with its knowledge basis [33m 3315[2mms[22m[39m
+   [33m[2m✓[22m[39m replays a repeated request without generating a second question [33m 916[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects a stale revision and an invalid payload [33m 1056[2mms[22m[39m
+   [33m[2m✓[22m[39m restores the same question after a server restart [33m 20018[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the same concept name apart in two courses and freezes each course on its question [33m 3533[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.course-learning.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 48286[2mms[22m[39m
+   [33m[2m✓[22m[39m creates two courses with one active task each [33m 724[2mms[22m[39m
+   [33m[2m✓[22m[39m starts a task session, binds it and moves the task to in_progress [33m 1683[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses a manual bind that would give one task a second session [33m 1098[2mms[22m[39m
+   [33m[2m✓[22m[39m collapses two concurrent starts of one task into one session [33m 1034[2mms[22m[39m
+   [33m[2m✓[22m[39m never leaks a task or a session into the other course [33m 966[2mms[22m[39m
+   [33m[2m✓[22m[39m opens free chat without adopting a task [33m 1099[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps an unconfirmed draft out of learning records over HTTP (E4.6-R1) [33m 3064[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps working after a restart and resumes the same sessions [33m 18307[2mms[22m[39m
+   [33m[2m✓[22m[39m removes a deleted session's binding and never keeps a dangling task reference [33m 747[2mms[22m[39m
+   [33m[2m✓[22m[39m reports a legacy duplicate task binding and continues the oldest session [33m 1628[2mms[22m[39m
+(node:23464) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-r2-final-semantic.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 27862[2mms[22m[39m
+   [33m[2m✓[22m[39m FN01: a matching trusted name generates from that name [33m 3792[2mms[22m[39m
+   [33m[2m✓[22m[39m FN02: a trusted name cannot be replaced by an unrelated client topic [33m 1270[2mms[22m[39m
+   [33m[2m✓[22m[39m FN03: harmless whitespace/case differences normalize to the trusted name [33m 1572[2mms[22m[39m
+   [33m[2m✓[22m[39m FN04: without a trusted name, the learner-confirmed label is used [33m 1705[2mms[22m[39m
+   [33m[2m✓[22m[39m FN05: ordinary practice keeps its free topic [33m 1050[2mms[22m[39m
+   [33m[2m✓[22m[39m FN06: a committed recommendation request replays without a new generation [33m 1294[2mms[22m[39m
+   [33m[2m✓[22m[39m FN07: a concept id that disagrees with the action is refused [33m 1099[2mms[22m[39m
+   [33m[2m✓[22m[39m FN08: a concept from another course is refused [33m 1019[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e52-b1-verification.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 64293[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE01/Q01/V02: a confirmed target becomes a formal verification question [33m 1686[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE02/V06: switching the confirmed target is detected, not silently applied [33m 1347[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE03/Q07: a target from another course is refused [33m 1777[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE05/Q05: a target invalidated after the offer is refused before generation [33m 1096[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mQ06: a target invalidated while the model generates is not frozen [33m 1321[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mQ12/A06: a frozen target survives restart and later invalidation [33m 15139[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mQ08/A07: an ordinary question carries no target and answers normally [33m 2473[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 14023[2mms[22m[39m
+   [33m[2m✓[22m[39m save answer[2m > [22msaves the answer and marks the attempt pending [33m 331[2mms[22m[39m
+   [33m[2m✓[22m[39m save answer[2m > [22mreplays an identical submission without a second write [33m 1057[2mms[22m[39m
+   [33m[2m✓[22m[39m save answer[2m > [22mrejects the same attempt id with a different answer [33m 404[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mscores a saved answer and persists the assessment [33m 1439[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mrecords a timeout as a retryable failure without scoring [33m 308[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mrecords an invalid model reply as an invalid assessment [33m 836[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mreplays without a model call when the evaluation is already running in this process [33m 702[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mre-evaluates a dead process's running evaluation [33m 651[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-2 explicit re-scoring[2m > [22mre-scores on an explicit retry without changing the answer or creating a new attempt [33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-2 explicit re-scoring[2m > [22ma retry past the budget is refused [33m 1097[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-3 not-ready does not consume the retry budget[2m > [22ma real failure still consumes a retry (contrast case) [33m 457[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-3 not-ready does not consume the retry budget[2m > [22mkeeps retry attempts unchanged when pre-check is ready but actual model returns not_ready [33m 496[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-3 not-ready does not consume the retry budget[2m > [22mkeeps retry attempts unchanged when an explicit re-score encounters not_ready race [33m 418[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-4 pause during evaluation does not strand the attempt[2m > [22mcompletes a score that finished while the checkpoint was paused [33m 343[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-1 public attempt view[2m > [22mexposes unknown_reason on an evaluated assessment [33m 561[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mrejects stale revision for uncompleted attempt [33m 389[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mconverts evaluated attempt into formal L1 evidence and completes checkpoint (Windows A, B, C) [33m 575[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mmaps LearnerStoreError LEARNING_RECORD_CONFLICT to 409 conflict [33m 393[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/question-service.test.ts [2m([22m[2m38 tests[22m[2m)[22m[33m 15036[2mms[22m[39m
+   [33m[2m✓[22m[39m model-knowledge generation[2m > [22msaves a complete question and advances the checkpoint once [33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m L2 knowledge grounding[2m > [22mprefers a document the user named and stores the excerpt [33m 472[2mms[22m[39m
+   [33m[2m✓[22m[39m idempotency and concurrency[2m > [22mreplays a committed request without calling the model or writing again [33m 801[2mms[22m[39m
+   [33m[2m✓[22m[39m failure and races leave the record untouched[2m > [22mwrites nothing on provider error [33m 674[2mms[22m[39m
+   [33m[2m✓[22m[39m model identity binding[2m > [22mpersists the identity of the model that actually served the reply [33m 952[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mgenerates the next question bound to the completed attempt and keeps history intact [33m 2291[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mrefuses to continue without naming the completed attempt, before spending a model call [33m 617[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mrefuses an attempt that is not the checkpoint's last completed one [33m 839[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mleaves the feedback checkpoint untouched when the continuation model call fails [33m 1017[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22msaves one question when the same continuation request runs twice at once [33m 480[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mrejects the same request id used with a different after_attempt_id [33m 537[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mreturns the current checkpoint when an older generation request is replayed [33m 843[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.1a course provenance[2m > [22mfreezes the course on the question, the evidence event and the L1 state [33m 916[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.1a course provenance[2m > [22mkeeps a question generated without a course unclassified [33m 912[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG0C: formal B2 event, no misconception link
+[22m[39mE52AF {"id":"G0C","path":"b2-adapter","evidence_id":"evd_d89b99d8","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C: identical event with only misconception_id added
+[22m[39mE52AF {"id":"G1C","path":"b2-adapter","evidence_id":"evd_d89b99d8","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_d89b99d8"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final G0C/G1C: strictly controlled adapter comparison[2m > [22m[2mG1C vs G0C: only the link differs, so every quality input is equal
+[22m[39mE52AF {"id":"G0C-again","path":"b2-adapter","evidence_id":"evd_d89b99d8","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"N/A","changed":false,"M1":"active","evidence_ids":[],"label":"misconception","mastery":0.5428,"confidence":0.5,"action":"learn","reason":"active_misconception"}
+E52AF {"id":"G1C-again","path":"b2-adapter","evidence_id":"evd_d89b99d8","evidence_kind":"application","evidence_weight":0.68,"hint_level":0,"result":"correct","score":1,"evaluator":"rubric","evaluator_confidence":0.8,"misconception_id":"M1","changed":true,"M1":"repairing","evidence_ids":["evd_d89b99d8"],"label":"fragile","mastery":0.5428,"confidence":0.5,"action":"practice","reason":"fragile_evidence"}
+E52AF {"id":"G1C-G0C","labelDelta":"misconception->fragile","reasonDelta":"active_misconception->fragile_evidence","M1Delta":"active->repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A19F: a real correction revokes the repair transition[2m > [22m[2mA19F: correct(linked) -> repairing, then correction to unknown -> active
+[22m[39mE52AF {"id":"A19F","s0_status":"active","s0_version":2,"evidence_event_id":"evt_bdaeac66","evidence_id":"evd_a9d52dff","correction_event_id":"evt_96139239","correction_id":"cor_2917cd7548e976b5","s1_status":"repairing","s1_version":3,"s2_status":"active","s2_version":4,"s2_evidence_ids":["evd_a9d52dff"],"effective_result":"unknown","s2_label":"misconception","s2_recommendation":{"action":"learn","reason":"active_misconception"}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F1: repairing survives a real rebuild
+[22m[39mE52AF {"id":"A20-F1","before":{"status":"repairing","evidence_ids":["evd_197c8780"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"after":{"status":"repairing","evidence_ids":["evd_197c8780"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F2: a later error reactivates and the rebuild keeps it active
+[22m[39mE52AF {"id":"A20-F2","before":{"status":"active","evidence_ids":["evd_f60226ca","evd_92f7e50a"],"label":"misconception","mastery":0.22286944062499997,"confidence":0.7521509375,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_f60226ca","evd_92f7e50a"],"label":"misconception","mastery":0.22286944062499997,"confidence":0.7521509375,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F3: a corrected-to-unknown evidence rebuilds to active
+[22m[39mE52AF {"id":"A20-F3","before":{"status":"active","evidence_ids":["evd_97b9ed22"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"after":{"status":"active","evidence_ids":["evd_97b9ed22"],"label":"misconception","mastery":0.05,"confidence":0.35,"action":"learn","reason":"active_misconception"},"rebuild":{"changed":true,"events":2,"corrections":1,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F4: a human-owned status is preserved by the rebuild
+[22m[39mE52AF {"id":"A20-F4","before":{"status":"resolved","evidence_ids":["evd_5f0b68ad"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"after":{"status":"resolved","evidence_ids":["evd_5f0b68ad"],"manual_status":{"at_seq":9999,"edit":1},"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":false,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final A20: persistent rebuild keeps business state[2m > [22m[2mA20-F5: a derived mastery without ledger backing is rewritten by the rebuild (DEFECT)
+[22m[39mE52AF {"id":"A20-F5","before":{"status":"repairing","evidence_ids":["evd_e0337d72"],"label":"fragile","mastery":0.56065,"confidence":0.69125,"action":"practice","reason":"fragile_evidence"},"after":{"status":"repairing","evidence_ids":["evd_e0337d72"],"label":"fragile","mastery":0.3043625,"confidence":0.598625,"action":"practice","reason":"fragile_evidence"},"rebuild":{"changed":true,"events":1,"corrections":0,"preservedManualStates":0,"resetDerivedStates":1,"issues":[]}}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e51-action-loop.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 28259[2mms[22m[39m
+   [33m[2m✓[22m[39m creates two courses and one free learning session in each [33m 3742[2mms[22m[39m
+   [33m[2m✓[22m[39m records the first formal evidence inside course B [33m 1172[2mms[22m[39m
+   [33m[2m✓[22m[39m completes the due review in course B and attributes the new evidence to B [33m 365[2mms[22m[39m
+   [33m[2m✓[22m[39m injects the verified course, concept and misconception into the teaching turn [33m 6018[2mms[22m[39m
+   [33m[2m✓[22m[39m closes the weak-knowledge loop: first evidence → practice advice → application question → new evidence → re-read advice [33m 755[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID01: same concept and description appends evidence without duplicating
+[22m[39mE52AF {"id":"ID01","count":1,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"concept_ids":["concept_a"],"evidence_counts":[2],"evidence_ids":["evt_6b077262","evt_55e611a1"],"first_event":"evt_6b077262","second_event":"evt_55e611a1"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID02: the same description on another concept stays a separate record
+[22m[39mE52AF {"id":"ID02","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"concept_ids":["concept_a","concept_b"],"evidence_counts":[1,1],"concept_a_event":"evt_3393c597","concept_b_event":"evt_ce126dae"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID03: the same description across two courses stays two records
+[22m[39mE52AF {"id":"ID03","count":2,"ids":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d","misc_v2_d6edf43c2a528260384395567f0d5e08"],"merged_concept":"concept_a","merged_evidence_counts":1,"course_a_events":["evt_857715e7"],"course_b_events":["evt_fe4f8536"],"course_a_scope":["misc_v2_71d366ad4a4c07a39b2ef2c332c8572d"],"course_b_scope":["misc_v2_d6edf43c2a528260384395567f0d5e08"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID04: punctuation is significant, so two spellings stay two records
+[22m[39mE52AF {"id":"ID04","count":2,"ids":["misc_v2_a7e95f0c7832270974cc5c0964cf71cc","misc_v2_94c38e8b69c4c0424c7f2c06ddb1c813"],"descriptions":["混淆: 适用条件","混淆/适用条件"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID05: descriptions sharing a long prefix stay distinct
+[22m[39mE52AF {"id":"ID05","count":2,"ids":["misc_v2_d136362325044732c0c1d773b6591114","misc_v2_9e0dd032a01fd29d6fd08d9ec044b317"],"descriptions":["abcdefghijklmnopqrstuvwx-one","abcdefghijklmnopqrstuvwx-two"]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/routes/courses.lifecycle.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 5926[2mms[22m[39m
+   [33m[2m✓[22m[39m course delete over HTTP[2m > [22mdeletes an archived empty course and the homepage list reflects it [33m 378[2mms[22m[39m
+   [33m[2m✓[22m[39m course delete over HTTP[2m > [22mdeletes a course whose only plan is an AI draft, keeping the shared material [33m 302[2mms[22m[39m
+   [33m[2m✓[22m[39m course delete over HTTP[2m > [22mrefuses a course that is not archived, with a readable reason [33m 552[2mms[22m[39m
+   [33m[2m✓[22m[39m course delete over HTTP[2m > [22mrefuses a course whose session already holds formal B2 evidence [33m 466[2mms[22m[39m
+   [33m[2m✓[22m[39m course delete over HTTP[2m > [22mnames each blocking task and classifies evidence without guessing (E4.7-R2) [33m 351[2mms[22m[39m
+   [33m[2m✓[22m[39m course delete over HTTP[2m > [22mis safe to repeat: the second delete reports 404 without touching other courses [33m 488[2mms[22m[39m
+   [33m[2m✓[22m[39m archive vs delete for a course with history[2m > [22marchives a course, keeps the records viewable, then deletes it with its history [33m 484[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.7-R2a — course preview names every blocking conversation[2m > [22mannotates pending-task and course-level sessions with archive state and B2 counts [33m 733[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID06: Chinese descriptions past 24 characters stay distinct
+[22m[39mE52AF {"id":"ID06","count":2,"ids":["misc_v2_68ab03ffbac766867a3d7b0f83bfc295","misc_v2_6c62b00c89e5d16567380a2466c3248f"],"id_lengths":[40,40],"descriptions":["中文误区描述截断验证前缀超过二十四个字符的两种情情况甲","中文误区描述截断验证前缀超过二十四个字符的两种情情况乙"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID07: a new candidate does not resurrect a repairing record
+[22m[39mE52AF {"id":"ID07","status":"repairing","evidence_counts":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-final-verification.test.ts[2m > [22m[2mE5.2-A-Final ID: misconception identity collisions[2m > [22m[2mID08: course B reads its own record and course A keeps its own
+[22m[39mE52AF {"id":"ID08","concept_a_event":"evt_144137e4","concept_b_event":"evt_8659f3fc","count":2,"course_a_scope":1,"course_b_scope":1,"course_b_evidence":[["evt_8659f3fc"]]}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-final-verification.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 5326[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final A19F: a real correction revokes the repair transition[2m > [22mA19F: correct(linked) -> repairing, then correction to unknown -> active [33m 469[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final A20: persistent rebuild keeps business state[2m > [22mA20-F3: a corrected-to-unknown evidence rebuilds to active [33m 615[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID01: same concept and description appends evidence without duplicating [33m 316[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID02: the same description on another concept stays a separate record [33m 359[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID03: the same description across two courses stays two records [33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID04: punctuation is significant, so two spellings stay two records [33m 580[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID05: descriptions sharing a long prefix stay distinct [33m 648[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-A-Final ID: misconception identity collisions[2m > [22mID06: Chinese descriptions past 24 characters stay distinct [33m 580[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-write-guard.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 2420[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C02: creating and updating misconception targets[2m > [22mU08: a batch that would create an ambiguity is rejected as a whole [33m 481[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C02: creating and updating misconception targets[2m > [22mU12: a repeated legal candidate keeps reusing the historical id [33m 306[2mms[22m[39m
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA01: correct evidence without a misconception id keeps M1 active
+[22m[39mE52A {"id":"A01","changed":false,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA02: qualified correct evidence linked to M1 moves it to repairing
+[22m[39mE52A {"id":"A02","changed":true,"M1":"repairing","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA03: M1 evidence leaves the sibling M2 untouched
+[22m[39mE52A {"id":"A03","M1":"repairing","M2":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA04: an unknown misconception id changes nothing
+[22m[39mE52A {"id":"A04","changed":false,"M1":"active","evidenceIds":0}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA05: a misconception id under another concept is ignored
+[22m[39mE52A {"id":"A05","changed":false,"M2":"active","concept":"concept_b"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA06: a course-A evidence cannot move a course-B concept's misconception
+[22m[39mE52A {"id":"A06","changed":false,"M3":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA07: a revealed-answer success is exposure, not retrieval
+[22m[39mE52A {"id":"A07","kind":"exposure","hint":3,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA08: low evaluator confidence does not repair
+[22m[39mE52A {"id":"A08","confidence":0.6,"M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA09: hint level 2 does not repair, hint level 1 does
+[22m[39mE52A {"id":"A09","hint2":"active","hint1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA10: partial evidence keeps/returns M1 to active
+[22m[39mE52A {"id":"A10","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA11: incorrect evidence returns M1 to active
+[22m[39mE52A {"id":"A11","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A01–A12: evidence link and quality[2m > [22m[2mA12: unknown evidence records the id but does not change status
+[22m[39mE52A {"id":"A12","M1":"active","evidenceIds":1}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA13: active -> qualified correct becomes repairing
+[22m[39mE52A {"id":"A13","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA14: a second qualified correct does NOT resolve (no auto-resolved path)
+[22m[39mE52A {"id":"A14","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA15: a transfer success does NOT resolve
+[22m[39mE52A {"id":"A15","M1":"repairing"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA16: an error after repairing reactivates
+[22m[39mE52A {"id":"A16","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA17: a manual status stamp protects until a newer event sequence
+[22m[39mE52A {"id":"A17","afterSeq50":"resolved","afterSeq101":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA18: the same evidence id is not duplicated and does not change twice
+[22m[39mE52A {"id":"A18","firstIds":["evd_0f61c8f5"],"secondChanged":false,"secondIds":["evd_0f61c8f5"]}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA19: this audit does not construct a correction event (see limitation note)
+[22m[39mE52A {"id":"A19","M1":"repairing","note":"correction replay covered by existing correction tests; not re-constructed here"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A A13–A20: sequences, manual stamps, replay[2m > [22m[2mA20: projecting the same profile twice is deterministic
+[22m[39mE52A {"id":"A20","first":"fragile","second":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR01: active
+[22m[39mE52A {"id":"R01","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR02: repairing
+[22m[39mE52A {"id":"R02","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR03: resolved
+[22m[39mE52A {"id":"R03","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR04: stale
+[22m[39mE52A {"id":"R04","action":"practice","reason":"fragile_evidence","label":"fragile"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR05: repairing+active
+[22m[39mE52A {"id":"R05","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR06: resolved+active
+[22m[39mE52A {"id":"R06","action":"learn","reason":"active_misconception","label":"misconception"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR07: an error after repairing reactivates and is recommended again
+[22m[39mE52A {"id":"R07","action":"learn","reason":"active_misconception","label":"misconception","M1":"active"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A R01–R08: recommendation vs misconception status[2m > [22m[2mR08: no misconception, low mastery stays a non-misconception recommendation
+[22m[39mE52A {"id":"R08","action":"diagnose","reason":"learning_needs_diagnosis","label":"learning"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG0: formal B2 correct, no link
+[22m[39mE52A {"id":"G0","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1: L1 correct linked to M1
+[22m[39mE52A {"id":"G1","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG2: formal B2 partial, no link
+[22m[39mE52A {"id":"G2","path":"b2-formal","evidenceMisconception":"N/A","result":"partial","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG3: L1 partial linked to M1
+[22m[39mE52A {"id":"G3","path":"l1-evidence","evidenceMisconception":"M1","result":"partial","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG4: L1 incorrect linked to M1
+[22m[39mE52A {"id":"G4","path":"l1-evidence","evidenceMisconception":"M1","result":"incorrect","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG5: L1 correct linked but hint level 2 (low quality)
+[22m[39mE52A {"id":"G5","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":2,"confidence":0.9,"changed":true,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+
+[90mstdout[2m | apps/learning-agent/src/e52-a-misconception-audit.test.ts[2m > [22m[2mE5.2-A G0–G5: B2 path vs L1 evidence path[2m > [22m[2mG1 vs G0: linking changes the misconception and the knowledge label
+[22m[39mE52A {"id":"G0-again","path":"b2-formal","evidenceMisconception":"N/A","result":"correct","kind":"application","hint":0,"confidence":0.8,"changed":false,"M1":"active","label":"misconception","reason":"active_misconception","action":"learn"}
+E52A {"id":"G1-again","path":"l1-evidence","evidenceMisconception":"M1","result":"correct","kind":"application","hint":0,"confidence":0.9,"changed":true,"M1":"repairing","label":"fragile","reason":"fragile_evidence","action":"practice"}
+E52A {"id":"G1-G0","labelDelta":"misconception->fragile","reasonDelta":"active_misconception->fragile_evidence"}
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-a-misconception-audit.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/question-request.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-identity.store.test.ts [2m([22m[2m39 tests[22m[2m)[22m[33m 13272[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 L01–L10: legacy compatibility[2m > [22mL01: a legacy record is reused for the same concept and description [33m 351[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 L01–L10: legacy compatibility[2m > [22mL03: historical evidence ids and the legacy id survive a rebuild [33m 302[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 L01–L10: legacy compatibility[2m > [22mL09: a candidate without a concept keeps the legacy `general` fallback but cannot be an evidence target [33m 363[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 L01–L10: legacy compatibility[2m > [22mL10: replaying a recorded candidate keeps the ledger idempotent [33m 407[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 W01–W12: write-path safety[2m > [22mW10: a legal retry replays instead of failing the gate [33m 322[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 R01–R09: rebuild and correction identity[2m > [22mR03: a legacy id survives a rebuild [33m 626[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 R01–R09: rebuild and correction identity[2m > [22mR05: correction of a linked evidence still revokes the repair transition [33m 575[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 R01–R09: rebuild and correction identity[2m > [22mR07: rebuilding twice does not duplicate records [33m 345[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 R01–R09: rebuild and correction identity[2m > [22mR08: replay of a historically merged event adds no further pollution [33m 526[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0 R01–R09: rebuild and correction identity[2m > [22mR09: a fresh process reads the same identity and evidence references [33m 1281[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F02: historical provenance is traced, not guessed[2m > [22mblocks a record that provably carries another concept's event [33m 358[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F05: identity changes under concurrency[2m > [22mcreating the same description in another concept never lands on the linked record [33m 1309[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F05: identity changes under concurrency[2m > [22mtwo concurrent links to the same target both serialize [33m 344[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F05: identity changes under concurrency[2m > [22ma concurrent identity rewrite is refused while the link still commits [33m 1447[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/action-context.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-identity.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/evidence-adapter.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.learning-answer.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 78959[2mms[22m[39m
+   [33m[2m✓[22m[39m saves an answer, scores it, and never leaks the reference answer [33m 3277[2mms[22m[39m
+   [33m[2m✓[22m[39m replays a repeated submit and evaluate without a second write [33m 953[2mms[22m[39m
+   [33m[2m✓[22m[39m restores a saved answer after a server restart [33m 20661[2mms[22m[39m
+   [33m[2m✓[22m[39m recovers the assessment after a restart and does not re-score on a plain read [33m 18030[2mms[22m[39m
+   [33m[2m✓[22m[39m a failed score can be explicitly retried and then succeeds [33m 2452[2mms[22m[39m
+   [33m[2m✓[22m[39m C3 end-to-end: finalizes evaluated attempt, updates L1 profile and survives restart [33m 16180[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-identity.tool.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 4410[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF01: a course-A session may link a course-A misconception [33m 1031[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF02: a course-A session may not link a course-B misconception [33m 766[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF03: a model-declared session id does not replace the executing session [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF06: an unreadable binding or a missing session fails closed [33m 325[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF07: a binding that changed during the call rejects the link [33m 392[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF09: ordinary evidence without a misconception id keeps working [33m 437[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Final F01: session course scope for agent evidence[2m > [22mBF10: a legal retry stays idempotent [33m 309[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/memory/learner/misconception-trusted-target.test.ts [2m([22m[2m29 tests[22m[2m)[22m[33m 5877[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C01: authoritative target resolution[2m > [22mT01 + P01: a unique versioned target is trusted and its origin proves the identity [33m 394[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C01: authoritative target resolution[2m > [22mT02: a single historical target is classified by its provenance and course contract [33m 969[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C01: authoritative target resolution[2m > [22mT06: a historical id and a versioned twin with the same description are refused by the write path [33m 305[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C01: authoritative target resolution[2m > [22mT07: the same description under two concepts resolves separately [33m 332[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B0-Closure C01: authoritative target resolution[2m > [22mT12 + P02: a provable cross-concept reference is a conflict [33m 410[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-b1-targets.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1685[2mms[22m[39m
+(node:27228) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/agent/teaching-entry-agent.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 438[2mms[22m[39m
+   [33m[2m✓[22m[39m teaching entry gate through a real AgentSession[2m > [22mrepairs once, records evidence, resumes the original problem, then avoids repeated diagnosis [33m 436[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m24 passed[39m[22m[90m (24)[39m
+[2m      Tests [22m [1m[32m402 passed[39m[22m[90m (402)[39m
+[2m   Start at [22m 16:15:16
+[2m   Duration [22m 85.67s[2m (transform 7.65s, setup 4.76s, collect 67.66s, tests 473.11s, environment 13ms, prepare 12.71s)[22m
+
+exit=0

@@ -168,6 +168,25 @@ export interface LearningActionIntentInput {
 	action: LearningRecommendationAction;
 	reason_code: LearningRecommendationReason;
 	course_id?: string;
+	/** E5.2-B1: a candidate record id; the server resolves it into a target. */
+	misconception_id?: string;
+}
+
+/**
+ * E5.2-B1 — the server-confirmed misconception repair target.
+ *
+ * The client only ever displays it and echoes `misconception_id` back as a
+ * candidate; every field here is written by the server.
+ */
+export interface MisconceptionRepairTarget {
+	target_version: 1;
+	misconception_id: string;
+	concept_id: string;
+	course_id: string;
+	description: string;
+	profile_version: number;
+	confirmed_at: string;
+	source: "learner_selected" | "agent_proposed";
 }
 
 interface ActionContextEnvelope {
@@ -183,6 +202,10 @@ export type LearningActionContext =
 		recommendation: LearningRecommendation;
 		misconceptions: LearningActionMisconception[];
 		unclassified: boolean;
+		/** E5.2-B1: present only when the intent named a candidate and it qualified. */
+		repair_target?: MisconceptionRepairTarget;
+		/** Why a requested target was not established; teaching still proceeds. */
+		repair_target_refusal?: { code: string; message: string };
 	})
 	| (ActionContextEnvelope & {
 		status: "stale" | "rejected";

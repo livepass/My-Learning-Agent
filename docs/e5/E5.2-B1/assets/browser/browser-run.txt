@@ -1,0 +1,8 @@
+STEP B1-V01 verification question shows its frozen target
+STEP B1-V02 no internal identity leaks into the page
+STEP B1-V03 reload keeps the same target (server-persisted)
+STEP B1-V04 the answer surface is available
+STEP B1-V05 ordinary practice has no verification block
+STEP B1-V06 mobile viewport keeps the target readable
+STEP B1-V07 no page errors during the run
+SUMMARY {"scenarios":7,"failures":0}

@@ -45,6 +45,11 @@ export interface PublicLearningQuestion {
 	 * Provenance only — it is not evidence and makes no claim about mastery.
 	 */
 	review?: true;
+	/**
+	 * E5.2-B1: the frozen misconception this question verifies. Only the
+	 * description is exposed; ids and trust vocabulary stay server-side.
+	 */
+	verification?: { description: string };
 }
 
 /** Mirrors the server's `LearningRecoveryAction`; naming only, never an execution. */
@@ -137,6 +142,8 @@ export interface GenerateQuestionInput {
 	/** Client-generated retry identity: repeated failures reuse it. */
 	request_id: string;
 	expected_revision: number;
+	/** The confirmed offer handle; the target itself is never sent by the client. */
+	repair_offer_id?: string;
 	/**
 	 * C4: the completed attempt this question continues from.
 	 *
@@ -145,8 +152,11 @@ export interface GenerateQuestionInput {
 	 * completed — the server re-checks the record.
 	 */
 	after_attempt_id?: string;
-	/** C4-C: this generation is an explicit due-review request, not ordinary practice. */
-	intent?: "review";
+	/**
+	 * C4-C: an explicit due-review request, not ordinary practice.
+	 * E5.2-B1: or a formal verification of the session's confirmed repair target.
+	 */
+	intent?: "review" | "misconception_verification";
 	/**
 	 * E5.1-R1: the recommendation action this question executes. Sent only for a
 	 * recommended practice; ordinary practice and verification practice omit it.
@@ -164,6 +174,35 @@ export async function generateLearningQuestion(
 		method: "POST",
 		body: JSON.stringify(input),
 	});
+}
+
+/** E5.2-B1: a server-confirmed repair target, as shown back to the client. */
+export interface RepairTargetOffer {
+	offer_id: string;
+	misconception_id: string;
+	concept_id: string;
+	course_id: string;
+	description: string;
+	confirmed_at: string;
+}
+
+/**
+ * Confirm (or re-confirm) the misconception this session is repairing.
+ *
+ * The candidate id is the only client field; the server decides whether it
+ * becomes a formal target and returns the offer handle a generation request may
+ * echo. A refusal is an HTTP error — callers must degrade to ordinary practice
+ * rather than claim a verification.
+ */
+export async function confirmRepairTarget(
+	sessionId: string,
+	input: { concept_id: string; misconception_id: string },
+): Promise<RepairTargetOffer> {
+	const body = await apiFetch<{ offer: RepairTargetOffer }>(`${base(sessionId)}/repair-target`, {
+		method: "POST",
+		body: JSON.stringify(input),
+	});
+	return body.offer;
 }
 
 /**

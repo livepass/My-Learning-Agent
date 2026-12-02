@@ -516,6 +516,9 @@ function updateMisconceptionsFromEvent(profile: LearnerProfile, event: LearningE
 			first_seen_at: event.timestamp,
 			last_seen_at: event.timestamp,
 			evidence_ids: [event.event_id],
+			// E5.2-B1: the server records what this record was created from, so a
+			// later observation can never impersonate the creation source (S04).
+			origin_event_id: event.event_id,
 			repair_strategy: "",
 		} satisfies Misconception);
 		changed = true;
@@ -527,9 +530,16 @@ function updateMisconceptionsFromEvent(profile: LearnerProfile, event: LearningE
  * Attach a candidate event without touching status, severity, confidence,
  * repair strategy or manual stamps. A `repairing` record therefore stays
  * `repairing` when the same candidate appears again.
+ *
+ * A record that had no references at all was not created by any event, so the
+ * first observation appended here is explicitly marked as *not* its origin.
+ * Without that, `evidence_ids[0]` would start to look like a creation source.
  */
 function appendMisconceptionEvidence(item: Misconception, event: LearningEvent): boolean {
 	if (item.evidence_ids.includes(event.event_id)) return false;
+	if (item.evidence_ids.length === 0 && item.origin_event_id === undefined) {
+		item.origin_event_id = null;
+	}
 	item.evidence_ids.push(event.event_id);
 	item.last_seen_at = event.timestamp;
 	return true;

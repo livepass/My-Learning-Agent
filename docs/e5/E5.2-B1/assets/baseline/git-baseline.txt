@@ -1,0 +1,6 @@
+# E5.2-B1 git baseline
+date: 2026-12-02T16:27:31+08:00
+branch: feat/e52-b1-trusted-misconception-target
+base_commit: 6ee663d1cff054e5832a80a8b4c111324f431a8f
+base_tree: 0c900f53d3cb5f3dbb5a43a8361798e626cdfaab
+remote_main: 6ee663d1cff054e5832a80a8b4c111324f431a8f	refs/heads/main
