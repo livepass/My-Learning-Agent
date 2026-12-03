@@ -24,6 +24,7 @@ export function LearnActionPanel({
 	onNameChange,
 	onNameConfirmedChange,
 	onChooseCourse,
+	onSelectMisconception,
 	onStart,
 	onCancel,
 	courseOptions,
@@ -37,6 +38,8 @@ export function LearnActionPanel({
 	onNameChange: (value: string) => void;
 	onNameConfirmedChange: (value: boolean) => void;
 	onChooseCourse: (courseId: string) => void;
+	/** E5.2-B1: choose one recorded misconception as the repair candidate. */
+	onSelectMisconception?: (misconceptionId: string) => void;
 	onStart: () => void;
 	onCancel: () => void;
 	courseOptions: Array<{ course_id: string; title: string }>;
@@ -83,7 +86,12 @@ export function LearnActionPanel({
 				</div>
 			) : ok ? (
 				<div className="mla-stack" style={{ gap: 14 }}>
-					<LearningActionSummary context={ok} showMisconceptions />
+					<LearningActionSummary
+						context={ok}
+						showMisconceptions
+						{...(onSelectMisconception ? { onSelectMisconception } : {})}
+						{...(intent.misconceptionId ? { selectedMisconceptionId: intent.misconceptionId } : {})}
+					/>
 
 					{!ok.concept.name_available ? (
 						<div className="mla-stack" style={{ gap: 6 }}>

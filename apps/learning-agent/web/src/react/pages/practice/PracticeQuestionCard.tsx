@@ -28,6 +28,11 @@ export type PracticeQuestionCardProps = {
 	initBusy: boolean;
 	/** The answer panel, so prompt and answer stay in one card. */
 	children?: ReactNode;
+	/**
+	 * E5.2-B1: what this question verifies, when the server froze a misconception
+	 * target into it. Absent on every ordinary question.
+	 */
+	verification?: { description: string };
 };
 
 /**
@@ -56,6 +61,7 @@ export function PracticeQuestionCard({
 	noRecord,
 	onInit,
 	initBusy,
+	verification,
 	children,
 }: PracticeQuestionCardProps) {
 	const { t } = useTranslation();
@@ -111,6 +117,14 @@ export function PracticeQuestionCard({
 				</div>
 			) : question ? (
 				<>
+					{verification ? (
+						// E5.2-B1: the learner sees which misconception this verifies.
+						// The text comes from the frozen target, never from the model.
+						<div className="mla-practice-verification" role="note">
+							<span className="mla-small mla-muted">{t("practice.question.verificationLabel")}</span>
+							<p className="mla-text" style={{ margin: 0 }}>{verification.description}</p>
+						</div>
+					) : null}
 					{/* The prompt is rendered verbatim: never reworded, never split by
 					    the UI, and it keeps its own line breaks. */}
 					<p className="mla-practice-prompt">{question.prompt}</p>

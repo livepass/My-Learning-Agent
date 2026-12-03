@@ -1,0 +1,32 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+
+[R01-baseline] [{"label":"G0_new","origin_event_id":"evt_01159130","evidence_refs":1,"provenance":"trusted","trusted_status":"trusted","repair":"ok"},{"label":"G1_no_refs","origin_event_id":"undefined","evidence_refs":0,"provenance":"provenance_unknown","trusted_status":"provenance_unknown","repair":"provenance_unknown"},{"label":"G2_historical_first_ref","origin_event_id":"undefined","evidence_refs":1,"provenance":"trusted","trusted_status":"trusted","repair":"ok"}]
+
+[R01-http-historical] {"status":200,"offer":{"offer_id":"rto_f0f03d00381322633f4e97f4","misconception_id":"misc_v2_3a2062644bedc7c97f45f63dc90c57d3","concept_id":"concept_hist","course_id":"course_a85442e2","description":"历史遗留：把引用相等当成值相等","confirmed_at":"2026-12-02T08:52:52.463Z"}}
+
+[R01-http-no-refs] {"status":409,"error":"provenance_unknown"}
+
+[R02-client-switch] {"teaching_status":200,"m1_offer":"misc_v2_f26b6d979125c8cfdfc8889ef0161d57","m2_status":200,"m2_offer":"misc_v2_5a9d89ac28a7650673ab1f62bc9be5e0","generate_status":200,"frozen":{"target_version":1,"misconception_id":"misc_v2_5a9d89ac28a7650673ab1f62bc9be5e0","concept_id":"concept_a","course_id":"course_a85442e2","description":"认为赋值会复制对象","profile_version":7,"confirmed_at":"2026-12-02T08:52:56.068Z","source":"learner_selected"}}
+
+[R02-offer-without-teaching] {"status":200,"misconception":"misc_v2_f26b6d979125c8cfdfc8889ef0161d57"}
+
+[R03-offer-switch] {"initial_offer":"rto_056ee5b177148d8eb6755d31","current_offer_before_release":"rto_1919c7630df4298a0da14920","changed":true,"m2_status":200,"revision_before":1,"revision_after":2,"response_status":200,"questions":1,"frozen":{"target_version":1,"misconception_id":"misc_v2_f26b6d979125c8cfdfc8889ef0161d57","concept_id":"concept_a","course_id":"course_a85442e2","description":"把浅拷贝当成深拷贝","profile_version":7,"confirmed_at":"2026-12-02T08:52:56.818Z","source":"learner_selected"}}
+
+[R04-course-archive-during-generation] {"archive_status":200,"response_status":200,"error":null,"questions":1,"frozen":{"target_version":1,"misconception_id":"misc_v2_f26b6d979125c8cfdfc8889ef0161d57","concept_id":"concept_a","course_id":"course_a85442e2","description":"把浅拷贝当成深拷贝","profile_version":7,"confirmed_at":"2026-12-02T08:52:57.232Z","source":"learner_selected"}}
+
+[R05-provider-input] {"ordinary_is_generation":true,"m1_is_generation":true,"m2_is_generation":true,"ordinary_has_m1":false,"ordinary_has_m2":false,"m1_has_m1":false,"m1_has_m2":false,"m2_has_m1":false,"m2_has_m2":false,"m1_equals_m2":true,"m1_equals_ordinary":true}
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-b1f-repro.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 20668[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR01: historical first reference and the formal entry [33m 306[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR02: teaching M1 then asking for M2 [33m 3929[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR03: switching the current offer while the model generates [33m 416[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR04: course binding changes while the model generates [33m 433[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-Final R01–R05 baseline observations[2m > [22mR05: what the generator actually receives [33m 1118[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 16:52:36
+[2m   Duration [22m 21.54s[2m (transform 110ms, setup 181ms, collect 69ms, tests 20.67s, environment 0ms, prepare 181ms)[22m
+
+exit=0

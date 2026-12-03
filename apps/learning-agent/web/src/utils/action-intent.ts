@@ -19,6 +19,22 @@ export const ACTION_PARAM = "action";
 export const ACTION_CONCEPT_PARAM = "action_concept_id";
 export const ACTION_COURSE_PARAM = "action_course_id";
 export const ACTION_REASON_PARAM = "action_reason";
+/**
+ * E5.2-B1: the misconception the learner chose to repair.
+ *
+ * It travels through the URL like the concept id — as an *identifier only*. The
+ * server re-resolves it into a formal target; a hand-edited value can never
+ * become a trusted target by itself.
+ */
+export const ACTION_MISCONCEPTION_PARAM = "action_misconception_id";
+/**
+ * E5.2-B1-Final F02: the server-issued invitation a verification click follows.
+ *
+ * It is a handle, not a target: the practice page trades it for the stored
+ * invitation, and the server never lets a body-supplied misconception replace
+ * it.
+ */
+export const ACTION_OFFER_PARAM = "action_repair_offer_id";
 
 export type ActionIntentAction =
 	| Exclude<LearningRecommendationAction, "review">
@@ -49,6 +65,10 @@ export interface ActionIntentLink {
 	courseId?: string;
 	/** Display hint only; the server re-evaluates the rule. */
 	reasonCode?: LearningRecommendationReason;
+	/** E5.2-B1: the misconception candidate this action is about, if any. */
+	misconceptionId?: string;
+	/** E5.2-B1-Final: the completed teaching turn's verification invitation. */
+	repairOfferId?: string;
 }
 
 export function isActionIntentAction(value: unknown): value is ActionIntentAction {
@@ -72,9 +92,13 @@ export function parseActionIntent(search: string): ActionIntentLink | null {
 	if (!isActionIntentAction(action) || !conceptId || !isActionIntentConceptId(conceptId)) return null;
 	const courseId = params.get(ACTION_COURSE_PARAM)?.trim();
 	const reason = params.get(ACTION_REASON_PARAM)?.trim();
+	const misconceptionId = params.get(ACTION_MISCONCEPTION_PARAM)?.trim();
+	const repairOfferId = params.get(ACTION_OFFER_PARAM)?.trim();
 	return {
 		action,
 		conceptId,
+		...(misconceptionId && isActionIntentConceptId(misconceptionId) ? { misconceptionId } : {}),
+		...(repairOfferId && isActionIntentConceptId(repairOfferId) ? { repairOfferId } : {}),
 		...(courseId && isActionIntentCourseId(courseId) ? { courseId } : {}),
 		...(reason && REASONS.includes(reason as LearningRecommendationReason)
 			? { reasonCode: reason as LearningRecommendationReason }
@@ -95,5 +119,7 @@ export function actionIntentParams(link: ActionIntentLink): Record<string, strin
 		[ACTION_CONCEPT_PARAM]: link.conceptId,
 		...(link.courseId ? { [ACTION_COURSE_PARAM]: link.courseId } : {}),
 		...(link.reasonCode ? { [ACTION_REASON_PARAM]: link.reasonCode } : {}),
+		...(link.misconceptionId ? { [ACTION_MISCONCEPTION_PARAM]: link.misconceptionId } : {}),
+		...(link.repairOfferId ? { [ACTION_OFFER_PARAM]: link.repairOfferId } : {}),
 	};
 }

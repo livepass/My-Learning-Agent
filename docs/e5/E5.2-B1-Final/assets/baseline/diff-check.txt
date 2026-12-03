@@ -1,0 +1,61 @@
+=== git diff --check ===
+warning: in the working copy of 'apps/learning-agent/src/learning/repair-target.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/src/server.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/web/src/react/shell/navigation.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/web/src/react/shell/navigation.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/web/src/utils/action-intent.test.ts', LF will be replaced by CRLF the next time Git touches it
+check_exit=0
+
+=== git diff --stat ===
+warning: in the working copy of 'apps/learning-agent/src/learning/repair-target.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/src/server.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/web/src/react/shell/navigation.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/web/src/react/shell/navigation.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'apps/learning-agent/web/src/utils/action-intent.test.ts', LF will be replaced by CRLF the next time Git touches it
+ .../src/learning/question-generator.ts             |  23 +++
+ .../src/learning/question-service.ts               |  21 +++
+ apps/learning-agent/src/learning/record-store.ts   | 128 ++++++++++++++
+ apps/learning-agent/src/learning/repair-target.ts  |  41 +++++
+ .../src/memory/learner/misconception-identity.ts   |  75 ++++++--
+ .../learner/misconception-trusted-target.test.ts   |  21 ++-
+ apps/learning-agent/src/memory/learner/types.ts    |  38 ++++
+ .../src/server.e52-b1-verification.test.ts         | 112 ++++++++----
+ apps/learning-agent/src/server.ts                  |   3 +
+ .../src/server/learning-action-channel.ts          |  43 ++++-
+ apps/learning-agent/src/server/routes/chat.ts      |  78 ++++++++-
+ apps/learning-agent/src/server/routes/sessions.ts  | 192 +++++++++++++++++----
+ apps/learning-agent/web/src/api/learning.ts        |  32 +++-
+ .../react/pages/LearnPage.action-intent.test.tsx   |  86 ++++++++-
+ .../web/src/react/pages/LearnPage.tsx              |  57 +++---
+ .../web/src/react/pages/PracticePage.tsx           |  14 +-
+ .../web/src/react/shell/navigation.test.ts         |  39 +++++
+ .../web/src/react/shell/navigation.ts              |  14 ++
+ .../web/src/utils/action-intent.test.ts            |  19 ++
+ apps/learning-agent/web/src/utils/action-intent.ts |  13 ++
+ 20 files changed, 907 insertions(+), 142 deletions(-)
+
+=== git status --short ===
+ M apps/learning-agent/src/learning/question-generator.ts
+ M apps/learning-agent/src/learning/question-service.ts
+ M apps/learning-agent/src/learning/record-store.ts
+ M apps/learning-agent/src/learning/repair-target.ts
+ M apps/learning-agent/src/memory/learner/misconception-identity.ts
+ M apps/learning-agent/src/memory/learner/misconception-trusted-target.test.ts
+ M apps/learning-agent/src/memory/learner/types.ts
+ M apps/learning-agent/src/server.e52-b1-verification.test.ts
+ M apps/learning-agent/src/server.ts
+ M apps/learning-agent/src/server/learning-action-channel.ts
+ M apps/learning-agent/src/server/routes/chat.ts
+ M apps/learning-agent/src/server/routes/sessions.ts
+ M apps/learning-agent/web/src/api/learning.ts
+ M apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx
+ M apps/learning-agent/web/src/react/pages/LearnPage.tsx
+ M apps/learning-agent/web/src/react/pages/PracticePage.tsx
+ M apps/learning-agent/web/src/react/shell/navigation.test.ts
+ M apps/learning-agent/web/src/react/shell/navigation.ts
+ M apps/learning-agent/web/src/utils/action-intent.test.ts
+ M apps/learning-agent/web/src/utils/action-intent.ts
+?? apps/learning-agent/src/e52-b1f-repro.test.ts
+?? apps/learning-agent/src/e52-b1f-specialized.test.ts
+?? apps/learning-agent/src/memory/learner/misconception-formal-source.test.ts
+?? docs/e5/E5.2-B1-Final/

@@ -4,6 +4,7 @@ import { FileStoreError, readJsonStrict, removeFile, writeJsonDurable } from "..
 import { WriterLockError, acquireWriterLock, type WriterLockHandle } from "../storage/writer-lock.js";
 import { SessionMetaStore, type SessionLearningProjection } from "../shared/session-meta-store.js";
 import { advanceCheckpointForAttempt, assertSameAttempt, canCommitNextQuestion, LearningContractError, nextQuestionRejectionMessage, publicQuestion, learningRecoveryAction, type LearningRecoveryAction } from "./contracts.js";
+import { withTeachingOffer } from "./repair-target.js";
 import type {
 	LearningAttempt,
 	LearningAttemptProgress,
@@ -12,6 +13,8 @@ import type {
 	LearningQuestion,
 	LearningQuestionRef,
 	LearningSessionRecord,
+	MisconceptionRepairOffer,
+	MisconceptionRepairTarget,
 	PublicLearningQuestion,
 	ValidatedLearningAssessment,
 } from "../memory/learner/types.js";
@@ -306,6 +309,46 @@ function validateQuestionRef(ref: unknown, context: string): void {
 }
 
 /**
+ * E5.2-B1: the frozen/pending repair target must be structurally complete.
+ *
+ * A half-written target would be frozen into a question and later read by B2/B3,
+ * so an unreadable one stops the store instead of being served as `undefined`.
+ */
+function validateRepairTarget(value: unknown, context: string): void {
+	const target = value as Record<string, unknown> | null;
+	if (!isPlainObject(target)
+		|| target.target_version !== 1
+		|| typeof target.misconception_id !== "string" || !target.misconception_id
+		|| typeof target.concept_id !== "string" || !target.concept_id
+		|| typeof target.course_id !== "string" || !target.course_id
+		|| typeof target.description !== "string" || !target.description.trim()
+		|| typeof target.confirmed_at !== "string" || !target.confirmed_at
+		|| !Number.isSafeInteger(target.profile_version)
+		|| !["learner_selected", "agent_proposed"].includes(String(target.source))) {
+		throw new LearningRecordError("RECORD_CORRUPT", `学习记录${context}中的验证目标结构非法`);
+	}
+}
+
+/**
+ * E5.2-B1-Final F02: a teaching claim/offer must name the turn that produced it.
+ *
+ * Only the offer adds the completion instant; the claim never has one, so a
+ * crashed turn cannot be read as a completed lesson.
+ */
+function validateTeachingOffer(value: unknown, context: string, completed: boolean): void {
+	validateRepairTarget(value, context);
+	const offer = value as Record<string, unknown>;
+	if (typeof offer.offer_id !== "string" || !offer.offer_id
+		|| typeof offer.teaching_execution_id !== "string" || !offer.teaching_execution_id
+		|| typeof offer.teaching_session_id !== "string" || !offer.teaching_session_id) {
+		throw new LearningRecordError("RECORD_CORRUPT", `学习记录${context}中的教学邀请结构非法`);
+	}
+	if (completed && (typeof offer.teaching_completed_at !== "string" || !offer.teaching_completed_at)) {
+		throw new LearningRecordError("RECORD_CORRUPT", `学习记录${context}缺少教学完成时间`);
+	}
+}
+
+/**
  * Structural validation of the authoritative record. A corrupt record must
  * surface a clear error and must never be silently replaced with an empty one
  * or overwritten (callers throw before any write path is reached).
@@ -357,11 +400,30 @@ function validateRecord(value: unknown): LearningSessionRecord {
 			|| !Array.isArray(question.hints) || typeof question.reference_answer !== "string") {
 			throw new LearningRecordError("RECORD_CORRUPT", "学习记录中存在结构非法的题目");
 		}
+		// E5.2-B1: a frozen repair target must be readable, never half-written.
+		if (question.repair_target !== undefined) {
+			validateRepairTarget(question.repair_target, "题目");
+		}
 		const key = `${question.question_id}@${question.question_version}`;
 		if (questionIds.has(key)) {
 			throw new LearningRecordError("RECORD_CORRUPT", "学习记录中存在重复的题目版本");
 		}
 		questionIds.add(key);
+	}
+	// E5.2-B1: the pending target is written by the offer endpoint only.
+	if (record.pending_repair_target !== undefined) {
+		validateRepairTarget(record.pending_repair_target, "待验证目标");
+		if (typeof (record.pending_repair_target as { offer_id?: unknown }).offer_id !== "string") {
+			throw new LearningRecordError("RECORD_CORRUPT", "待验证目标缺少 offer_id");
+		}
+	}
+	// E5.2-B1-Final F02: the teaching claim exists only while a turn runs; the
+	// offer exists only after that turn was confirmed completed.
+	if (record.pending_teaching_target !== undefined) {
+		validateTeachingOffer(record.pending_teaching_target, "进行中的教学", false);
+	}
+	if (record.teaching_offer !== undefined) {
+		validateTeachingOffer(record.teaching_offer, "教学邀请", true);
 	}
 	// The checkpoint's question ref, when present, must resolve to a saved question.
 	if (cp.question) {
@@ -634,6 +696,138 @@ export class LearningRecordStore {
 	}
 
 	/**
+	 * E5.2-B1: store (or clear) the confirmed repair target of this session.
+	 *
+	 * This is not a checkpoint transition: questions, attempts and the revision
+	 * are untouched, so an idempotent question retry keeps working and a target
+	 * confirmation never looks like progress. The record is created when it does
+	 * not exist yet — confirming a target is the first write of a verification
+	 * flow, and requiring a separate init call would only add a round trip.
+	 */
+	async setPendingRepairTarget(
+		sessionId: string,
+		offer: MisconceptionRepairOffer | null,
+		options?: { sessionExists?: () => boolean },
+	): Promise<LearningSessionRecord> {
+		assertSessionId(sessionId);
+		this.assertOpen();
+		const filePath = this.filePath(sessionId);
+		return runExclusive(filePath, async () => {
+			await this.ensureWriteLock();
+			if (options?.sessionExists && !options.sessionExists()) {
+				throw new LearningRecordError("RECORD_NOT_FOUND", "会话不存在，无法确认验证目标", { sessionId });
+			}
+			const existing = await this.get(sessionId);
+			const record: LearningSessionRecord = existing ?? {
+				schema_version: 1,
+				checkpoint: {
+					schema_version: 1,
+					session_id: sessionId,
+					revision: 1,
+					status: "active",
+					step: "conversation",
+					exposure_sequence: 0,
+					updated_at: this.now().toISOString(),
+				},
+				questions: [],
+				exposures: [],
+				attempts: [],
+			};
+			const unchanged = offer
+				? record.pending_repair_target?.offer_id === offer.offer_id
+				: record.pending_repair_target === undefined;
+			if (unchanged) return record;
+			if (offer) record.pending_repair_target = offer;
+			else delete record.pending_repair_target;
+			await writeJsonDurable(filePath, record).catch((err: unknown) => {
+				throw mapFileStoreError(err);
+			});
+			await this.refreshProjection(sessionId, record).catch((err: unknown) => {
+				logger.warn({ err, sessionId }, "learning projection refresh failed (recoverable)");
+			});
+			return record;
+		});
+	}
+
+	/**
+	 * E5.2-B1-Final F02: remember the target of a teaching turn that is about to
+	 * start. No record is created here — a conversation that never initialised
+	 * learning simply has no formal teaching target.
+	 */
+	async beginTeachingTarget(
+		sessionId: string,
+		input: { executionId: string; target: MisconceptionRepairTarget },
+		options?: { sessionExists?: () => boolean },
+	): Promise<LearningSessionRecord | null> {
+		assertSessionId(sessionId);
+		this.assertOpen();
+		const filePath = this.filePath(sessionId);
+		return runExclusive(filePath, async () => {
+			await this.ensureWriteLock();
+			if (options?.sessionExists && !options.sessionExists()) return null;
+			const existing = await this.get(sessionId);
+			if (!existing) return null;
+			const claim = withTeachingOffer(sessionId, input.executionId, input.target);
+			if (existing.pending_teaching_target?.offer_id === claim.offer_id) return existing;
+			existing.pending_teaching_target = claim;
+			await writeJsonDurable(filePath, existing).catch((err: unknown) => {
+				throw mapFileStoreError(err);
+			});
+			return existing;
+		});
+	}
+
+	/**
+	 * E5.2-B1-Final F02: the turn finished and its history was confirmed. Only
+	 * here does a verification invitation come into existence.
+	 */
+	async completeTeachingTarget(
+		sessionId: string,
+		executionId: string,
+	): Promise<LearningSessionRecord | null> {
+		assertSessionId(sessionId);
+		this.assertOpen();
+		const filePath = this.filePath(sessionId);
+		return runExclusive(filePath, async () => {
+			await this.ensureWriteLock();
+			const existing = await this.get(sessionId);
+			if (!existing) return null;
+			const claim = existing.pending_teaching_target;
+			if (!claim || claim.teaching_execution_id !== executionId) return existing;
+			existing.teaching_offer = {
+				...claim,
+				teaching_completed_at: this.now().toISOString(),
+			};
+			delete existing.pending_teaching_target;
+			await writeJsonDurable(filePath, existing).catch((err: unknown) => {
+				throw mapFileStoreError(err);
+			});
+			return existing;
+		});
+	}
+
+	/** E5.2-B1-Final F02: a failed, aborted or unpersisted turn leaves no offer. */
+	async abandonTeachingTarget(
+		sessionId: string,
+		executionId: string,
+	): Promise<LearningSessionRecord | null> {
+		assertSessionId(sessionId);
+		this.assertOpen();
+		const filePath = this.filePath(sessionId);
+		return runExclusive(filePath, async () => {
+			await this.ensureWriteLock();
+			const existing = await this.get(sessionId);
+			if (!existing) return null;
+			if (existing.pending_teaching_target?.teaching_execution_id !== executionId) return existing;
+			delete existing.pending_teaching_target;
+			await writeJsonDurable(filePath, existing).catch((err: unknown) => {
+				throw mapFileStoreError(err);
+			});
+			return existing;
+		});
+	}
+
+	/**
 	 * Commit a generated question and advance the checkpoint — one atomic write.
 	 *
 	 * Ordering matters and is enforced here, inside the same per-record queue and
@@ -665,6 +859,12 @@ export class LearningRecordStore {
 			 * `feedback`.
 			 */
 			afterAttemptId?: string;
+			/**
+			 * E5.2-B1-Final F03: the confirmation this question was generated for.
+			 * Checked inside the write boundary, so a switch to another target that
+			 * landed while the model was writing wins over the stale request.
+			 */
+			expectedRepairOfferId?: string;
 			/** Evaluated inside the write boundary so a concurrent delete wins. */
 			sessionExists: () => boolean;
 		},
@@ -699,6 +899,21 @@ export class LearningRecordStore {
 				throw new LearningRecordError("RECORD_CONFLICT", "学习检查点已被更新，请重新加载", {
 					sessionId, currentRevision: existing.checkpoint.revision,
 				});
+			}
+
+			// E5.2-B1-Final F03: the offer is part of this record, so the check and
+			// the append share one serialized write. A stale generation request
+			// whose target was replaced while the model was running must not
+			// publish a question under the old target.
+			if (input.expectedRepairOfferId !== undefined) {
+				const current = existing.pending_repair_target;
+				const stillCurrent = current?.offer_id === input.expectedRepairOfferId
+					&& existing.teaching_offer?.offer_id === input.expectedRepairOfferId;
+				if (!stillCurrent) {
+					throw new LearningRecordError("RECORD_CONFLICT", "验证目标已切换，本次题目未提交", {
+						sessionId, currentRevision: existing.checkpoint.revision,
+					});
+				}
 			}
 
 			// The state machine is shared with the service so both refuse the same

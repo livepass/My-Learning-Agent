@@ -1,0 +1,9 @@
+STEP S1 formal misconception teaching shows the exact target and a server invitation
+STEP S1b a failed teaching turn shows no verification invitation
+STEP S2 clicking the invitation enters practice, generates and freezes M1
+STEP S3 a history-only misconception produces no formal verification label
+STEP S4 ordinary AI teaching and ordinary practice have no regression
+STEP S5 reload/re-open keeps the frozen target; a forged URL invents nothing
+STEP S5b 390px viewport keeps the frozen target readable
+STEP S5c no uncaught page errors during the run
+SUMMARY {"scenarios":8,"failures":0}

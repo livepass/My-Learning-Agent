@@ -74,15 +74,16 @@ import {
 	retrievalSourceScope,
 	type ResolvedCourseContext,
 } from "../../courses/course-context.js";
-import { loadProfile } from "../../memory/learner/profile-store.js";
+import { loadEvents, loadProfile } from "../../memory/learner/profile-store.js";
 import { LearningContractError } from "../../learning/contracts.js";
 import { parseQuestionRequest, type QuestionGenerationRequest } from "../../learning/question-request.js";
 import { generateAndCommitQuestion, type QuestionRequestGate, type QuestionServiceResult } from "../../learning/question-service.js";
+import { revalidateRepairTarget as revalidateRepairTargetOn } from "../../learning/repair-target.js";
 import { reviewableState } from "../../learning/review-eligibility.js";
 import { actionSessionCourseMatches, resolveLearningAction } from "../../learning/action-context.js";
 import { evaluateAttempt, finalizeAttempt, saveAnswer } from "../../learning/answer-service.js";
 import type { ModelCompletion } from "../../shared/model-completion.js";
-import type { LearningModelIdentity } from "../../memory/learner/types.js";
+import type { LearningModelIdentity, MisconceptionRepairOffer, MisconceptionRepairTarget } from "../../memory/learner/types.js";
 
 /**
  * Server-owned dependencies the sessions routes touch. Most of these are
@@ -812,6 +813,166 @@ export async function handleSessionsRoutes(
 		return true;
 	}
 
+	// --- E5.2-B1-Final F02: read the invitation of a completed teaching turn ---
+	//
+	// The client never builds an offer. It asks this conversation what the server
+	// recorded after the lesson finished, which is also what a reload shows: a
+	// hand-edited URL cannot invent a completed lesson because this endpoint
+	// reads persisted state only.
+	const repairTargetGetMatch = matchRoute("GET", method, url, "/api/sessions/:id/learning/repair-target");
+	if (repairTargetGetMatch) {
+		const id = decodeURIComponent(repairTargetGetMatch.id);
+		const sessionPath = sessionFileFromId(join(dataDir, "sessions"), id);
+		if (!sessionPath || !existsSync(sessionPath)) {
+			json(res, 404, { error: "Session not found" });
+			return true;
+		}
+		const record = await learningRecordStore.get(basename(sessionPath)).catch(() => null);
+		const offer = record?.teaching_offer;
+		json(res, 200, {
+			offer: offer
+				? {
+					offer_id: offer.offer_id,
+					misconception_id: offer.misconception_id,
+					concept_id: offer.concept_id,
+					course_id: offer.course_id,
+					description: offer.description,
+					confirmed_at: offer.confirmed_at,
+					teaching_completed_at: offer.teaching_completed_at,
+				}
+				: null,
+		});
+		return true;
+	}
+
+	// --- E5.2-B1-Final F02: accept the teaching invitation as the practice target ---
+	//
+	// A practice request may only echo the handle of an invitation the server
+	// created after a persisted teaching turn. The target itself, its concept and
+	// its course are read from that stored invitation; a client-supplied id that
+	// disagrees is refused instead of being used to retarget the verification.
+	const repairTargetMatch = matchRoute("POST", method, url, "/api/sessions/:id/learning/repair-target");
+	if (repairTargetMatch) {
+		const id = decodeURIComponent(repairTargetMatch.id);
+		const sessionPath = sessionFileFromId(join(dataDir, "sessions"), id);
+		if (!sessionPath || !existsSync(sessionPath)) {
+			json(res, 404, { error: "Session not found" });
+			return true;
+		}
+		let courseContext: ResolvedCourseContext;
+		try {
+			courseContext = await resolveCourseContext(ctx.courseStore, basename(sessionPath));
+		} catch (err) {
+			if (sendCourseContextError(res, err)) return true;
+			throw err;
+		}
+		if (await refusesReadOnlySessionWrite(ctx, basename(sessionPath), res, courseContext)) return true;
+		let body: Record<string, unknown>;
+		try {
+			body = await readBody(req) as Record<string, unknown>;
+		} catch {
+			json(res, 400, { error: "invalid_request", message: "请求体无法解析" });
+			return true;
+		}
+		const teachingOfferId = typeof body.teaching_offer_id === "string" ? body.teaching_offer_id.trim() : "";
+		if (!teachingOfferId) {
+			json(res, 400, {
+				error: "invalid_request",
+				message: "需要已完成教学产生的验证邀请标识（teaching_offer_id）。",
+			});
+			return true;
+		}
+		let record;
+		try {
+			record = await learningRecordStore.get(basename(sessionPath));
+		} catch (err) {
+			if (sendLearningRecordError(res, err)) return true;
+			throw err;
+		}
+		const offer = record?.teaching_offer;
+		if (!offer) {
+			json(res, 409, {
+				error: "teaching_offer_missing",
+				message: "本次会话还没有完成针对性教学，不能建立教学后验证。",
+			});
+			return true;
+		}
+		if (offer.offer_id !== teachingOfferId) {
+			json(res, 409, {
+				error: "teaching_offer_mismatch",
+				message: "这份验证邀请不属于当前教学，或已经被新的教学替换。",
+			});
+			return true;
+		}
+		if (offer.teaching_session_id !== basename(sessionPath)) {
+			json(res, 409, { error: "teaching_offer_mismatch", message: "验证邀请与当前会话不一致。" });
+			return true;
+		}
+		// A hand-edited body may repeat the target fields; they are only accepted
+		// when they agree with the stored invitation.
+		if ((typeof body.misconception_id === "string" && body.misconception_id.trim() !== offer.misconception_id)
+			|| (typeof body.concept_id === "string" && body.concept_id.trim() !== offer.concept_id)
+			|| (typeof body.course_id === "string" && body.course_id.trim() !== offer.course_id)) {
+			json(res, 409, {
+				error: "teaching_offer_target_mismatch",
+				message: "请求中的误区、知识点或课程与本次教学的验证邀请不一致。",
+			});
+			return true;
+		}
+		if (courseContext.status !== "course" || offer.course_id !== courseContext.courseId) {
+			json(res, 409, {
+				error: "course_mismatch",
+				message: "验证邀请属于另一门课程，不能在当前会话中开始验证。",
+			});
+			return true;
+		}
+		let profile;
+		let events;
+		try {
+			[profile, events] = await Promise.all([
+				loadProfile(ctx.paths.learnerDataDir),
+				loadEvents(ctx.paths.learnerDataDir),
+			]);
+		} catch (err) {
+			logger.warn({ err }, "session repair target: learner store unavailable");
+			json(res, 503, { error: "learner_unavailable", message: "学习档案暂不可用，无法确认验证目标。" });
+			return true;
+		}
+		const rechecked = revalidateRepairTargetOn({
+			profile,
+			events,
+			offer,
+			course_id: courseContext.courseId,
+			now: new Date(),
+		});
+		if (rechecked.status === "refused") {
+			json(res, 409, { error: rechecked.code, message: rechecked.message });
+			return true;
+		}
+		// The practice target keeps the invitation's handle: every later check
+		// compares that one value, and a re-hash would silently rebind it.
+		const pending: MisconceptionRepairOffer = { ...rechecked.target, offer_id: offer.offer_id };
+		try {
+			await learningRecordStore.setPendingRepairTarget(basename(sessionPath), pending, {
+				sessionExists: () => existsSync(sessionPath) && !sessionLifecycle.isBlocked(basename(sessionPath)),
+			});
+		} catch (err) {
+			if (sendLearningRecordError(res, err)) return true;
+			throw err;
+		}
+		json(res, 200, {
+			offer: {
+				offer_id: pending.offer_id,
+				misconception_id: pending.misconception_id,
+				concept_id: pending.concept_id,
+				course_id: pending.course_id,
+				description: pending.description,
+				confirmed_at: pending.confirmed_at,
+			},
+		});
+		return true;
+	}
+
 	// --- C1: generate a question (knowledge-grounded, atomically persisted) ---
 	const learningGenerateMatch = matchRoute("POST", method, url, "/api/sessions/:id/learning/questions/generate");
 	if (learningGenerateMatch) {
@@ -864,6 +1025,10 @@ export async function handleSessionsRoutes(
 		// stored state, and an ordinary request never pays for it.
 		let profilePromise: Promise<Awaited<ReturnType<typeof loadProfile>>> | null = null;
 		const gateProfile = () => (profilePromise ??= loadProfile(ctx.paths.learnerDataDir));
+		// The ledger is only needed to judge historical provenance, so it is read
+		// lazily and at most once per request.
+		let eventsPromise: Promise<Awaited<ReturnType<typeof loadEvents>>> | null = null;
+		const gateEvents = () => (eventsPromise ??= loadEvents(ctx.paths.learnerDataDir));
 
 		// Reusing an existing L1 concept id is allowed (the UI knows the
 		// learner's states), but only inside the course that already owns it.
@@ -896,7 +1061,9 @@ export async function handleSessionsRoutes(
 		 * the recommendation or due status has changed since; a new request is
 		 * judged against the current stored state, never the client's claim.
 		 */
-		const validateRequest = request.intent === "review" || request.learning_action
+		const validateRequest = request.intent === "review"
+			|| request.learning_action
+			|| request.intent === "misconception_verification"
 			? async (candidate: QuestionGenerationRequest): Promise<QuestionRequestGate> => {
 				let profile;
 				try {
@@ -910,6 +1077,82 @@ export async function handleSessionsRoutes(
 						message: "学习档案暂不可用，无法确认这次学习行动；本次没有生成题目。",
 					};
 				}
+				let repairTarget: MisconceptionRepairTarget | undefined;
+				let repairOfferId: string | undefined;
+				if (candidate.intent === "misconception_verification") {
+					// E5.2-B1-Final F02/F03: the target is read from the session's own
+					// records. The request only echoes the handle; nothing in the body
+					// can name a different target, concept or course.
+					const record = await learningRecordStore.get(basename(sessionPath)).catch(() => null);
+					const offer = record?.pending_repair_target;
+					if (!offer) {
+						return {
+							ok: false,
+							status: 409,
+							error: "repair_target_missing",
+							message: "本次会话还没有确认的误区验证目标，请先完成针对性教学并确认目标。",
+						};
+					}
+					// The practice target is only valid while the teaching invitation
+					// it was accepted from is still the current one. A later lesson
+					// replaces it, and this check is what makes the old one stale.
+					if (record?.teaching_offer?.offer_id !== offer.offer_id) {
+						return {
+							ok: false,
+							status: 409,
+							error: "repair_target_changed",
+							message: "这份验证邀请已被新的教学替换，请重新完成教学后再验证。",
+						};
+					}
+					if (offer.offer_id !== candidate.repair_offer_id) {
+						return {
+							ok: false,
+							status: 409,
+							error: "repair_target_changed",
+							message: "本次验证目标已经变化，请重新确认后再出题。",
+						};
+					}
+					if (offer.concept_id !== candidate.concept_id) {
+						return {
+							ok: false,
+							status: 409,
+							error: "repair_target_concept_mismatch",
+							message: "验证目标与本次出题的知识点不一致。",
+						};
+					}
+					if (courseContext.status !== "course" || offer.course_id !== courseContext.courseId) {
+						return {
+							ok: false,
+							status: 409,
+							error: "repair_target_course_mismatch",
+							message: "验证目标属于另一门课程，不能在当前会话中出题。",
+						};
+					}
+					let events;
+					try {
+						events = await gateEvents();
+					} catch (err) {
+						logger.warn({ err }, "session generate: learner ledger unavailable for the repair target");
+						return {
+							ok: false,
+							status: 503,
+							error: "learner_unavailable",
+							message: "学习账本暂不可用，无法复核验证目标；本次没有生成题目。",
+						};
+					}
+					const rechecked = revalidateRepairTargetOn({
+						profile,
+						events,
+						offer,
+						course_id: courseContext.courseId,
+						now: new Date(),
+					});
+					if (rechecked.status === "refused") {
+						return { ok: false, status: 409, error: rechecked.code, message: rechecked.message };
+					}
+					repairTarget = rechecked.target;
+					repairOfferId = offer.offer_id;
+				}
 				if (candidate.intent === "review") {
 					const state = profile.knowledge_states.find((item) => item.concept_id === candidate.concept_id);
 					if (!reviewableState(state, Date.now())) {
@@ -922,6 +1165,18 @@ export async function handleSessionsRoutes(
 					}
 				}
 				let trustedConceptLabel: string | undefined;
+				// E5.2-B1-Final F04/Q05: a formal verification question describes
+				// the concept with the server's own L1 label. The misconception
+				// condition already comes from the server; without this, a client
+				// could put a forged description in the free-text `concept` field
+				// and have it rendered as the "知识点" line of the same prompt.
+				if (repairTarget) {
+					const authoritativeState = profile.knowledge_states.find(
+						(item) => item.concept_id === candidate.concept_id,
+					);
+					const authoritativeLabel = authoritativeState?.concept_name?.trim();
+					if (authoritativeLabel) trustedConceptLabel = authoritativeLabel;
+				}
 				if (candidate.learning_action) {
 					const resolution = await resolveLearningAction({
 						profile,
@@ -981,6 +1236,8 @@ export async function handleSessionsRoutes(
 				return {
 					ok: true,
 					...(trustedConceptLabel ? { conceptLabel: trustedConceptLabel } : {}),
+					...(repairTarget ? { repairTarget } : {}),
+					...(repairOfferId ? { repairOfferId } : {}),
 				};
 			}
 			: undefined;
@@ -1002,6 +1259,60 @@ export async function handleSessionsRoutes(
 				// Same path the route already validated: a concurrent delete wins.
 				sessionExists: () => existsSync(sessionPath) && !sessionLifecycle.isBlocked(basename(sessionPath)),
 				...(validateRequest ? { validateRequest } : {}),
+				...(request.intent === "misconception_verification"
+					? {
+						// E5.2-B1: re-check the frozen target after the model call, right
+						// before the question is committed.
+						revalidateRepairTarget: async (target: MisconceptionRepairTarget) => {
+							// E5.2-B1-Final F03: the offer that was current when the
+							// request started must still be current now. Re-reading only
+							// the profile would let a session that moved to M2 commit
+							// an M1 question.
+							const live = await learningRecordStore.get(basename(sessionPath)).catch(() => null);
+							const expected = request.repair_offer_id;
+							if (!live
+								|| live.pending_repair_target?.offer_id !== expected
+								|| live.teaching_offer?.offer_id !== expected) {
+								return { ok: false as const, code: "repair_target_changed", message: "验证目标已切换，本次题目未提交。" };
+							}
+							// The course is re-resolved from the persisted binding: an
+							// archive/rebind during the model call wins over the request.
+							let liveCourse: ResolvedCourseContext;
+							try {
+								liveCourse = await resolveCourseContext(ctx.courseStore, basename(sessionPath));
+							} catch {
+								return { ok: false as const, code: "course_unavailable", message: "课程归属暂不可用，本次题目未提交。" };
+							}
+							const liveCourseId = liveCourse.status === "course" ? liveCourse.courseId : null;
+							const liveWritable = liveCourse.status === "course"
+								&& !liveCourse.courseArchived
+								&& liveCourse.courseStatus === "in_progress";
+							if (!liveWritable
+								|| liveCourseId !== (courseContext.status === "course" ? courseContext.courseId : null)
+								|| liveCourseId !== target.course_id) {
+								return { ok: false as const, code: "course_mismatch", message: "课程归属已变化，本次题目未提交。" };
+							}
+							const [freshProfile, freshEvents] = await Promise.all([
+								loadProfile(ctx.paths.learnerDataDir),
+								loadEvents(ctx.paths.learnerDataDir),
+							]).catch(() => [null, null] as const);
+							if (!freshProfile || !freshEvents) {
+								return { ok: false as const, code: "learner_unavailable", message: "学习档案暂不可用，未能保存本次验证题目。" };
+							}
+							const check = revalidateRepairTargetOn({
+								profile: freshProfile,
+								events: freshEvents,
+								offer: target,
+								course_id: liveCourseId,
+								now: new Date(),
+							});
+							if (check.status === "refused") {
+								return { ok: false as const, code: check.code, message: check.message };
+							}
+							return { ok: true as const, target: check.target };
+						},
+					}
+					: {}),
 			}, basename(sessionPath), request);
 		} catch (err) {
 			if (sendLearningRecordError(res, err)) return true;

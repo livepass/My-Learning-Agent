@@ -1347,7 +1347,8 @@
         "library": "L2 study materials",
         "model": "Model knowledge"
       },
-      "title": "Current question"
+      "title": "Current question",
+      "verificationLabel": "What this check verifies:"
     },
     "recommendation": {
       "action": {
@@ -2039,6 +2040,11 @@
     "startVerification": "Start verification practice",
     "verificationOfferTitle": "Targeted teaching has started",
     "verificationOfferBody": "Want to check whether it really landed? Try a new question on this concept. Whether the misconception is repaired still depends on your actual answer.",
-    "verificationAction": "Start verification practice"
+    "verificationAction": "Start verification practice",
+    "verificationOfferTarget": "This check asks whether you now understand: {{target}}. Whether the misconception is repaired still depends on your answer.",
+    "repairThis": "Teach against this",
+    "repairSelected": "Selected",
+    "repairTargetLabel": "This turn targets one misconception",
+    "repairUnavailable": "A formal verification target is not available: {{reason}}"
   }
 }

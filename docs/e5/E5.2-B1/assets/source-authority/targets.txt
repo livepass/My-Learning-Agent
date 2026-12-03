@@ -1,0 +1,11 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/e52-b1-targets.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 1606[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 16:26:15
+[2m   Duration [22m 7.45s[2m (transform 399ms, setup 164ms, collect 5.06s, tests 1.61s, environment 0ms, prepare 161ms)[22m
+
+exit=0

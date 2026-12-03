@@ -1,0 +1,22 @@
+# E5.2-B1-Final — Git baseline check
+
+Checked immediately before continuing work (2026-12-02, Asia/Shanghai).
+
+```
+remote origin/main                              6ee663d1cff054e5832a80a8b4c111324f431a8f
+task-book sealed main                           6ee663d1cff054e5832a80a8b4c111324f431a8f
+remote feat/e52-b1-trusted-misconception-target 465637e97af5aa1187d8290f91d8d17f28158f08
+task-book parent commit                         465637e97af5aa1187d8290f91d8d17f28158f08
+parent tree (git rev-parse 465637e^{tree})      e462f5980b3e4a260083ee91ec18317a70a46f2d
+local HEAD at start                             465637e97af5aa1187d8290f91d8d17f28158f08
+local main                                      19e16e41ddc067efccd96885e3355b4be66ecd4f
+merge-base(local main, origin/main)             19e16e41ddc067efccd96885e3355b4be66ecd4f
+```
+
+- Remote `main` equals the sealed baseline: PASS.
+- Remote development branch equals the parent commit: PASS.
+- Local `main` is an ancestor of `origin/main` (behind, no divergence). `main` was not modified, no merge and no PR were created.
+- All B1 acceptance material under `docs/e5/E5.2-B1/` was preserved unchanged.
+- No force push and no history rewrite were used.
+
+`main` tree at the sealed baseline (`0c900f53d3cb5f3dbb5a43a8361798e626cdfaab`) was verified during B1 and is unchanged; this round only adds commits on the existing development branch.

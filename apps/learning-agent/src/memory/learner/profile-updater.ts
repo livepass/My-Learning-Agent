@@ -9,7 +9,7 @@ import type {
 	PreferenceManualField,
 	MisconceptionManualField,
 } from "./types.js";
-import { mutateProfile } from "./profile-store.js";
+import { mutateProfile, LearnerStoreError } from "./profile-store.js";
 import { nextManualStamp } from "./projection.js";
 import { assertMisconceptionUpdateAllowed, mergeMisconceptionRecords } from "./misconception-identity.js";
 
@@ -48,6 +48,36 @@ const MISCONCEPTION_FIELDS: MisconceptionManualField[] = ["status", "severity", 
 
 function clamp01(value: number): number {
 	return Math.max(0, Math.min(1, value));
+}
+
+/**
+ * E5.2-B1 S06: the course attribution of a knowledge state is server-owned.
+ *
+ * It is written only when the concept's first evidence is recorded under a
+ * course-bound session (E4.1a). Letting an explicit profile update set it would
+ * let a model declare that a misconception belongs to a course it was never
+ * taught in — which is exactly what the authoritative target resolver reads.
+ *
+ * An omitted field means "unchanged" and keeps the stored value; a claim that
+ * differs from it is refused.
+ */
+function preserveKnowledgeStateCourse(existing: readonly KnowledgeState[], state: KnowledgeState): KnowledgeState {
+	const stored = existing.find((item) => item.concept_id === state.concept_id);
+	const storedCourse = typeof stored?.course_id === "string" ? stored.course_id.trim() : "";
+	const claimed = typeof state.course_id === "string" ? state.course_id.trim() : "";
+	if (!stored) {
+		if (claimed) {
+			throw new LearnerStoreError(
+				"PROFILE_FIELD_PROTECTED",
+				"新增知识点不能自带课程归属，课程归属只能来自课程绑定会话下的学习证据",
+			);
+		}
+		return state;
+	}
+	if (claimed && claimed !== storedCourse) {
+		throw new LearnerStoreError("PROFILE_FIELD_PROTECTED", "知识点的课程归属由服务端维护，不能用画像更新改写");
+	}
+	return storedCourse ? { ...state, course_id: storedCourse } : state;
 }
 
 function uniqueStrings(values: string[]): string[] {
@@ -110,11 +140,16 @@ export async function updateProfile(dataDir: string, update: ProfileUpdate): Pro
 		}
 
 		if (update.knowledge_states) {
-			const stamped = update.knowledge_states.map((state) => ({
-				...state,
-				origin: "manual" as const,
-				provenance_unknown: state.evidence_ids.length === 0 ? true : state.provenance_unknown,
-			}));
+			const stamped = update.knowledge_states.map((state) => {
+				// E5.2-B1: the course attribution stays exactly what the server
+				// recorded; an omitted field is "unchanged", never "clear it".
+				const preserved = preserveKnowledgeStateCourse(profile.knowledge_states, state);
+				return {
+					...preserved,
+					origin: "manual" as const,
+					provenance_unknown: preserved.evidence_ids.length === 0 ? true : preserved.provenance_unknown,
+				};
+			});
 			profile.knowledge_states = mergeById<KnowledgeState>(profile.knowledge_states, stamped, "concept_id");
 		}
 

@@ -1,0 +1,13 @@
+# E5.2-B1-Final real HTTP assertions
+# source: docs/e5/E5.2-B1-Final/assets/targeted-tests/specialized.txt
+# evidence: raw structured assertions from the specialized HTTP/Provider/concurrency test
+
+[HTTP] {"case":"V01/V10/V11","ordinary_offer":null,"offer_id":"rto_f5ca31574789d72ccd7a9e37","restart_offer_same":true,"forged_status":409}
+[HTTP] {"case":"V02/V03/V07","missing":"teaching_offer_missing","failed_offer":null,"unknown":"teaching_offer_mismatch"}
+[HTTP] {"case":"V04/V05/V06/V08/V09","offer1":"rto_a76ea86c1dc487659da19433","offer2":"rto_93e50dc747d15cbb7b8e941d","swapped":"teaching_offer_target_mismatch","concept":"teaching_offer_target_mismatch","course":"teaching_offer_target_mismatch","foreign":"teaching_offer_mismatch","stale":"teaching_offer_mismatch"}
+[HTTP] {"case":"E01/V13/V14/C08/C09","offer_id":"rto_59b3d2b40f380400b2bd1daf","question_id":"q_59c2e3cf15ed4ced","frozen":"misc_v2_f26b6d979125c8cfdfc8889ef0161d57","replay_created":false,"conflict":"request_conflict","answer_status":200,"b3_evidence_refs":1,"ordinary_answer_status":200}
+[HTTP] {"case":"E03","history_readable":true,"teaching_status":200,"offer":null,"error":"teaching_offer_missing"}
+
+--- vitest summary ---
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Duration [22m 39.97s[2m (transform 101ms, setup 159ms, collect 79ms, tests 39.20s, environment 0ms, prepare 158ms)[22m

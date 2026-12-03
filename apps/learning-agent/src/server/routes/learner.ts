@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { IncomingMessage as HttpReq, ServerResponse } from "node:http";
 import {
 	LearnerStoreError,
+	loadEvents,
 	loadProfile,
 	mutateProfile,
 } from "../../memory/learner/profile-store.js";
@@ -88,6 +89,8 @@ function sendStoreError(res: ServerResponse, err: unknown): boolean {
 		"MISCONCEPTION_PROVENANCE_CONFLICT",
 		"MISCONCEPTION_COURSE_UNVERIFIED",
 		"MISCONCEPTION_CONTEXT_MISSING",
+		// E5.2-B1: an explicit profile update tried to write a server-owned field.
+		"PROFILE_FIELD_PROTECTED",
 	]);
 	const status = conflictCodes.has(err.code) ? 409 : 503;
 	json(res, status, { error: err.code, category: "learner-store" });
@@ -163,9 +166,13 @@ export async function handleLearnerRoutes(
 			}
 			const profile = await loadProfile(dataDir);
 			const evaluatedAt = new Date();
+			// E5.2-B1: qualifying a named misconception needs the ledger, but an
+			// ordinary action must not pay for reading it.
+			const events = intent.misconception_id ? await loadEvents(dataDir) : [];
 			const resolution = await resolveLearningAction({
 				profile,
 				courseStore: ctx.courseStore,
+				events,
 				now: evaluatedAt,
 			}, intent);
 			json(res, 200, {

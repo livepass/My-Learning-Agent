@@ -8,7 +8,7 @@ import { generateQuestion, type GeneratedQuestion, type QuestionGenerationFailur
 import { requestFingerprint, type QuestionGenerationRequest } from "./question-request.js";
 import type { ModelCompletion } from "../shared/model-completion.js";
 import type { L2SearchResult } from "../memory/l2/l2-search.js";
-import type { LearningModelIdentity, LearningQuestion, PublicLearningQuestion } from "../memory/learner/types.js";
+import type { LearningModelIdentity, LearningQuestion, MisconceptionRepairTarget, PublicLearningQuestion } from "../memory/learner/types.js";
 
 /**
  * C1 orchestration: knowledge selection → model generation → atomic commit.
@@ -56,7 +56,20 @@ export interface QuestionServiceDeps {
 	 * own question while a new request is judged against the current L1 state.
 	 */
 	validateRequest?: (request: QuestionGenerationRequest) => Promise<QuestionRequestGate>;
+	/**
+	 * E5.2-B1: re-check a frozen repair target after generation and immediately
+	 * before the commit. The model call can take seconds; a target that stopped
+	 * resolving in between must not be frozen into a question.
+	 *
+	 * This narrows the window, it does not make the L1 profile and the
+	 * per-session record one transaction.
+	 */
+	revalidateRepairTarget?: (target: MisconceptionRepairTarget) => Promise<RepairTargetCheck>;
 }
+
+export type RepairTargetCheck =
+	| { ok: true; target: MisconceptionRepairTarget }
+	| { ok: false; code: string; message: string };
 
 export type QuestionRequestGate =
 	| {
@@ -69,6 +82,17 @@ export type QuestionRequestGate =
 		 * about; the fingerprint, question id and evidence stay on the identity.
 		 */
 		conceptLabel?: string;
+		/**
+		 * E5.2-B1: the confirmed repair target this question freezes. Only the
+		 * server writes it; a request that asks for verification without one is
+		 * refused instead of being answered as ordinary practice.
+		 */
+		repairTarget?: MisconceptionRepairTarget;
+		/**
+		 * E5.2-B1-Final F03: the offer handle the server read for this request.
+		 * The commit compares it with the record inside the write boundary.
+		 */
+		repairOfferId?: string;
 	}
 	| {
 		ok: false;
@@ -160,12 +184,25 @@ export async function generateAndCommitQuestion(
 	//     judged against the stored L1 state here, after the replay above. A new
 	//     request cannot use an expired action; a replay never pays this check.
 	let trustedConceptLabel: string | undefined;
+	let repairTarget: MisconceptionRepairTarget | undefined;
+	let repairOfferId: string | undefined;
 	if (deps.validateRequest) {
 		const gate = await deps.validateRequest(request);
 		if (!gate.ok) {
 			return failure(gate.status, gate.error, gate.message);
 		}
 		trustedConceptLabel = gate.conceptLabel;
+		repairTarget = gate.repairTarget;
+		repairOfferId = gate.repairOfferId;
+	}
+	// A verification request without a confirmed target is a server inconsistency,
+	// never a silent ordinary question: the caller would otherwise believe it
+	// verified a misconception.
+	if (request.intent === "misconception_verification" && !repairTarget) {
+		return failure(409, "repair_target_missing", "本次验证没有可用的已确认目标，未生成题目。");
+	}
+	if (request.intent !== "misconception_verification" && repairTarget) {
+		return failure(409, "repair_target_unexpected", "普通出题请求不能携带误区验证目标。");
 	}
 	// The label the model and the retrieval see. The request's own label stays
 	// untouched for the fingerprint and the replay key.
@@ -277,6 +314,17 @@ export async function generateAndCommitQuestion(
 			knowledge: selection.source,
 			snippet_text: adoptedText,
 			snippet_title: selection.source.kind === "model_knowledge" ? undefined : selection.source.snippet.page_path,
+			// E5.2-B1-Final F04: the target is written by the server's resolution,
+			// never by the request or the model. Ordinary practice omits it, so the
+			// generator cannot invent a repair condition.
+			...(repairTarget
+				? {
+					misconception: {
+						target_description: repairTarget.description,
+						verification_goal: "检查学习者是否已经用正确概念取代这条错误认知，而不是复述它。",
+					},
+				}
+				: {}),
 		},
 	);
 	if (!generation.ok) {
@@ -287,8 +335,20 @@ export async function generateAndCommitQuestion(
 		return failure(status, generation.code, generation.message, { code: generation.code });
 	}
 
-	// 7. Commit inside the record store's serialized write boundary.
-	const question = toLearningQuestion(generation.question, request, deps.courseId, conceptLabel);
+	// 7. E5.2-B1: the model call above may have taken seconds. Re-check the
+	//    confirmed target before freezing it; a target that stopped resolving
+	//    (deleted, re-attributed, polluted, description changed) must not be
+	//    written into a formal verification question.
+	if (repairTarget && deps.revalidateRepairTarget) {
+		const recheck = await deps.revalidateRepairTarget(repairTarget);
+		if (!recheck.ok) {
+			return failure(409, recheck.code, recheck.message);
+		}
+		repairTarget = recheck.target;
+	}
+
+	// 8. Commit inside the record store's serialized write boundary.
+	const question = toLearningQuestion(generation.question, request, deps.courseId, conceptLabel, repairTarget);
 	try {
 		const committed = await deps.learningRecordStore.commitQuestion(sessionId, {
 			requestId: request.request_id,
@@ -296,6 +356,9 @@ export async function generateAndCommitQuestion(
 			expectedRevision: request.expected_revision,
 			question,
 			...(request.after_attempt_id ? { afterAttemptId: request.after_attempt_id } : {}),
+			// Inside the record lock: a target switched while the model was
+			// writing wins, and this stale request publishes nothing.
+			...(repairOfferId ? { expectedRepairOfferId: repairOfferId } : {}),
 			sessionExists: () => deps.sessionExists(sessionId),
 		});
 		return {
@@ -353,6 +416,7 @@ function toLearningQuestion(
 	request: QuestionGenerationRequest,
 	courseId?: string | null,
 	conceptLabel?: string,
+	repairTarget?: MisconceptionRepairTarget,
 ): LearningQuestion {
 	return {
 		question_id: generated.question_id,
@@ -370,6 +434,9 @@ function toLearningQuestion(
 		hints: generated.hints,
 		reference_answer: generated.reference_answer,
 		knowledge: generated.knowledge,
+		// E5.2-B1: the target comes from the server's own resolution — never from
+		// `generated`, whose only contribution is the question text.
+		...(repairTarget ? { repair_target: repairTarget } : {}),
 		generation: {
 			request_id: request.request_id,
 			fingerprint: requestFingerprint(request),

@@ -56,6 +56,11 @@ export function publicQuestion(question: LearningQuestion): PublicLearningQuesti
 		concept_id: question.concept_id, goal_id: question.goal_id, prompt: question.prompt, kind: question.kind,
 		// Provenance only; omitted for ordinary questions so the payload does not grow.
 		...(question.generation?.review ? { review: true as const } : {}),
+		// E5.2-B1: the learner sees what a verification checks. Only the frozen
+		// description is exposed — never ids, ledger references or trust classes.
+		...(question.repair_target
+			? { verification: { description: question.repair_target.description } }
+			: {}),
 	};
 }
 
