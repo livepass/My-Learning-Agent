@@ -1,0 +1,46 @@
+{
+  "N01": {
+    "status": 200,
+    "response_has_text": true,
+    "before_messages": 3,
+    "after_messages": 6,
+    "assistant_persisted": true,
+    "offer": {
+      "target": "misc_v2_46dcf26f29eaa654fef6b49f23c2e70e",
+      "completed": true
+    }
+  },
+  "N02": {
+    "status": 500,
+    "offer": null
+  },
+  "N03": {
+    "status": 500,
+    "error": "EPERM: operation not permitted, open 'C:\\Users\\焦嘉鑫\\AppData\\Local\\Temp\\e52-seal-n-ICaq03\\data\\sessions\\2026-12-03T10-50-27-938Z_01a23b86-ece2-7770-bbcd-4d99b6226323.jsonl'",
+    "before_messages": 3,
+    "after_messages": 3,
+    "assistant_persisted": false,
+    "offer": null
+  },
+  "N04": {
+    "status": 200,
+    "offer": null
+  },
+  "N05": {
+    "first": {
+      "status": 200,
+      "target": "misc_v2_46dcf26f29eaa654fef6b49f23c2e70e",
+      "offer": "rto_20ef526c783655b11d5a2350"
+    },
+    "second": {
+      "status": 200,
+      "target": "misc_v2_eeb133e28ffd99bc23c952ef5458f84f",
+      "offer": "rto_cd9cbf5346b202d29649d01b"
+    },
+    "changed": true,
+    "stale_accept": {
+      "status": 409,
+      "error": "teaching_offer_mismatch"
+    }
+  }
+}
