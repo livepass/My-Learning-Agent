@@ -42,6 +42,7 @@ import { HttpError, json, matchRoute, readBody } from "../http-helpers.js";
 import { refuseChatWrite } from "../chat-write-guard.js";
 import {
 	isSessionManuallyArchived,
+	isSessionManuallyArchivedAsync,
 	sessionArchiveMetadataPath,
 	withArchiveMetadataLock,
 } from "../session-archive-store.js";
@@ -153,6 +154,16 @@ function sendLearningRecordError(res: ServerResponse, err: unknown): boolean {
 	switch (err.code) {
 		case "RECORD_NOT_FOUND":
 			json(res, 404, { error: "learning_not_found" });
+			return true;
+		case "RECORD_SESSION_ARCHIVED":
+			// E5.2-B1-G11: the session exists and its history is readable; only the
+			// new write is refused, so this is the same 409 shape the pre-request
+			// guard already returns.
+			json(res, 409, {
+				error: "session_archived",
+				message: "该会话已归档，仅供查看；请在「系统设置 → 归档会话」恢复会话后再继续学习。",
+				category: "sessions",
+			});
 			return true;
 		case "RECORD_CONFLICT":
 			json(res, 409, { error: "learning_conflict", revision: err.currentRevision });
@@ -1258,6 +1269,14 @@ export async function handleSessionsRoutes(
 				allowedSourceIds,
 				// Same path the route already validated: a concurrent delete wins.
 				sessionExists: () => existsSync(sessionPath) && !sessionLifecycle.isBlocked(basename(sessionPath)),
+				// E5.2-B1-G11: existence is not write eligibility. This is evaluated
+				// inside the record store's write boundary, so an archive that landed
+				// during the model call refuses the new question instead of appending
+				// it to an archived session.
+				sessionWritable: async () => !(await isSessionManuallyArchivedAsync(ctx.dataDir, basename(sessionPath))),
+				// The archive flag has its own owner and queue; taking it around the
+				// commit makes archive and commit mutually exclusive in this process.
+				withWriteEligibilityLock: withArchiveMetadataLock,
 				...(validateRequest ? { validateRequest } : {}),
 				...(request.intent === "misconception_verification"
 					? {

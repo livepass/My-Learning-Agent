@@ -400,6 +400,82 @@ describe("failure and races leave the record untouched", () => {
 		expect(await store.get("s1.jsonl")).toBeUndefined();
 	});
 
+	it("refuses to commit when the session is archived during generation", async () => {
+		// E5.2-B1-G11: the session file still exists, so `sessionExists` alone
+		// would let the stale request publish a question into an archived session.
+		// Write eligibility must be re-checked at commit time.
+		const gate = deferred<void>();
+		let writable = true;
+		const complete: ModelCompletion = async () => {
+			await gate.promise;
+			return { status: "ok", text: JSON.stringify(validReply), model: MODEL };
+		};
+		const pending = generateAndCommitQuestion(
+			deps({ complete, sessionWritable: () => writable }),
+			"s1.jsonl",
+			request(),
+		);
+		// Archive lands while the model is still generating.
+		writable = false;
+		gate.resolve();
+
+		const result = await pending;
+		expect(result.ok).toBe(false);
+		if (result.ok) return;
+		expect(result.status).toBe(409);
+		expect(result.error).toBe("session_archived");
+		const record = (await store.get("s1.jsonl"))!;
+		expect(record.questions).toHaveLength(0);
+		expect(record.checkpoint.revision).toBe(1);
+	});
+
+	it("takes the write-eligibility lock around the commit only", async () => {
+		// E5.2-B1-G11: the archive owner's queue must cover the eligibility read
+		// and the append, but never the model call — a slow generation must not
+		// block archiving.
+		const events: string[] = [];
+		const complete: ModelCompletion = async () => {
+			events.push("model");
+			return { status: "ok", text: JSON.stringify(validReply), model: MODEL };
+		};
+		const result = await generateAndCommitQuestion(
+			deps({
+				complete,
+				sessionWritable: () => { events.push("writable"); return true; },
+				withWriteEligibilityLock: async (fn) => {
+					events.push("lock:enter");
+					try { return await fn(); } finally { events.push("lock:exit"); }
+				},
+			}),
+			"s1.jsonl",
+			request(),
+		);
+
+		expect(result.ok).toBe(true);
+		expect(events).toEqual(["model", "lock:enter", "writable", "lock:exit"]);
+	});
+
+	it("releases the write-eligibility lock when the commit is refused", async () => {
+		const events: string[] = [];
+		const result = await generateAndCommitQuestion(
+			deps({
+				sessionWritable: () => false,
+				withWriteEligibilityLock: async (fn) => {
+					events.push("lock:enter");
+					try { return await fn(); } finally { events.push("lock:exit"); }
+				},
+			}),
+			"s1.jsonl",
+			request(),
+		);
+
+		expect(result.ok).toBe(false);
+		if (result.ok) return;
+		expect(result.status).toBe(409);
+		expect(events).toEqual(["lock:enter", "lock:exit"]);
+		expect((await store.get("s1.jsonl"))!.questions).toHaveLength(0);
+	});
+
 	it("refuses to commit when the checkpoint is paused during generation", async () => {
 		const gate = deferred<void>();
 		const complete: ModelCompletion = async () => {

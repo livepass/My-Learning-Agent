@@ -1,0 +1,164 @@
+{
+  "baseline": {
+    "misconception": "misc_v2_6fa0fa2294ad0fc913e3fb321ce618ca",
+    "origin_event_id": "evt_ac398757",
+    "evidence_ids": [
+      "evt_ac398757"
+    ]
+  },
+  "R01": {
+    "archive": 200,
+    "status": 409,
+    "error": "session_archived",
+    "record": {
+      "questions": 0,
+      "exposures": 0,
+      "attempts": 0,
+      "revision": 1,
+      "step": "conversation",
+      "status": "active",
+      "frozen_target": null,
+      "pending_offer": "rto_7a3000a02f560e5efaa0b97d",
+      "teaching_offer": "rto_7a3000a02f560e5efaa0b97d"
+    },
+    "checkpoint": null,
+    "profile": {
+      "before": {
+        "status": "active",
+        "origin_event_id": "evt_ac398757",
+        "evidence_ids": [
+          "evt_ac398757"
+        ]
+      },
+      "after": {
+        "status": "active",
+        "origin_event_id": "evt_ac398757",
+        "evidence_ids": [
+          "evt_ac398757"
+        ]
+      },
+      "delta_refs": 0
+    },
+    "events": {
+      "before": 1,
+      "after": 1,
+      "delta": 0
+    }
+  },
+  "R02": {
+    "archive": 200,
+    "status": 409,
+    "error": "session_archived",
+    "record": {
+      "questions": 0,
+      "exposures": 0,
+      "attempts": 0,
+      "revision": 1,
+      "step": "conversation",
+      "status": "active",
+      "frozen_target": null,
+      "pending_offer": null,
+      "teaching_offer": null
+    }
+  },
+  "R03": {
+    "first": {
+      "status": 200,
+      "created": true
+    },
+    "archive": 200,
+    "fresh": {
+      "status": 409,
+      "error": "session_archived"
+    },
+    "replay": {
+      "status": 409,
+      "error": "session_archived",
+      "created": null
+    },
+    "record": {
+      "questions": 1,
+      "exposures": 0,
+      "attempts": 0,
+      "revision": 2,
+      "step": "awaiting_answer",
+      "status": "active",
+      "frozen_target": null,
+      "pending_offer": null,
+      "teaching_offer": null
+    },
+    "read_state": {
+      "status": 200,
+      "questions": 1
+    }
+  },
+  "R03b": {
+    "generate": 200,
+    "archive": 200,
+    "record": {
+      "questions": 1,
+      "exposures": 0,
+      "attempts": 0,
+      "revision": 2,
+      "step": "awaiting_answer",
+      "status": "active",
+      "frozen_target": null,
+      "pending_offer": null,
+      "teaching_offer": null
+    },
+    "read_state": {
+      "status": 200,
+      "questions": 1
+    }
+  },
+  "T0": {
+    "generate": 200,
+    "answer": 200,
+    "evaluate": 200,
+    "finalize": 200,
+    "finalize_error": null,
+    "before_refs": 1,
+    "after_refs": 1,
+    "delta_refs": 0,
+    "events_delta": 1,
+    "status_after": "active"
+  },
+  "T1": {
+    "offer": {
+      "id": "rto_ffc74aab640de94a79b09393",
+      "target": "misc_v2_6fa0fa2294ad0fc913e3fb321ce618ca",
+      "completed": true
+    },
+    "generate": 200,
+    "frozen": "misc_v2_6fa0fa2294ad0fc913e3fb321ce618ca",
+    "answer": 200,
+    "evaluate": 200,
+    "finalize": 200,
+    "before_refs": 1,
+    "after_refs": 1,
+    "delta_refs": 0,
+    "events_delta": 1,
+    "status_after": "active",
+    "answer_event": {
+      "event_type": "learning_evidence",
+      "evidence_kind": "application",
+      "has_misconception_id": false,
+      "derived_candidates": null
+    }
+  },
+  "T2": {
+    "event_types": {
+      "concept_explained": 1,
+      "learning_evidence": 2
+    },
+    "repair_evidence_events": 0,
+    "evidence_with_misconception_id": 0,
+    "misconception": {
+      "status": "active",
+      "origin_event_id": "evt_ac398757",
+      "evidence_ids": [
+        "evt_ac398757"
+      ]
+    }
+  }
+}

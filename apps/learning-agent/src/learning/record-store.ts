@@ -56,7 +56,14 @@ export type LearningRecordErrorCode =
 	| "RECORD_WRITER_LOCK"
 	| "RECORD_LOCK_LOST"
 	| "RECORD_CLOSED"
-	| "RECORD_NOT_FOUND";
+	| "RECORD_NOT_FOUND"
+	/**
+	 * E5.2-B1-G11: the session still exists but is no longer writable because the
+	 * learner manually archived it. Distinct from RECORD_NOT_FOUND on purpose:
+	 * the file is there (and its committed history stays readable), only new
+	 * writes are refused, and the client needs the archive-specific remedy.
+	 */
+	| "RECORD_SESSION_ARCHIVED";
 
 export class LearningRecordError extends Error {
 	readonly code: LearningRecordErrorCode;
@@ -867,6 +874,19 @@ export class LearningRecordStore {
 			expectedRepairOfferId?: string;
 			/** Evaluated inside the write boundary so a concurrent delete wins. */
 			sessionExists: () => boolean;
+			/**
+			 * E5.2-B1-G11: existence is not write eligibility. An archived session
+			 * still has its file and its committed history, but a new question must
+			 * not be appended. Evaluated inside the write boundary, next to
+			 * `sessionExists`, so the decision uses the same serialized state as the
+			 * append. Callers that need to close the archive/commit window entirely
+			 * must also serialize the archive write against this call (see
+			 * `withWriteEligibilityLock` in the question service).
+			 *
+			 * May be async: the authoritative archive flag is read through the async
+			 * file-store API (request paths must not use sync file IO).
+			 */
+			sessionWritable?: () => boolean | Promise<boolean>;
 		},
 	): Promise<{ record: LearningSessionRecord; question: LearningQuestion; created: boolean }> {
 		assertSessionId(sessionId);
@@ -893,6 +913,14 @@ export class LearningRecordStore {
 					});
 				}
 				return { record: existing, question: committed, created: false };
+			}
+
+			// E5.2-B1-G11: the file exists but the learner archived the session while
+			// the model was generating. Existence is not write eligibility, and the
+			// replay above writes nothing, so only a *new* question is refused — with
+			// the archive-specific code rather than "not found" (history stays readable).
+			if (input.sessionWritable && !await input.sessionWritable()) {
+				throw new LearningRecordError("RECORD_SESSION_ARCHIVED", "会话已归档，不能保存新题目", { sessionId });
 			}
 
 			if (existing.checkpoint.revision !== input.expectedRevision) {
