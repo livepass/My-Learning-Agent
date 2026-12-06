@@ -93,10 +93,12 @@ READY_FOR_E52_B1_G11_FINAL_REVIEW
 
 ## 9. 收尾提交绑定
 
-本文件与全部证据在同一收尾提交内，因此**不写该提交自身的 SHA**（写入会改变 SHA 自身）。收尾提交的 SHA/tree 用以下命令读取：
+| 字段 | 值 |
+| --- | --- |
+| 证据提交（测试 + 全部验收材料） | `3c977a96cc4e9d14d859ece2e0d2396f7e0d11f8` |
+| 证据提交 Git Tree | `d2ef22346967c9d51df0b8871438abbfe605c975` |
+| 证据提交内容 | 80 文件、8235 插入、11 删除（3 个测试文件 + 2 个文档目录） |
 
-```bash
-git log -1 --format='%H %T'
-```
+`git diff --name-status 8319c57 3c977a9` 只包含 `apps/**/*.test.ts`、`apps/**/*.test.tsx` 与 `docs/e5/**`，**无生产文件**——因此 §1 的候选 `8319c57` / tree `a943fbd0…` 就是测试运行实际对应的生产代码版本。
 
-被测代码版本仍以 §1 的候选 `8319c57` / tree `a943fbd0…` 为准。收尾提交相对候选只改测试与文档，可用 `git diff --name-status 8319c57 HEAD` 验证：仅 `apps/**/*.test.ts`、`apps/**/*.test.tsx` 与 `docs/e5/**`，无生产文件。
+本表由紧随其后的一个**仅文档**提交写入（`final-report.md` 与 `engineering-validation.md` 两处）；该文档提交自身不写入自身 SHA，其值用 `git log -1 --format='%H %T'` 读取。
