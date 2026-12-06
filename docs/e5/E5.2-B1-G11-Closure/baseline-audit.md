@@ -75,7 +75,7 @@ A apps/learning-agent/src/server/session-archive-store.test.ts
 
 ## 5. 基线工作树
 
-`D:/wo/code/g11-baseline-b9f81d8` 是挂在 `b9f81d8`（detached）的临时 worktree，用于在**未应用 G11 修复**的代码上复跑两个失败用例（F01 归因）。该工作树干净，未参与构建与提交，收尾后可移除。
+`D:/wo/code/g11-baseline-b9f81d8` 是挂在 `b9f81d8`（detached）的临时 worktree，用于在**未应用 G11 修复**的代码上复跑两个失败用例（F01 归因）。该工作树干净，未参与构建与提交；F01 归因完成后已用 `git worktree remove` 删除（删除前 `git status --short` 为空），主工作树不受影响。
 
 ## 6. 历史证据边界
 
