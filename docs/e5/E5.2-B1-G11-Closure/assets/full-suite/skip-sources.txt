@@ -1,0 +1,44 @@
+# Skip-count evidence for T04 (3 skipped)
+# generated: 2026-12-06T07:15:48Z UTC
+
+== environment probe: file symlink capability ==
+file symlink: unsupported EPERM
+platform= win32
+CI= undefined
+INNO_TEST_REQUIRE_FILE_SYMLINKS= undefined
+
+== skip condition 1: apps/learning-agent/src/server/static-serve.test.ts ==
+	it.skipIf(!fileSymlinks.supported).each([
+		["br", ".br"],
+		["gzip", ".gz"],
+	] as const)(fileSymlinkTestName("rejects a %s sibling symlink outside the static root", fileSymlinks), async (encoding, suffix) => {
+		const outsideRoot = join(dir, "web-outside");
+		mkdirSync(outsideRoot);
+		const outsideFile = join(outsideRoot, "secret");
+		writeFileSync(outsideFile, "must not be served");
+
+== skip condition 2: apps/learning-agent/src/storage/file-store.test.ts ==
+describe("writeJson mode option", () => {
+	it.skipIf(process.platform === "win32")("writes secret files with 0o600 and fixes pre-existing 0644 files", () => {
+		const file = join(dir, "secret.json");
+
+
+== current full suite (this closure) ==
+ ✓  node  apps/learning-agent/src/memory/learner/profile-store.test.ts (21 tests) 6706ms
+ ✓  node  apps/learning-agent/src/server/static-serve.test.ts (21 tests | 2 skipped) 442ms
+ ✓  node  apps/learning-agent/src/storage/file-store.test.ts (11 tests | 1 skipped) 307ms
+      Tests  3038 passed | 3 skipped (3041)
+
+== original G11 full suite ==
+ ✓  node  apps/learning-agent/src/memory/learner/profile-store.test.ts (21 tests) 9466ms
+ ✓  node  apps/learning-agent/src/server/static-serve.test.ts (21 tests) 391ms
+ ✓  node  apps/learning-agent/src/storage/file-store.test.ts (11 tests | 1 skipped) 347ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 3029 passed | 1 skipped (3032)
+
+== E5.2-B1-Final-Review full suite ==
+ ✓  node  apps/learning-agent/src/memory/learner/profile-store.test.ts (21 tests) 35350ms
+ ✓  node  apps/learning-agent/src/server/static-serve.test.ts (21 tests | 2 skipped) 887ms
+ ✓  node  apps/learning-agent/src/storage/file-store.test.ts (11 tests | 1 skipped) 642ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 3019 passed | 3 skipped (3023)

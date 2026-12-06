@@ -1,0 +1,10 @@
+# G11 typecheck evidence
+# generated: 2026-12-06T07:11:31Z UTC
+# git HEAD: 8319c578edc98ff6bab763d4824b83322be8de50
+# git tree: a943fbd055c98619675fb1dbe88a97c78a79bf1c
+# node: v24.14.0  tsc: Version 5.9.3
+
+== backend: npx tsc -p apps/learning-agent/tsconfig.json --noEmit ==
+TSC_BACKEND_EXIT=0
+--- stdout (bytes: 0) ---
+--- stderr (bytes: 0) ---

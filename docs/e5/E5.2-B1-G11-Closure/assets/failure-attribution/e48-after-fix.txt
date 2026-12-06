@@ -1,0 +1,17 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e48-workbench.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 9620[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a course owns several free conversations[2m > [22mcreates two independent conversations, both bound with no task [33m 1714[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a course owns several free conversations[2m > [22mreturns the same conversation when a create is retried with its request id [33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a new Web conversation needs a course[2m > [22mrefuses a new conversation in a paused, archived or completed course [33m 519[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mallows an in_progress course to continue chatting [33m 788[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mrefuses paused, archived and completed courses on both endpoints, writing nothing [33m 816[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mstays readable, cannot continue, cannot be edited and is not rebound [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mleaves course-bound conversations of A and B working [33m 833[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 12:43:01
+[2m   Duration [22m 10.21s[2m (transform 70ms, setup 137ms, collect 49ms, tests 9.62s, environment 0ms, prepare 145ms)[22m
+

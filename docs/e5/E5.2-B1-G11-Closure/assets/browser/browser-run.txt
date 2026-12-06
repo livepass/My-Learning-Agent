@@ -1,0 +1,9 @@
+STEP W01 targeted teaching shows the exact target and a server invitation
+STEP W02 clicking the invitation freezes M1 and generates the verification question
+STEP W03 an ordinary question generates and answers without a verification label
+STEP W04 archiving keeps the conversation's history readable
+STEP W05 an archived conversation refuses generation with 409 and writes nothing
+STEP W06 restoring the conversation lets legal learning resume
+STEP W07 refresh keeps the archived history and the restored question
+STEP W08 no uncaught page errors during the run
+SUMMARY {"scenarios":8,"failures":0,"git":{"branch":"fix/e52-b1-g11-session-archive-commit","head":"8319c578edc98ff6bab763d4824b83322be8de50","tree":"a943fbd055c98619675fb1dbe88a97c78a79bf1c"}}

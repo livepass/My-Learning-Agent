@@ -1,0 +1,62 @@
+== git diff --check (working tree vs HEAD) ==
+DIFF_CHECK_EXIT=0
+
+== git diff --check --cached ==
+DIFF_CHECK_CACHED_EXIT=0
+
+== git diff --stat 8319c578edc98ff6bab763d4824b83322be8de50 ==
+ .../src/server.e48-workbench.test.ts               | 35 ++++++++++++++++------
+ .../web/src/react/MarkdownArtifact.test.tsx        | 17 +++++++++--
+ 2 files changed, 41 insertions(+), 11 deletions(-)
+DIFF_STAT_EXIT=0
+
+== git diff --name-status 8319c578edc98ff6bab763d4824b83322be8de50 ==
+M	apps/learning-agent/src/server.e48-workbench.test.ts
+M	apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx
+DIFF_NAME_STATUS_EXIT=0
+
+== git status --short ==
+ M apps/learning-agent/src/server.e48-workbench.test.ts
+ M apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx
+?? apps/learning-agent/src/server.g11-commit-boundary.test.ts
+?? docs/e5/E5.2-B1-Final-Review/
+?? docs/e5/E5.2-B1-G11-Closure/
+== untracked files under docs/e5/E5.2-B1-G11-Closure (git status --porcelain -uall) ==
+?? apps/learning-agent/src/server.g11-commit-boundary.test.ts
+?? docs/e5/E5.2-B1-G11-Closure/assets/baseline-tests/e48-baseline.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/baseline-tests/markdown-artifact-baseline.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/browser-run.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/browser-summary.json
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/run.mjs
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/w01-teaching-invitation.png
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/w02-verification-question.png
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/w03-ordinary-question.png
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/w04-archived-history.png
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/w05-archived-refusal.png
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/w06-restored-generation.png
+?? docs/e5/E5.2-B1-G11-Closure/assets/browser/w07-refresh.png
+?? docs/e5/E5.2-B1-G11-Closure/assets/build/build.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/candidate-tests/e48-first-run.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/candidate-tests/markdown-artifact-candidate.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/candidate-tests/web-project-candidate.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/failure-attribution/e48-after-fix.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/failure-attribution/e48-probe-baseline.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/failure-attribution/markdown-artifact-after-fix.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/full-suite/full-suite.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/diff.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/head-tree.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/head.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/log.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/origin-fix.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/origin-main.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/refs.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/git/status.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/targeted-tests/targeted.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/typecheck/backend-tsc.stderr.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/typecheck/backend-tsc.stdout.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/typecheck/backend-tsc.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/typecheck/frontend-tsc.stderr.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/typecheck/frontend-tsc.stdout.txt
+?? docs/e5/E5.2-B1-G11-Closure/assets/typecheck/frontend-tsc.txt
+?? docs/e5/E5.2-B1-G11-Closure/browser-validation.md
+?? docs/e5/E5.2-B1-G11-Closure/commit-boundary-validation.md

@@ -1,0 +1,47 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [31m❯[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e48-workbench.test.ts [2m([22m[2m9 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 48102[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a course owns several free conversations[2m > [22mcreates two independent conversations, both bound with no task [33m 1629[2mms[22m[39m
+   [32m✓[39m E4.8 — a course owns several free conversations[2m > [22mreturns the same conversation when a create is retried with its request id[32m 270[2mms[22m[39m
+   [32m✓[39m E4.8 — a new Web conversation needs a course[2m > [22mrefuses the first turn of an unbound session, without calling the model[32m 230[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a new Web conversation needs a course[2m > [22mrefuses a new conversation in a paused, archived or completed course [33m 517[2mms[22m[39m
+[31m   [31m×[31m E4.8a — course status gates chat writes[2m > [22mallows an in_progress course to continue chatting[39m[33m 5794[2mms[22m[39m
+[31m     → expected 2 to be 1 // Object.is equality[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mrefuses paused, archived and completed courses on both endpoints, writing nothing [33m 821[2mms[22m[39m
+   [32m✓[39m E4.8a — course status gates chat writes[2m > [22mfails closed with 503 when the course state cannot be read[32m 263[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mstays readable, cannot continue, cannot be edited and is not rebound [33m 312[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mleaves course-bound conversations of A and B working [33m 735[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[43m node [49m[39m apps/learning-agent/src/server.e48-workbench.test.ts[2m > [22mE4.8a — course status gates chat writes[2m > [22mallows an in_progress course to continue chatting
+[31m[1mAssertionError[22m: expected 2 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m apps/learning-agent/src/server.e48-workbench.test.ts:[2m253:25[22m[39m
+    [90m251| [39m  [34mexpect[39m(chat[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m252| [39m  [34mexpect[39m([35mawait[39m [34mmessageCount[39m(session[33m.[39msession_id))[33m.[39m[34mtoBe[39m(before [33m+[39m [34m2[39m)[33m;[39m
+    [90m253| [39m  [34mexpect[39m(providerCalls)[33m.[39m[34mtoBe[39m(calls [33m+[39m [34m1[39m)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m254| [39m })[33m;[39m
+    [90m255| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 12:29:42
+[2m   Duration [22m 49.86s[2m (transform 179ms, setup 630ms, collect 73ms, tests 48.10s, environment 0ms, prepare 632ms)[22m
+
+npm notice
+npm notice New minor version of npm available! 11.9.0 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice

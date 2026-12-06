@@ -1,0 +1,310 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/ProfilePage.courses.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 9439[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope[2m > [22mrenders the selected course's learner view instead of an empty body [33m 1121[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope[2m > [22mnever shows another course's goal in a course-scoped view [33m 515[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope[2m > [22mreturns to the shared profile when the scope goes back to all courses [33m 758[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC01 — opening 全部课程 shows the global record [33m 357[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC02 — switching to A shows only A's record [33m 609[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC03 — A→B leaves nothing of A behind [33m 696[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC04 — B→全部课程 restores the global record [33m 834[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC05 — the same concept_id is not merged across scopes [33m 422[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC06 — filter counts come from the visible scope, not from the other one [33m 931[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC07 — origin labels are the scope's own, including its unknown-source flag [33m 625[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC08 — evidence counts are never backfilled from the global record [33m 397[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC09 — an empty course shows its own empty state, not other scopes' data [33m 431[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC10 — a failed course read renders an error, not a fabricated success [33m 542[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC11 — a late response for the previous course cannot overwrite the current one [33m 727[2mms[22m[39m
+   [33m[2m✓[22m[39m profile page — course scope isolation (P2-7)[2m > [22mC12 — the course-scoped view stays read-only [33m 469[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.course-bar.test.tsx [2m([22m[2m39 tests[22m[2m)[22m[33m 10426[2mms[22m[39m
+   [33m[2m✓[22m[39m learn course bar — integration[2m > [22mshows the server-bound task and stage inside the bar [33m 671[2mms[22m[39m
+   [33m[2m✓[22m[39m learn course bar — integration[2m > [22mswitches course without creating a session and clears the draft [33m 448[2mms[22m[39m
+   [33m[2m✓[22m[39m learn course bar — integration[2m > [22mopens and closes the learning-context sheet from the bar button [33m 415[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — conversation permission authority[2m > [22moffers no new-conversation entry unless the server confirms an in-progress course [33m 521[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — learning-context sheet[2m > [22mT06 — nothing from the sheet is in the Tab order once it is closed [33m 349[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — learning-context sheet[2m > [22mT11 — a paused course offers no checkpoint write inside the sheet [33m 328[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — learning-context sheet[2m > [22mT14 — the history drawer and the sheet are never open together [33m 400[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — sheet session identity[2m > [22mT17b — B's checkpoint is not shown before B's state has loaded [33m 469[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — sheet session identity[2m > [22mT17d — checkpoint writes follow the open conversation only [33m 380[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — history drawer modality[2m > [22mT09/T10 — a session's more-menu and rename dialog still work inside the drawer [33m 655[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeFilter.page.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 12906[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG01 switches with no draft without asking [33m 1190[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG02 asks once when a dirty draft would be unmounted [33m 995[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG03 keeps the filter, the editor and the draft when the switch is refused [33m 855[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG04 switches once the discard is confirmed [33m 824[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG05 asks once for two dirty drafts, not once per row [33m 557[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG06 refuses the switch while a save is in flight, without a confirm [33m 862[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG07 switches freely after a successful save [33m 907[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG08 keeps the failed draft protected after a failed save [33m 819[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filter switching and draft protection[2m > [22mG10 does not ask when the current filter is selected again [33m 571[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI01 filters the all-courses list [33m 527[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI05 resets the filter to 全部 after a successful course switch [33m 985[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI06 keeps the filter when a course switch is refused [33m 885[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI07 leaves the overview conclusion unchanged when filtering [33m 488[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI08 leaves the weak-knowledge card unchanged when filtering [33m 517[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mI09 recomputes counts after a refresh [33m 642[2mms[22m[39m
+   [33m[2m✓[22m[39m P2-4 — filters across the two course scopes[2m > [22mkeeps the filter when a refresh fails and does not invent matches [33m 451[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.test.tsx [2m([22m[2m89 tests[22m[2m)[22m[33m 14695[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page question generation[2m > [22moffers the generation entry when no question is pending [33m 744[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page question generation[2m > [22mgenerates a question and shows it with its source type [33m 339[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page answering and evaluation[2m > [22mrestores original answer and scoring feedback together after refresh [33m 410[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page answering and evaluation[2m > [22mdoes not leak answers across A/B session switching [33m 412[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page continuation (C4)[2m > [22mprefills the same concept and binds the continuation to the completed attempt [33m 305[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page continuation (C4)[2m > [22mkeeps the previous feedback visible when the continuation model call fails [33m 324[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page concept label trust (C4-P2)[2m > [22mprefills a real name and reuses the derived concept id [33m 384[2mms[22m[39m
+   [33m[2m✓[22m[39m practice page concept label trust (C4-P2)[2m > [22mblocks a manually typed machine identity and explains why [33m 326[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx [2m([22m[2m25 tests[22m[2m)[22m[33m 15524[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mrenders the high-value response formats on one surface [33m 1325[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mopens only one tools menu for a fullscreen Mermaid diagram [33m 1539[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22muses one language header in fullscreen and restores the inline code on exit [33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mkeeps an HTML artifact when it is followed by an SVG artifact [33m 488[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mrenders a completed HTML fence in a restricted artifact frame [33m 530[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mroutes the additional Cherry-style diagram languages to special views [33m 361[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22msanitizes SVG preview elements, event handlers, and external paint URLs [33m 3137[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mfits generated PlantUML SVGs to the available preview width [33m 864[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22madds rich-copy, Excel, and fullscreen actions to tables [33m 304[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/GoalPriority.test.tsx [2m([22m[2m41 tests[22m[2m)[22m[33m 18779[2mms[22m[39m
+   [33m[2m✓[22m[39m D — reading an anomalous priority[2m > [22mshows 0, 50 and 100 percent for normal values [33m 686[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22mopening the editor leaves the stored value untouched [33m 845[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22mediting only the title omits priority from the PATCH [33m 519[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22mediting only the status omits priority from the PATCH [33m 829[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22ma title-only edit on a normal goal does not send priority either [33m 478[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22ma title-only edit on a negative anomaly does not send priority [33m 433[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22ma goal whose priority is missing saves a title without inventing one [33m 368[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22ma goal whose priority is invalid saves a title without inventing one [33m 388[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an untouched priority is not sent[2m > [22msaving with nothing changed issues no request at all [33m 326[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22mmoving the slider is what applies a new, valid value [33m 402[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22maccepts 0 and 0.4 as chosen values by moving the slider [33m 825[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22ma normal goal edits exactly as before [33m 442[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22mthe endpoint button makes 100% an explicit choice on an anomalous goal [33m 417[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — an actively changed priority is sent[2m > [22mthe endpoint button makes 0% an explicit choice on a negative anomaly [33m 427[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22mcancelling keeps the original value and sends nothing [33m 333[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22mreopening the editor resets the touch state [33m 574[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22ma failed save keeps the draft and the chosen priority [33m 451[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22ma priority updated on the server while editing is not overwritten by a title save [33m 414[2mms[22m[39m
+   [33m[2m✓[22m[39m F01 — cancel, failure and passive updates[2m > [22man anomalous priority updated on the server while editing is not overwritten [33m 412[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS01 — the server changes the title, the user changes the priority [33m 510[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS02 — the server changes the status, the user changes the priority [33m 498[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS03 — the server changes the type, the user changes the title [33m 450[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS04 — the server changes the success criteria, the user changes the title [33m 420[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS05 — the server changes the priority, the user changes the title [33m 433[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS06 — several fields change on the server, the user changes only the priority [33m 424[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS07 — every editable field changes on the server, the user saves nothing [33m 312[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS08 — the server changes the title, the user changes the status [33m 530[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS09 — the server changes the status, the user changes the title [33m 393[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S01-S10 — a passively updated field is not sent back[2m > [22mS10 — the server changes the success criteria, the user changes the priority [33m 404[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS11 — a title restored to its opening value is not submitted [33m 310[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS12 — a passive update followed by cancel sends nothing [33m 313[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS13 — reopening after a cancel starts from the newest server record [33m 774[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS14 — after a failed save and a passive update, a retry sends only the user's field [33m 712[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS15 — editing the success criteria leaves the opening array intact [33m 395[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS16 — an anomalous 3 explicitly set to 1 is submitted after a passive status change [33m 533[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS17 — an anomalous -0.2 explicitly set to 0 is submitted [33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 S11-S18 — the snapshot's lifecycle[2m > [22mS18 — the same field changed by the user and the server follows the manual-patch rule [33m 531[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeFilter.lifecycle.test.tsx [2m([22m[2m32 tests[22m[2m)[22m[33m 18856[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR01 keeps the draft when a learning concept refreshes to stable [33m 1470[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR02 keeps the draft when a review_due concept refreshes to unknown [33m 797[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR03 keeps the editor when the refresh still matches the filter [33m 668[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR04 keeps the filter and draft when the refresh fails [33m 625[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR06 does not count a protected row as a filter result [33m 631[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR07 removes the protected row after the edit ends [33m 626[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR08 keeps two protected rows, each exactly once [33m 727[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR09 keeps the draft when the concept disappears from the latest profile [33m 557[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — passive refresh must not drop a draft[2m > [22mR10 keeps an editor when the whole list becomes empty [33m 322[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR11/G09 removes the row and updates counts after an async save changes the state [33m 967[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR12 returns to reading mode when the saved state still matches [33m 729[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR13 keeps the draft when a save fails after the state changed [33m 688[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR14 refuses a filter switch while the save is in flight [33m 605[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — save lifecycle (G09 / R11–R16)[2m > [22mR16 sends exactly one write for one save [33m 560[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR17 keeps a draft whose concept still matches after a confirmed switch [33m 609[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR19 keeps the matching draft and drops only the non-matching one [33m 672[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR20 keeps both drafts when the switch is cancelled [33m 560[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — active switch and draft policy (R17–R22)[2m > [22mR22 keeps a non-all filter and its draft when a course switch is refused [33m 716[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — empty states and guard regressions (R23–R30)[2m > [22mR25 keeps zero-count filters selectable on a non-empty profile [33m 301[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — empty states and guard regressions (R23–R30)[2m > [22mR27 keeps protection working across a language switch [33m 418[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS01–S04 keeps the draft, disables save, sends no write and says saving is unavailable [33m 551[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS05 keeps the editor when the learner declines to discard the draft [33m 525[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS06 closes the editor safely when the learner confirms the discard [33m 524[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS07–S08 restores saving and the draft when the concept comes back [33m 763[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS09–S11 lets an in-flight save finish without a second request or a re-created record [33m 750[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS10 keeps the draft and blocks a retry when the in-flight save fails [33m 703[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a concept that left the profile cannot be saved (S01–S12)[2m > [22mS12 keeps the draft and blocks saving when the whole list becomes empty [33m 414[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a save that still has a record behind it is unchanged (S17–S18)[2m > [22mS17 saves an ordinary concept exactly as before [33m 505[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 — a save that still has a record behind it is unchanged (S17–S18)[2m > [22mS18 still saves when a refresh changed the state but kept the record [33m 461[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 6724[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page learning state[2m > [22mshows the current question and the pause action, without private scoring material [33m 943[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page learning state[2m > [22moffers an explicit initialise action for a missing record and never auto-initialises [33m 375[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page learning state[2m > [22mnever paints a previous session's checkpoint after a fast switch [33m 410[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mdeletes a conversation only after an explicit confirmation [33m 406[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mdeletes the last conversation and enters a new blank one after confirmation [33m 331[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mrequests a successor for any open-conversation delete, so a vanishing peer is not a 409 [33m 337[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mdoes not request a successor when deleting another conversation [33m 338[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mkeeps the last conversation and its messages when the blank replacement cannot be created [33m 342[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page session management[2m > [22mexplains the no-replacement conflict and keeps the conversation [33m 318[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/MagpieSettings.test.tsx [2m([22m[2m24 tests[22m[2m)[22m[33m 6611[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mrenders title, current-model card, channel tabs, then the vendor grid [33m 678[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mopens the custom provider form from the add-vendor button [33m 335[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mswitches the current model across both channels and shows its source [33m 367[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mkeeps the old model and surfaces the error when switching fails [33m 321[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mnever equates a reachable gateway with a ready model [33m 441[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mshows the connected gateway identity and version [33m 326[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22msaves only the magpie provider with per-model protocol and base URL [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mallows an unverified manual model id when discovery returns nothing [33m 347[2mms[22m[39m
+   [33m[2m✓[22m[39m Models settings page (E3.1 UI v2)[2m > [22mwarns about saved models the gateway no longer lists but keeps them selectable [33m 346[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayPage.courses.test.tsx [2m([22m[2m27 tests[22m[2m)[22m[33m 6201[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — course cards[2m > [22mshows each course's own task and progress [33m 388[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — course cards[2m > [22mkeeps two remaining tasks on the first screen and reveals the rest on demand [33m 625[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — course cards[2m > [22mkeeps deletion behind the more-actions menu and a confirmation (E4.7) [33m 486[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — course cards[2m > [22marchives a course from the same menu without a dialog [33m 341[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — primary course and plan completion (E4.9f-R1)[2m > [22mT09 disables every start button and issues one request on a double click [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — primary course and plan completion (E4.9f-R1)[2m > [22mT12 retries with the original course, task and request id [33m 379[2mms[22m[39m
+   [33m[2m✓[22m[39m today page — primary course and plan completion (E4.9f-R1)[2m > [22mT13 does not blame a session failure for another write's error [33m 565[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeProvenance.lifecycle.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 5814[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC01 shows the stored source before editing [33m 823[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC02 opening the editor does not change the source [33m 396[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC03 typing a draft does not change the source [33m 319[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC04 shows the server's origin after a successful save [33m 666[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC05 keeps the draft and the original source when the save fails [33m 529[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC06 cancelling an unchanged draft leaves the source alone [33m 449[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC07 a passive refresh shows the latest server source [33m 514[2mms[22m[39m
+   [33m[2m✓[22m[39m C — the source follows the server, step by step[2m > [22mC08 a concept that left the profile still cannot be saved [33m 389[2mms[22m[39m
+   [33m[2m✓[22m[39m E — the course scope reads its own records[2m > [22mE01 shows the course's own origin and evidence, not the global profile's [33m 468[2mms[22m[39m
+   [33m[2m✓[22m[39m E — the course scope reads its own records[2m > [22mE02 shows 来源不明 from the course record [33m 325[2mms[22m[39m
+   [33m[2m✓[22m[39m E — the course scope reads its own records[2m > [22mE03 the course view stays read-only [33m 341[2mms[22m[39m
+   [33m[2m✓[22m[39m E — the course scope reads its own records[2m > [22mE04 explains the source and the evidence count once, above the list [33m 316[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.mermaid-cold.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 6115[2mms[22m[39m
+   [33m[2m✓[22m[39m loads the real Mermaid runtime from its cold placeholder and preserves the complete response [33m 6112[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeDraftGuard.page.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 5357[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mG08 asks before collapsing the section with a dirty editor [33m 1153[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mG09 keeps the section open and the draft intact when the discard is refused [33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mcollapses an unchanged section without asking [33m 322[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — section collapse[2m > [22mG15 refuses the section collapse while a save is in flight [33m 567[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG11 refuses the switch and keeps the draft when the discard is declined [33m 554[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG12 switches normally once the discard is confirmed [33m 509[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG13 keeps the Select on the original course after a refusal [33m 582[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mG16 refuses the switch while a save is in flight [33m 681[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — course scope switch[2m > [22mswitches freely when nothing is being edited [33m 352[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearnerProfilePanel.knowledge-state.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 5375[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT01 translates all six server states [33m 1195[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT12 uses the English labels when the language switches [33m 353[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT13 keeps expand and edit working [33m 479[2mms[22m[39m
+   [33m[2m✓[22m[39m knowledge state semantics[2m > [22mT14 sends the same patch payload as before [33m 483[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/CourseDetailPage.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 4564[2mms[22m[39m
+   [33m[2m✓[22m[39m course detail page[2m > [22mrenders the four tabs and opens the one named by the URL [33m 481[2mms[22m[39m
+   [33m[2m✓[22m[39m course detail page[2m > [22mdoes not carry one dialog's failure into the other dialog (E4.6b) [33m 512[2mms[22m[39m
+   [33m[2m✓[22m[39m course detail — plan lifecycle actions (E4.7)[2m > [22moffers edit, confirm and delete for a draft [33m 497[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearnerProfilePanel.summary.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 4170[2mms[22m[39m
+   [33m[2m✓[22m[39m profile summary section[2m > [22mshows a compact empty state instead of a textarea [33m 644[2mms[22m[39m
+   [33m[2m✓[22m[39m profile summary section[2m > [22mopens the editor on request and saves through patchSummary [33m 458[2mms[22m[39m
+   [33m[2m✓[22m[39m profile summary section[2m > [22mkeeps the editor open with the learner's text when saving fails [33m 312[2mms[22m[39m
+   [33m[2m✓[22m[39m profile overview integration[2m > [22mI06 suspends the conclusion and the weak advice after a failed refresh [33m 380[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearningWorkspace.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 4954[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mkeeps the existing chat owner and offers no removed workbench controls [33m 752[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mnavigates the four learning pages from the main navigation [33m 1068[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mkeeps settings out of the navigation but reachable from the top bar [33m 346[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in light[2m > [22mkeeps the composer draft when switching pages [33m 368[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in dark[2m > [22mnavigates the four learning pages from the main navigation [33m 858[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in dark[2m > [22mkeeps settings out of the navigation but reachable from the top bar [33m 435[2mms[22m[39m
+   [33m[2m✓[22m[39m learning shell in dark[2m > [22mkeeps the composer draft when switching pages [33m 503[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-intent.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 2817[2mms[22m[39m
+   [33m[2m✓[22m[39m practice action entry[2m > [22mshows the verified course, concept, reason and kind, and generates only after confirmation [33m 668[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.workbench.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 3550[2mms[22m[39m
+   [33m[2m✓[22m[39m learn workbench — course gate[2m > [22mshows the conversation-style home with a disabled composer and no courses [33m 493[2mms[22m[39m
+   [33m[2m✓[22m[39m learn workbench — course gate[2m > [22mcreates the first course from the empty state and selects it [33m 313[2mms[22m[39m
+   [33m[2m✓[22m[39m learn workbench — course gate[2m > [22mkeeps legacy unclassified conversations reachable without rebinding them [33m 473[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.action-intent.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 3875[2mms[22m[39m
+   [33m[2m✓[22m[39m learn action entry (E5.1)[2m > [22mstarts the course conversation and sends the targeted teaching turn only on confirmation [33m 456[2mms[22m[39m
+   [33m[2m✓[22m[39m learn action entry (E5.1)[2m > [22mV04/V11: the practice link carries the server invitation handle, not a client target [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m learn action entry (E5.1)[2m > [22mdrops the verification offer when the learner moves to another conversation [33m 436[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/LearningWorkspace.e1.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 3552[2mms[22m[39m
+   [33m[2m✓[22m[39m E1 message display and copy[2m > [22mcopies a user message and an assistant reply with visible feedback [33m 717[2mms[22m[39m
+   [33m[2m✓[22m[39m E1 user message editing[2m > [22mbranches before the original message and resends the edited text [33m 335[2mms[22m[39m
+   [33m[2m✓[22m[39m E1 user message editing[2m > [22mkeeps the edit draft and an explicit error when the branch fails [33m 415[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.streaming.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2686[2mms[22m[39m
+   [33m[2m✓[22m[39m streaming code block stability[2m > [22mkeeps the code-block chrome mounted and never drops a header button mid-stream [33m 1564[2mms[22m[39m
+   [33m[2m✓[22m[39m streaming code block stability[2m > [22mdoes not offer restore-original on a pristine static render [33m 576[2mms[22m[39m
+   [33m[2m✓[22m[39m streaming code block stability[2m > [22mkeeps the code body mounted while the cold highlighter resolves [33m 544[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeList.test.tsx [2m([22m[2m39 tests[22m[2m)[22m[33m 2209[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/SettingsPage.archived.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 2456[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8e — settings navigation[2m > [22mshows one 归档 tab before 关于 [33m 589[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8e — delete[2m > [22mremoves an archived course and its conversations after the shared confirmation [33m 402[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8e — delete[2m > [22mkeeps the course and its conversations when the delete fails [33m 414[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnCourseBar.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1838[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.welcome.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2053[2mms[22m[39m
+   [33m[2m✓[22m[39m learn welcome home (E4.8b)[2m > [22mgreets the learner and lists every non-archived course as a card [33m 651[2mms[22m[39m
+   [33m[2m✓[22m[39m learn welcome home (E4.8b)[2m > [22mshows the course conversation list only after a conversation is open [33m 367[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeList.page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 2128[2mms[22m[39m
+   [33m[2m✓[22m[39m all-courses container[2m > [22msaves through learnerStore.patchKnowledge with the unchanged payload [33m 1099[2mms[22m[39m
+   [33m[2m✓[22m[39m all-courses container[2m > [22mD: a server refresh replaces the saved data but never the open draft [33m 325[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeDraftGuard.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1892[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 — knowledge row exits[2m > [22mG01 collapses an unchanged editor without asking [33m 498[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayPage.action-intent.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1551[2mms[22m[39m
+   [33m[2m✓[22m[39m today action entry (E5.1)[2m > [22mnames the course on the recommendation card [33m 585[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayPage.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1571[2mms[22m[39m
+   [33m[2m✓[22m[39m today page recommendations (C4-B)[2m > [22mshows the name, action, reason and evidence basis, and only navigates on click [33m 611[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnStartPanel.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 1192[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnStartPanel — welcome[2m > [22mfills the draft from a quick start without selecting or sending anything [33m 519[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/DeletionDialog.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1365[2mms[22m[39m
+   [33m[2m✓[22m[39m course deletion dialog[2m > [22mshows what would be deleted and needs a second confirmation [33m 588[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnContextSheet.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 1133[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnContextSheet — modality[2m > [22mis a non-modal region on desktop and a modal dialog on a phone [33m 464[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/EChartsPreview.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1465[2mms[22m[39m
+   [33m[2m✓[22m[39m ECharts preview lifecycle[2m > [22mauto-previews a completed fence while the message is streaming [33m 586[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/EnhancedCodeRenderer.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1325[2mms[22m[39m
+   [33m[2m✓[22m[39m code block header actions[2m > [22mkeeps the normal header compact and leaves secondary tools in More [33m 652[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeGeneratorForm.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 1039[2mms[22m[39m
+   [33m[2m✓[22m[39m PracticeGeneratorForm — values[2m > [22mT01 reports every choice to the page [33m 443[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeStateFilters.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 877[2mms[22m[39m
+   [33m[2m✓[22m[39m KnowledgeStateFilters[2m > [22mC01 marks 全部 pressed by default [33m 364[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeAnswerPanel.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 1061[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnHistoryRail.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 889[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnHistoryRail — permanent column[2m > [22mrenders as a plain complementary region, never a dialog [33m 300[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnSessionRow.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1084[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnSessionRow[2m > [22mrenders the name, preview, course-task label and the active state [33m 439[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnSessionRow[2m > [22mroutes rename, archive and delete through the menu callbacks [33m 484[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/PracticePage.action-execution.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1029[2mms[22m[39m
+   [33m[2m✓[22m[39m F-01: generate only after a fresh eligibility read[2m > [22mrefuses to generate when the recommendation changed while the learner waited [33m 507[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Tabs.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 733[2mms[22m[39m
+   [33m[2m✓[22m[39m shows only the close hint when hovering a closable tab's close icon (from tab=false) [33m 512[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/GeneralSettings.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 698[2mms[22m[39m
+   [33m[2m✓[22m[39m system appearance setting[2m > [22mkeeps the resolved light appearance when turning following off, then allows manual selection [33m 518[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/CourseRow.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 802[2mms[22m[39m
+   [33m[2m✓[22m[39m CourseRow — one statement per fact[2m > [22mT15 keeps the row open action and the more-actions menu [33m 510[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeFeedback.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 686[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/CourseCard.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 577[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/learn/LearnContextPanel.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m LearnContextPanel — content[2m > [22mrenders its heading as a labelled section, without owning an open state [33m 324[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/LearnPage.course-context.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 706[2mms[22m[39m
+   [33m[2m✓[22m[39m learn page — course context[2m > [22mshows the course, task and stage above the chat [33m 584[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/markdown/special-renderers.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 613[2mms[22m[39m
+   [33m[2m✓[22m[39m special markdown renderer failures[2m > [22mkeeps the rest of the message and shows HTML source when its renderer fails [33m 337[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Dialog.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 492[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Tooltip.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 486[2mms[22m[39m
+   [33m[2m✓[22m[39m Tooltip focus restoration[2m > [22mrestores focus silently and retains ordinary focus hints in light [33m 390[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeQuestionCard.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 500[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/ThinkingLevelField.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m manual thinking strength[2m > [22mdefaults to no override and allows choosing and clearing a value [33m 417[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/practice/PracticeProgress.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 441[2mms[22m[39m
+   [33m[2m✓[22m[39m PracticeProgress — rendering[2m > [22mT18 renders all three steps in order in English [33m 304[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/WeakKnowledgeSection.test.tsx [2m([22m[2m35 tests[22m[2m)[22m[33m 461[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/primitives.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 371[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/markdown/shared.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 320[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/ui/Switch.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 307[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/ProfileConclusion.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/language-switch-live.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 157[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/profile/KnowledgeProvenance.test.tsx [2m([22m[2m26 tests[22m[2m)[22m[33m 317[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/TodayHero.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[32m 261[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/CourseCover.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/courses/course-error-text.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.error-boundary.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/stores/theme-store.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/pages/daily-plan-copy.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/settings/ProviderIcon.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m68 passed[39m[22m[90m (68)[39m
+[2m      Tests [22m [1m[32m1009 passed[39m[22m[90m (1009)[39m
+[2m   Start at [22m 12:34:26
+[2m   Duration [22m 103.99s[2m (transform 11.33s, setup 11.92s, collect 184.63s, tests 211.76s, environment 252.29s, prepare 21.17s)[22m
+
+exit=0

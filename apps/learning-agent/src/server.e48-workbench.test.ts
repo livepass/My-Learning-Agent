@@ -24,6 +24,17 @@ let port: number;
 let child: ChildProcess;
 let provider: Server;
 let providerCalls = 0;
+/**
+ * A chat turn also schedules the background auto-title pass
+ * (`maybeAutoGenerateTopic` in server.ts), which is a second, legitimate model
+ * call. Counting every provider request made this test depend on whether that
+ * asynchronous title call landed before the assertion — an ordering the
+ * feature does not promise. Classify by the title prompt instead, so the test
+ * still proves "the chat turn reached the model exactly once" without being
+ * sensitive to the title call, and still fails on a duplicated teaching call.
+ */
+let chatCalls = 0;
+const TITLE_PROMPT_MARKER = "概括下面学习对话中用户的学习目标或任务";
 
 const request = (path: string, options?: RequestInit) =>
 	fetch(`http://127.0.0.1:${port}${path}`, { ...options, signal: AbortSignal.timeout(60_000) });
@@ -84,6 +95,12 @@ beforeAll(async () => {
 	home = await mkdtemp(join(tmpdir(), "inno-e48-workbench-"));
 	provider = createServer((req, res) => {
 		providerCalls += 1;
+		const chunks: Buffer[] = [];
+		req.on("data", (chunk: Buffer) => chunks.push(chunk));
+		req.on("end", () => {
+			const body = Buffer.concat(chunks).toString("utf-8");
+			if (!body.includes(TITLE_PROMPT_MARKER)) chatCalls += 1;
+		});
 		req.resume();
 		// A minimal streaming completion: the allowed turn must be a real one, so
 		// refusals can be proven by "the provider was not called at all".
@@ -183,7 +200,7 @@ describe("E4.8 — a new Web conversation needs a course", () => {
 		// Nothing was written: no message, no provider call.
 		const detail = await (await request(`/api/sessions/${encodeURIComponent(id)}`)).json() as { messageCount: number };
 		expect(detail.messageCount).toBe(0);
-		expect(providerCalls).toBe(0);
+		expect(chatCalls).toBe(0);
 	});
 
 	it("refuses a new conversation in a paused, archived or completed course", async () => {
@@ -245,12 +262,12 @@ describe("E4.8a — course status gates chat writes", () => {
 		const courseId = await createCourse("进行中课程");
 		const { session } = await startFree(courseId, "req_status_ok_chat");
 		const before = await messageCount(session.session_id);
-		const calls = providerCalls;
+		const calls = chatCalls;
 
 		const chat = await post("/api/chat", { sessionId: session.session_id, prompt: "讲一下闭包" });
 		expect(chat.status).toBe(200);
 		expect(await messageCount(session.session_id)).toBe(before + 2);
-		expect(providerCalls).toBe(calls + 1);
+		expect(chatCalls).toBe(calls + 1);
 	});
 
 	it("refuses paused, archived and completed courses on both endpoints, writing nothing", async () => {
@@ -299,7 +316,7 @@ describe("E4.8a — course status gates chat writes", () => {
 			await testCase.prepare(courseId);
 
 			const before = await messageCount(sessionId);
-			const calls = providerCalls;
+			const calls = chatCalls;
 
 			const { chat, stream } = await chatBoth(sessionId);
 			expect(chat.status, testCase.status).toBe(409);
@@ -309,7 +326,7 @@ describe("E4.8a — course status gates chat writes", () => {
 
 			// Neither endpoint appended a message or reached the model.
 			expect(await messageCount(sessionId), testCase.status).toBe(before);
-			expect(providerCalls, testCase.status).toBe(calls);
+			expect(chatCalls, testCase.status).toBe(calls);
 		}
 	});
 
@@ -320,7 +337,7 @@ describe("E4.8a — course status gates chat writes", () => {
 		const statePath = join(home, "data", "courses", "state.json");
 		const original = await readFile(statePath, "utf-8");
 		const before = await messageCount(sessionId);
-		const calls = providerCalls;
+		const calls = chatCalls;
 		try {
 			await writeFile(statePath, "{ this is not the course state", "utf-8");
 			const { chat, stream } = await chatBoth(sessionId);
@@ -334,7 +351,7 @@ describe("E4.8a — course status gates chat writes", () => {
 		// The session was not rewritten, and the model was never called: a read
 		// failure is not "no evidence, go ahead".
 		expect(await messageCount(sessionId)).toBe(before);
-		expect(providerCalls).toBe(calls);
+		expect(chatCalls).toBe(calls);
 	});
 });
 
@@ -362,7 +379,7 @@ describe("E4.8a — unclassified Web history is read-only", () => {
 				messageCount: number;
 				messages: Array<{ role: string; entryId?: string }>;
 			};
-			const calls = providerCalls;
+			const calls = chatCalls;
 
 			// History is readable; a new turn is refused on both endpoints.
 			const refused = await post("/api/chat", { sessionId, prompt: "还能继续吗" });
@@ -389,7 +406,7 @@ describe("E4.8a — unclassified Web history is read-only", () => {
 				messageCount: number;
 			};
 			expect(after.messageCount).toBe(before.messageCount);
-			expect(providerCalls).toBe(calls);
+			expect(chatCalls).toBe(calls);
 
 			// Reading did not invent a binding either.
 			const rows = (await (await request("/api/sessions")).json()) as SessionRow[];

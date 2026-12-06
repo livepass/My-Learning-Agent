@@ -1,0 +1,45 @@
+{
+  "R01": {
+    "http_status": 200,
+    "offer": {
+      "offer_id": "rto_d92ee6998fa48ce82acdcfdb",
+      "misconception_id": "misc_v2_f1dce65c9554c1097f91d508678f47bc",
+      "concept_id": "concept_hist",
+      "course_id": "course_f5adefb9",
+      "description": "审查R02：历史首条引用冒充创建来源",
+      "confirmed_at": "2026-12-03T07:56:25.543Z"
+    }
+  },
+  "R02": {
+    "teaching": 200,
+    "teaching_done": true,
+    "m1_status": 200,
+    "m2_status": 200,
+    "m2_offer_target": "misc_v2_879f8a641fc8b39d5b16f8a26c53aa99",
+    "generate_status": 200,
+    "frozen": "misc_v2_879f8a641fc8b39d5b16f8a26c53aa99"
+  },
+  "R03": {
+    "initial_offer": "rto_5f7ab6895f7d483bba372344",
+    "current_offer": "rto_e5a24427f0514f7305457286",
+    "response_status": 200,
+    "questions": 1,
+    "frozen": "misc_v2_654a5b225afb727e3406d9380fdff39f"
+  },
+  "R04": {
+    "archive_status": 200,
+    "response_status": 200,
+    "questions": 1,
+    "frozen": "misc_v2_654a5b225afb727e3406d9380fdff39f"
+  },
+  "R05": {
+    "ordinary_has_d1": false,
+    "ordinary_has_d2": false,
+    "m1_has_d1": false,
+    "m1_has_d2": false,
+    "m2_has_d1": false,
+    "m2_has_d2": false,
+    "m1_equals_m2": true,
+    "m1_equals_plain": true
+  }
+}

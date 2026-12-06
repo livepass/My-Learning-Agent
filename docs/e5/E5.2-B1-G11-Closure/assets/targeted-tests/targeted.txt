@@ -1,0 +1,72 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+(node:18512) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/record-store.test.ts [2m([22m[2m59 tests[22m[2m)[22m[33m 4357[2mms[22m[39m
+   [33m[2m✓[22m[39m LearningRecordStore[2m > [22mrefuses to write while another process owns the data directory [33m 454[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/question-service.test.ts [2m([22m[2m41 tests[22m[2m)[22m[33m 3887[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22msaves one question when the same continuation request runs twice at once [33m 368[2mms[22m[39m
+   [33m[2m✓[22m[39m C4 continuation after a completed question[2m > [22mrejects the same request id used with a different after_attempt_id [33m 302[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 4804[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22menforces the retry budget [33m 400[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-2 explicit re-scoring[2m > [22mre-scores on an explicit retry without changing the answer or creating a new attempt [33m 304[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-2 explicit re-scoring[2m > [22ma retry past the budget is refused [33m 316[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mrefuses to project when the evidence seq 16 is not covered by profile cursor 15 [33m 390[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server/session-archive-store.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 98[2mms[22m[39m
+
+[P01-during-hold] {"archive_written":false,"archive_metadata_exists":false,"record_unchanged":true}
+
+[P01] {"commit_ok":true,"commit_created":true,"archive_status":200,"questions":1,"checkpoint_step":"awaiting_answer","checkpoint_revision":2,"archive_flag":true,"post_archive_generate_status":409,"post_archive_questions":1}
+
+[P02] {"archive_status":200,"generate_status":409,"generate_error":"session_archived","provider_calls":1,"verification_prompt":true,"questions":0,"record_byte_identical":true,"pending_repair_target_preserved":true,"teaching_offer_preserved":true,"archive_flag":true}
+
+[P03] {"failed_commit_status":503,"failed_commit_error":"learning_unavailable","archive_status":200,"unarchive_status":200,"recovered_generate_status":200,"questions":1}
+
+[P04] {"archive_status":200,"blocked_generate_status":409,"unarchive_status":200,"resumed_generate_status":200,"questions":1}
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.g11-commit-boundary.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 671[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1-G11 final persistence window (R04/S07)[2m > [22mP02: archive first refuses the verification commit with 409 and leaves the record byte-identical [33m 323[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.g11-archive-commit.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 12900[2mms[22m[39m
+   [33m[2m✓[22m[39m C03: archive during generation refuses the stale commit with 409 session_archived [33m 2392[2mms[22m[39m
+   [33m[2m✓[22m[39m C03-control: a fresh request on the archived session is 409 and writes nothing [33m 485[2mms[22m[39m
+   [33m[2m✓[22m[39m C03-legal: commit then archive keeps the question as readable history [33m 482[2mms[22m[39m
+   [33m[2m✓[22m[39m C03-restore: restoring the session makes it writable again [33m 520[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e48-workbench.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 18466[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a course owns several free conversations[2m > [22mcreates two independent conversations, both bound with no task [33m 2920[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a course owns several free conversations[2m > [22mreturns the same conversation when a create is retried with its request id [33m 555[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a new Web conversation needs a course[2m > [22mrefuses the first turn of an unbound session, without calling the model [33m 493[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8 — a new Web conversation needs a course[2m > [22mrefuses a new conversation in a paused, archived or completed course [33m 900[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mallows an in_progress course to continue chatting [33m 1246[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mrefuses paused, archived and completed courses on both endpoints, writing nothing [33m 1233[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — course status gates chat writes[2m > [22mfails closed with 503 when the course state cannot be read [33m 464[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mstays readable, cannot continue, cannot be edited and is not rebound [33m 620[2mms[22m[39m
+   [33m[2m✓[22m[39m E4.8a — unclassified Web history is read-only[2m > [22mleaves course-bound conversations of A and B working [33m 1225[2mms[22m[39m
+[90mstderr[2m | apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx[2m > [22m[2mMarkdownArtifact[2m > [22m[2mroutes the additional Cherry-style diagram languages to special views
+[22m[39m[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload.
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx [2m([22m[2m25 tests[22m[2m)[22m[33m 8005[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mrenders the high-value response formats on one surface [33m 691[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mopens only one tools menu for a fullscreen Mermaid diagram [33m 932[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mkeeps an HTML artifact when it is followed by an SVG artifact [33m 381[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mroutes the additional Cherry-style diagram languages to special views [33m 1809[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mfits generated PlantUML SVGs to the available preview width [33m 576[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.session-archive.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 24802[2mms[22m[39m
+   [33m[2m✓[22m[39m validates archive and unarchive ids, is idempotent and never writes a ghost entry [33m 2076[2mms[22m[39m
+   [33m[2m✓[22m[39m brings a restored zero-message session back into the daily list [33m 7768[2mms[22m[39m
+   [33m[2m✓[22m[39m archives and restores without touching chat, B2 or L1 bytes [33m 5946[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m184 passed[39m[22m[90m (184)[39m
+[2m   Start at [22m 15:04:30
+[2m   Duration [22m 25.63s[2m (transform 2.90s, setup 1.54s, collect 17.71s, tests 77.99s, environment 3.43s, prepare 1.96s)[22m
+
+TARGETED_EXIT=0

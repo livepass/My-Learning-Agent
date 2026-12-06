@@ -1,0 +1,27 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+[90mstderr[2m | apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx[2m > [22m[2mMarkdownArtifact[2m > [22m[2mroutes the additional Cherry-style diagram languages to special views
+[22m[39m[ECharts] Can't get DOM width or height. Please check dom.clientWidth and dom.clientHeight. They should not be 0.For example, you may need to call this in the callback of window.onload.
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+ [32m✓[39m [30m[46m web [49m[39m apps/learning-agent/web/src/react/MarkdownArtifact.test.tsx [2m([22m[2m25 tests[22m[2m)[22m[33m 8166[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mrenders the high-value response formats on one surface [33m 591[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mopens only one tools menu for a fullscreen Mermaid diagram [33m 810[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mkeeps an HTML artifact when it is followed by an SVG artifact [33m 401[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mroutes the additional Cherry-style diagram languages to special views [33m 1803[2mms[22m[39m
+   [33m[2m✓[22m[39m MarkdownArtifact[2m > [22mfits generated PlantUML SVGs to the available preview width [33m 536[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 12:33:56
+[2m   Duration [22m 13.17s[2m (transform 896ms, setup 156ms, collect 3.20s, tests 8.17s, environment 1.20s, prepare 137ms)[22m
+
