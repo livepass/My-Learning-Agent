@@ -75,7 +75,16 @@ A apps/learning-agent/src/server/session-archive-store.test.ts
 
 ## 5. 基线工作树
 
-`D:/wo/code/g11-baseline-b9f81d8` 是挂在 `b9f81d8`（detached）的临时 worktree，用于在**未应用 G11 修复**的代码上复跑两个失败用例（F01 归因）。该工作树干净，未参与构建与提交；F01 归因完成后已用 `git worktree remove` 删除（删除前 `git status --short` 为空），主工作树不受影响。
+`D:/wo/code/g11-baseline-b9f81d8` 是挂在 `b9f81d8`（detached）的临时 worktree，用于在**未应用 G11 修复**的代码上复跑两个失败用例（F01 归因）。该工作树干净，未参与构建与提交；F01 归因完成后用 `git worktree remove` 删除（删除前 `git status --short` 为空）。
+
+**删除时发生并已恢复的事故（如实登记）：** 该 worktree 的 `node_modules/my-learning-agent-web` 是指向主工作树的目录 junction，Windows 上的 `git worktree remove` 沿 junction 进入了主 checkout，删除了 `apps/learning-agent`、`apps/showcase`、`data/` 与根 `node_modules` 下的实际内容（删除后 `git status --short` 出现 605 条 ` D`）。恢复方式与验证：
+
+- `git restore --source=HEAD --worktree -- apps/learning-agent` 恢复 605 个文件（exit 0）；
+- 之后 68 条内容相同但 stat 过期的假 `.M` 用 `git add -u -- apps/learning-agent` 刷新索引消除；
+- `git diff --quiet` exit 0、`git diff-files -p` 为空、`status --porcelain=v2` 显示 blob SHA 与 HEAD 相同 —— 即恢复后的跟踪内容与 HEAD **逐字节一致**；
+- 根 `node_modules` 用 `npm install --no-audit --no-fund` 重装（exit 0，246 个 bin，vitest 3.2.4 / typescript 5.9.3 / vite 6.4.2），并复跑 P01–P04、`server.e48-workbench`、`MarkdownArtifact`、`record-store`、`question-service`、`session-archive-store` 共 6 文件 143 用例 0 失败，确认工具链仍能复现本目录记录的结果。
+
+该事故**未改动任何提交历史**，也未影响 `8319c57` / `3c977a9` 的 tree；但 `git worktree remove` 在本仓库（存在 junction）上不安全，后续应改用 `git worktree remove --force` 前先检查 junction，或直接删除目录后 `git worktree prune`。
 
 ## 6. 历史证据边界
 
