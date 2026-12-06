@@ -102,3 +102,5 @@ READY_FOR_E52_B1_G11_FINAL_REVIEW
 `git diff --name-status 8319c57 3c977a9` 只包含 `apps/**/*.test.ts`、`apps/**/*.test.tsx` 与 `docs/e5/**`，**无生产文件**——因此 §1 的候选 `8319c57` / tree `a943fbd0…` 就是测试运行实际对应的生产代码版本。
 
 本表由紧随其后的一个**仅文档**提交写入（`final-report.md` 与 `engineering-validation.md` 两处）；该文档提交自身不写入自身 SHA，其值用 `git log -1 --format='%H %T'` 读取。
+
+其后还有若干**仅文档**提交（工作树删除说明、`baseline-audit.md` §5 事故更正等），都不改生产代码，因此候选绑定始终是 `8319c57` / tree `a943fbd0…`。分支最终 HEAD 请以 `git rev-parse HEAD` 与 `git rev-parse HEAD^{tree}` 为准，本文件不预填任何尚未产生的 SHA。
