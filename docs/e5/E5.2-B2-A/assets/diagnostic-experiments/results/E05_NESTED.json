@@ -1,0 +1,9 @@
+{
+  "case": "E05_NESTED",
+  "raw_reply": "{\"result\":\"correct\",\"feedback\":\"正确。\",\"criteria\":[{\"criterion_id\":\"c1\",\"judgment\":\"met\",\"explanation\":\"明确指出最外层是两个独立对象。\"},{\"criterion_id\":\"c2\",\"judgment\":\"met\",\"explanation\":\"明确指出内层列表被共享。\"},{\"criterion_id\":\"c3\",\"judgment\":\"met\",\"explanation\":\"输出正确。\"}],\"diagnosis\":{\"verdict\":\"correct_understanding\",\"indicators\":[{\"id\":\"i1\",\"status\":\"supported\"}]}}",
+  "save_status": 200,
+  "evaluate_status": 422,
+  "evaluate_error": "invalid_assessment",
+  "evaluate_message": "模型输出未通过评分校验，请重试。",
+  "diagnostic_key_survived": false
+}

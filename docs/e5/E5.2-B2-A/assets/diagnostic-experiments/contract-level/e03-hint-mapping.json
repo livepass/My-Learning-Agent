@@ -1,0 +1,60 @@
+[
+  {
+    "scenario": "no_hint",
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false
+  },
+  {
+    "scenario": "hint_level_1",
+    "hint_snapshot": {
+      "through_sequence": 1,
+      "exposure_ids": [
+        "exp_hint_level_1_0"
+      ],
+      "hint_level": 1,
+      "answer_revealed": false
+    },
+    "evidence_kind": "guided_recall",
+    "evidence_result": "correct",
+    "evidence_hint_level": 1,
+    "evidence_has_misconception_id": false
+  },
+  {
+    "scenario": "hint_level_2",
+    "hint_snapshot": {
+      "through_sequence": 1,
+      "exposure_ids": [
+        "exp_hint_level_2_0"
+      ],
+      "hint_level": 2,
+      "answer_revealed": false
+    },
+    "evidence_kind": "guided_recall",
+    "evidence_result": "correct",
+    "evidence_hint_level": 2,
+    "evidence_has_misconception_id": false
+  },
+  {
+    "scenario": "answer_revealed",
+    "hint_snapshot": {
+      "through_sequence": 1,
+      "exposure_ids": [
+        "exp_answer_revealed_0"
+      ],
+      "hint_level": 3,
+      "answer_revealed": true
+    },
+    "evidence_kind": "exposure",
+    "evidence_result": "correct",
+    "evidence_hint_level": 3,
+    "evidence_has_misconception_id": false
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "attempt_id": "att_E02",
+  "stage": "completed",
+  "event": {
+    "event_id": "evt_14d3c239",
+    "learner_id": "default",
+    "timestamp": "2026-12-08T12:42:45.471Z",
+    "event_type": "learning_evidence",
+    "context": {
+      "concept_ids": [
+        "concept_352e7e7feaf0"
+      ],
+      "session_id": "s1_E02_14.jsonl"
+    },
+    "payload": {
+      "concept": "concept_352e7e7feaf0",
+      "kind": "application",
+      "result": "incorrect",
+      "hint_level": 0
+    },
+    "schema_version": 2,
+    "evidence": {
+      "evidence_id": "evd_4ca3a200",
+      "event_id": "evt_14d3c239",
+      "learner_id": "default",
+      "concept_id": "concept_352e7e7feaf0",
+      "concept_label": "Python 浅拷贝",
+      "occurred_at": "2026-12-08T12:42:45.471Z",
+      "kind": "application",
+      "result": "incorrect",
+      "score": 0,
+      "hint_level": 0,
+      "evaluator": "rubric",
+      "evaluator_confidence": 0.8,
+      "session_id": "s1_E02_14.jsonl",
+      "learning_attempt": {
+        "session_id": "s1_E02_14.jsonl",
+        "attempt_id": "att_E02",
+        "question_id": "q_e24913b27d7241d7",
+        "question_version": "1",
+        "rubric_version": "c1-v1",
+        "model": {
+          "provider_id": "fixture",
+          "model_id": "scripted-assessment",
+          "model_version": null,
+          "version_source": "unavailable"
+        },
+        "hints": {
+          "through_sequence": 0,
+          "exposure_ids": [],
+          "hint_level": 0,
+          "answer_revealed": false
+        }
+      },
+      "course_id": "course_2c9efb9f"
+    },
+    "seq": 15
+  },
+  "profile_misconception_status": "active"
+}

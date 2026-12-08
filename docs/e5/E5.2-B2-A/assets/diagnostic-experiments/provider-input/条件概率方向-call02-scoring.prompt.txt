@@ -1,0 +1,26 @@
+你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+字段：
+- "result": "correct" | "partial" | "incorrect" | "unknown"
+- "feedback": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进
+- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}
+仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定
+不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。
+
+<<<QUESTION
+已知某地区下雨（B）的概率是 0.3，地面湿（A）的概率是 0.5，下雨时地面湿的概率是 0.9。请计算地面湿时下雨的概率，并说明你用的是哪一个条件概率。
+QUESTION>>>
+
+<<<RUBRIC
+- c1：正确识别已知的是 P(A|B) 而不是 P(B|A)（权重 2）
+- c2：使用贝叶斯公式或等价推导（权重 1）
+- c3：结果 0.54（权重 1）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+P(B|A) = P(A|B)P(B)/P(A) = 0.9 × 0.3 / 0.5 = 0.54。这里用 P(A|B)（下雨时地面湿）而不是 P(B|A)。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+用 P(A|B) = 0.9 除以 P(A) = 0.5，所以是 1.8。 [case:X01]
+STUDENT_ANSWER>>>

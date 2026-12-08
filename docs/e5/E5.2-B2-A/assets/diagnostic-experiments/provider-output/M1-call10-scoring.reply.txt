@@ -1,0 +1,1 @@
+{"result":"partial","feedback":"方向正确，但对内层共享的表述不确定。","criteria":[{"criterion_id":"c1","judgment":"met","explanation":"提到 b 是拷贝。"},{"criterion_id":"c2","judgment":"partially_met","explanation":"说「可能」是同一个，未确定。"},{"criterion_id":"c3","judgment":"met","explanation":"输出正确。"}]}

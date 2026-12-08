@@ -1,0 +1,33 @@
+你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+字段：
+- "result": "correct" | "partial" | "incorrect" | "unknown"
+- "feedback": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进
+- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}
+仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定
+不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。
+
+<<<QUESTION
+阅读下面的代码：
+
+a = [[1, 2], [3, 4]]
+b = a.copy()
+b[0].append(5)
+print(a)
+
+请写出输出，并解释为什么。
+QUESTION>>>
+
+<<<RUBRIC
+- c1：指出 b 与 a 的最外层列表是两个独立对象（权重 1）
+- c2：指出 b[0] 与 a[0] 指向同一个内层列表对象（权重 2）
+- c3：输出为 [[1, 2, 5], [3, 4]]（权重 1）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象，所以对 b[0] 的 append 也会反映在 a 中。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+输出是 [[1, 2, 5], [3, 4]]。a.copy() 只复制最外层，b[0] 和 a[0] 是同一个列表。 [case:D08]
+STUDENT_ANSWER>>>

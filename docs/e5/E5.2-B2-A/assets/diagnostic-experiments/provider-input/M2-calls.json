@@ -1,0 +1,9 @@
+[
+  {
+    "index": 1,
+    "kind": "generation",
+    "prompt_chars": 693,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  }
+]

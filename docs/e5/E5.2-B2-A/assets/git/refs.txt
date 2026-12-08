@@ -1,0 +1,12 @@
+== branch ==
+research/e52-b2-diagnostic-assessment-design
+== HEAD ==
+4c21b7e4777951f46935b4df03ce8595f17102de
+== HEAD tree ==
+0bf68209cc318d9f5b18ad104b09e68bd5b3e386
+== origin/main ==
+4c21b7e4777951f46935b4df03ce8595f17102de
+== origin/main tree ==
+0bf68209cc318d9f5b18ad104b09e68bd5b3e386
+== local main ==
+19e16e41ddc067efccd96885e3355b4be66ecd4f

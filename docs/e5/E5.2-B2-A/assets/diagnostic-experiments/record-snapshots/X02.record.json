@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "checkpoint": {
+    "schema_version": 1,
+    "session_id": "s3_X02_24.jsonl",
+    "revision": 8,
+    "status": "active",
+    "step": "feedback",
+    "exposure_sequence": 0,
+    "updated_at": "2026-12-08T12:42:46.496Z",
+    "question": {
+      "question_id": "q_2dc89d3a11c94d0f",
+      "question_version": "1"
+    },
+    "last_completed_attempt_id": "att_X02"
+  },
+  "questions": [
+    {
+      "question_id": "q_2dc89d3a11c94d0f",
+      "question_version": "1",
+      "concept_id": "concept_3c9cf69e945f",
+      "concept_label": "条件概率方向",
+      "prompt": "已知某地区下雨（B）的概率是 0.3，地面湿（A）的概率是 0.5，下雨时地面湿的概率是 0.9。请计算地面湿时下雨的概率，并说明你用的是哪一个条件概率。",
+      "kind": "application",
+      "rubric_version": "c1-v1",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "description": "正确识别已知的是 P(A|B) 而不是 P(B|A)",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c2",
+          "description": "使用贝叶斯公式或等价推导",
+          "weight": 1
+        },
+        {
+          "criterion_id": "c3",
+          "description": "结果 0.54",
+          "weight": 1
+        }
+      ],
+      "hints": [
+        "题目给的是「下雨时地面湿」，这是哪一个条件概率？"
+      ],
+      "reference_answer": "P(B|A) = P(A|B)P(B)/P(A) = 0.9 × 0.3 / 0.5 = 0.54。这里用 P(A|B)（下雨时地面湿）而不是 P(B|A)。",
+      "knowledge": {
+        "kind": "model_knowledge",
+        "ground": "no_matching_source",
+        "bound_at": "2026-12-08T12:42:46.421Z",
+        "model": {
+          "provider_id": "fixture",
+          "model_id": "scripted-assessment",
+          "model_version": null,
+          "version_source": "unavailable"
+        }
+      },
+      "repair_target": {
+        "target_version": 1,
+        "misconception_id": "misc_v2_bf831da88ac463bb06166470e7422553",
+        "concept_id": "concept_3c9cf69e945f",
+        "course_id": "course_feb149a9",
+        "description": "认为 P(A|B) 与 P(B|A) 总是相等",
+        "profile_version": 4,
+        "confirmed_at": "2026-12-08T12:42:46.423Z",
+        "source": "learner_selected"
+      },
+      "generation": {
+        "request_id": "req_X02",
+        "fingerprint": "366a681d49759ac89608b1d797e85314",
+        "course_id": "course_feb149a9"
+      }
+    }
+  ],
+  "exposures": [],
+  "attempts": [
+    {
+      "session_id": "s3_X02_24.jsonl",
+      "attempt_id": "att_X02",
+      "question_id": "q_2dc89d3a11c94d0f",
+      "question_version": "1",
+      "answer": "P(B|A) = 0.9 × 0.3 / 0.5 = 0.54。题目给的是 P(A|B)，即下雨时地面湿。 [case:X02]",
+      "accepted_at": "2026-12-08T12:42:46.435Z",
+      "accepted_revision": 2,
+      "question": {
+        "question_id": "q_2dc89d3a11c94d0f",
+        "question_version": "1",
+        "concept_id": "concept_3c9cf69e945f",
+        "concept_label": "条件概率方向",
+        "prompt": "已知某地区下雨（B）的概率是 0.3，地面湿（A）的概率是 0.5，下雨时地面湿的概率是 0.9。请计算地面湿时下雨的概率，并说明你用的是哪一个条件概率。",
+        "kind": "application",
+        "rubric_version": "c1-v1",
+        "rubric": [
+          {
+            "criterion_id": "c1",
+            "description": "正确识别已知的是 P(A|B) 而不是 P(B|A)",
+            "weight": 2
+          },
+          {
+            "criterion_id": "c2",
+            "description": "使用贝叶斯公式或等价推导",
+            "weight": 1
+          },
+          {
+            "criterion_id": "c3",
+            "description": "结果 0.54",
+            "weight": 1
+          }
+        ],
+        "hints": [
+          "题目给的是「下雨时地面湿」，这是哪一个条件概率？"
+        ],
+        "reference_answer": "P(B|A) = P(A|B)P(B)/P(A) = 0.9 × 0.3 / 0.5 = 0.54。这里用 P(A|B)（下雨时地面湿）而不是 P(B|A)。",
+        "knowledge": {
+          "kind": "model_knowledge",
+          "ground": "no_matching_source",
+          "bound_at": "2026-12-08T12:42:46.421Z",
+          "model": {
+            "provider_id": "fixture",
+            "model_id": "scripted-assessment",
+            "model_version": null,
+            "version_source": "unavailable"
+          }
+        },
+        "repair_target": {
+          "target_version": 1,
+          "misconception_id": "misc_v2_bf831da88ac463bb06166470e7422553",
+          "concept_id": "concept_3c9cf69e945f",
+          "course_id": "course_feb149a9",
+          "description": "认为 P(A|B) 与 P(B|A) 总是相等",
+          "profile_version": 4,
+          "confirmed_at": "2026-12-08T12:42:46.423Z",
+          "source": "learner_selected"
+        },
+        "generation": {
+          "request_id": "req_X02",
+          "fingerprint": "366a681d49759ac89608b1d797e85314",
+          "course_id": "course_feb149a9"
+        }
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "evaluation_attempts": 1,
+      "progress": {
+        "stage": "completed",
+        "assessment": {
+          "session_id": "s3_X02_24.jsonl",
+          "attempt_id": "att_X02",
+          "question_id": "q_2dc89d3a11c94d0f",
+          "question_version": "1",
+          "rubric_version": "c1-v1",
+          "model": {
+            "provider_id": "fixture",
+            "model_id": "scripted-assessment",
+            "model_version": null,
+            "version_source": "unavailable"
+          },
+          "hints": {
+            "through_sequence": 0,
+            "exposure_ids": [],
+            "hint_level": 0,
+            "answer_revealed": false
+          },
+          "result": "correct",
+          "score": 1,
+          "feedback": "正确。",
+          "criteria": [
+            {
+              "criterion_id": "c1",
+              "judgment": "met",
+              "explanation": "正确识别 P(A|B)。"
+            },
+            {
+              "criterion_id": "c2",
+              "judgment": "met",
+              "explanation": "使用贝叶斯公式。"
+            },
+            {
+              "criterion_id": "c3",
+              "judgment": "met",
+              "explanation": "结果 0.54。"
+            }
+          ],
+          "assessed_at": "2026-12-08T12:42:46.452Z"
+        },
+        "event": {
+          "event_id": "evt_bcd1f66a",
+          "learner_id": "default",
+          "timestamp": "2026-12-08T12:42:46.468Z",
+          "event_type": "learning_evidence",
+          "context": {
+            "concept_ids": [
+              "concept_3c9cf69e945f"
+            ],
+            "session_id": "s3_X02_24.jsonl"
+          },
+          "payload": {
+            "concept": "concept_3c9cf69e945f",
+            "kind": "application",
+            "result": "correct",
+            "hint_level": 0
+          },
+          "schema_version": 2,
+          "evidence": {
+            "evidence_id": "evd_d4f72478",
+            "event_id": "evt_bcd1f66a",
+            "learner_id": "default",
+            "concept_id": "concept_3c9cf69e945f",
+            "concept_label": "条件概率方向",
+            "occurred_at": "2026-12-08T12:42:46.468Z",
+            "kind": "application",
+            "result": "correct",
+            "score": 1,
+            "hint_level": 0,
+            "evaluator": "rubric",
+            "evaluator_confidence": 0.8,
+            "session_id": "s3_X02_24.jsonl",
+            "learning_attempt": {
+              "session_id": "s3_X02_24.jsonl",
+              "attempt_id": "att_X02",
+              "question_id": "q_2dc89d3a11c94d0f",
+              "question_version": "1",
+              "rubric_version": "c1-v1",
+              "model": {
+                "provider_id": "fixture",
+                "model_id": "scripted-assessment",
+                "model_version": null,
+                "version_source": "unavailable"
+              },
+              "hints": {
+                "through_sequence": 0,
+                "exposure_ids": [],
+                "hint_level": 0,
+                "answer_revealed": false
+              }
+            },
+            "course_id": "course_feb149a9"
+          },
+          "seq": 3
+        },
+        "profile_version": 5,
+        "checkpoint_advanced": true
+      }
+    }
+  ],
+  "teaching_offer": {
+    "target_version": 1,
+    "misconception_id": "misc_v2_bf831da88ac463bb06166470e7422553",
+    "concept_id": "concept_3c9cf69e945f",
+    "course_id": "course_feb149a9",
+    "description": "认为 P(A|B) 与 P(B|A) 总是相等",
+    "profile_version": 4,
+    "confirmed_at": "2026-12-08T12:42:46.389Z",
+    "source": "learner_selected",
+    "offer_id": "rto_c26c39daccd08bb823c443ce",
+    "teaching_execution_id": "exec_s3_X02_24.jsonl",
+    "teaching_session_id": "s3_X02_24.jsonl",
+    "teaching_completed_at": "2026-12-08T12:42:46.396Z"
+  },
+  "pending_repair_target": {
+    "target_version": 1,
+    "misconception_id": "misc_v2_bf831da88ac463bb06166470e7422553",
+    "concept_id": "concept_3c9cf69e945f",
+    "course_id": "course_feb149a9",
+    "description": "认为 P(A|B) 与 P(B|A) 总是相等",
+    "profile_version": 4,
+    "confirmed_at": "2026-12-08T12:42:46.406Z",
+    "source": "learner_selected",
+    "offer_id": "rto_c26c39daccd08bb823c443ce"
+  }
+}

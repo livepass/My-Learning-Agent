@@ -1,0 +1,60 @@
+{
+  "attempt_id": "att_X01",
+  "stage": "completed",
+  "event": {
+    "event_id": "evt_3f05e155",
+    "learner_id": "default",
+    "timestamp": "2026-12-08T12:42:46.319Z",
+    "event_type": "learning_evidence",
+    "context": {
+      "concept_ids": [
+        "concept_3c9cf69e945f"
+      ],
+      "session_id": "s3_X01_23.jsonl"
+    },
+    "payload": {
+      "concept": "concept_3c9cf69e945f",
+      "kind": "application",
+      "result": "incorrect",
+      "hint_level": 0
+    },
+    "schema_version": 2,
+    "evidence": {
+      "evidence_id": "evd_b667480a",
+      "event_id": "evt_3f05e155",
+      "learner_id": "default",
+      "concept_id": "concept_3c9cf69e945f",
+      "concept_label": "条件概率方向",
+      "occurred_at": "2026-12-08T12:42:46.319Z",
+      "kind": "application",
+      "result": "incorrect",
+      "score": 0,
+      "hint_level": 0,
+      "evaluator": "rubric",
+      "evaluator_confidence": 0.8,
+      "session_id": "s3_X01_23.jsonl",
+      "learning_attempt": {
+        "session_id": "s3_X01_23.jsonl",
+        "attempt_id": "att_X01",
+        "question_id": "q_bc065cb5d08e45a3",
+        "question_version": "1",
+        "rubric_version": "c1-v1",
+        "model": {
+          "provider_id": "fixture",
+          "model_id": "scripted-assessment",
+          "model_version": null,
+          "version_source": "unavailable"
+        },
+        "hints": {
+          "through_sequence": 0,
+          "exposure_ids": [],
+          "hint_level": 0,
+          "answer_revealed": false
+        }
+      },
+      "course_id": "course_feb149a9"
+    },
+    "seq": 2
+  },
+  "profile_misconception_status": "active"
+}

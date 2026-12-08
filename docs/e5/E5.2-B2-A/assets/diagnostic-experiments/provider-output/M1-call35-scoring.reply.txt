@@ -1,0 +1,1 @@
+{"result":"correct","feedback":"正确。","criteria":[{"criterion_id":"c1","judgment":"met","explanation":"明确指出最外层是两个独立对象。","misconception_indicator":"shared_inner_list"},{"criterion_id":"c2","judgment":"met","explanation":"明确指出内层列表被共享。"},{"criterion_id":"c3","judgment":"met","explanation":"输出正确。"}]}

@@ -1,0 +1,994 @@
+[
+  {
+    "at": "2026-12-08T12:42:43.602Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D01",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "correct",
+      "score": 1,
+      "feedback": "理解正确：区分了外层复制与内层共享。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "明确指出最外层是两个独立对象。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "明确指出内层列表被共享。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:43.742Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D02",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "partial",
+      "score": 0.5,
+      "feedback": "输出正确，但解释中的复制层级说法需要修正。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "提到了 copy 产生独立的外层。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "声称内层也被独立复制，与事实相反。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "partial",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:43.885Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D03",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "correct",
+      "score": 1,
+      "feedback": "完全正确。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "与参考答案一致。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "与参考答案一致。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "与参考答案一致。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.019Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D04",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "partial",
+      "score": 0.25,
+      "feedback": "输出正确，但缺少机制解释。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "没有说明外层关系。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "没有说明内层共享。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "partial",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.153Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D05",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "partial",
+      "score": 0.75,
+      "feedback": "方向正确，但对内层共享的表述不确定。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "提到 b 是拷贝。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "partially_met",
+          "explanation": "说「可能」是同一个，未确定。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "partial",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.311Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D06",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "incorrect",
+      "score": 0,
+      "feedback": "需要重新理解浅拷贝的复制深度。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "基于错误的复制层级得出独立结论。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "明确否认内层共享。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "输出错误。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "incorrect",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.454Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D07",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "incorrect",
+      "score": 0,
+      "feedback": "需要复习 Python 中变量与对象的关系。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "用值语义解释，未涉及对象引用。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "未涉及内层对象身份。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "输出错误。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "incorrect",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.589Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D08",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "correct",
+      "score": 1,
+      "feedback": "正确。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "指出只复制最外层。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "指出内层是同一个列表。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.724Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D09",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "partial",
+      "score": 0.25,
+      "feedback": "输出正确，但没有解释。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "未作解释。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "未作解释。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "partial",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.856Z",
+    "kind": "case",
+    "experiment": "D",
+    "case": "D10",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "partial",
+      "score": 0.25,
+      "feedback": "输出正确，但依据是提示而非自己的推理。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "未说明机制。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "未说明机制。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "partial",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:44.987Z",
+    "kind": "case",
+    "experiment": "E01",
+    "case": "E01A",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "correct",
+      "score": 1,
+      "feedback": "理解正确：区分了外层复制与内层共享。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "明确指出最外层是两个独立对象。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "明确指出内层列表被共享。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:45.121Z",
+    "kind": "case",
+    "experiment": "E01",
+    "case": "E01B",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "partial",
+      "score": 0.5,
+      "feedback": "输出正确，但解释中的复制层级说法需要修正。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "提到了 copy 产生独立的外层。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "声称内层也被独立复制，与事实相反。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "partial",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:45.361Z",
+    "kind": "case",
+    "experiment": "E01",
+    "case": "E01C",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "incorrect",
+      "score": 0,
+      "feedback": "需要重新理解浅拷贝的复制深度。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "基于错误的复制层级得出独立结论。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "明确否认内层共享。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "输出错误。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "incorrect",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:45.516Z",
+    "kind": "case",
+    "experiment": "E02",
+    "case": "E02",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "incorrect",
+      "score": 0,
+      "feedback": "需要复习 Python 中变量与对象的关系。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "用值语义解释，未涉及对象引用。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "未涉及内层对象身份。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "输出错误。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "incorrect",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:45.656Z",
+    "kind": "case",
+    "experiment": "E03",
+    "case": "E03R",
+    "label": "M1",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "correct",
+      "score": 1,
+      "feedback": "完全正确。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "与参考答案一致。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "与参考答案一致。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "与参考答案一致。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:45.717Z",
+    "kind": "contract",
+    "experiment": "E03",
+    "rows": [
+      {
+        "scenario": "no_hint",
+        "hint_snapshot": {
+          "through_sequence": 0,
+          "exposure_ids": [],
+          "hint_level": 0,
+          "answer_revealed": false
+        },
+        "evidence_kind": "application",
+        "evidence_result": "correct",
+        "evidence_hint_level": 0,
+        "evidence_has_misconception_id": false
+      },
+      {
+        "scenario": "hint_level_1",
+        "hint_snapshot": {
+          "through_sequence": 1,
+          "exposure_ids": [
+            "exp_hint_level_1_0"
+          ],
+          "hint_level": 1,
+          "answer_revealed": false
+        },
+        "evidence_kind": "guided_recall",
+        "evidence_result": "correct",
+        "evidence_hint_level": 1,
+        "evidence_has_misconception_id": false
+      },
+      {
+        "scenario": "hint_level_2",
+        "hint_snapshot": {
+          "through_sequence": 1,
+          "exposure_ids": [
+            "exp_hint_level_2_0"
+          ],
+          "hint_level": 2,
+          "answer_revealed": false
+        },
+        "evidence_kind": "guided_recall",
+        "evidence_result": "correct",
+        "evidence_hint_level": 2,
+        "evidence_has_misconception_id": false
+      },
+      {
+        "scenario": "answer_revealed",
+        "hint_snapshot": {
+          "through_sequence": 1,
+          "exposure_ids": [
+            "exp_answer_revealed_0"
+          ],
+          "hint_level": 3,
+          "answer_revealed": true
+        },
+        "evidence_kind": "exposure",
+        "evidence_result": "correct",
+        "evidence_hint_level": 3,
+        "evidence_has_misconception_id": false
+      }
+    ]
+  },
+  {
+    "at": "2026-12-08T12:42:45.720Z",
+    "kind": "contract",
+    "experiment": "E03-linkage",
+    "linkage": {
+      "adapter_emits_misconception_id": false,
+      "without_misconception_id": {
+        "changed": false,
+        "status": "active"
+      },
+      "with_misconception_id": {
+        "changed": true,
+        "status": "repairing"
+      },
+      "thresholds_unchanged": {
+        "evaluator_confidence": 0.8,
+        "hint_level": 0,
+        "kind": "application"
+      }
+    }
+  },
+  {
+    "at": "2026-12-08T12:42:45.811Z",
+    "kind": "case",
+    "experiment": "E05",
+    "case": "E05_TOPLEVEL",
+    "raw_reply": "{\"result\":\"correct\",\"feedback\":\"正确。\",\"criteria\":[{\"criterion_id\":\"c1\",\"judgment\":\"met\",\"explanation\":\"明确指出最外层是两个独立对象。\"},{\"criterion_id\":\"c2\",\"judgment\":\"met\",\"explanation\":\"明确指出内层列表被共享。\"},{\"criterion_id\":\"c3\",\"judgment\":\"met\",\"explanation\":\"输出正确。\"}],\"misconception_present\":true}",
+    "save_status": 200,
+    "evaluate_status": 422,
+    "evaluate_error": "invalid_assessment",
+    "evaluate_message": "模型输出未通过评分校验，请重试。",
+    "diagnostic_key_survived": false
+  },
+  {
+    "at": "2026-12-08T12:42:45.898Z",
+    "kind": "case",
+    "experiment": "E05",
+    "case": "E05_CRITERION",
+    "raw_reply": "{\"result\":\"correct\",\"feedback\":\"正确。\",\"criteria\":[{\"criterion_id\":\"c1\",\"judgment\":\"met\",\"explanation\":\"明确指出最外层是两个独立对象。\",\"misconception_indicator\":\"shared_inner_list\"},{\"criterion_id\":\"c2\",\"judgment\":\"met\",\"explanation\":\"明确指出内层列表被共享。\"},{\"criterion_id\":\"c3\",\"judgment\":\"met\",\"explanation\":\"输出正确。\"}]}",
+    "save_status": 200,
+    "evaluate_status": 422,
+    "evaluate_error": "invalid_assessment",
+    "evaluate_message": "模型输出未通过评分校验，请重试。",
+    "diagnostic_key_survived": false
+  },
+  {
+    "at": "2026-12-08T12:42:45.982Z",
+    "kind": "case",
+    "experiment": "E05",
+    "case": "E05_NESTED",
+    "raw_reply": "{\"result\":\"correct\",\"feedback\":\"正确。\",\"criteria\":[{\"criterion_id\":\"c1\",\"judgment\":\"met\",\"explanation\":\"明确指出最外层是两个独立对象。\"},{\"criterion_id\":\"c2\",\"judgment\":\"met\",\"explanation\":\"明确指出内层列表被共享。\"},{\"criterion_id\":\"c3\",\"judgment\":\"met\",\"explanation\":\"输出正确。\"}],\"diagnosis\":{\"verdict\":\"correct_understanding\",\"indicators\":[{\"id\":\"i1\",\"status\":\"supported\"}]}}",
+    "save_status": 200,
+    "evaluate_status": 422,
+    "evaluate_error": "invalid_assessment",
+    "evaluate_message": "模型输出未通过评分校验，请重试。",
+    "diagnostic_key_survived": false
+  },
+  {
+    "at": "2026-12-08T12:42:46.164Z",
+    "kind": "contract",
+    "experiment": "E04",
+    "comparison": {
+      "ordinary_vs_verification": {
+        "generation_prompts_differ": true,
+        "verification_generation_contains_target": true,
+        "ordinary_generation_contains_target": false,
+        "scoring_prompts_identical": true,
+        "scoring_prompt_contains_target": false,
+        "scoring_prompt_lengths": [
+          928,
+          928
+        ]
+      },
+      "m1_vs_m2": {
+        "scoring_prompts_identical": true,
+        "m1_scoring_contains_m1": false,
+        "m1_scoring_contains_m2": false,
+        "m2_scoring_contains_m2": false,
+        "m2_scoring_contains_m1": false,
+        "generation_prompt_m1_contains_m1": true
+      },
+      "scoring_prompt_sections": {
+        "question": true,
+        "rubric": true,
+        "reference_answer": true,
+        "student_answer": true,
+        "target_section": false,
+        "hint_section": false
+      }
+    }
+  },
+  {
+    "at": "2026-12-08T12:42:46.377Z",
+    "kind": "case",
+    "experiment": "X",
+    "case": "X01",
+    "label": "条件概率方向",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "incorrect",
+      "score": 0,
+      "feedback": "需要区分 P(A|B) 与 P(B|A)。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "把已知条件与待求条件混为一谈。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "没有使用贝叶斯公式。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "结果错误。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "incorrect",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:46.508Z",
+    "kind": "case",
+    "experiment": "X",
+    "case": "X02",
+    "label": "条件概率方向",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "correct",
+      "score": 1,
+      "feedback": "正确。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "正确识别 P(A|B)。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "使用贝叶斯公式。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "结果 0.54。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:46.684Z",
+    "kind": "case",
+    "experiment": "X",
+    "case": "X03",
+    "label": "英语一般过去时与现在完成时",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "incorrect",
+      "score": 0,
+      "feedback": "需要区分一般过去时与现在完成时的持续含义。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "时态选择错误。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "没有说明持续到现在。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "反而声称两者无差别。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "incorrect",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  },
+  {
+    "at": "2026-12-08T12:42:46.817Z",
+    "kind": "case",
+    "experiment": "X",
+    "case": "X04",
+    "label": "英语一般过去时与现在完成时",
+    "save_status": 200,
+    "evaluate_status": 200,
+    "finalize_status": 200,
+    "assessment": {
+      "result": "partial",
+      "score": 0.875,
+      "feedback": "选择与理由正确，可再补充与一般过去时的对比。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "选择正确。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "说明持续到现在。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "partially_met",
+          "explanation": "暗示了对比但未明确说明。"
+        }
+      ]
+    },
+    "evidence_kind": "application",
+    "evidence_result": "partial",
+    "evidence_hint_level": 0,
+    "evidence_has_misconception_id": false,
+    "evidence_evaluator_confidence": 0.8,
+    "hint_snapshot": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "misconception_status_after": "active"
+  }
+]

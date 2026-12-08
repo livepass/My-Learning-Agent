@@ -1,0 +1,275 @@
+[
+  {
+    "index": 1,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 2,
+    "kind": "scoring",
+    "prompt_chars": 928,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 3,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 4,
+    "kind": "scoring",
+    "prompt_chars": 884,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 5,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 6,
+    "kind": "scoring",
+    "prompt_chars": 910,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 7,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 8,
+    "kind": "scoring",
+    "prompt_chars": 846,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 9,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 10,
+    "kind": "scoring",
+    "prompt_chars": 863,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 11,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 12,
+    "kind": "scoring",
+    "prompt_chars": 867,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 13,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 14,
+    "kind": "scoring",
+    "prompt_chars": 863,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 15,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 16,
+    "kind": "scoring",
+    "prompt_chars": 874,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 17,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 18,
+    "kind": "scoring",
+    "prompt_chars": 834,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 19,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 20,
+    "kind": "scoring",
+    "prompt_chars": 869,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 21,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 22,
+    "kind": "scoring",
+    "prompt_chars": 929,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 23,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 24,
+    "kind": "scoring",
+    "prompt_chars": 885,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 25,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 26,
+    "kind": "scoring",
+    "prompt_chars": 868,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 27,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 28,
+    "kind": "scoring",
+    "prompt_chars": 863,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 29,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 30,
+    "kind": "scoring",
+    "prompt_chars": 911,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 31,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 32,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 33,
+    "kind": "scoring",
+    "prompt_chars": 888,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 34,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 35,
+    "kind": "scoring",
+    "prompt_chars": 889,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 36,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 37,
+    "kind": "scoring",
+    "prompt_chars": 886,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 38,
+    "kind": "generation",
+    "prompt_chars": 447,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 39,
+    "kind": "generation",
+    "prompt_chars": 697,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  }
+]

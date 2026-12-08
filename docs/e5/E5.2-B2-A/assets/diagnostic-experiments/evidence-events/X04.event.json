@@ -1,0 +1,60 @@
+{
+  "attempt_id": "att_X04",
+  "stage": "completed",
+  "event": {
+    "event_id": "evt_2d9b6cbc",
+    "learner_id": "default",
+    "timestamp": "2026-12-08T12:42:46.776Z",
+    "event_type": "learning_evidence",
+    "context": {
+      "concept_ids": [
+        "concept_c299c62ee0aa"
+      ],
+      "session_id": "s4_X04_26.jsonl"
+    },
+    "payload": {
+      "concept": "concept_c299c62ee0aa",
+      "kind": "application",
+      "result": "partial",
+      "hint_level": 0
+    },
+    "schema_version": 2,
+    "evidence": {
+      "evidence_id": "evd_be8d9cdb",
+      "event_id": "evt_2d9b6cbc",
+      "learner_id": "default",
+      "concept_id": "concept_c299c62ee0aa",
+      "concept_label": "英语一般过去时与现在完成时",
+      "occurred_at": "2026-12-08T12:42:46.776Z",
+      "kind": "application",
+      "result": "partial",
+      "score": 0.875,
+      "hint_level": 0,
+      "evaluator": "rubric",
+      "evaluator_confidence": 0.8,
+      "session_id": "s4_X04_26.jsonl",
+      "learning_attempt": {
+        "session_id": "s4_X04_26.jsonl",
+        "attempt_id": "att_X04",
+        "question_id": "q_b7163b81708f4ef5",
+        "question_version": "1",
+        "rubric_version": "c1-v1",
+        "model": {
+          "provider_id": "fixture",
+          "model_id": "scripted-assessment",
+          "model_version": null,
+          "version_source": "unavailable"
+        },
+        "hints": {
+          "through_sequence": 0,
+          "exposure_ids": [],
+          "hint_level": 0,
+          "answer_revealed": false
+        }
+      },
+      "course_id": "course_cabb301d"
+    },
+    "seq": 3
+  },
+  "profile_misconception_status": "active"
+}

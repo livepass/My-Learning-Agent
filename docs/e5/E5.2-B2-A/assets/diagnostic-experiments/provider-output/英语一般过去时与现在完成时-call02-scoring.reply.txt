@@ -1,0 +1,1 @@
+{"result":"incorrect","feedback":"需要区分一般过去时与现在完成时的持续含义。","criteria":[{"criterion_id":"c1","judgment":"not_met","explanation":"时态选择错误。"},{"criterion_id":"c2","judgment":"not_met","explanation":"没有说明持续到现在。"},{"criterion_id":"c3","judgment":"not_met","explanation":"反而声称两者无差别。"}]}
