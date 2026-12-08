@@ -561,6 +561,48 @@ describe("commitQuestion", () => {
 		expect(await rawRecord("s2.jsonl")).toBe(before);
 	});
 
+	it("refuses a new question when the session is no longer writable", async () => {
+		// E5.2-B1-G11: the file exists (history stays readable) but the learner
+		// archived the session while the model was generating. A *new* question
+		// must not be appended, and the code must be archive-specific, not
+		// "not found".
+		const store = openStore();
+		await store.create("s1.jsonl");
+		const before = await rawRecord("s1.jsonl");
+
+		await expect(store.commitQuestion("s1.jsonl", {
+			requestId: "req_1", fingerprint: "fp_1", expectedRevision: 1,
+			question: question("q1"), sessionExists: () => true,
+			sessionWritable: () => false,
+		})).rejects.toMatchObject({ code: "RECORD_SESSION_ARCHIVED" });
+
+		expect(await rawRecord("s1.jsonl")).toBe(before);
+		expect((await store.get("s1.jsonl"))!.questions).toHaveLength(0);
+	});
+
+	it("still replays an already committed question when the session is archived", async () => {
+		// E5.2-B1-G11: the replay writes nothing, so archiving after the commit
+		// must not turn a lost-response retry into an error — the learner gets
+		// the question that is already legal history.
+		const store = openStore();
+		await store.create("s1.jsonl");
+		await store.commitQuestion("s1.jsonl", {
+			requestId: "req_1", fingerprint: "fp_1", expectedRevision: 1,
+			question: question("q1"), sessionExists: () => true,
+		});
+		const before = await rawRecord("s1.jsonl");
+
+		const retry = await store.commitQuestion("s1.jsonl", {
+			requestId: "req_1", fingerprint: "fp_1", expectedRevision: 1,
+			question: question("q1"), sessionExists: () => true,
+			sessionWritable: () => false,
+		});
+
+		expect(retry.created).toBe(false);
+		expect(retry.question.question_id).toBe("q1");
+		expect(await rawRecord("s1.jsonl")).toBe(before);
+	});
+
 	it("lets exactly one of two concurrent generations win", async () => {
 		const store = openStore();
 		await store.create("s1.jsonl");

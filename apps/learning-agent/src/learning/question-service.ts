@@ -46,6 +46,23 @@ export interface QuestionServiceDeps {
 	/** Runtime-reported identity, used only to decide model fallback. */
 	currentModel: () => LearningModelIdentity | null;
 	sessionExists: (sessionId: string) => boolean;
+	/**
+	 * E5.2-B1-G11: existence is not write eligibility. A session whose file still
+	 * exists may have been archived while the model was generating; the commit
+	 * must refuse a *new* question then, while keeping its committed history.
+	 *
+	 * Evaluated inside the record store's write boundary. Optional so callers
+	 * that never deal with archived sessions (and unit tests) stay unchanged.
+	 */
+	sessionWritable?: () => boolean | Promise<boolean>;
+	/**
+	 * E5.2-B1-G11: serialize the final eligibility read and the commit against
+	 * the archive/unarchive write. Without it the archive flag could flip between
+	 * the check and the append. It is the archive owner's own queue (injected
+	 * from the server), never a new transaction framework; it is taken only
+	 * around the commit, never across the model call.
+	 */
+	withWriteEligibilityLock?: <T>(fn: () => Promise<T>) => Promise<T>;
 	/** Injected for deterministic tests. */
 	now?: () => Date;
 	lookup?: KnowledgeLookupDeps;
@@ -130,6 +147,10 @@ function mapRecordError(err: LearningRecordError): QuestionServiceFailure {
 	switch (err.code) {
 		case "RECORD_NOT_FOUND":
 			return failure(404, "learning_not_found", "学习记录不存在，请先初始化。");
+		case "RECORD_SESSION_ARCHIVED":
+			// E5.2-B1-G11: 409, not 404 — the session and its history still exist;
+			// only the new write is refused, and the learner restores it to continue.
+			return failure(409, "session_archived", "该会话已归档，仅供查看；恢复会话后才能继续出题。");
 		case "RECORD_CONFLICT":
 			return failure(409, "learning_conflict", "学习状态已更新，请重新加载后再试。", { revision: err.currentRevision });
 		case "RECORD_STATE_INVALID":
@@ -348,19 +369,28 @@ export async function generateAndCommitQuestion(
 	}
 
 	// 8. Commit inside the record store's serialized write boundary.
+	//
+	// E5.2-B1-G11: the archive flag lives in its own file and has its own queue.
+	// Taking that queue around the commit makes "archive" and "commit a new
+	// question" mutually exclusive in this process: whichever lands first wins,
+	// and the later one observes it (archive-then-commit → 409; commit-then-archive
+	// → the question is legal history). The lock is held only here — never across
+	// the model call above — so a slow generation cannot block archiving.
 	const question = toLearningQuestion(generation.question, request, deps.courseId, conceptLabel, repairTarget);
+	const commit = () => deps.learningRecordStore.commitQuestion(sessionId, {
+		requestId: request.request_id,
+		fingerprint,
+		expectedRevision: request.expected_revision,
+		question,
+		...(request.after_attempt_id ? { afterAttemptId: request.after_attempt_id } : {}),
+		// Inside the record lock: a target switched while the model was
+		// writing wins, and this stale request publishes nothing.
+		...(repairOfferId ? { expectedRepairOfferId: repairOfferId } : {}),
+		sessionExists: () => deps.sessionExists(sessionId),
+		...(deps.sessionWritable ? { sessionWritable: deps.sessionWritable } : {}),
+	});
 	try {
-		const committed = await deps.learningRecordStore.commitQuestion(sessionId, {
-			requestId: request.request_id,
-			fingerprint,
-			expectedRevision: request.expected_revision,
-			question,
-			...(request.after_attempt_id ? { afterAttemptId: request.after_attempt_id } : {}),
-			// Inside the record lock: a target switched while the model was
-			// writing wins, and this stale request publishes nothing.
-			...(repairOfferId ? { expectedRepairOfferId: repairOfferId } : {}),
-			sessionExists: () => deps.sessionExists(sessionId),
-		});
+		const committed = deps.withWriteEligibilityLock ? await deps.withWriteEligibilityLock(commit) : await commit();
 		return {
 			ok: true,
 			created: committed.created,

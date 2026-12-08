@@ -1,0 +1,119 @@
+{
+  "V0": {
+    "teaching_status": 200,
+    "teaching_done": true,
+    "offer": {
+      "id": "rto_dfc5277c11417fcbae8083fe",
+      "target": "misc_v2_a481d035999d11d0fb2b105a6a33c95c",
+      "completed": true
+    },
+    "accept": 200,
+    "generate": 200,
+    "frozen": "misc_v2_a481d035999d11d0fb2b105a6a33c95c",
+    "replay_created": false,
+    "replay_same": true,
+    "answer": 200,
+    "b3_refs": 1
+  },
+  "V1": {
+    "status": 409,
+    "error": "teaching_offer_target_mismatch"
+  },
+  "V2": {
+    "offer": null,
+    "status": 409,
+    "error": "teaching_offer_missing"
+  },
+  "V3": {
+    "teaching": false,
+    "offer": null,
+    "claim": null
+  },
+  "V4": {
+    "cross_session": 409,
+    "error": "teaching_offer_mismatch"
+  },
+  "V5": {
+    "cross_course": 409,
+    "error": "teaching_offer_mismatch",
+    "other_course_offer": true
+  },
+  "V6": {
+    "status": 404
+  },
+  "V7": {
+    "status": 409,
+    "error": "teaching_offer_mismatch"
+  },
+  "Q": {
+    "q0_has_verification": false,
+    "q0_has_m1": false,
+    "q0_has_m2": false,
+    "q1_has_m1": true,
+    "q1_has_m2": false,
+    "q2_has_m1": false,
+    "q2_has_m2": true,
+    "q1_differs_q2": true
+  },
+  "QModel": {
+    "injected_status": 422,
+    "injected_error": "invalid_output",
+    "questions_after_inject": 0,
+    "mentioned_status": 200,
+    "frozen_after_mention": "misc_v2_a481d035999d11d0fb2b105a6a33c95c"
+  },
+  "C01": {
+    "offers_changed": true,
+    "stale_status": 409,
+    "stale_error": "repair_target_changed",
+    "stale_questions": 0,
+    "current_offer": "rto_a36e197ad2e9d35672ffd456",
+    "m2_generate": 200,
+    "m2_frozen": "misc_v2_7237ac3a98e3b0c0be7425d6f7068f9a"
+  },
+  "C02": {
+    "archive": 200,
+    "status": 409,
+    "error": "course_mismatch",
+    "questions": 0
+  },
+  "C03": {
+    "archive": 200,
+    "status": 200,
+    "error": null,
+    "questions": 1,
+    "control": {
+      "archive": 200,
+      "new_request_status": 409,
+      "new_request_error": "session_archived",
+      "questions": 0
+    }
+  },
+  "C09": {
+    "statuses": [
+      200,
+      200
+    ],
+    "created": [
+      true,
+      false
+    ],
+    "same_question": true,
+    "questions": 1
+  },
+  "C10": {
+    "status": 200,
+    "unrelated_patch": 200,
+    "questions": 1
+  },
+  "C05": {
+    "status": 409,
+    "error": "provenance_unknown",
+    "questions": 0
+  },
+  "C04": {
+    "status": 409,
+    "error": "not_found",
+    "questions": 0
+  }
+}

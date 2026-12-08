@@ -1,0 +1,20 @@
+# G11 git evidence
+# generated: 2026-12-06T07:12:05Z UTC
+
+== git rev-parse --abbrev-ref HEAD ==
+fix/e52-b1-g11-session-archive-commit
+== git rev-parse HEAD ==
+8319c578edc98ff6bab763d4824b83322be8de50
+== git rev-parse HEAD^{tree} ==
+a943fbd055c98619675fb1dbe88a97c78a79bf1c
+== git rev-parse main ==
+19e16e41ddc067efccd96885e3355b4be66ecd4f
+== git merge-base HEAD main ==
+19e16e41ddc067efccd96885e3355b4be66ecd4f
+== git log --oneline -6 ==
+8319c57 fix(learning): refuse async question commits to archived sessions
+b9f81d8 Merge pull request #32 from livepass/feat/e52-b1-trusted-misconception-target
+c6cf744 fix(learning): preserve authoritative teaching target continuity through verification and question commit
+465637e feat(learning): establish trusted misconception teaching targets and freeze verification question targets
+6ee663d Merge pull request #31 from livepass/fix/e52-b0-misconception-identity
+d43ff11 fix(learner): unify trusted misconception target resolution and close identity ambiguity gaps

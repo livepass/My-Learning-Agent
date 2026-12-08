@@ -1,0 +1,4 @@
+== frontend: npx tsc -p apps/learning-agent/web/tsconfig.json --noEmit ==
+TSC_FRONTEND_EXIT=0
+--- stdout (bytes: 0) ---
+--- stderr (bytes: 0) ---

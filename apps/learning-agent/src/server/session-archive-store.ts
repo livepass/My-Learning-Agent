@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { readJson } from "../storage/file-store.js";
+import { readJson, readJsonAsync } from "../storage/file-store.js";
 
 /**
  * Owner of `sessions/archives.json` — the session's **own** archive flag.
@@ -24,6 +24,19 @@ export function readSessionArchiveFlags(dataDir: string): SessionArchiveFlags {
 /** True only for an explicit `true`; a restored session keeps `false`. */
 export function isSessionManuallyArchived(dataDir: string, sessionId: string): boolean {
 	return readSessionArchiveFlags(dataDir)[sessionId] === true;
+}
+
+/**
+ * Async variant for request paths.
+ *
+ * E5.2-B1-G11: the final write-eligibility check runs inside a question commit,
+ * i.e. on a request path, where the synchronous `readJson` is not allowed. It
+ * reads the same file through the async file-store API; the write side remains
+ * `withArchiveMetadataLock`.
+ */
+export async function isSessionManuallyArchivedAsync(dataDir: string, sessionId: string): Promise<boolean> {
+	const flags = await readJsonAsync<SessionArchiveFlags>(sessionArchiveMetadataPath(dataDir), {});
+	return flags[sessionId] === true;
 }
 
 /**

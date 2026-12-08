@@ -27,8 +27,21 @@ afterEach(cleanup);
 // Real Mermaid chunk preparation exceeded 9s in the Windows investigation.
 // Bound that setup separately from the unchanged 5s interaction-test budget;
 // the unprepared real-runtime path has its own isolated integration test.
+//
+// E5.2-B1-G11 closure: the HTML/SVG artifact renderers are a lazily imported
+// chunk (`special-renderers.tsx` → `lazy(() => import("./ArtifactRenderers.js"))`).
+// Waiting for the first iframe therefore waits on a module import, not on a
+// state transition. Under the full suite's parallel load that import can exceed
+// testing-library's 1s default waitFor budget, which is what made
+// "keeps an HTML artifact..." fail with `expected null not to be null` while the
+// artifact block was still in its loading shell. Preloading the chunk here makes
+// the import deterministic, and the assertion below keeps an explicit budget
+// that reflects the import rather than guessing at a sleep.
 beforeAll(async () => {
-	await preloadMermaidMarkdownRuntime();
+	await Promise.all([
+		preloadMermaidMarkdownRuntime(),
+		import("./markdown/ArtifactRenderers.js"),
+	]);
 }, 60_000);
 
 describe("MarkdownArtifact", () => {
@@ -149,7 +162,7 @@ describe("MarkdownArtifact", () => {
 		await waitFor(() => {
 			expect(container.querySelector('[data-inno-artifact="html"] iframe')).not.toBeNull();
 			expect(container.querySelector('[data-inno-artifact="svg"] iframe')).not.toBeNull();
-		});
+		}, { timeout: 10_000 });
 		expect(container.querySelector(".inno-markdown-code-fallback")).toBeNull();
 	});
 

@@ -1,0 +1,19 @@
+{
+  "Q": {
+    "q0_has_verification": false,
+    "q0_has_m1": false,
+    "q0_has_m2": false,
+    "q1_has_m1": true,
+    "q1_has_m2": false,
+    "q2_has_m1": false,
+    "q2_has_m2": true,
+    "q1_differs_q2": true
+  },
+  "QModel": {
+    "injected_status": 422,
+    "injected_error": "invalid_output",
+    "questions_after_inject": 0,
+    "mentioned_status": 200,
+    "frozen_after_mention": "misc_v2_a481d035999d11d0fb2b105a6a33c95c"
+  }
+}

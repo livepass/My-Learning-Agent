@@ -1,0 +1,70 @@
+{
+  "classification": "ENGINEERING_FUNCTIONAL_VALIDATION",
+  "provider": "deterministic fixture (not a real model)",
+  "note": "validates the real frontend + backend operation path for the G11 archive/commit boundary, not real-model teaching efficacy",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "browserVersion": "158.0.8127.108",
+  "git": {
+    "branch": "fix/e52-b1-g11-session-archive-commit",
+    "head": "8319c578edc98ff6bab763d4824b83322be8de50",
+    "tree": "a943fbd055c98619675fb1dbe88a97c78a79bf1c"
+  },
+  "courseId": "course_0b4e0d54",
+  "targets": {
+    "m1": "misc_v2_f26b6d979125c8cfdfc8889ef0161d57",
+    "m2": "misc_v2_5a9d89ac28a7650673ab1f62bc9be5e0"
+  },
+  "sessions": {
+    "teaching": "2026-12-06T07-03-37-769Z_01a24a2a-5429-707e-8d3a-06a108b5d74c.jsonl",
+    "ordinary": "2026-12-06T07-03-39-337Z_01a24a2a-5a49-707e-8d3a-06a4c51122e3.jsonl",
+    "archived": "2026-12-06T07-03-41-966Z_01a24a2a-648e-707e-8d3a-06a8483a814e.jsonl"
+  },
+  "scenarios": 8,
+  "failures": [],
+  "steps": [
+    {
+      "id": "W01 targeted teaching shows the exact target and a server invitation",
+      "status": "PASS"
+    },
+    {
+      "id": "W02 clicking the invitation freezes M1 and generates the verification question",
+      "status": "PASS"
+    },
+    {
+      "id": "W03 an ordinary question generates and answers without a verification label",
+      "status": "PASS"
+    },
+    {
+      "id": "W04 archiving keeps the conversation's history readable",
+      "status": "PASS"
+    },
+    {
+      "id": "W05 an archived conversation refuses generation with 409 and writes nothing",
+      "status": "PASS"
+    },
+    {
+      "id": "W06 restoring the conversation lets legal learning resume",
+      "status": "PASS"
+    },
+    {
+      "id": "W07 refresh keeps the archived history and the restored question",
+      "status": "PASS"
+    },
+    {
+      "id": "W08 no uncaught page errors during the run",
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    "w01-teaching-invitation.png",
+    "w02-verification-question.png",
+    "w03-ordinary-question.png",
+    "w04-archived-history.png",
+    "w05-archived-refusal.png",
+    "w06-restored-generation.png",
+    "w07-refresh.png"
+  ],
+  "pageErrors": [],
+  "providerRequests": 5,
+  "output": "docs/e5/E5.2-B1-G11-Closure/assets/browser"
+}

@@ -1,0 +1,56 @@
+{
+  "C01": {
+    "offers_changed": true,
+    "stale_status": 409,
+    "stale_error": "repair_target_changed",
+    "stale_questions": 0,
+    "current_offer": "rto_a36e197ad2e9d35672ffd456",
+    "m2_generate": 200,
+    "m2_frozen": "misc_v2_7237ac3a98e3b0c0be7425d6f7068f9a"
+  },
+  "C02": {
+    "archive": 200,
+    "status": 409,
+    "error": "course_mismatch",
+    "questions": 0
+  },
+  "C03": {
+    "archive": 200,
+    "status": 200,
+    "error": null,
+    "questions": 1,
+    "control": {
+      "archive": 200,
+      "new_request_status": 409,
+      "new_request_error": "session_archived",
+      "questions": 0
+    }
+  },
+  "C04": {
+    "status": 409,
+    "error": "not_found",
+    "questions": 0
+  },
+  "C05": {
+    "status": 409,
+    "error": "provenance_unknown",
+    "questions": 0
+  },
+  "C09": {
+    "statuses": [
+      200,
+      200
+    ],
+    "created": [
+      true,
+      false
+    ],
+    "same_question": true,
+    "questions": 1
+  },
+  "C10": {
+    "status": 200,
+    "unrelated_patch": 200,
+    "questions": 1
+  }
+}

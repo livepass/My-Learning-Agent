@@ -1,0 +1,61 @@
+{
+  "classification": "ENGINEERING_FUNCTIONAL_VALIDATION",
+  "provider": "deterministic fixture (not a real model)",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "courseId": "course_66df8eef",
+  "targets": {
+    "m1": "misc_v2_f26b6d979125c8cfdfc8889ef0161d57",
+    "m2": "misc_v2_5a9d89ac28a7650673ab1f62bc9be5e0",
+    "hist": "misc_v2_3a2062644bedc7c97f45f63dc90c57d3"
+  },
+  "teachingSession": "2026-12-03T08-05-32-083Z_01a23aef-ed33-738f-a7d3-b77906fe380d.jsonl",
+  "plainSession": "2026-12-03T08-05-43-288Z_01a23af0-18f7-738f-a7d3-b789c15ce1ce.jsonl",
+  "scenarios": 8,
+  "failures": [],
+  "steps": [
+    {
+      "id": "S1 formal misconception teaching shows the exact target and a server invitation",
+      "status": "PASS"
+    },
+    {
+      "id": "S1b a failed teaching turn shows no verification invitation",
+      "status": "PASS"
+    },
+    {
+      "id": "S2 clicking the invitation enters practice, generates and freezes M1",
+      "status": "PASS"
+    },
+    {
+      "id": "S3 a history-only misconception produces no formal verification label",
+      "status": "PASS"
+    },
+    {
+      "id": "S4 ordinary AI teaching and ordinary practice have no regression",
+      "status": "PASS"
+    },
+    {
+      "id": "S5 reload/re-open keeps the frozen target; a forged URL invents nothing",
+      "status": "PASS"
+    },
+    {
+      "id": "S5b 390px viewport keeps the frozen target readable",
+      "status": "PASS"
+    },
+    {
+      "id": "S5c no uncaught page errors during the run",
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    "01-teaching-invitation.png",
+    "01b-teaching-failed.png",
+    "02-practice-verification.png",
+    "03-history-downgrade.png",
+    "04-ordinary-practice.png",
+    "05a-recovered-target.png",
+    "05b-forged-url.png",
+    "05c-mobile-390.png"
+  ],
+  "pageErrors": [],
+  "providerRequests": 12
+}

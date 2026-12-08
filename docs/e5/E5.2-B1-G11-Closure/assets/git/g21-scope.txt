@@ -1,0 +1,8 @@
+# G21: confirm no B2/B3 functionality was added by the G11 change
+# range: b9f81d8..8319c57, production files only
+
+== search added lines for scoring / diagnosis / repair evidence / auto-resolved / mastery ==
+SEARCH_EXIT=1  (1 = no match)
+
+== full added production diff line count ==
+101

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "A01",
+    "trust": "trusted",
+    "authoritative": false,
+    "formal": "provenance_unknown"
+  },
+  {
+    "id": "A02",
+    "origin_matches": true,
+    "trust": "trusted",
+    "authoritative": true,
+    "formal": "trusted"
+  },
+  {
+    "id": "A03",
+    "formal": "provenance_unknown"
+  },
+  {
+    "id": "A04",
+    "trust": "provenance_conflict",
+    "conflict_refs": 1,
+    "formal": "provenance_conflict"
+  },
+  {
+    "id": "A05",
+    "formal": "provenance_unknown"
+  },
+  {
+    "id": "A06",
+    "update_error": "MISCONCEPTION_IDENTITY_CONFLICT",
+    "origin_preserved": true,
+    "status": "active",
+    "formal": "trusted"
+  },
+  {
+    "id": "A07",
+    "read": "resolved",
+    "description": true
+  },
+  {
+    "id": "A08",
+    "status": "repairing",
+    "strategy": "审查策略",
+    "formal": "provenance_unknown"
+  },
+  {
+    "id": "A09",
+    "origin": null,
+    "refs": 1,
+    "appended": true,
+    "formal": "provenance_unknown"
+  },
+  {
+    "id": "A10",
+    "before": "provenance_unknown",
+    "after": "provenance_unknown",
+    "row_origin": null
+  }
+]

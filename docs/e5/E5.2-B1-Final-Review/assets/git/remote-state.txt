@@ -1,0 +1,30 @@
+=== remotes ===
+c6cf7443809339c064d339fde27de2d678df169d	refs/heads/feat/e52-b1-trusted-misconception-target
+b9f81d82d78829131871ca368b25a4ce304cfa27	refs/heads/main
+
+=== rev-parse ===
+main=b9f81d82d78829131871ca368b25a4ce304cfa27
+main_tree=53f723eda9afbdc5cda056cbb920ada1753a15b6
+dev=c6cf7443809339c064d339fde27de2d678df169d
+dev_tree=53f723eda9afbdc5cda056cbb920ada1753a15b6
+local_head=c6cf7443809339c064d339fde27de2d678df169d
+
+=== main tip ===
+b9f81d82d78829131871ca368b25a4ce304cfa27
+6ee663d1cff054e5832a80a8b4c111324f431a8f c6cf7443809339c064d339fde27de2d678df169d
+JiaoJiaxin <109951810+livepass@users.noreply.github.com>
+Thu Dec 3 11:07:30 2026 +0800
+Merge pull request #32 from livepass/feat/e52-b1-trusted-misconception-target
+
+=== 6ee663d..main ===
+b9f81d8 Merge pull request #32 from livepass/feat/e52-b1-trusted-misconception-target
+c6cf744 fix(learning): preserve authoritative teaching target continuity through verification and question commit
+465637e feat(learning): establish trusted misconception teaching targets and freeze verification question targets
+
+=== diff 465637e..c6cf744 ===
+ .../E5.2-B1-Final/historical-source-validation.md  |  68 ++
+ docs/e5/E5.2-B1-Final/teaching-offer-authority.md  |  87 ++
+ 57 files changed, 5583 insertions(+), 142 deletions(-)
+
+=== main vs candidate ===
+(empty means identical)
