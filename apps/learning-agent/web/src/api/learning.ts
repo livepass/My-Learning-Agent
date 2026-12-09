@@ -267,6 +267,25 @@ export interface PublicAssessment {
 	criteria: PublicCriterionJudgment[];
 }
 
+/**
+ * E5.2-B2-B1: the independent diagnosis of one attempt.
+ *
+ * `not_assessed` means no diagnostic standard applied. It is not a cognitive
+ * outcome and must never be shown as "the misconception is gone".
+ */
+export type MisconceptionDiagnosisVerdict =
+	| "correct_understanding"
+	| "misconception_present"
+	| "partial_understanding"
+	| "insufficient_evidence"
+	| "not_assessed";
+
+/** Learner-facing diagnosis: verdict plus server-owned wording, nothing internal. */
+export interface PublicMisconceptionDiagnosis {
+	verdict: MisconceptionDiagnosisVerdict;
+	learner_summary: string;
+}
+
 /** Public view of one saved answer and its evaluation state (C2). */
 export interface PublicAttemptView {
 	attempt_id: string;
@@ -277,6 +296,8 @@ export interface PublicAttemptView {
 	accepted_at: string;
 	stage: "answer_saved" | "evaluating" | "evaluation_failed" | "evaluated" | "evidence_recorded" | "profile_projected" | "completed";
 	assessment?: PublicAssessment;
+	/** Separate from the assessment: this answers "what did the answer show", not "how good was it". */
+	diagnosis?: PublicMisconceptionDiagnosis;
 	failure?: { code: string; message: string };
 	retryable: boolean;
 	evaluation_attempts: number;
@@ -303,12 +324,14 @@ export async function evaluateAnswer(
 	replayed: boolean;
 	pending_action: string;
 	assessment?: PublicAssessment;
+	diagnosis?: PublicMisconceptionDiagnosis;
 	checkpoint: LearningCheckpointView;
 }> {
 	return apiFetch<{
 		replayed: boolean;
 		pending_action: string;
 		assessment?: PublicAssessment;
+		diagnosis?: PublicMisconceptionDiagnosis;
 		checkpoint: LearningCheckpointView;
 	}>(`${base(sessionId)}/attempts/${encodeURIComponent(attemptId)}/evaluate`, {
 		method: "POST",

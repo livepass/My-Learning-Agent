@@ -449,6 +449,42 @@
 	color: var(--inno-text-subtle);
 }
 
+/*
+ * E5.2-B2-B1 — the diagnosis is a separate result from the score, so it is a
+ * separate block with its own heading. It sits under the assessment and uses
+ * the same surface and label rhythm; the verdict badge carries the tone.
+ */
+.mla-practice-diagnosis {
+	display: grid;
+	gap: 8px;
+	padding: 12px 14px;
+	border-radius: 10px;
+	border: 1px solid var(--inno-border);
+	background: var(--inno-surface);
+	min-width: 0;
+}
+
+.mla-practice-diagnosis-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	min-width: 0;
+}
+
+.mla-practice-diagnosis-title {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--inno-text);
+}
+
+.mla-practice-diagnosis-text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--inno-text-muted);
+}
+
 /* ── Feedback layer 2: rubric dimensions ─────────────────────────────────── */
 .mla-practice-feedback-criteria {
 	display: grid;

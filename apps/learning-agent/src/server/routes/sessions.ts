@@ -1456,6 +1456,14 @@ export async function handleSessionsRoutes(
 					...(result.assessment.unknown_reason ? { unknown_reason: result.assessment.unknown_reason } : {}),
 					criteria: result.assessment.criteria,
 				},
+				// E5.2-B2-B1: the diagnosis is a separate result. Only its verdict and
+				// wording leave the server — never indicator ids, groups or hashes.
+				...(result.assessment.diagnosis ? {
+					diagnosis: {
+						verdict: result.assessment.diagnosis.verdict,
+						learner_summary: result.assessment.diagnosis.learner_summary,
+					},
+				} : {}),
 			} : {}),
 			checkpoint: {
 				revision: result.record.checkpoint.revision,

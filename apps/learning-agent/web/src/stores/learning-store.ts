@@ -15,6 +15,7 @@ import {
 	type PublicAssessment,
 	type PublicAttemptView,
 	type PublicLearningQuestion,
+	type PublicMisconceptionDiagnosis,
 } from "../api/learning.js";
 
 interface LearningStoreEvents {
@@ -82,6 +83,12 @@ class LearningStoreImpl extends EventEmitter<LearningStoreEvents> {
 		questionId: string;
 		questionVersion: string;
 		assessment: PublicAssessment;
+		/**
+		 * E5.2-B2-B1: the response-scoped diagnosis travels with the assessment, so
+		 * a cached score can never appear without its own diagnosis or with the
+		 * previous attempt's. The durable copy is `currentAttempt.diagnosis`.
+		 */
+		diagnosis: PublicMisconceptionDiagnosis | null;
 	} | null = null;
 
 	/**
@@ -104,6 +111,22 @@ class LearningStoreImpl extends EventEmitter<LearningStoreEvents> {
 		const current = this.currentAttempt;
 		if (current && current.attempt_id !== cached.attemptId) return null;
 		return cached.assessment;
+	}
+
+	/**
+	 * The response-scoped diagnosis, bound to exactly the same identity as
+	 * {@link assessment}. Prefer `currentAttempt.diagnosis` for rendering.
+	 */
+	get diagnosis(): PublicMisconceptionDiagnosis | null {
+		const cached = this._assessmentCache;
+		const checkpoint = this.state?.checkpoint;
+		if (!cached || !checkpoint?.question) return null;
+		if (cached.sessionId !== this.sessionId) return null;
+		if (cached.questionId !== checkpoint.question.question_id
+			|| cached.questionVersion !== checkpoint.question.question_version) return null;
+		const current = this.currentAttempt;
+		if (current && current.attempt_id !== cached.attemptId) return null;
+		return cached.diagnosis;
 	}
 
 	/** Newest read ticket; a newer read invalidates older reads only. */
@@ -524,6 +547,7 @@ class LearningStoreImpl extends EventEmitter<LearningStoreEvents> {
 					questionId: question.question_id,
 					questionVersion: question.question_version,
 					assessment: result.assessment,
+					diagnosis: result.diagnosis ?? null,
 				};
 			}
 			this.evaluateError = null;

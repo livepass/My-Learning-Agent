@@ -1255,6 +1255,16 @@
       "unknownReason": "Why it couldn't be judged: {{reason}}",
       "unknownReasonLabel": "Why it couldn't be judged"
     },
+    "diagnosis": {
+      "title": "Misconception diagnosis",
+      "verdict": {
+        "correct_understanding": "Supports correct understanding",
+        "misconception_present": "Still shows the target misconception",
+        "partial_understanding": "Partial correct understanding",
+        "insufficient_evidence": "Not enough evidence",
+        "not_assessed": "No diagnosis for this question"
+      }
+    },
     "evidence": {
       "inProgress": "In practice",
       "pending": "To record",
