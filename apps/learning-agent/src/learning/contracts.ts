@@ -1,7 +1,9 @@
+import { evaluateDiagnosis } from "./diagnostic-derive.js";
 import type {
 	LearningAttempt, LearningAttemptSubmission, LearningCheckpoint, LearningCriterionJudgment,
 	LearningExposure, LearningHintSnapshot, LearningModelIdentity, LearningQuestion,
-	LearningQuestionRef, LearningSessionRecord, PublicLearningQuestion, ValidatedLearningAssessment,
+	LearningQuestionRef, LearningSessionRecord, MisconceptionDiagnosis, PublicLearningQuestion,
+	ValidatedLearningAssessment,
 } from "../memory/learner/types.js";
 
 /** Pure boundary rules only. Persistence and model calls belong to later S2 work. */
@@ -95,6 +97,58 @@ export function prepareLearningAttempt(checkpoint: LearningCheckpoint, question:
 		answer: input.answer, accepted_at: now.toISOString(), accepted_revision: checkpoint.revision,
 		question: structuredClone(question), hints: captureHintSnapshot(question, history, checkpoint.exposure_sequence),
 		evaluation_attempts: 0, progress: { stage: "answer_saved" },
+	};
+}
+
+/** Stable learner-facing wording for each verdict. Server-owned: the model never writes it. */
+export function diagnosisSummaryFor(verdict: MisconceptionDiagnosis["verdict"]): string {
+	switch (verdict) {
+		case "correct_understanding":
+			return "本次回答提供了支持正确理解的证据。";
+		case "misconception_present":
+			return "本次回答仍体现目标误区。";
+		case "partial_understanding":
+			return "本次回答体现部分正确理解，但还不足以确认完整理解。";
+		case "insufficient_evidence":
+			return "当前回答不足以判断该误区是否得到纠正。";
+		case "not_assessed":
+			return "本题没有专项诊断标准。";
+	}
+}
+
+/**
+ * E5.2-B2-B1 — derive the diagnosis of one attempt from its **frozen** plan.
+ *
+ * The plan and answer come from the saved attempt, never from the current
+ * session or the active misconception: a scoring run must use the exact
+ * question version that was answered. `answer_sha256` binds the result to the
+ * saved answer so a later reviewer can tell whether the text changed.
+ *
+ * `raw` is the model's `diagnostic_observations` array, still unqualified.
+ */
+export function validateDiagnosis(
+	attempt: LearningAttempt,
+	answerSha256: string,
+	raw: unknown,
+): MisconceptionDiagnosis {
+	const plan = attempt.question.diagnostic_plan;
+	if (!plan) throw new LearningContractError("invalid_assessment", "该题目没有冻结的专项诊断计划");
+	const evaluation = evaluateDiagnosis({ plan, answer: attempt.answer, raw });
+	if (!evaluation.ok) {
+		throw new LearningContractError("invalid_assessment", `专项诊断未通过校验（${evaluation.code}）：${evaluation.detail}`);
+	}
+	const { verdict, basis, judgments } = evaluation.outcome;
+	return {
+		diagnostic_version: plan.diagnostic_version,
+		misconception_id: plan.misconception_id,
+		question_id: attempt.question_id,
+		question_version: attempt.question_version,
+		attempt_id: attempt.attempt_id,
+		answer_sha256: answerSha256,
+		verdict,
+		judgments,
+		basis,
+		learner_summary: diagnosisSummaryFor(verdict),
 	};
 }
 

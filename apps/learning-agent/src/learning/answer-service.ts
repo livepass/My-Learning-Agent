@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
 	assertSameAttempt,
 	LearningContractError,
@@ -6,6 +6,7 @@ import {
 	parseAttemptSubmission,
 	prepareLearningAttempt,
 	validateAssessmentCandidate,
+	validateDiagnosis,
 } from "./contracts.js";
 import { buildScoringPrompt, parseAssessmentCandidate } from "./scoring.js";
 import { LearningRecordError, type LearningRecordStore } from "./record-store.js";
@@ -127,6 +128,17 @@ function mapLearnerStoreError(err: LearnerStoreError): AnswerServiceFailure {
 		default:
 			return failure(503, "learning_unavailable", "学习档案暂时不可用。");
 	}
+}
+
+/**
+ * Fingerprint of the saved answer.
+ *
+ * Computed by the server from the exact stored text — never taken from a client
+ * or a model claim. It binds a diagnosis to the answer it was derived from, so a
+ * later reviewer can tell whether the text has changed.
+ */
+function answerSha256(answer: string): string {
+	return createHash("sha256").update(answer, "utf8").digest("hex");
 }
 
 /** Resolve the saved question a checkpoint ref points at, or undefined. */
@@ -369,6 +381,16 @@ export async function evaluateAttempt(
 			completion.model,
 			deps.now ? deps.now() : new Date(),
 		);
+		// E5.2-B2-B1: the diagnosis is derived only from the question's frozen plan
+		// and the saved answer. It never feeds back into `result`/`score`, and a
+		// failure here fails the whole evaluation (see the catch below) rather than
+		// being silently dropped.
+		if (question.diagnostic_plan) {
+			assessment = {
+				...assessment,
+				diagnosis: validateDiagnosis(attempt, answerSha256(attempt.answer), candidate.diagnostic_observations),
+			};
+		}
 	} catch (err) {
 		// The model produced an unparseable / inconsistent assessment. Record it
 		// as an invalid assessment so a manual retry can follow.
