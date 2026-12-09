@@ -394,8 +394,9 @@ READY_FOR_E52_B2_IMPLEMENTATION_REVIEW
 | Branch | `research/e52-b2-diagnostic-assessment-design` |
 | 基线 | `4c21b7e4777951f46935b4df03ce8595f17102de`（tree `0bf68209`） |
 | B2-A 研究基线 | `02aed79f8842e2b9a4ec95d2c0a66a6822d6c248`（tree `39c5e005`） |
-| Commit SHA | 见提交后回填（提交无法自引用自身 SHA） |
-| Git Tree SHA | 同上 |
+| Commit SHA | `2cff6c6b318c1507a710e5fda07b60a633ccc90d` |
+| Git Tree SHA | `060d0c85cf56d0cb999bd5830d3cc5c265198efd` |
+| 说明 | 上述 SHA 指向证据提交本身；本文件记录 SHA 的这一行由随后的绑定提交写入（提交无法自引用自身 SHA） |
 | Production files changed | **0** |
 | PR / main | 未创建 PR，未修改 `main` |
 
