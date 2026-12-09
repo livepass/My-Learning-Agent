@@ -5,6 +5,7 @@ import { WriterLockError, acquireWriterLock, type WriterLockHandle } from "../st
 import { SessionMetaStore, type SessionLearningProjection } from "../shared/session-meta-store.js";
 import { advanceCheckpointForAttempt, assertSameAttempt, canCommitNextQuestion, LearningContractError, nextQuestionRejectionMessage, publicQuestion, learningRecoveryAction, type LearningRecoveryAction } from "./contracts.js";
 import { withTeachingOffer } from "./repair-target.js";
+import { validateDiagnosticPlan } from "./diagnostic-plan.js";
 import type {
 	LearningAttempt,
 	LearningAttemptProgress,
@@ -16,6 +17,7 @@ import type {
 	MisconceptionRepairOffer,
 	MisconceptionRepairTarget,
 	PublicLearningQuestion,
+	PublicMisconceptionDiagnosis,
 	ValidatedLearningAssessment,
 } from "../memory/learner/types.js";
 
@@ -150,6 +152,12 @@ export interface PublicAttemptView {
 	};
 	/** Present when evaluation failed; `retryable` reflects the remaining budget. */
 	failure?: { code: string; message: string };
+	/**
+	 * E5.2-B2-B1: the independent diagnosis, present only when the question froze
+	 * a plan and the evaluation produced one. Only the verdict and its wording
+	 * are exposed — never indicator ids, group structure or the answer hash.
+	 */
+	diagnosis?: PublicMisconceptionDiagnosis;
 	retryable: boolean;
 	evaluation_attempts: number;
 }
@@ -188,6 +196,12 @@ function publicAttemptView(attempt: LearningAttempt, maxEvaluationAttempts: numb
 				explanation: item.explanation,
 			})),
 		};
+		if (assessment.diagnosis) {
+			base.diagnosis = {
+				verdict: assessment.diagnosis.verdict,
+				learner_summary: assessment.diagnosis.learner_summary,
+			};
+		}
 	} else if (attempt.progress.stage === "evaluation_failed") {
 		base.failure = { code: attempt.progress.failure.code, message: attempt.progress.failure.message };
 	}
@@ -410,6 +424,23 @@ function validateRecord(value: unknown): LearningSessionRecord {
 		// E5.2-B1: a frozen repair target must be readable, never half-written.
 		if (question.repair_target !== undefined) {
 			validateRepairTarget(question.repair_target, "题目");
+		}
+		// E5.2-B2-B1: a frozen plan is optional (ordinary and pre-B2-B1 questions
+		// have none), but when present it must be structurally sound and bound to
+		// this very question. An unsupported version is refused here rather than
+		// silently ignored, so a newer plan can never be read as "no plan".
+		if (question.diagnostic_plan !== undefined) {
+			const planValidation = validateDiagnosticPlan(question.diagnostic_plan);
+			if (!planValidation.ok) {
+				throw new LearningRecordError("RECORD_CORRUPT", `学习记录中的诊断计划不合法: ${planValidation.errors.join("; ")}`);
+			}
+			const plan = planValidation.plan;
+			if (plan.question_id !== question.question_id || plan.question_version !== question.question_version) {
+				throw new LearningRecordError("RECORD_CORRUPT", "学习记录中的诊断计划与题目不一致");
+			}
+			if (question.repair_target && plan.misconception_id !== question.repair_target.misconception_id) {
+				throw new LearningRecordError("RECORD_CORRUPT", "学习记录中的诊断计划与验证目标不一致");
+			}
 		}
 		const key = `${question.question_id}@${question.question_version}`;
 		if (questionIds.has(key)) {

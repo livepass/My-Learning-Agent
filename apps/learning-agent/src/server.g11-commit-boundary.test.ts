@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DIAGNOSTIC_PLAN_PROPOSAL } from "./learning/diagnostic-fixture.js";
 
 import { CourseStore } from "./courses/course-store.js";
 import { deriveConceptId, type QuestionGenerationRequest } from "./learning/question-request.js";
@@ -209,16 +210,29 @@ function routeContext(env: Env, completeModel: ModelCompletion): SessionsRouteCo
 	} as unknown as SessionsRouteContext;
 }
 
+/**
+ * The fixture reply for one prompt.
+ *
+ * E5.2-B2-B1: a formal verification generation must return a plan proposal and
+ * an ordinary generation must not, so the reply depends on the prompt the
+ * server actually sent — never on what the test hoped it would send.
+ */
+function replyFor(prompt: string): string {
+	return JSON.stringify(prompt.includes("本次针对性验证")
+		? { ...QUESTION, diagnostic_plan_proposal: DIAGNOSTIC_PLAN_PROPOSAL }
+		: QUESTION);
+}
+
 function immediateModel(): ModelCompletion {
-	return async () => ({ status: "ok", text: JSON.stringify(QUESTION), model: MODEL });
+	return async (request) => ({ status: "ok", text: replyFor(request.prompt), model: MODEL });
 }
 
 /** Signals the moment the model call is reached, then resolves normally. */
 function signaledModel(): { complete: ModelCompletion; called: Promise<void> } {
 	const called = deferred<void>();
-	const complete: ModelCompletion = async () => {
+	const complete: ModelCompletion = async (request) => {
 		called.resolve();
-		return { status: "ok", text: JSON.stringify(QUESTION), model: MODEL };
+		return { status: "ok", text: replyFor(request.prompt), model: MODEL };
 	};
 	return { complete, called: called.promise };
 }
@@ -237,7 +251,7 @@ function heldModel(): {
 		prompts.push(request.prompt);
 		entered.resolve();
 		await gate.promise;
-		return { status: "ok", text: JSON.stringify(QUESTION), model: MODEL };
+		return { status: "ok", text: replyFor(request.prompt), model: MODEL };
 	};
 	return { complete, entered: entered.promise, release: () => gate.resolve(), prompts };
 }

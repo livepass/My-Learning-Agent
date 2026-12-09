@@ -6,6 +6,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { DIAGNOSTIC_PLAN_PROPOSAL } from "./learning/diagnostic-fixture.js";
 
 vi.setConfig({ testTimeout: 240_000, hookTimeout: 240_000 });
 
@@ -266,6 +267,9 @@ beforeAll(async () => {
 				...ANSWER,
 				...(modelExtraId ? { misconception_id: modelExtraId } : {}),
 				...(modelMentionId ? { reference_answer: `${ANSWER.reference_answer} 模型误称误区为 ${modelMentionId}。` } : {}),
+				// E5.2-B2-B1: a formal verification generation must return a plan
+				// proposal; ordinary generations must not (the server refuses one).
+				...(body.includes("本次针对性验证") ? { diagnostic_plan_proposal: DIAGNOSTIC_PLAN_PROPOSAL } : {}),
 			};
 			const payload = generation ? JSON.stringify(answer) : "针对这条误区做一次针对性讲解：请对比引用与值的区别。";
 			const write = () => {

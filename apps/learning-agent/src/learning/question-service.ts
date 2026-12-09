@@ -343,6 +343,9 @@ export async function generateAndCommitQuestion(
 					misconception: {
 						target_description: repairTarget.description,
 						verification_goal: "检查学习者是否已经用正确概念取代这条错误认知，而不是复述它。",
+						// E5.2-B2-B1: the plan is bound to this B1 identity; the model
+						// may propose indicators, never another target.
+						target_id: repairTarget.misconception_id,
 					},
 				}
 				: {}),
@@ -354,6 +357,23 @@ export async function generateAndCommitQuestion(
 				: generation.code === "model_error" || generation.code === "empty_output" ? 502
 					: 422;
 		return failure(status, generation.code, generation.message, { code: generation.code });
+	}
+
+	// 6b. E5.2-B2-B1: a verification question must carry a plan bound to the same
+	//     target and question. The generator already refuses a missing proposal;
+	//     this is the cross-check that no plan can be frozen against another
+	//     target or another question identity.
+	if (repairTarget) {
+		const plan = generation.question.diagnostic_plan;
+		if (!plan) {
+			return failure(422, "diagnostic_plan_missing", "正式验证题没有生成专项诊断计划，未保存题目。", { code: "invalid_output" });
+		}
+		if (plan.misconception_id !== repairTarget.misconception_id
+			|| plan.question_id !== generation.question.question_id
+			|| plan.question_version !== generation.question.question_version
+			|| plan.question_kind !== generation.question.kind) {
+			return failure(422, "diagnostic_plan_mismatch", "专项诊断计划与验证目标或题目不一致，未保存题目。", { code: "invalid_output" });
+		}
 	}
 
 	// 7. E5.2-B1: the model call above may have taken seconds. Re-check the
@@ -449,6 +469,10 @@ function toLearningQuestion(
 	repairTarget?: MisconceptionRepairTarget,
 ): LearningQuestion {
 	return {
+		// E5.2-B2-B1: the plan was assembled inside `generateQuestion` against the
+		// identity that was issued there, so it is frozen with the question in the
+		// same record write. It is never re-derived at scoring time.
+		...(generated.diagnostic_plan ? { diagnostic_plan: generated.diagnostic_plan } : {}),
 		question_id: generated.question_id,
 		question_version: generated.question_version,
 		concept_id: generated.concept_id,

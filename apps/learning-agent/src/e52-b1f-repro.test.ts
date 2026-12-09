@@ -6,6 +6,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, it, vi } from "vitest";
+import { DIAGNOSTIC_PLAN_PROPOSAL } from "./learning/diagnostic-fixture.js";
 
 vi.setConfig({ testTimeout: 240_000, hookTimeout: 240_000 });
 
@@ -282,10 +283,15 @@ beforeAll(async () => {
 		req.on("data", (chunk) => { body += String(chunk); });
 		req.on("end", () => {
 			providerBodies.push(body);
+			// E5.2-B2-B1: a formal verification generation must return a plan
+			// proposal; ordinary generations must not.
+			const text = JSON.stringify(body.includes("本次针对性验证")
+				? { ...ANSWER, diagnostic_plan_proposal: DIAGNOSTIC_PLAN_PROPOSAL }
+				: ANSWER);
 			const write = () => {
 				res.writeHead(200, { "Content-Type": "text/event-stream" });
-				res.write(`data: ${sseChunk(JSON.stringify(ANSWER).slice(0, 120), null)}\n\n`);
-				res.write(`data: ${sseChunk(JSON.stringify(ANSWER).slice(120), null)}\n\n`);
+				res.write(`data: ${sseChunk(text.slice(0, 120), null)}\n\n`);
+				res.write(`data: ${sseChunk(text.slice(120), null)}\n\n`);
 				res.write(`data: ${sseChunk("", "stop")}\n\n`);
 				res.end("data: [DONE]\n\n");
 			};

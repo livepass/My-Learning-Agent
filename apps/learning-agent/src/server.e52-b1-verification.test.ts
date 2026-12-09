@@ -6,6 +6,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { DIAGNOSTIC_PLAN_PROPOSAL } from "./learning/diagnostic-fixture.js";
 
 vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 
@@ -237,23 +238,34 @@ async function prepareTarget(
 beforeAll(async () => {
 	home = await mkdtemp(join(tmpdir(), "inno-b1-http-"));
 	provider = createServer((req, res) => {
-		req.resume();
-		const write = () => {
-			res.writeHead(200, { "Content-Type": "text/event-stream" });
-			res.write(`data: ${sseChunk(JSON.stringify(ANSWER).slice(0, 120), null)}\n\n`);
-			res.write(`data: ${sseChunk(JSON.stringify(ANSWER).slice(120), null)}\n\n`);
-			res.write(`data: ${sseChunk("", "stop")}\n\n`);
-			res.end("data: [DONE]\n\n");
-		};
-		if (holdNextCompletion) {
-			// Deterministic async window: the caller releases this after it has
-			// invalidated the target, so no sleep or random scheduling is involved.
-			holdNextCompletion = false;
-			releaseHeld = write;
-			signalHeld?.();
-			return;
-		}
-		write();
+		let body = "";
+		req.on("data", (chunk) => { body += String(chunk); });
+		req.on("end", () => {
+			// E5.2-B2-B1: only a formal verification generation may return a plan
+			// proposal. An ordinary question that returned one would be refused,
+			// which is exactly the contract being tested elsewhere.
+			const isVerification = body.includes("本次针对性验证");
+			const payload = isVerification
+				? { ...ANSWER, diagnostic_plan_proposal: DIAGNOSTIC_PLAN_PROPOSAL }
+				: ANSWER;
+			const write = () => {
+				res.writeHead(200, { "Content-Type": "text/event-stream" });
+				const text = JSON.stringify(payload);
+				res.write(`data: ${sseChunk(text.slice(0, 120), null)}\n\n`);
+				res.write(`data: ${sseChunk(text.slice(120), null)}\n\n`);
+				res.write(`data: ${sseChunk("", "stop")}\n\n`);
+				res.end("data: [DONE]\n\n");
+			};
+			if (holdNextCompletion) {
+				// Deterministic async window: the caller releases this after it has
+				// invalidated the target, so no sleep or random scheduling is involved.
+				holdNextCompletion = false;
+				releaseHeld = write;
+				signalHeld?.();
+				return;
+			}
+			write();
+		});
 	});
 	await new Promise<void>((yes) => provider.listen(0, "127.0.0.1", yes));
 	const providerPort = (provider.address() as { port: number }).port;
