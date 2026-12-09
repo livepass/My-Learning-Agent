@@ -1,0 +1,66 @@
+[
+  {
+    "index": 1,
+    "kind": "generation",
+    "domain": "probability",
+    "prompt_chars": 1570,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 2,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 2013,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 3,
+    "kind": "generation",
+    "domain": "probability",
+    "prompt_chars": 1570,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 4,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 1993,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 5,
+    "kind": "generation",
+    "domain": "probability",
+    "prompt_chars": 1570,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 6,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 1996,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 7,
+    "kind": "generation",
+    "domain": "probability",
+    "prompt_chars": 1570,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 8,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 1967,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  }
+]

@@ -1,0 +1,256 @@
+[
+  {
+    "at": "2026-12-09T10:07:28.139Z",
+    "kind": "experiment",
+    "id": "A",
+    "passed": 15,
+    "total": 15
+  },
+  {
+    "at": "2026-12-09T10:07:28.145Z",
+    "kind": "experiment",
+    "id": "B",
+    "passed": 10,
+    "total": 10
+  },
+  {
+    "at": "2026-12-09T10:07:28.150Z",
+    "kind": "experiment",
+    "id": "C",
+    "passed": 12,
+    "total": 12,
+    "boolean": {
+      "insufficient_evidence": 3,
+      "partial_understanding": 3,
+      "correct_understanding": 2,
+      "misconception_present": 8
+    }
+  },
+  {
+    "at": "2026-12-09T10:07:28.957Z",
+    "kind": "experiment",
+    "id": "D",
+    "concept": "Python 浅拷贝",
+    "m1": {
+      "misconception_id": "misc_v2_ba5802e63ca9fca6842b694b859e0ed6",
+      "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+      "plan_misconception_id": "misc_v2_ba5802e63ca9fca6842b694b859e0ed6",
+      "plan_signature_indicators": [
+        "m_recursive"
+      ],
+      "verdict": {
+        "verdict": "misconception_present",
+        "learner_summary": "本次回答仍体现目标误区。"
+      },
+      "ordinary_result": "partial"
+    },
+    "m2": {
+      "misconception_id": "misc_v2_d902f214a77637318f61c768ae4767fb",
+      "description": "认为浅拷贝之后修改嵌套列表不会影响原列表",
+      "plan_misconception_id": "misc_v2_d902f214a77637318f61c768ae4767fb",
+      "plan_signature_indicators": [
+        "m_no_effect"
+      ],
+      "verdict": {
+        "verdict": "misconception_present",
+        "learner_summary": "本次回答仍体现目标误区。"
+      },
+      "ordinary_result": "partial"
+    },
+    "identities_distinct": true,
+    "plans_bound_to_their_own_target": true,
+    "same_concept_id": true,
+    "generation_prompts": {
+      "count": 2,
+      "m1_prompt_contains_m1": true,
+      "m1_prompt_contains_m2": false,
+      "distinct": true
+    },
+    "scoring_prompts": {
+      "count": 2,
+      "contains_plan_section": true,
+      "m1_contains_m1_target": true,
+      "m1_contains_m2_target": true,
+      "distinct": true
+    },
+    "plans_not_interchangeable": {
+      "m2_only_indicators": [
+        "m_no_effect"
+      ],
+      "m1_only_indicators": [
+        "m_recursive",
+        "m_aux"
+      ],
+      "swapped_observations_accepted": false,
+      "swapped_rejection": "UNKNOWN_INDICATOR"
+    }
+  },
+  {
+    "at": "2026-12-09T10:07:33.044Z",
+    "kind": "experiment",
+    "id": "E",
+    "cases": 12,
+    "verdicts": {
+      "correct_understanding": 4,
+      "misconception_present": 3,
+      "partial_understanding": 3,
+      "insufficient_evidence": 2
+    }
+  },
+  {
+    "at": "2026-12-09T10:07:35.084Z",
+    "kind": "experiment",
+    "id": "RECOVERY",
+    "rows": [
+      {
+        "id": "R-PROVIDER",
+        "evaluate_status": 502,
+        "evaluate_error": "model_error",
+        "stage": "evaluation_failed",
+        "failure_code": "provider_error",
+        "diagnosis_written": false
+      },
+      {
+        "id": "R-TIMEOUT",
+        "evaluate_status": 503,
+        "evaluate_error": "model_timeout",
+        "stage": "evaluation_failed",
+        "failure_code": "timeout",
+        "diagnosis_written": false
+      },
+      {
+        "id": "R-INVALID-JSON",
+        "evaluate_status": 422,
+        "evaluate_error": "invalid_assessment",
+        "stage": "evaluation_failed",
+        "failure_code": "invalid_assessment",
+        "diagnosis_written": false
+      },
+      {
+        "id": "R-INVALID-ASSESSMENT",
+        "evaluate_status": 422,
+        "evaluate_error": "invalid_assessment",
+        "stage": "evaluation_failed",
+        "failure_code": "invalid_assessment",
+        "diagnosis_written": false
+      },
+      {
+        "id": "R-MISSING-OBS",
+        "evaluate_status": 422,
+        "evaluate_error": "invalid_assessment",
+        "stage": "evaluation_failed",
+        "failure_code": "invalid_assessment",
+        "diagnosis_written": false
+      },
+      {
+        "id": "R-RETRY",
+        "first_status": 502,
+        "first_error": "model_error",
+        "retry_status": 200,
+        "stage": "evaluated",
+        "diagnosis_present": true,
+        "plan_still_frozen": true,
+        "attempt_count": 1
+      },
+      {
+        "id": "R-DUPLICATE",
+        "save_status": 200,
+        "first_status": 200,
+        "second_status": 200,
+        "second_replayed": true,
+        "model_calls_first": 1,
+        "model_calls_second": 0,
+        "attempt_count": 1
+      },
+      {
+        "id": "R-PERSIST",
+        "save_status": 200,
+        "evaluate_ok": false,
+        "evaluate_error": "learning_read_only",
+        "stage": "evaluating",
+        "diagnosis_persisted": false
+      },
+      {
+        "id": "R-RESTART",
+        "evaluate_status": 200,
+        "public_diagnosis": {
+          "verdict": "correct_understanding",
+          "learner_summary": "本次回答提供了支持正确理解的证据。"
+        },
+        "plan_in_record": true,
+        "attempts_after_restart": 1
+      }
+    ]
+  },
+  {
+    "at": "2026-12-09T10:07:35.632Z",
+    "kind": "experiment",
+    "id": "HISTORY",
+    "rows": [
+      {
+        "id": "H01-H02",
+        "plan_present": false,
+        "evaluate_status": 200,
+        "ordinary_result": "correct",
+        "diagnosis": null
+      },
+      {
+        "id": "H03",
+        "plan_present": true,
+        "evaluate_status": 200,
+        "diagnosis": {
+          "verdict": "correct_understanding",
+          "learner_summary": "本次回答提供了支持正确理解的证据。"
+        }
+      },
+      {
+        "id": "H05",
+        "public_diagnosis": {
+          "verdict": "correct_understanding",
+          "learner_summary": "本次回答提供了支持正确理解的证据。"
+        }
+      },
+      {
+        "id": "H06",
+        "read_result": "RECORD_CORRUPT"
+      },
+      {
+        "id": "H07",
+        "read_result": "RECORD_CORRUPT"
+      }
+    ]
+  },
+  {
+    "at": "2026-12-09T10:07:36.665Z",
+    "kind": "experiment",
+    "id": "T12",
+    "core_assertion": "专项诊断不能直接推进误区状态",
+    "verdicts_covered": [
+      "correct_understanding",
+      "misconception_present",
+      "partial_understanding",
+      "insufficient_evidence"
+    ],
+    "any_evidence_misconception_id": false,
+    "any_profile_change": false,
+    "hint_level_note": "hint_level = 0 只表示本次没有记录提示曝光，不代表独立完成；生产提示曝光来源尚待核查"
+  },
+  {
+    "at": "2026-12-09T10:07:36.914Z",
+    "kind": "experiment",
+    "id": "CONCURRENCY",
+    "save_status": 200,
+    "statuses": [
+      200,
+      409
+    ],
+    "errors": [
+      null,
+      "learning_conflict"
+    ],
+    "model_calls": 1,
+    "attempt_count": 1,
+    "stage": "evaluated",
+    "diagnosis_count": 1
+  }
+]

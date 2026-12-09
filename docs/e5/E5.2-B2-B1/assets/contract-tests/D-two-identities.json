@@ -1,0 +1,56 @@
+{
+  "concept": "Python 浅拷贝",
+  "m1": {
+    "misconception_id": "misc_v2_ba5802e63ca9fca6842b694b859e0ed6",
+    "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+    "plan_misconception_id": "misc_v2_ba5802e63ca9fca6842b694b859e0ed6",
+    "plan_signature_indicators": [
+      "m_recursive"
+    ],
+    "verdict": {
+      "verdict": "misconception_present",
+      "learner_summary": "本次回答仍体现目标误区。"
+    },
+    "ordinary_result": "partial"
+  },
+  "m2": {
+    "misconception_id": "misc_v2_d902f214a77637318f61c768ae4767fb",
+    "description": "认为浅拷贝之后修改嵌套列表不会影响原列表",
+    "plan_misconception_id": "misc_v2_d902f214a77637318f61c768ae4767fb",
+    "plan_signature_indicators": [
+      "m_no_effect"
+    ],
+    "verdict": {
+      "verdict": "misconception_present",
+      "learner_summary": "本次回答仍体现目标误区。"
+    },
+    "ordinary_result": "partial"
+  },
+  "identities_distinct": true,
+  "plans_bound_to_their_own_target": true,
+  "same_concept_id": true,
+  "generation_prompts": {
+    "count": 2,
+    "m1_prompt_contains_m1": true,
+    "m1_prompt_contains_m2": false,
+    "distinct": true
+  },
+  "scoring_prompts": {
+    "count": 2,
+    "contains_plan_section": true,
+    "m1_contains_m1_target": true,
+    "m1_contains_m2_target": true,
+    "distinct": true
+  },
+  "plans_not_interchangeable": {
+    "m2_only_indicators": [
+      "m_no_effect"
+    ],
+    "m1_only_indicators": [
+      "m_recursive",
+      "m_aux"
+    ],
+    "swapped_observations_accepted": false,
+    "swapped_rejection": "UNKNOWN_INDICATOR"
+  }
+}

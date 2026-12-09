@@ -1,0 +1,316 @@
+{
+  "session_id": "s3_P_CORRECT_3.jsonl",
+  "attempt_id": "att_P_CORRECT",
+  "question_id": "q_231d6c086069469f",
+  "question_version": "1",
+  "answer": "输出是 [[1, 2, 5], [3, 4]]。a.copy() 只复制最外层，外层是新的列表对象；内层是同一个列表，所以修改 b[0] 会影响 a。 [case:P_CORRECT]",
+  "accepted_at": "2026-12-09T10:07:29.175Z",
+  "accepted_revision": 2,
+  "question": {
+    "diagnostic_plan": {
+      "diagnostic_version": "d1",
+      "misconception_id": "misc_v2_95e79ba4a5284baab5000627d2c8e03f",
+      "target_description_snapshot": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+      "question_id": "q_231d6c086069469f",
+      "question_version": "1",
+      "question_kind": "application",
+      "correct_understanding_indicators": [
+        {
+          "indicator_id": "c_outer",
+          "description": "说明外层是新列表对象",
+          "side": "correct_understanding"
+        },
+        {
+          "indicator_id": "c_inner",
+          "description": "说明内层列表被共享",
+          "side": "correct_understanding"
+        },
+        {
+          "indicator_id": "c_predict",
+          "description": "能预测修改 b[0] 会影响 a",
+          "side": "correct_understanding"
+        }
+      ],
+      "misconception_indicators": [
+        {
+          "indicator_id": "m_recursive",
+          "description": "认为浅拷贝递归复制了内层",
+          "side": "misconception"
+        },
+        {
+          "indicator_id": "m_aux",
+          "description": "据此认为修改互不影响",
+          "side": "misconception"
+        }
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "g_outer",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_outer"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_inner",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_inner"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_predict",
+          "purpose": "supporting_correct_understanding",
+          "indicator_ids": [
+            "c_predict"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_signature",
+          "purpose": "misconception_signature",
+          "indicator_ids": [
+            "m_recursive"
+          ],
+          "matching": "any"
+        }
+      ]
+    },
+    "question_id": "q_231d6c086069469f",
+    "question_version": "1",
+    "concept_id": "concept_a0b1deed67f8",
+    "concept_label": "Python 浅拷贝",
+    "prompt": "阅读下面的代码：\n\na = [[1, 2], [3, 4]]\nb = a.copy()\nb[0].append(5)\nprint(a)\n\n请写出输出，并解释为什么。",
+    "kind": "application",
+    "rubric_version": "c1-v1",
+    "rubric": [
+      {
+        "criterion_id": "c1",
+        "description": "指出 b 与 a 的最外层列表是两个独立对象",
+        "weight": 1
+      },
+      {
+        "criterion_id": "c2",
+        "description": "指出 b[0] 与 a[0] 指向同一个内层列表对象",
+        "weight": 2
+      },
+      {
+        "criterion_id": "c3",
+        "description": "输出为 [[1, 2, 5], [3, 4]]",
+        "weight": 1
+      }
+    ],
+    "hints": [
+      "想想 a.copy() 复制到了哪一层"
+    ],
+    "reference_answer": "输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象。",
+    "knowledge": {
+      "kind": "model_knowledge",
+      "ground": "no_matching_source",
+      "bound_at": "2026-12-09T10:07:29.144Z",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      }
+    },
+    "repair_target": {
+      "target_version": 1,
+      "misconception_id": "misc_v2_95e79ba4a5284baab5000627d2c8e03f",
+      "concept_id": "concept_a0b1deed67f8",
+      "course_id": "course_39fdf530",
+      "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+      "profile_version": 3,
+      "confirmed_at": "2026-12-09T10:07:29.149Z",
+      "source": "learner_selected"
+    },
+    "generation": {
+      "request_id": "req_P_CORRECT",
+      "fingerprint": "d9e4e346416b76104810fdc8ccd7076d",
+      "course_id": "course_39fdf530"
+    }
+  },
+  "hints": {
+    "through_sequence": 0,
+    "exposure_ids": [],
+    "hint_level": 0,
+    "answer_revealed": false
+  },
+  "evaluation_attempts": 1,
+  "progress": {
+    "stage": "completed",
+    "assessment": {
+      "session_id": "s3_P_CORRECT_3.jsonl",
+      "attempt_id": "att_P_CORRECT",
+      "question_id": "q_231d6c086069469f",
+      "question_version": "1",
+      "rubric_version": "c1-v1",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "result": "correct",
+      "score": 1,
+      "feedback": "理解正确：区分了外层复制与内层共享。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "指出外层独立。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "met",
+          "explanation": "指出内层共享。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "met",
+          "explanation": "输出正确。"
+        }
+      ],
+      "assessed_at": "2026-12-09T10:07:29.212Z",
+      "diagnosis": {
+        "diagnostic_version": "d1",
+        "misconception_id": "misc_v2_95e79ba4a5284baab5000627d2c8e03f",
+        "question_id": "q_231d6c086069469f",
+        "question_version": "1",
+        "attempt_id": "att_P_CORRECT",
+        "answer_sha256": "798a53610733447f3d0aa754a84b746d85052b879ff9de69af14f8bb304a9db1",
+        "verdict": "correct_understanding",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "外层是新的列表对象",
+            "qualification": "引文存在于当前作答"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个列表",
+            "qualification": "引文存在于当前作答"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "修改 b[0] 会影响 a",
+            "qualification": "引文存在于当前作答"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "未观察到"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "未观察到"
+          }
+        ],
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_outer",
+            "g_inner",
+            "g_predict"
+          ],
+          "unsatisfied_required_groups": [],
+          "positive_sources": [
+            "c_outer",
+            "c_inner",
+            "c_predict"
+          ],
+          "conflict_groups": [],
+          "material_conflict": false
+        },
+        "learner_summary": "本次回答提供了支持正确理解的证据。"
+      }
+    },
+    "event": {
+      "event_id": "evt_fe4a821d",
+      "learner_id": "default",
+      "timestamp": "2026-12-09T10:07:29.241Z",
+      "event_type": "learning_evidence",
+      "context": {
+        "concept_ids": [
+          "concept_a0b1deed67f8"
+        ],
+        "session_id": "s3_P_CORRECT_3.jsonl"
+      },
+      "payload": {
+        "concept": "concept_a0b1deed67f8",
+        "kind": "application",
+        "result": "correct",
+        "hint_level": 0
+      },
+      "schema_version": 2,
+      "evidence": {
+        "evidence_id": "evd_205fa9d7",
+        "event_id": "evt_fe4a821d",
+        "learner_id": "default",
+        "concept_id": "concept_a0b1deed67f8",
+        "concept_label": "Python 浅拷贝",
+        "occurred_at": "2026-12-09T10:07:29.241Z",
+        "kind": "application",
+        "result": "correct",
+        "score": 1,
+        "hint_level": 0,
+        "evaluator": "rubric",
+        "evaluator_confidence": 0.8,
+        "session_id": "s3_P_CORRECT_3.jsonl",
+        "learning_attempt": {
+          "session_id": "s3_P_CORRECT_3.jsonl",
+          "attempt_id": "att_P_CORRECT",
+          "question_id": "q_231d6c086069469f",
+          "question_version": "1",
+          "rubric_version": "c1-v1",
+          "model": {
+            "provider_id": "fixture",
+            "model_id": "scripted-diagnostic",
+            "model_version": null,
+            "version_source": "unavailable"
+          },
+          "hints": {
+            "through_sequence": 0,
+            "exposure_ids": [],
+            "hint_level": 0,
+            "answer_revealed": false
+          }
+        },
+        "course_id": "course_39fdf530"
+      },
+      "seq": 2
+    },
+    "profile_version": 4,
+    "checkpoint_advanced": true
+  }
+}

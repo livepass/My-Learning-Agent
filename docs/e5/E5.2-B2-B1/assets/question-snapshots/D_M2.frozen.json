@@ -1,0 +1,122 @@
+{
+  "diagnostic_plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_d902f214a77637318f61c768ae4767fb",
+    "target_description_snapshot": "认为浅拷贝之后修改嵌套列表不会影响原列表",
+    "question_id": "q_6c109e47101b4524",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_outer",
+        "description": "说明外层是新列表对象",
+        "side": "correct_understanding"
+      },
+      {
+        "indicator_id": "c_inner",
+        "description": "说明内层列表被共享",
+        "side": "correct_understanding"
+      },
+      {
+        "indicator_id": "c_predict",
+        "description": "能预测修改 b[0] 会影响 a",
+        "side": "correct_understanding"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_no_effect",
+        "description": "认为修改嵌套列表不影响原列表",
+        "side": "misconception"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_outer",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_outer"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_inner",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_inner"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_predict",
+        "purpose": "supporting_correct_understanding",
+        "indicator_ids": [
+          "c_predict"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_signature",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_no_effect"
+        ],
+        "matching": "any"
+      }
+    ]
+  },
+  "question_id": "q_6c109e47101b4524",
+  "question_version": "1",
+  "concept_id": "concept_c0704dbc1612",
+  "concept_label": "Python 浅拷贝",
+  "prompt": "阅读下面的代码：\n\na = [[1, 2], [3, 4]]\nb = a.copy()\nb[0].append(5)\nprint(a)\n\n请写出输出，并解释为什么。",
+  "kind": "application",
+  "rubric_version": "c1-v1",
+  "rubric": [
+    {
+      "criterion_id": "c1",
+      "description": "指出 b 与 a 的最外层列表是两个独立对象",
+      "weight": 1
+    },
+    {
+      "criterion_id": "c2",
+      "description": "指出 b[0] 与 a[0] 指向同一个内层列表对象",
+      "weight": 2
+    },
+    {
+      "criterion_id": "c3",
+      "description": "输出为 [[1, 2, 5], [3, 4]]",
+      "weight": 1
+    }
+  ],
+  "hints": [
+    "想想 a.copy() 复制到了哪一层"
+  ],
+  "reference_answer": "输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象。",
+  "knowledge": {
+    "kind": "model_knowledge",
+    "ground": "no_matching_source",
+    "bound_at": "2026-12-09T10:07:28.577Z",
+    "model": {
+      "provider_id": "fixture",
+      "model_id": "scripted-diagnostic",
+      "model_version": null,
+      "version_source": "unavailable"
+    }
+  },
+  "repair_target": {
+    "target_version": 1,
+    "misconception_id": "misc_v2_d902f214a77637318f61c768ae4767fb",
+    "concept_id": "concept_c0704dbc1612",
+    "course_id": "course_f762812e",
+    "description": "认为浅拷贝之后修改嵌套列表不会影响原列表",
+    "profile_version": 3,
+    "confirmed_at": "2026-12-09T10:07:28.583Z",
+    "source": "learner_selected"
+  },
+  "generation": {
+    "request_id": "req_D_M2",
+    "fingerprint": "9ab541a771b19f7be1d5e9a8cc28b7ed",
+    "course_id": "course_f762812e"
+  }
+}

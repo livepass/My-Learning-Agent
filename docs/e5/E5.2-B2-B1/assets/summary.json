@@ -1,0 +1,64 @@
+{
+  "started_at": "2026-12-09T10:07:28.106Z",
+  "finished_at": "2026-12-09T10:07:36.915Z",
+  "provider": "deterministic fixture — engineering check, not a real model",
+  "experiments": [
+    "A01-A15",
+    "B01-B10",
+    "C01-C12",
+    "D",
+    "E",
+    "RECOVERY",
+    "HISTORY",
+    "T12",
+    "CONCURRENCY"
+  ],
+  "provider_calls": 61,
+  "environments": [
+    {
+      "label": "M1",
+      "concept_id": "concept_c0704dbc1612",
+      "course_id": "course_64f3a220"
+    },
+    {
+      "label": "M2",
+      "concept_id": "concept_c0704dbc1612",
+      "course_id": "course_f762812e"
+    },
+    {
+      "label": "E-PY",
+      "concept_id": "concept_a0b1deed67f8",
+      "course_id": "course_39fdf530"
+    },
+    {
+      "label": "E-PROB",
+      "concept_id": "concept_a53f521904af",
+      "course_id": "course_8aaad71e"
+    },
+    {
+      "label": "E-EN",
+      "concept_id": "concept_188bad6c3244",
+      "course_id": "course_29ddce33"
+    },
+    {
+      "label": "RECOVERY",
+      "concept_id": "concept_04ac4bf28643",
+      "course_id": "course_0618d755"
+    },
+    {
+      "label": "HISTORY",
+      "concept_id": "concept_4d4944652d1f",
+      "course_id": "course_88dec030"
+    },
+    {
+      "label": "ISOLATION",
+      "concept_id": "concept_d46a3f0d31f1",
+      "course_id": "course_8ac9eaf6"
+    },
+    {
+      "label": "CONCURRENCY",
+      "concept_id": "concept_37f4653a3cef",
+      "course_id": "course_bcf058f5"
+    }
+  ]
+}

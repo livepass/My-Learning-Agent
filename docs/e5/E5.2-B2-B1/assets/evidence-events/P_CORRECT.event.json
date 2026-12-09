@@ -1,0 +1,39 @@
+{
+  "stage": "completed",
+  "evidence": {
+    "evidence_id": "evd_205fa9d7",
+    "event_id": "evt_fe4a821d",
+    "learner_id": "default",
+    "concept_id": "concept_a0b1deed67f8",
+    "concept_label": "Python 浅拷贝",
+    "occurred_at": "2026-12-09T10:07:29.241Z",
+    "kind": "application",
+    "result": "correct",
+    "score": 1,
+    "hint_level": 0,
+    "evaluator": "rubric",
+    "evaluator_confidence": 0.8,
+    "session_id": "s3_P_CORRECT_3.jsonl",
+    "learning_attempt": {
+      "session_id": "s3_P_CORRECT_3.jsonl",
+      "attempt_id": "att_P_CORRECT",
+      "question_id": "q_231d6c086069469f",
+      "question_version": "1",
+      "rubric_version": "c1-v1",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      }
+    },
+    "course_id": "course_39fdf530"
+  },
+  "profile_misconception_status": "active"
+}

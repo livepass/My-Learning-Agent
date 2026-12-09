@@ -1,0 +1,300 @@
+{
+  "session_id": "s5_E_PARTIAL_13.jsonl",
+  "attempt_id": "att_E_PARTIAL",
+  "question_id": "q_0eba188fdb9f4167",
+  "question_version": "1",
+  "answer": "have lived。我觉得应该用现在完成时，因为句子在说过去到现在。 [case:E_PARTIAL]",
+  "accepted_at": "2026-12-09T10:07:32.301Z",
+  "accepted_revision": 2,
+  "question": {
+    "diagnostic_plan": {
+      "diagnostic_version": "d1",
+      "misconception_id": "misc_v2_8b82774fa0d2f3a127ee8e46af75cde1",
+      "target_description_snapshot": "认为一般过去时和现在完成时表示过去事件时可以无条件互换",
+      "question_id": "q_0eba188fdb9f4167",
+      "question_version": "1",
+      "question_kind": "application",
+      "correct_understanding_indicators": [
+        {
+          "indicator_id": "c_form",
+          "description": "选择现在完成时",
+          "side": "correct_understanding"
+        },
+        {
+          "indicator_id": "c_duration",
+          "description": "说明持续到现在",
+          "side": "correct_understanding"
+        },
+        {
+          "indicator_id": "c_contrast",
+          "description": "指出一般过去时不能表持续",
+          "side": "correct_understanding"
+        }
+      ],
+      "misconception_indicators": [
+        {
+          "indicator_id": "m_interchange",
+          "description": "认为两种时态可无条件互换",
+          "side": "misconception"
+        }
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "g_form",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_form"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_duration",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_duration"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_contrast",
+          "purpose": "supporting_correct_understanding",
+          "indicator_ids": [
+            "c_contrast"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_signature",
+          "purpose": "misconception_signature",
+          "indicator_ids": [
+            "m_interchange"
+          ],
+          "matching": "any"
+        }
+      ]
+    },
+    "question_id": "q_0eba188fdb9f4167",
+    "question_version": "1",
+    "concept_id": "concept_188bad6c3244",
+    "concept_label": "英语一般过去时与现在完成时",
+    "prompt": "选择最合适的时态并说明理由：\"I ___ (live) in Beijing for ten years, and I still do.\"",
+    "kind": "application",
+    "rubric_version": "c1-v1",
+    "rubric": [
+      {
+        "criterion_id": "c1",
+        "description": "选择 have lived",
+        "weight": 1
+      },
+      {
+        "criterion_id": "c2",
+        "description": "说明现在完成时表示持续到现在",
+        "weight": 2
+      },
+      {
+        "criterion_id": "c3",
+        "description": "指出一般过去时不能表达持续到现在",
+        "weight": 1
+      }
+    ],
+    "hints": [
+      "句尾的 and I still do 说明了什么？"
+    ],
+    "reference_answer": "have lived。现在完成时表示从过去持续到现在并仍在继续的状态，与 \"and I still do\" 一致。",
+    "knowledge": {
+      "kind": "model_knowledge",
+      "ground": "no_matching_source",
+      "bound_at": "2026-12-09T10:07:32.272Z",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      }
+    },
+    "repair_target": {
+      "target_version": 1,
+      "misconception_id": "misc_v2_8b82774fa0d2f3a127ee8e46af75cde1",
+      "concept_id": "concept_188bad6c3244",
+      "course_id": "course_29ddce33",
+      "description": "认为一般过去时和现在完成时表示过去事件时可以无条件互换",
+      "profile_version": 5,
+      "confirmed_at": "2026-12-09T10:07:32.277Z",
+      "source": "learner_selected"
+    },
+    "generation": {
+      "request_id": "req_E_PARTIAL",
+      "fingerprint": "77e7d808751ebcc7142cdc1b0af0c227",
+      "course_id": "course_29ddce33"
+    }
+  },
+  "hints": {
+    "through_sequence": 0,
+    "exposure_ids": [],
+    "hint_level": 0,
+    "answer_revealed": false
+  },
+  "evaluation_attempts": 1,
+  "progress": {
+    "stage": "completed",
+    "assessment": {
+      "session_id": "s5_E_PARTIAL_13.jsonl",
+      "attempt_id": "att_E_PARTIAL",
+      "question_id": "q_0eba188fdb9f4167",
+      "question_version": "1",
+      "rubric_version": "c1-v1",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "result": "partial",
+      "score": 0.5,
+      "feedback": "选择正确，可补充与一般过去时的对比。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "met",
+          "explanation": "选择正确。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "partially_met",
+          "explanation": "提到过去到现在但未展开。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "未对比一般过去时。"
+        }
+      ],
+      "assessed_at": "2026-12-09T10:07:32.337Z",
+      "diagnosis": {
+        "diagnostic_version": "d1",
+        "misconception_id": "misc_v2_8b82774fa0d2f3a127ee8e46af75cde1",
+        "question_id": "q_0eba188fdb9f4167",
+        "question_version": "1",
+        "attempt_id": "att_E_PARTIAL",
+        "answer_sha256": "dd4ef4162e3b4a5a2b5d94f75ea4c38c5ce43e29bd32ccd1aeab77fbb2ef5f1e",
+        "verdict": "correct_understanding",
+        "judgments": [
+          {
+            "indicator_id": "c_form",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "have lived",
+            "qualification": "引文存在于当前作答"
+          },
+          {
+            "indicator_id": "c_duration",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "句子在说过去到现在",
+            "qualification": "引文存在于当前作答"
+          },
+          {
+            "indicator_id": "c_contrast",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "未观察到"
+          },
+          {
+            "indicator_id": "m_interchange",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "未观察到"
+          }
+        ],
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_form",
+            "g_duration"
+          ],
+          "unsatisfied_required_groups": [],
+          "positive_sources": [
+            "c_form",
+            "c_duration"
+          ],
+          "conflict_groups": [],
+          "material_conflict": false
+        },
+        "learner_summary": "本次回答提供了支持正确理解的证据。"
+      }
+    },
+    "event": {
+      "event_id": "evt_49082675",
+      "learner_id": "default",
+      "timestamp": "2026-12-09T10:07:32.371Z",
+      "event_type": "learning_evidence",
+      "context": {
+        "concept_ids": [
+          "concept_188bad6c3244"
+        ],
+        "session_id": "s5_E_PARTIAL_13.jsonl"
+      },
+      "payload": {
+        "concept": "concept_188bad6c3244",
+        "kind": "application",
+        "result": "partial",
+        "hint_level": 0
+      },
+      "schema_version": 2,
+      "evidence": {
+        "evidence_id": "evd_ad2ccc2d",
+        "event_id": "evt_49082675",
+        "learner_id": "default",
+        "concept_id": "concept_188bad6c3244",
+        "concept_label": "英语一般过去时与现在完成时",
+        "occurred_at": "2026-12-09T10:07:32.371Z",
+        "kind": "application",
+        "result": "partial",
+        "score": 0.5,
+        "hint_level": 0,
+        "evaluator": "rubric",
+        "evaluator_confidence": 0.8,
+        "session_id": "s5_E_PARTIAL_13.jsonl",
+        "learning_attempt": {
+          "session_id": "s5_E_PARTIAL_13.jsonl",
+          "attempt_id": "att_E_PARTIAL",
+          "question_id": "q_0eba188fdb9f4167",
+          "question_version": "1",
+          "rubric_version": "c1-v1",
+          "model": {
+            "provider_id": "fixture",
+            "model_id": "scripted-diagnostic",
+            "model_version": null,
+            "version_source": "unavailable"
+          },
+          "hints": {
+            "through_sequence": 0,
+            "exposure_ids": [],
+            "hint_level": 0,
+            "answer_revealed": false
+          }
+        },
+        "course_id": "course_29ddce33"
+      },
+      "seq": 4
+    },
+    "profile_version": 6,
+    "checkpoint_advanced": true
+  }
+}

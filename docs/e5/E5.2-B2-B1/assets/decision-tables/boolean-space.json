@@ -1,0 +1,122 @@
+{
+  "rows": [
+    {
+      "signature": false,
+      "all_required": false,
+      "material_conflict": false,
+      "positive": false,
+      "verdict": "insufficient_evidence"
+    },
+    {
+      "signature": false,
+      "all_required": false,
+      "material_conflict": false,
+      "positive": true,
+      "verdict": "partial_understanding"
+    },
+    {
+      "signature": false,
+      "all_required": false,
+      "material_conflict": true,
+      "positive": false,
+      "verdict": "insufficient_evidence"
+    },
+    {
+      "signature": false,
+      "all_required": false,
+      "material_conflict": true,
+      "positive": true,
+      "verdict": "partial_understanding"
+    },
+    {
+      "signature": false,
+      "all_required": true,
+      "material_conflict": false,
+      "positive": false,
+      "verdict": "correct_understanding"
+    },
+    {
+      "signature": false,
+      "all_required": true,
+      "material_conflict": false,
+      "positive": true,
+      "verdict": "correct_understanding"
+    },
+    {
+      "signature": false,
+      "all_required": true,
+      "material_conflict": true,
+      "positive": false,
+      "verdict": "insufficient_evidence"
+    },
+    {
+      "signature": false,
+      "all_required": true,
+      "material_conflict": true,
+      "positive": true,
+      "verdict": "partial_understanding"
+    },
+    {
+      "signature": true,
+      "all_required": false,
+      "material_conflict": false,
+      "positive": false,
+      "verdict": "misconception_present"
+    },
+    {
+      "signature": true,
+      "all_required": false,
+      "material_conflict": false,
+      "positive": true,
+      "verdict": "misconception_present"
+    },
+    {
+      "signature": true,
+      "all_required": false,
+      "material_conflict": true,
+      "positive": false,
+      "verdict": "misconception_present"
+    },
+    {
+      "signature": true,
+      "all_required": false,
+      "material_conflict": true,
+      "positive": true,
+      "verdict": "misconception_present"
+    },
+    {
+      "signature": true,
+      "all_required": true,
+      "material_conflict": false,
+      "positive": false,
+      "verdict": "misconception_present"
+    },
+    {
+      "signature": true,
+      "all_required": true,
+      "material_conflict": false,
+      "positive": true,
+      "verdict": "misconception_present"
+    },
+    {
+      "signature": true,
+      "all_required": true,
+      "material_conflict": true,
+      "positive": false,
+      "verdict": "misconception_present"
+    },
+    {
+      "signature": true,
+      "all_required": true,
+      "material_conflict": true,
+      "positive": true,
+      "verdict": "misconception_present"
+    }
+  ],
+  "counts": {
+    "insufficient_evidence": 3,
+    "partial_understanding": 3,
+    "correct_understanding": 2,
+    "misconception_present": 8
+  }
+}

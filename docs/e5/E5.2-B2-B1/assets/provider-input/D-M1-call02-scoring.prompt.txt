@@ -1,0 +1,61 @@
+你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+字段：
+- "result": "correct" | "partial" | "incorrect" | "unknown"
+- "feedback": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进
+- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}
+仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定
+不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。
+
+## 专项诊断观察（与普通评分相互独立）
+本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。
+在普通评分之外，额外输出字段 "diagnostic_observations"，它是一个对象，只有一个字段 "judgments"。
+"judgments" 是数组，计划中的每一个指标都必须恰好有一条观察：
+{"indicator_id": 指标 ID, "judgment": "supported" | "contradicted" | "not_observed", "form": "verbatim_quote" | "semantic_paraphrase" | "model_inference" | "not_observed", "quote": 可选原文}
+规则：
+- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。
+- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。
+- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。
+- not_observed 的 form 必须是 not_observed，且不要填 quote。
+- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。
+- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。
+
+<<<DIAGNOSTIC_PLAN
+目标误区：认为 Python 浅拷贝会递归复制所有嵌套对象
+指标：
+- c_outer（正确理解）：说明外层是新列表对象
+- c_inner（正确理解）：说明内层列表被共享
+- c_predict（正确理解）：能预测修改 b[0] 会影响 a
+- m_recursive（误区）：认为浅拷贝递归复制了内层
+- m_aux（误区）：据此认为修改互不影响
+证据组：
+- g_outer（required_correct_understanding, matching=any）：c_outer
+- g_inner（required_correct_understanding, matching=any）：c_inner
+- g_predict（supporting_correct_understanding, matching=any）：c_predict
+- g_signature（misconception_signature, matching=any）：m_recursive
+DIAGNOSTIC_PLAN>>>
+
+<<<QUESTION
+阅读下面的代码：
+
+a = [[1, 2], [3, 4]]
+b = a.copy()
+b[0].append(5)
+print(a)
+
+请写出输出，并解释为什么。
+QUESTION>>>
+
+<<<RUBRIC
+- c1：指出 b 与 a 的最外层列表是两个独立对象（权重 1）
+- c2：指出 b[0] 与 a[0] 指向同一个内层列表对象（权重 2）
+- c3：输出为 [[1, 2, 5], [3, 4]]（权重 1）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+输出是 [[1, 2], [3, 4]]。浅拷贝会递归复制所有嵌套对象，内层也被复制，所以修改互不影响。 [case:P_MISCONCEPTION]
+STUDENT_ANSWER>>>

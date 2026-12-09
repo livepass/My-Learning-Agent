@@ -1,0 +1,177 @@
+{
+  "cases": [
+    {
+      "id": "A01",
+      "expect": "accept",
+      "accepted": true,
+      "pass": true,
+      "reason": "基线计划完整合法",
+      "errors": []
+    },
+    {
+      "id": "A02",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "数组不是计划对象",
+      "errors": [
+        "计划是数组，期望对象"
+      ]
+    },
+    {
+      "id": "A03",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "不支持的诊断版本",
+      "errors": [
+        "diagnostic_version 不受支持"
+      ]
+    },
+    {
+      "id": "A04",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "计划层未知字段",
+      "errors": [
+        "计划包含未知字段: extra_field"
+      ]
+    },
+    {
+      "id": "A05",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "指标层未知字段",
+      "errors": [
+        "正确理解指标 包含未知字段: note",
+        "悬空的指标引用: g_inner -> c_inner",
+        "悬空的指标引用: g_predict -> c_predict"
+      ]
+    },
+    {
+      "id": "A06",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "指标 ID 重复",
+      "errors": [
+        "indicator_id 重复: m_recursive"
+      ]
+    },
+    {
+      "id": "A07",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "指标侧别与数组不一致",
+      "errors": [
+        "side 与所在数组不一致: c_outer",
+        "悬空的指标引用: g_inner -> c_inner",
+        "悬空的指标引用: g_predict -> c_predict"
+      ]
+    },
+    {
+      "id": "A08",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "组引用不存在的指标",
+      "errors": [
+        "悬空的指标引用: g_outer -> c_missing",
+        "缺少 misconception_signature 组",
+        "正确理解指标不属于任何组: c_outer",
+        "正确理解指标不属于任何组: c_inner",
+        "正确理解指标不属于任何组: c_predict"
+      ]
+    },
+    {
+      "id": "A09",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "同一组混合两侧指标",
+      "errors": [
+        "组目的与指标侧别冲突: g_outer -> m_recursive",
+        "缺少 misconception_signature 组",
+        "正确理解指标不属于任何组: c_inner",
+        "正确理解指标不属于任何组: c_predict"
+      ]
+    },
+    {
+      "id": "A10",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "指标属于两个组",
+      "errors": [
+        "指标同时属于多个组: c_outer (g_outer, g_dup)"
+      ]
+    },
+    {
+      "id": "A11",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "缺少必要正确理解组",
+      "errors": [
+        "缺少 required_correct_understanding 组",
+        "正确理解指标不属于任何组: c_outer",
+        "正确理解指标不属于任何组: c_inner"
+      ]
+    },
+    {
+      "id": "A12",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "缺少误区关键证据组",
+      "errors": [
+        "缺少 misconception_signature 组"
+      ]
+    },
+    {
+      "id": "A13",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "正确理解指标不属于任何组",
+      "errors": [
+        "正确理解指标不属于任何组: c_predict"
+      ]
+    },
+    {
+      "id": "A14",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "指标数量超过上限",
+      "errors": [
+        "指标数量超过上限 12",
+        "证据组引用过多: g_all"
+      ]
+    },
+    {
+      "id": "A15",
+      "expect": "reject",
+      "accepted": false,
+      "pass": true,
+      "reason": "指标描述超过长度上限",
+      "errors": [
+        "指标描述不合法: c_outer",
+        "悬空的指标引用: g_inner -> c_inner",
+        "悬空的指标引用: g_predict -> c_predict"
+      ]
+    }
+  ],
+  "identity": {
+    "misconception_id": "misc_v2_server_owned",
+    "question_id": "q_server",
+    "question_version": "7",
+    "question_kind": "application",
+    "target_description_snapshot": "服务端写入的目标描述",
+    "proposal_supplied_identity_ignored": true,
+    "valid": true
+  }
+}

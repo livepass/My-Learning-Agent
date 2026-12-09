@@ -1,0 +1,39 @@
+{
+  "stage": "completed",
+  "evidence": {
+    "evidence_id": "evd_de9b7e4c",
+    "event_id": "evt_52227aab",
+    "learner_id": "default",
+    "concept_id": "concept_188bad6c3244",
+    "concept_label": "英语一般过去时与现在完成时",
+    "occurred_at": "2026-12-09T10:07:31.811Z",
+    "kind": "application",
+    "result": "correct",
+    "score": 1,
+    "hint_level": 0,
+    "evaluator": "rubric",
+    "evaluator_confidence": 0.8,
+    "session_id": "s5_E_CORRECT_11.jsonl",
+    "learning_attempt": {
+      "session_id": "s5_E_CORRECT_11.jsonl",
+      "attempt_id": "att_E_CORRECT",
+      "question_id": "q_bbafde747ff34d86",
+      "question_version": "1",
+      "rubric_version": "c1-v1",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      }
+    },
+    "course_id": "course_29ddce33"
+  },
+  "profile_misconception_status": "active"
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "index": 1,
+    "kind": "generation",
+    "domain": "english",
+    "prompt_chars": 1581,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 2,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 2001,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 3,
+    "kind": "generation",
+    "domain": "english",
+    "prompt_chars": 1581,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 4,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 1967,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 5,
+    "kind": "generation",
+    "domain": "english",
+    "prompt_chars": 1581,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 6,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 1972,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 7,
+    "kind": "generation",
+    "domain": "english",
+    "prompt_chars": 1581,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 8,
+    "kind": "scoring",
+    "domain": "scripted",
+    "prompt_chars": 1956,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  }
+]

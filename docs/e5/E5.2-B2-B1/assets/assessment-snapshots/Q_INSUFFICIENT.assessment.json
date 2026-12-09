@@ -1,0 +1,26 @@
+{
+  "result": "incorrect",
+  "score": 0,
+  "feedback": "还没有形成可评估的作答。",
+  "criteria": [
+    {
+      "criterion_id": "c1",
+      "judgment": "not_met",
+      "explanation": "未作答。"
+    },
+    {
+      "criterion_id": "c2",
+      "judgment": "not_met",
+      "explanation": "未作答。"
+    },
+    {
+      "criterion_id": "c3",
+      "judgment": "not_met",
+      "explanation": "未作答。"
+    }
+  ],
+  "diagnosis": {
+    "verdict": "insufficient_evidence",
+    "learner_summary": "当前回答不足以判断该误区是否得到纠正。"
+  }
+}

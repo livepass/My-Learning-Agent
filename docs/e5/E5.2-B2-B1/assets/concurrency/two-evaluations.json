@@ -1,0 +1,15 @@
+{
+  "save_status": 200,
+  "statuses": [
+    200,
+    409
+  ],
+  "errors": [
+    null,
+    "learning_conflict"
+  ],
+  "model_calls": 1,
+  "attempt_count": 1,
+  "stage": "evaluated",
+  "diagnosis_count": 1
+}

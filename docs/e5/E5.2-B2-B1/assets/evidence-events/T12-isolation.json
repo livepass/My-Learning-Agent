@@ -1,0 +1,58 @@
+{
+  "core_assertion": "专项诊断不能直接推进误区状态",
+  "verdicts_covered": [
+    "correct_understanding",
+    "misconception_present",
+    "partial_understanding",
+    "insufficient_evidence"
+  ],
+  "any_evidence_misconception_id": false,
+  "any_profile_change": false,
+  "hint_level_note": "hint_level = 0 只表示本次没有记录提示曝光，不代表独立完成；生产提示曝光来源尚待核查",
+  "rows": [
+    {
+      "case": "P_CORRECT",
+      "verdict": "correct_understanding",
+      "diagnosis_misconception_id": "misc_v2_347564dc8fd1b37161634a43f6d571ad",
+      "evidence_misconception_id": null,
+      "evidence_has_field": false,
+      "profile_status_before": "active",
+      "profile_status_after": "active",
+      "profile_unchanged": true,
+      "finalize_status": 200
+    },
+    {
+      "case": "P_MISCONCEPTION",
+      "verdict": "misconception_present",
+      "diagnosis_misconception_id": "misc_v2_347564dc8fd1b37161634a43f6d571ad",
+      "evidence_misconception_id": null,
+      "evidence_has_field": false,
+      "profile_status_before": "active",
+      "profile_status_after": "active",
+      "profile_unchanged": true,
+      "finalize_status": 200
+    },
+    {
+      "case": "P_PARTIAL",
+      "verdict": "partial_understanding",
+      "diagnosis_misconception_id": "misc_v2_347564dc8fd1b37161634a43f6d571ad",
+      "evidence_misconception_id": null,
+      "evidence_has_field": false,
+      "profile_status_before": "active",
+      "profile_status_after": "active",
+      "profile_unchanged": true,
+      "finalize_status": 200
+    },
+    {
+      "case": "P_INSUFFICIENT",
+      "verdict": "insufficient_evidence",
+      "diagnosis_misconception_id": "misc_v2_347564dc8fd1b37161634a43f6d571ad",
+      "evidence_misconception_id": null,
+      "evidence_has_field": false,
+      "profile_status_before": "active",
+      "profile_status_after": "active",
+      "profile_unchanged": true,
+      "finalize_status": 200
+    }
+  ]
+}

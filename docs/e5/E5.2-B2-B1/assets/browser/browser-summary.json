@@ -1,0 +1,76 @@
+{
+  "scenarios": 14,
+  "failures": [],
+  "steps": [
+    {
+      "id": "W01 verification question shows its frozen target",
+      "status": "PASS"
+    },
+    {
+      "id": "W02 no plan, indicator or hash leaks before answering",
+      "status": "PASS"
+    },
+    {
+      "id": "W03 answering and scoring produces two distinct blocks",
+      "status": "PASS"
+    },
+    {
+      "id": "W04 the verdict display table is followed",
+      "status": "PASS"
+    },
+    {
+      "id": "W05 no internal identity appears after scoring",
+      "status": "PASS"
+    },
+    {
+      "id": "W06 recording the result keeps both blocks",
+      "status": "PASS"
+    },
+    {
+      "id": "W07 a misconception answer shows misconception_present",
+      "status": "PASS"
+    },
+    {
+      "id": "W08 an ordinary question shows no diagnosis block",
+      "status": "PASS"
+    },
+    {
+      "id": "W09 dark theme keeps both blocks readable",
+      "status": "PASS"
+    },
+    {
+      "id": "W10 390px keeps both blocks inside the viewport",
+      "status": "PASS"
+    },
+    {
+      "id": "W11 the frozen target survives a reload (server-persisted)",
+      "status": "PASS"
+    },
+    {
+      "id": "W12 the score and the diagnosis stay separate after recording",
+      "status": "PASS"
+    },
+    {
+      "id": "W13 a failed evaluation keeps the saved answer and shows no diagnosis",
+      "status": "PASS"
+    },
+    {
+      "id": "W14 no page errors during the run",
+      "status": "PASS"
+    }
+  ],
+  "screenshots": [
+    "01-diagnosis-correct-understanding.png",
+    "02-diagnosis-misconception-present.png",
+    "03-ordinary-practice.png",
+    "04-dark-theme.png",
+    "05-mobile-390.png",
+    "06-evaluation-failed.png"
+  ],
+  "provider": "deterministic fixture (engineering check, not a real model)",
+  "frozenTarget": {
+    "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+    "session": "2026-12-09T11-08-45-036Z_01a25a7d-d26c-714c-a249-7ddf386e19af.jsonl"
+  },
+  "providerBodies": 8
+}

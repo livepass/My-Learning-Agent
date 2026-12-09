@@ -1,0 +1,26 @@
+{
+  "result": "partial",
+  "score": 0.5,
+  "feedback": "选择正确，可补充与一般过去时的对比。",
+  "criteria": [
+    {
+      "criterion_id": "c1",
+      "judgment": "met",
+      "explanation": "选择正确。"
+    },
+    {
+      "criterion_id": "c2",
+      "judgment": "partially_met",
+      "explanation": "提到过去到现在但未展开。"
+    },
+    {
+      "criterion_id": "c3",
+      "judgment": "not_met",
+      "explanation": "未对比一般过去时。"
+    }
+  ],
+  "diagnosis": {
+    "verdict": "correct_understanding",
+    "learner_summary": "本次回答提供了支持正确理解的证据。"
+  }
+}

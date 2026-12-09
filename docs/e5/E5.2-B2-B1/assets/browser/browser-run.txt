@@ -1,0 +1,15 @@
+PASS W01 verification question shows its frozen target
+PASS W02 no plan, indicator or hash leaks before answering
+PASS W03 answering and scoring produces two distinct blocks
+PASS W04 the verdict display table is followed
+PASS W05 no internal identity appears after scoring
+PASS W06 recording the result keeps both blocks
+PASS W07 a misconception answer shows misconception_present
+PASS W08 an ordinary question shows no diagnosis block
+PASS W09 dark theme keeps both blocks readable
+PASS W10 390px keeps both blocks inside the viewport
+PASS W11 the frozen target survives a reload (server-persisted)
+PASS W12 the score and the diagnosis stay separate after recording
+PASS W13 a failed evaluation keeps the saved answer and shows no diagnosis
+PASS W14 no page errors during the run
+SUMMARY {"scenarios":14,"failures":0}
