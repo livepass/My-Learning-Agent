@@ -100,7 +100,7 @@
 | --- | --- |
 | **推荐机制** | 出题时冻结诊断计划 + 评分时双通道分离（`candidate-comparison.md` §4.1：C 的冻结结构 + B 的评分分离，作为一个机制） |
 | **对应解决的问题** | 缺陷 1（计划与题目一起进入评分 Prompt 的 `<<<DIAGNOSTIC_PLAN` 分区，并携带 `misconception_id`）；缺陷 2（诊断 verdict 独立于 `result`/`score`，`correct_understanding` 不被折分掩盖）；缺陷 3（不重建提示判定，独立性留给 B3） |
-| **文献依据** | ECD 三层（L01/L02，摘要级）、two-tier 诊断（L03/L05）、概念清单与 CRI（L06/L09）、assistance dilemma（L10/L11）、rubric-guided LLM 评分（L12/L13/L14）。逐条映射见 `implementation-plan.md` §3 与 `literature-review.md` §3 |
+| **文献依据** | ECD 三层（L09/L10，摘要级）、two-tier 诊断（L02–L05）、概念清单与 CRI（L06/L08）、assistance dilemma（L11）、rubric-guided LLM 评分（L12/L13/L14）。逐条映射见 `implementation-plan.md` §3 与 `literature-review.md` §3。编号修正：本行早先版本把 ECD 写成 L01/L02、把 CRI 写成 L09、把 assistance dilemma 写成 L10/L11，与 `literature-review.md` §1 总表不符；已按总表更正。全文复核见 `docs/e5/E5.2-B2-A1/literature-fulltext-review.md` |
 | **关键数据契约** | `MisconceptionDiagnosticPlan`（`diagnostic_version: "d1"`，correct / misconception 两侧指标、`required_evidence`、结构性与语义性证据不足条件）与 `MisconceptionDiagnosis`（4 态 verdict + 逐指标 `supported`/`contradicted`/`not_observed` + 引文）。全文见 `diagnostic-contract-design.md` §2 |
 | **模块连接方式** | 14 条边、每条九字段，见 `information-flow-design.md` E1–E14；图见 `assets/diagrams/01–04`。关键：生成侧新增一条边（target → plan），评分侧新增一条边（plan → Prompt 分区），持久化侧新增一个可选字段 |
 | **生产修改范围** | `implementation-plan.md` 14 项。改：`question-generator.ts`（计划 schema + Prompt 分区）、`question-service.ts`（校验与冻结）、`contracts.ts`（诊断校验）、`scoring.ts`（Prompt 分区 + 双通道解析）、`answer-service.ts`（装配）、`record-store.ts`（可选字段）、`types.ts`（类型）、`sessions.ts`（公开投影）。**明确不改**：`evidence-adapter.ts`、`state-engine.ts`、`repair-target.ts`、`evidence.ts` |
@@ -196,7 +196,9 @@ journal.json / summary.json / run.log
 
 ### 19.4 已审阅的文献
 
-14 个来源，DOI 全部经 Crossref 核验；11 篇摘要级、3 篇仅书目（Treagust 1986、Hestenes 1992、Koedinger & Aleven 2007）。五个方向：诊断性评价（L01/L02/L14）、ECD（L02）、two-tier 诊断测验（L03/L05）、误区导向评价（L06/L09）、rubric-guided LLM 评分（L12/L13/L14）。逐篇记录见 `literature-review.md` §2。
+14 个来源，DOI 全部经 Crossref 核验；11 篇摘要级、3 篇仅书目（L01 Treagust 1986、L08 Hestenes 1992、L11 Koedinger & Aleven 2007）。五个方向：诊断性评价（L02/L06/L07）、ECD（L09/L10）、two-tier 诊断测验（L01–L05）、误区导向评价（L03/L04/L06/L07/L08）、rubric-guided LLM 评分（L12/L13/L14）。逐篇记录见 `literature-review.md` §2。
+
+编号修正：本段早先版本把五个方向写成「L01/L02/L14、ECD（L02）、L03/L05、L06/L09、L12/L13/L14」，与 `literature-review.md` §1 总表不符（ECD 是 L09/L10，L14 是 LLM 评分而非诊断性评价）。已按总表更正；更正依据与逐篇全文复核见 `docs/e5/E5.2-B2-A1/literature-fulltext-review.md`。
 
 如实声明：**没有任何一篇是“LLM 诊断指定误区”的研究**；ECD 三层细节为二手转述（无全文）；三篇仅书目者未据其陈述机制细节。
 

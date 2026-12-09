@@ -1,0 +1,671 @@
+{
+  "note": "64 legal judgment vectors over 3 indicators; each row is exactly one verdict.",
+  "options": {
+    "c_req": [
+      "supported+verbatim",
+      "supported+paraphrase",
+      "contradicted+verbatim",
+      "not_observed"
+    ],
+    "c_sup": [
+      "supported+verbatim",
+      "supported+paraphrase",
+      "contradicted+verbatim",
+      "not_observed"
+    ],
+    "m_sig": [
+      "supported+verbatim",
+      "supported+paraphrase",
+      "contradicted+verbatim",
+      "not_observed"
+    ]
+  },
+  "counts": {
+    "misconception_present": 16,
+    "correct_understanding": 12,
+    "partial_understanding": 9,
+    "insufficient_evidence": 27
+  },
+  "rows": [
+    {
+      "option_c_req": 0,
+      "option_c_sup": 0,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 0,
+      "option_m_sig": 1,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 0,
+      "option_m_sig": 2,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 0,
+      "option_m_sig": 3,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 1,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 1,
+      "option_m_sig": 1,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 1,
+      "option_m_sig": 2,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 1,
+      "option_m_sig": 3,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 2,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 2,
+      "option_m_sig": 1,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 2,
+      "option_m_sig": 2,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 2,
+      "option_m_sig": 3,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 3,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 3,
+      "option_m_sig": 1,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 3,
+      "option_m_sig": 2,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 0,
+      "option_c_sup": 3,
+      "option_m_sig": 3,
+      "verdict": "correct_understanding",
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: all required correct-understanding groups satisfied -> correct_understanding"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 0,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 0,
+      "option_m_sig": 1,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 0,
+      "option_m_sig": 2,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 0,
+      "option_m_sig": 3,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 1,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 1,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 1,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 1,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 2,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 2,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 2,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 2,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 3,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 3,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 3,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 1,
+      "option_c_sup": 3,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 0,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 0,
+      "option_m_sig": 1,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 0,
+      "option_m_sig": 2,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 0,
+      "option_m_sig": 3,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 1,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 1,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 1,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 1,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 2,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 2,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 2,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 2,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 3,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 3,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 3,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 2,
+      "option_c_sup": 3,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 0,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 0,
+      "option_m_sig": 1,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 0,
+      "option_m_sig": 2,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 0,
+      "option_m_sig": 3,
+      "verdict": "partial_understanding",
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R4: qualified positive evidence exists -> partial_understanding"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 1,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 1,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 1,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 1,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 2,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 2,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 2,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 2,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 3,
+      "option_m_sig": 0,
+      "verdict": "misconception_present",
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "path": "R1: plan present | R2: misconception signature group satisfied -> misconception_present"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 3,
+      "option_m_sig": 1,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 3,
+      "option_m_sig": 2,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    },
+    {
+      "option_c_req": 3,
+      "option_c_sup": 3,
+      "option_m_sig": 3,
+      "verdict": "insufficient_evidence",
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "path": "R1: plan present | R2: no misconception signature group satisfied | R3: required correct-understanding groups incomplete | R5: no qualified positive evidence -> insufficient_evidence"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "cases": 35,
+  "assertions": 35,
+  "failed": 0,
+  "verdict_counts_exhaustive": {
+    "misconception_present": 16,
+    "correct_understanding": 12,
+    "partial_understanding": 9,
+    "insufficient_evidence": 27
+  },
+  "status": "ALL_PASS"
+}

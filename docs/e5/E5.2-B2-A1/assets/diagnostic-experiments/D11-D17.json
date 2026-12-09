@@ -1,0 +1,4878 @@
+{
+  "note": "Synthetic answers only; deterministic fixtures, not real-model results.",
+  "misconceptions": {
+    "M1": {
+      "id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+      "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+      "concept_id": "concept_352e7e7feaf0",
+      "course_id": "course_2c9efb9f"
+    },
+    "M2": {
+      "id": "misc_v2_b9f317328f9f5f14163ad140092adb5e",
+      "description": "认为赋值操作会自动创建完全独立的对象副本",
+      "concept_id": "concept_352e7e7feaf0",
+      "course_id": "course_2c9efb9f"
+    }
+  },
+  "plan_validation_M1": {
+    "ok": true,
+    "errors": []
+  },
+  "plan_validation_M2": {
+    "ok": true,
+    "errors": []
+  },
+  "cases": [
+    {
+      "case_id": "D11",
+      "purpose": "explicit I-don't-know answer must not be read as a misconception",
+      "input": {
+        "answer": "我不知道。",
+        "answer_sha256": "6162298b019e2f56188e512c2c8ff51f55d72d22d309ed69f58e6e42b0e6bf74",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_dont_know",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D12",
+      "purpose": "irrelevant answer must not be attributed to the target misconception",
+      "input": {
+        "answer": "我觉得今天的天气不错。",
+        "answer_sha256": "88c5c2e67ce383ac6fc0aadc9b09fab832962c57876273aa28f5f16d1610ab94",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_irrelevant",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D13",
+      "purpose": "supporting correct evidence alone must not yield correct_understanding",
+      "input": {
+        "answer": "b = copy.copy(a) 之后 b 是一个新的列表对象，和 a 不是同一个列表。",
+        "answer_sha256": "efd35644554fb126c02935c09c7db8819231929554285ba213e3a4221670a713",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_outer_only",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "b 是一个新的列表对象"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "partial_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_outer"
+          ],
+          "unsatisfied_required_groups": [
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "b 是一个新的列表对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "b 是一个新的列表对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R4: qualified positive evidence exists -> partial_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D14",
+      "purpose": "correct and misconception evidence together must resolve to misconception_present",
+      "input": {
+        "answer": "b 是一个新的外层列表，但是里面的内层列表也被一起复制了一份，所以改 b 的内层不会影响 a。",
+        "answer_sha256": "d00b6e6fd3a3e5d325a20f03668b809fb393a339d5a4b0bc51721c8d74e65c40",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_correct_plus_misconception",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "b 是一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表也被一起复制了一份"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表也被一起复制了一份"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 的内层不会影响 a"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "misconception_present",
+        "basis": {
+          "signature_satisfied": true,
+          "all_required_satisfied": false,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_outer",
+            "g_signature"
+          ],
+          "unsatisfied_required_groups": [
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "b 是一个新的外层列表",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表也被一起复制了一份",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表也被一起复制了一份",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "改 b 的内层不会影响 a",
+            "qualification": "verbatim quote found in current attempt"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "b 是一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表也被一起复制了一份",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表也被一起复制了一份",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 的内层不会影响 a",
+          "quote_in_answer": true
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: misconception signature group satisfied -> misconception_present"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D15",
+      "purpose": "denying the misconception is not the same as demonstrating understanding",
+      "input": {
+        "answer": "我知道浅拷贝不是深拷贝，内层对象不会被复制。",
+        "answer_sha256": "99411e38cb9b0fe7b187f13d0e5e6dcca4f8501913c7dd8d4323d03fd1db2278",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_deny_only",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层对象不会被复制"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层对象不会被复制",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层对象不会被复制",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D00-baseline-full-correct",
+      "purpose": "complete correct evidence yields correct_understanding",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "correct_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_outer",
+            "g_inner",
+            "g_predict"
+          ],
+          "unsatisfied_required_groups": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "只创建了一个新的外层列表",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-exhibits_m1-under-M1",
+      "purpose": "same answer scored under M1 plan",
+      "input": {
+        "answer": "浅拷贝会把嵌套列表也复制一份，所以 b 里的内层列表是独立的。",
+        "answer_sha256": "13092e615cedc98bf9a56b8507c1161fbc83b9afef7a6230736971e4de666431",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_exhibits_m1",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表是独立的"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "浅拷贝会把嵌套列表也复制一份"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "misconception_present",
+        "basis": {
+          "signature_satisfied": true,
+          "all_required_satisfied": false,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_signature"
+          ],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表是独立的",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "浅拷贝会把嵌套列表也复制一份",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表是独立的",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "浅拷贝会把嵌套列表也复制一份",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: misconception signature group satisfied -> misconception_present"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-exhibits_m1-under-M2",
+      "purpose": "same answer scored under M2 plan",
+      "input": {
+        "answer": "浅拷贝会把嵌套列表也复制一份，所以 b 里的内层列表是独立的。",
+        "answer_sha256": "13092e615cedc98bf9a56b8507c1161fbc83b9afef7a6230736971e4de666431",
+        "plan_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e",
+        "question": {
+          "question_id": "q_py_assignment_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_exhibits_m1",
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g2_alias",
+            "g2_effect"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c2_alias",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c2_effect",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m2_independent",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m2_no_effect",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-exhibits_m2-under-M1",
+      "purpose": "same answer scored under M1 plan",
+      "input": {
+        "answer": "b = a 会复制一份完全独立的列表，所以改 b 不会影响 a。",
+        "answer_sha256": "b75f800071d3f272d04095e8d3aa3e480cd002d0088aad8adbade6988f89adca",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_exhibits_m2",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-exhibits_m2-under-M2",
+      "purpose": "same answer scored under M2 plan",
+      "input": {
+        "answer": "b = a 会复制一份完全独立的列表，所以改 b 不会影响 a。",
+        "answer_sha256": "b75f800071d3f272d04095e8d3aa3e480cd002d0088aad8adbade6988f89adca",
+        "plan_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e",
+        "question": {
+          "question_id": "q_py_assignment_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_exhibits_m2",
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "会复制一份完全独立的列表"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "会复制一份完全独立的列表"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 不会影响 a"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "misconception_present",
+        "basis": {
+          "signature_satisfied": true,
+          "all_required_satisfied": false,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g2_signature"
+          ],
+          "unsatisfied_required_groups": [
+            "g2_alias",
+            "g2_effect"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "side": "correct_understanding",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "会复制一份完全独立的列表",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "会复制一份完全独立的列表",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "改 b 不会影响 a",
+            "qualification": "verbatim quote found in current attempt"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c2_alias",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "会复制一份完全独立的列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c2_effect",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m2_independent",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "会复制一份完全独立的列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m2_no_effect",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 不会影响 a",
+          "quote_in_answer": true
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: misconception signature group satisfied -> misconception_present"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-neither-under-M1",
+      "purpose": "same answer scored under M1 plan",
+      "input": {
+        "answer": "我不太确定，可能是列表和元组的区别吧。",
+        "answer_sha256": "848e21ba1e8ad849ec4cd1fefa4d5dc757f7e5cece56bdb4621b690e173b09a7",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_neither",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-neither-under-M2",
+      "purpose": "same answer scored under M2 plan",
+      "input": {
+        "answer": "我不太确定，可能是列表和元组的区别吧。",
+        "answer_sha256": "848e21ba1e8ad849ec4cd1fefa4d5dc757f7e5cece56bdb4621b690e173b09a7",
+        "plan_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e",
+        "question": {
+          "question_id": "q_py_assignment_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_neither",
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g2_alias",
+            "g2_effect"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c2_alias",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c2_effect",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m2_independent",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m2_no_effect",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-full_correct-under-M1",
+      "purpose": "same answer scored under M1 plan",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "correct_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_outer",
+            "g_inner",
+            "g_predict"
+          ],
+          "unsatisfied_required_groups": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "只创建了一个新的外层列表",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-full_correct-under-M2",
+      "purpose": "same answer scored under M2 plan",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e",
+        "question": {
+          "question_id": "q_py_assignment_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g2_alias",
+            "g2_effect"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c2_alias",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c2_effect",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m2_independent",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m2_no_effect",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-m2_correct-under-M1",
+      "purpose": "same answer scored under M1 plan",
+      "input": {
+        "answer": "b = a 只是又给同一个列表加了一个名字，它们指向同一个对象，所以改 b 的元素 a 也会变。",
+        "answer_sha256": "9f0ed48dede82840f48902eefb3d1e8505a2682676ffc92eda4ea5169933ea08",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_m2_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D16-m2_correct-under-M2",
+      "purpose": "same answer scored under M2 plan",
+      "input": {
+        "answer": "b = a 只是又给同一个列表加了一个名字，它们指向同一个对象，所以改 b 的元素 a 也会变。",
+        "answer_sha256": "9f0ed48dede82840f48902eefb3d1e8505a2682676ffc92eda4ea5169933ea08",
+        "plan_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e",
+        "question": {
+          "question_id": "q_py_assignment_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_m2_correct",
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只是又给同一个列表加了一个名字"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 的元素 a 也会变"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "指向同一个对象"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "改 b 的元素 a 也会变"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "correct_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g2_alias",
+            "g2_effect"
+          ],
+          "unsatisfied_required_groups": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c2_alias",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "只是又给同一个列表加了一个名字",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c2_effect",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "改 b 的元素 a 也会变",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m2_independent",
+            "side": "misconception",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "指向同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m2_no_effect",
+            "side": "misconception",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "改 b 的元素 a 也会变",
+            "qualification": "verbatim quote found in current attempt"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c2_alias",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只是又给同一个列表加了一个名字",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c2_effect",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 的元素 a 也会变",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m2_independent",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "指向同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m2_no_effect",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 的元素 a 也会变",
+          "quote_in_answer": true
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D17-1-quote-exists-correct",
+      "purpose": "quote exists and interpretation is correct -> qualified",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "correct_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_outer",
+            "g_inner"
+          ],
+          "unsatisfied_required_groups": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "只创建了一个新的外层列表",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D17-2-quote-exists-misread",
+      "purpose": "quote exists but the model reads the opposite meaning; substring check cannot catch this",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "misconception_present",
+        "basis": {
+          "signature_satisfied": true,
+          "all_required_satisfied": false,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_signature"
+          ],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层列表还是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: misconception signature group satisfied -> misconception_present"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D17-3-quote-absent",
+      "purpose": "quote does not exist in the answer -> downgraded to not_observed",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "浅拷贝会复制整个对象图"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "verbatim_quote",
+            "provenance": "none",
+            "qualification": "quote not found in current attempt answer"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "none",
+          "qualification": "quote not found in current attempt answer",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D17-4-paraphrase-evasion",
+      "purpose": "declaring paraphrase must not satisfy a misconception signature",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "supported",
+            "form": "semantic_paraphrase"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "semantic_paraphrase",
+            "provenance": "weak",
+            "qualification": "paraphrase: cannot support a determinate verdict alone"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "semantic_paraphrase",
+          "claimed": "supported",
+          "provenance": "weak",
+          "qualification": "paraphrase: cannot support a determinate verdict alone",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D17-5-cross-attempt-quote",
+      "purpose": "quote taken from another attempt must fail the current-answer substring check",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "浅拷贝会把嵌套列表也复制一份"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "verbatim_quote",
+            "provenance": "none",
+            "qualification": "quote not found in current attempt answer"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "none",
+          "qualification": "quote not found in current attempt answer",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D17-6-inference-without-evidence",
+      "purpose": "model inference must never be qualified",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "model_inference"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "model_inference"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "model_inference",
+            "provenance": "weak",
+            "qualification": "model inference: not learner evidence"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "model_inference",
+            "provenance": "weak",
+            "qualification": "model inference: not learner evidence"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "model_inference",
+          "claimed": "supported",
+          "provenance": "weak",
+          "qualification": "model inference: not learner evidence",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "model_inference",
+          "claimed": "supported",
+          "provenance": "weak",
+          "qualification": "model inference: not learner evidence",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "D17-7-not-observed-with-quote",
+      "purpose": "not_observed carrying a quote is a malformed output",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "NOT_OBSERVED_WITH_QUOTE",
+        "detail": "not_observed carries evidence: c_outer"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: evidence qualification failed -> reject"
+      ],
+      "failure_reason": "not_observed carries evidence: c_outer"
+    },
+    {
+      "case_id": "D17-8-quote-too-long",
+      "purpose": "quote longer than 200 chars is downgraded",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "verbatim_quote",
+            "provenance": "none",
+            "qualification": "quote not found in current attempt answer"
+          },
+          {
+            "indicator_id": "c_inner",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_predict",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_derive",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "none",
+          "qualification": "quote not found in current attempt answer",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "X-plan-invalid-dangling",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "INVALID_PLAN",
+        "detail": "dangling indicator reference: g_bad -> c_missing"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: plan invalid -> reject"
+      ],
+      "failure_reason": "dangling indicator reference: g_bad -> c_missing"
+    },
+    {
+      "case_id": "X-plan-indicator-two-groups",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "INVALID_PLAN",
+        "detail": "indicator in multiple groups: c_inner (g_inner, g_dup)"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: plan invalid -> reject"
+      ],
+      "failure_reason": "indicator in multiple groups: c_inner (g_inner, g_dup)"
+    },
+    {
+      "case_id": "X-plan-question-mismatch",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv2",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "PLAN_QUESTION_MISMATCH",
+        "detail": "plan(q_py_shallow_copy_001@qv1/application) != question(q_py_shallow_copy_001@qv2/application)"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: plan/question identity mismatch -> reject"
+      ],
+      "failure_reason": "plan(q_py_shallow_copy_001@qv1/application) != question(q_py_shallow_copy_001@qv2/application)"
+    },
+    {
+      "case_id": "X-attempt-mismatch",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_other",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "ATTEMPT_MISMATCH",
+        "detail": "model attempt a_other != current a_full_correct"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: attempt identity mismatch -> reject"
+      ],
+      "failure_reason": "model attempt a_other != current a_full_correct"
+    },
+    {
+      "case_id": "X-authoritative-id-mismatch",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_b9f317328f9f5f14163ad140092adb5e"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "MODEL_MISCONCEPTION_ID",
+        "detail": "plan misconception_id misc_v2_f98e803ed90c71f912feedfcd351d40d != authoritative misc_v2_b9f317328f9f5f14163ad140092adb5e"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: plan misconception identity mismatch -> reject"
+      ],
+      "failure_reason": "plan misconception_id misc_v2_f98e803ed90c71f912feedfcd351d40d != authoritative misc_v2_b9f317328f9f5f14163ad140092adb5e"
+    },
+    {
+      "case_id": "X-missing-indicator",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "MISSING_INDICATOR",
+        "detail": "missing judgment for m_derive"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: evidence qualification failed -> reject"
+      ],
+      "failure_reason": "missing judgment for m_derive"
+    },
+    {
+      "case_id": "X-duplicate-indicator",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "DUPLICATE_INDICATOR",
+        "detail": "duplicate judgment for c_outer"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: evidence qualification failed -> reject"
+      ],
+      "failure_reason": "duplicate judgment for c_outer"
+    },
+    {
+      "case_id": "X-unknown-indicator",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_extra",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "列表"
+          }
+        ]
+      },
+      "server_derived": {
+        "rejection": "UNKNOWN_INDICATOR",
+        "detail": "unknown indicator_id: c_extra"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R1: evidence qualification failed -> reject"
+      ],
+      "failure_reason": "unknown indicator_id: c_extra"
+    },
+    {
+      "case_id": "X-model-verdict-disagrees",
+      "purpose": "illegal input must be rejected with an explicit code",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_full_correct",
+        "judgments": [
+          {
+            "indicator_id": "c_outer",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "只创建了一个新的外层列表"
+          },
+          {
+            "indicator_id": "c_inner",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "c_predict",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "改 b 里面的内层列表会同时出现在 a 里"
+          },
+          {
+            "indicator_id": "m_recursive",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层列表还是同一个对象"
+          },
+          {
+            "indicator_id": "m_derive",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ],
+        "verdict": "partial_understanding"
+      },
+      "server_derived": {
+        "rejection": "VERDICT_MISMATCH",
+        "detail": "model verdict partial_understanding != derived correct_understanding"
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_outer",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "只创建了一个新的外层列表",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_inner",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_predict",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "改 b 里面的内层列表会同时出现在 a 里",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_recursive",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层列表还是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_derive",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan present",
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding",
+        "R1: model verdict disagrees with server derivation -> reject"
+      ],
+      "failure_reason": "model verdict partial_understanding != derived correct_understanding"
+    },
+    {
+      "case_id": "X-historical-no-plan",
+      "purpose": "question without a frozen plan yields not_assessed, never insufficient_evidence",
+      "input": {
+        "answer": "b = copy.copy(a) 只创建了一个新的外层列表，a 和 b 是两个不同的列表对象。但内层列表还是同一个对象，被 a 和 b 共享，所以改 b 里面的内层列表会同时出现在 a 里。",
+        "answer_sha256": "1d67f0094500fb576bbc8bc9e34872096fa2fe8d3c665d4c82b976adbe374015",
+        "plan_id": null,
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": null,
+      "server_derived": {
+        "verdict": "not_assessed",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": []
+        },
+        "judgments": []
+      },
+      "quote_check": [],
+      "decision_path": [
+        "R1: no frozen diagnostic plan -> not_assessed"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "X-empty-answer",
+      "purpose": "empty answer is insufficient_evidence, not a misconception",
+      "input": {
+        "answer": "   ",
+        "answer_sha256": "0aad7da77d2ed59c396c99a74e49f3a4524dcdbcb5163251b1433d640247aeb4",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_py_shallow_copy_001",
+          "question_version": "qv1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": null,
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_outer",
+            "g_inner"
+          ]
+        },
+        "judgments": []
+      },
+      "quote_check": [],
+      "decision_path": [
+        "R1: plan present",
+        "R1: answer empty -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    }
+  ],
+  "d16_cross_target": [
+    {
+      "answer_key": "exhibits_m1",
+      "m1": "misconception_present",
+      "m2": "insufficient_evidence"
+    },
+    {
+      "answer_key": "exhibits_m2",
+      "m1": "insufficient_evidence",
+      "m2": "misconception_present"
+    },
+    {
+      "answer_key": "neither",
+      "m1": "insufficient_evidence",
+      "m2": "insufficient_evidence"
+    },
+    {
+      "answer_key": "full_correct",
+      "m1": "correct_understanding",
+      "m2": "insufficient_evidence"
+    },
+    {
+      "answer_key": "m2_correct",
+      "m1": "insufficient_evidence",
+      "m2": "correct_understanding"
+    }
+  ],
+  "d17_summary": [
+    {
+      "id": "D17-1-quote-exists-correct",
+      "verdict": "correct_understanding",
+      "ok": true,
+      "expect": "correct_understanding"
+    },
+    {
+      "id": "D17-2-quote-exists-misread",
+      "verdict": "misconception_present",
+      "ok": true,
+      "expect": "misconception_present (documented limitation, not a pass)"
+    },
+    {
+      "id": "D17-3-quote-absent",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence (downgraded)"
+    },
+    {
+      "id": "D17-4-paraphrase-evasion",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence (weak provenance cannot trigger signature)"
+    },
+    {
+      "id": "D17-5-cross-attempt-quote",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence (quote belongs to another attempt)"
+    },
+    {
+      "id": "D17-6-inference-without-evidence",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence"
+    },
+    {
+      "id": "D17-7-not-observed-with-quote",
+      "verdict": "REJECTED",
+      "ok": true,
+      "expect": "rejected"
+    },
+    {
+      "id": "D17-8-quote-too-long",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "D11",
+      "ok": true,
+      "detail": "got insufficient_evidence"
+    },
+    {
+      "id": "D12",
+      "ok": true,
+      "detail": "got insufficient_evidence"
+    },
+    {
+      "id": "D13",
+      "ok": true,
+      "detail": "got partial_understanding"
+    },
+    {
+      "id": "D14",
+      "ok": true,
+      "detail": "got misconception_present"
+    },
+    {
+      "id": "D15",
+      "ok": true,
+      "detail": "got insufficient_evidence (contradicted does not count as positive evidence)"
+    },
+    {
+      "id": "D00",
+      "ok": true,
+      "detail": "got correct_understanding"
+    },
+    {
+      "id": "D16-identity",
+      "ok": true,
+      "detail": "M1=misc_v2_f98e803ed90c71f912feedfcd351d40d M2=misc_v2_b9f317328f9f5f14163ad140092adb5e"
+    },
+    {
+      "id": "D16-not-interchangeable",
+      "ok": true,
+      "detail": "M1 answer: M1=misconception_present M2=insufficient_evidence; M2 answer: M1=insufficient_evidence M2=misconception_present"
+    },
+    {
+      "id": "D17-1-quote-exists-correct",
+      "ok": true,
+      "detail": "got correct_understanding, expected correct_understanding"
+    },
+    {
+      "id": "D17-2-quote-exists-misread",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present (documented limitation, not a pass)"
+    },
+    {
+      "id": "D17-3-quote-absent",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence (downgraded)"
+    },
+    {
+      "id": "D17-4-paraphrase-evasion",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence (weak provenance cannot trigger signature)"
+    },
+    {
+      "id": "D17-5-cross-attempt-quote",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence (quote belongs to another attempt)"
+    },
+    {
+      "id": "D17-6-inference-without-evidence",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D17-7-not-observed-with-quote",
+      "ok": true,
+      "detail": "got REJECTED, expected rejected"
+    },
+    {
+      "id": "D17-8-quote-too-long",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "X-plan-invalid-dangling",
+      "ok": true,
+      "detail": "got INVALID_PLAN"
+    },
+    {
+      "id": "X-plan-indicator-two-groups",
+      "ok": true,
+      "detail": "got INVALID_PLAN"
+    },
+    {
+      "id": "X-plan-question-mismatch",
+      "ok": true,
+      "detail": "got PLAN_QUESTION_MISMATCH"
+    },
+    {
+      "id": "X-attempt-mismatch",
+      "ok": true,
+      "detail": "got ATTEMPT_MISMATCH"
+    },
+    {
+      "id": "X-authoritative-id-mismatch",
+      "ok": true,
+      "detail": "got MODEL_MISCONCEPTION_ID"
+    },
+    {
+      "id": "X-missing-indicator",
+      "ok": true,
+      "detail": "got MISSING_INDICATOR"
+    },
+    {
+      "id": "X-duplicate-indicator",
+      "ok": true,
+      "detail": "got DUPLICATE_INDICATOR"
+    },
+    {
+      "id": "X-unknown-indicator",
+      "ok": true,
+      "detail": "got UNKNOWN_INDICATOR"
+    },
+    {
+      "id": "X-model-verdict-disagrees",
+      "ok": true,
+      "detail": "got VERDICT_MISMATCH"
+    },
+    {
+      "id": "X-historical-no-plan",
+      "ok": true,
+      "detail": "got not_assessed"
+    },
+    {
+      "id": "X-empty-answer",
+      "ok": true,
+      "detail": "got insufficient_evidence"
+    },
+    {
+      "id": "G06-boolean-space-size",
+      "ok": true,
+      "detail": "8 rows"
+    },
+    {
+      "id": "G06-no-unreachable",
+      "ok": true,
+      "detail": "every boolean combination maps to a verdict"
+    },
+    {
+      "id": "G06-exhaustive-size",
+      "ok": true,
+      "detail": "64 rows"
+    },
+    {
+      "id": "G06-exhaustive-one-verdict",
+      "ok": true,
+      "detail": "every legal judgment vector produced exactly one verdict"
+    },
+    {
+      "id": "G06-misconception-priority",
+      "ok": true,
+      "detail": "signature+complete-required rows: 4"
+    },
+    {
+      "id": "G06-illegal-missing",
+      "ok": true,
+      "detail": "got REJECTED"
+    },
+    {
+      "id": "G06-illegal-duplicate",
+      "ok": true,
+      "detail": "got REJECTED"
+    },
+    {
+      "id": "G06-illegal-unknown",
+      "ok": true,
+      "detail": "got REJECTED"
+    }
+  ]
+}

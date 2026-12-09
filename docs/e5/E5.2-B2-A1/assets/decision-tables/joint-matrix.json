@@ -1,0 +1,144 @@
+{
+  "rows": [
+    {
+      "ordinary": "correct",
+      "verdict": "correct_understanding",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "correct",
+      "verdict": "misconception_present",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "correct outcome with a wrong explanation"
+    },
+    {
+      "ordinary": "correct",
+      "verdict": "partial_understanding",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "correct",
+      "verdict": "insufficient_evidence",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "answer correct but no diagnostic explanation"
+    },
+    {
+      "ordinary": "correct",
+      "verdict": "not_assessed",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "no diagnosis to combine"
+    },
+    {
+      "ordinary": "partial",
+      "verdict": "correct_understanding",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "partial",
+      "verdict": "misconception_present",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "partial",
+      "verdict": "partial_understanding",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "partial",
+      "verdict": "insufficient_evidence",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "partial",
+      "verdict": "not_assessed",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "no diagnosis to combine"
+    },
+    {
+      "ordinary": "incorrect",
+      "verdict": "correct_understanding",
+      "allowed": true,
+      "inconsistent": true,
+      "note": "opposite directions: keep both, flag for review"
+    },
+    {
+      "ordinary": "incorrect",
+      "verdict": "misconception_present",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "incorrect",
+      "verdict": "partial_understanding",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "incorrect",
+      "verdict": "insufficient_evidence",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "consistent"
+    },
+    {
+      "ordinary": "incorrect",
+      "verdict": "not_assessed",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "no diagnosis to combine"
+    },
+    {
+      "ordinary": "unknown",
+      "verdict": "correct_understanding",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "ordinary score unavailable"
+    },
+    {
+      "ordinary": "unknown",
+      "verdict": "misconception_present",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "ordinary score unavailable"
+    },
+    {
+      "ordinary": "unknown",
+      "verdict": "partial_understanding",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "ordinary score unavailable"
+    },
+    {
+      "ordinary": "unknown",
+      "verdict": "insufficient_evidence",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "ordinary score unavailable"
+    },
+    {
+      "ordinary": "unknown",
+      "verdict": "not_assessed",
+      "allowed": true,
+      "inconsistent": false,
+      "note": "no diagnosis to combine"
+    }
+  ]
+}
