@@ -4,6 +4,8 @@
 
 原型与测试：`prototype/diagnostic-core.mts`、`prototype/run-experiments.mts`。原始产物：`assets/decision-tables/`、`assets/diagnostic-experiments/`。
 
+> **R1 修正（`docs/e5/E5.2-B2-A1-R1/`）**：本文件 §2.2 与 §5 里 `positive_progress` 的定义已按 R1 收紧——只认**正确理解侧**且属于必要/辅助正确证据组的 qualified `supported`。本文其余结论不变；修正的复现、实验与冻结结论见 `E5.2-B2-A1-R1/final-report.md`。
+
 ---
 
 ## 1. 上一版为什么存在逻辑重叠
@@ -60,11 +62,13 @@ M  = 至少一条 misconception 侧 supported
 | --- | --- |
 | `signature_satisfied` | 至少一个 `misconception_signature` 证据组被满足 |
 | `all_required_satisfied` | **全部** `required_correct_understanding` 证据组被满足 |
-| `positive_progress` | 至少一条**有资格**（qualified）的 `supported` 观察 |
+| `positive_progress` | 至少一条**正确理解侧**、且属于**必要或辅助正确证据组**的 qualified `supported` 观察 |
 
 “组被满足”的定义见 `required-evidence-contract.md` §3：组内 `matching: "any"` 要求至少一条指标是 qualified supported，`"all"` 要求全部是 qualified supported。
 
 “有资格”的定义见 `evidence-provenance-contract.md`：只有 `verbatim_quote` 且子串校验通过才算 qualified；`semantic_paraphrase`、`model_inference` 是 weak；`contradicted` 不计入 `positive_progress`。
+
+**`positive_progress` 只来自正确理解侧（R1 修正）。** 误区侧的 `supported`——包括不属于任何组的非关键误区指标——一律不计入。原因：`positive_progress` 的字面含义是“学习者已经在正确方向上前进”，而“表现出误区”不是前进。若把误区侧 `supported` 也计入，一份**没有任何正确理解证据**、只体现了一条非关键误区表现的作答会被判 `partial_understanding`，这既高估了理解，也把“出现误区”误写成“部分理解”。原始复现见 `E5.2-B2-A1-R1/assets/experiments/a1-defect-reproduction.json`。
 
 ### 2.3 优先级阶梯（互斥）
 
@@ -180,6 +184,27 @@ M  = 至少一条 misconception 侧 supported
 
 **引文不存在、引文超长**这两种不是“拒绝”，而是**降级**：该条判定变成 `not_observed` 并记录原因（`quote_mismatch` / `quote_too_long`）。理由：引文不存在时，正确的结论是“这条观察不成立”，而不是“整份作答无法诊断”。降级后的判定没有资格，永远不会推动确定诊断。
 
+### 3.5 `positive_progress` 来源的定点检验（R01–R08）
+
+§3.1 与 §3.2 证明的是“给定三个布尔量时互斥”，它们**不能**证明 `positive_progress` 算得对：如果来源定义错了，三个布尔量本身就已经错，互斥性仍然成立。R1 因此新增 8 个定点用例，专门检验来源。
+
+计划结构：2 个必要正确组（`g_req_a` / `g_req_b`）、1 个辅助正确组（`g_sup`）、1 个关键误区组（`g_sig`），另有一条**不属于任何组**的非关键误区指标 `m_aux`。
+
+| 用例 | 判定向量（摘要） | 期望 verdict | 检验什么 |
+| --- | --- | --- | --- |
+| R01 | 只有 `m_aux` supported（带真引文），其余 not_observed | `insufficient_evidence` | 误区侧非关键证据**不能**驱动 partial |
+| R02 | 只有 `c_req_a` supported | `partial_understanding` | 必要组未全满足但有正确侧进展 |
+| R03 | 只有 `m_sig` supported | `misconception_present` | signature 优先级 |
+| R04 | `c_req_a` + `c_req_b` + `m_sig` 全 supported | `misconception_present` | 正确证据不覆盖 signature |
+| R05 | `c_req_a` + `c_req_b` supported，`m_sig` contradicted | `correct_understanding` | 全部必要组满足 |
+| R06 | 只有 `c_req_a` supported，但形式是 paraphrase | `insufficient_evidence` | paraphrase 不能单独支撑确定诊断 |
+| R07 | 只有 `c_sup` supported | `partial_understanding` | 辅助正确证据提供进展 |
+| R08 | `c_req_a` contradicted，其余 not_observed | `insufficient_evidence` | contradicted 不计入正面进展 |
+
+原始输入、逐指标判定、资格结果、三个布尔量、最终 verdict 与决策路径见 `E5.2-B2-A1-R1/assets/experiments/R01-R08.json`。A1 旧代码在 R01 上返回 `partial_understanding`，复现见同目录 `a1-defect-reproduction.json`。
+
+**R02 与 R05 必须用两个必要组才可区分**：若计划只有一个必要组，R02（只满足它）会直接满足 `all_required_satisfied` 而成为 `correct_understanding`，与 R05 无法区分。这也是“必要证据不完整”这一档必须由多个组表达的原因。
+
 ---
 
 ## 4. 混合证据（规范 §4.6）
@@ -205,11 +230,13 @@ M  = 至少一条 misconception 侧 supported
 | --- | --- | --- |
 | `correct_understanding` | 全部必要正确理解证据组满足，且无误区关键证据 | 第 3 级 |
 | `misconception_present` | 误区关键证据组满足（且由合格引文支撑） | 第 2 级 |
-| `partial_understanding` | 有合格正面证据，但必要组未全满足、也无关键误区证据 | 第 4 级 |
-| `insufficient_evidence` | 没有合格正面证据，或作答为空 | 第 5 级 / 第 1 级 |
+| `partial_understanding` | 有合格的**正确理解侧**正面证据，但必要组未全满足、也无关键误区证据 | 第 4 级 |
+| `insufficient_evidence` | 没有合格的正确理解侧正面证据，或作答为空 | 第 5 级 / 第 1 级 |
 | `not_assessed` | 没有适用的专项诊断标准（历史题目） | 第 1 级（无计划） |
 
 `not_assessed` **不是第五种认知结果**，而是“没有进行专项诊断”的兼容状态。它绝不能退化为 `insufficient_evidence`——后者是“有标准但证据不够”，前者是“没有标准”。
+
+**没有观察到某条误区，不等于这条误区已经被纠正。** 第 5 级（`insufficient_evidence`）专门承载“既没有正确理解证据、也没有误区证据”的作答。把它读成“误区消失”会让 B3 在没有任何证据的情况下推进修复状态，因此契约明确禁止这种解释（见 `diagnostic-contract-final.md` §7）。
 
 ---
 

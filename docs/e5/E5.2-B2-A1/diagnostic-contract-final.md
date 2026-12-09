@@ -69,6 +69,31 @@ interface DiagnosticEvidenceGroup {
 | ≥1 个 `misconception_signature` 组 | 否则永远无法判 `misconception_present` |
 | `MAX_INDICATORS = 12`，`MAX_GROUPS = 8` | 防止模型用海量指标淹没判定 |
 
+### 1.2.1 运行时校验（R1 新增，不可省略）
+
+上述硬约束**必须在运行时对 `unknown` 执行**，不能只依赖 TypeScript 静态类型。计划的两个来源都不可信：生成模型返回的 JSON、以及持久化读回的历史记录。`null as DiagnosticPlan` 在编译期完全合法，只在运行时才暴露。
+
+`validatePlan(input: unknown)` 至少覆盖 12 类情形，且每类都有对应的拒绝用例：
+
+| # | 情形 | 结果 |
+| --- | --- | --- |
+| 1 | `null` / `undefined` | `INVALID_PLAN` |
+| 2 | 数组而不是对象 | `INVALID_PLAN` |
+| 3 | 字段类型非法（如 `misconception_id: 12345`） | `INVALID_PLAN` |
+| 4 | 未知字段 | `INVALID_PLAN` |
+| 5 | 组 `purpose` 非法枚举 | `INVALID_PLAN` |
+| 6 | `matching` 非法 | `INVALID_PLAN` |
+| 7 | 字符串超长（description / id / misconception_id） | `INVALID_PLAN` |
+| 8 | 指标 id 重复 | `INVALID_PLAN` |
+| 9 | 组引用不存在的指标（悬空） | `INVALID_PLAN` |
+| 10 | 组目的与指标侧别不一致（跨侧引用） | `INVALID_PLAN` |
+| 11 | 缺少必要组 / 缺少 signature 组 | `INVALID_PLAN` |
+| 12 | 正确理解指标不属于任何组（死指标） | `INVALID_PLAN` |
+
+第 12 类是本轮补充的：一条正确指标若不在任何组里，它永远不参与判定，却会让计划看起来覆盖了它。这属于“结构合法但语义虚假”，必须在冻结前拦下。用例见 `E5.2-B2-A1-R1/assets/contract-tests/schema-tests.json`（S01–S15）。
+
+**校验只证明结构合法，不证明计划有诊断价值。** 语义有效性仍由 `diagnostic-plan-quality.md` §2 的三层检查与人工复核负责。
+
 ### 1.3 字段来源与权威
 
 | 字段 | 来源 | 是否信任模型 |
@@ -148,10 +173,14 @@ interface DiagnosisBasis {
 	positive_progress: boolean;
 	satisfied_groups: string[];
 	unsatisfied_required_groups: string[];
+	/** R1 新增：真正产生 positive_progress 的指标 id，只可能来自正确理解侧。 */
+	positive_sources: string[];
 }
 ```
 
 这三个布尔量是 verdict 的**唯一输入**，因此互斥性可以在布尔空间里穷举证明（见 `diagnostic-decision-rules.md` §3）。
+
+**`positive_progress` 的来源被契约限定（R1）**：只有正确理解侧、属于必要或辅助正确证据组、且资格为 qualified 的 `supported` 才能把它置为 true。误区侧的 `supported` 不参与。`positive_sources` 是该定义的审计字段：它必须为空或只含正确侧指标 id；任何一条误区侧 id 出现在这里都说明实现违反了契约。原始检验见 `E5.2-B2-A1-R1/assets/experiments/R01-R08.json` 与 `assets/decision-tables/exhaustive-judgment-space.json`。
 
 ---
 
@@ -170,6 +199,17 @@ R5  其余                            → insufficient_evidence
 ```
 
 完整规则与证明见 `diagnostic-decision-rules.md`。证据组语义见 `required-evidence-contract.md`。资格规则见 `evidence-provenance-contract.md`。
+
+**冻结的六条推论**（实现与评审按此逐条核对）：
+
+| # | 结论 | 依据 |
+| --- | --- | --- |
+| F1 | `positive_progress` 只能来自正确理解侧；误区侧 `supported` 不驱动 `partial_understanding` | §2.3 `positive_sources`；R01 |
+| F2 | 只有 `required` 全部满足才是 `correct_understanding`；单条必要指标不足 | §1.2、§3 R3；R02 / R05 |
+| F3 | signature 证据优先于任何数量的正确证据 | §3 R2；R04 |
+| F4 | `paraphrase` / `model_inference` 不能单独支撑确定诊断 | §2.2 `provenance`；R06 |
+| F5 | 没观察到误区 ≠ 误区已纠正；`insufficient_evidence` 不是“已改善” | §7；R08 |
+| F6 | `correct_understanding` ≠ `resolved`；诊断不直接修改学习者状态 | §7；不变式 2 |
 
 ---
 
@@ -245,6 +285,10 @@ B3 才回答：这些判断是否具备形成正式误区修复证据的资格�
 | 提供可读的诊断历史 | 不修改 `evidence-adapter.ts` / `state-engine.ts` |
 
 **`correct_understanding ≠ resolved`。** 这条写进契约，不是文档注释。
+
+**诊断不直接修改学习者状态。** B2 只产出 `verdict` 与 `judgments`，不调用 `state-engine`、不写 sidecar、不改变 `repairing` / `resolved`。任何状态推进都必须由 B3 依据自己的资格规则，从诊断记录重新判断。
+
+**没观察到误区，不等于误区已纠正。** `insufficient_evidence` 只说明这次作答没有提供判断依据。把“这次没说出来”当作“已经改好”，会让 B3 在没有证据的情况下推进状态；契约因此把这两件事分开：`insufficient_evidence` 既不是正面证据，也不是负面证据。
 
 ---
 

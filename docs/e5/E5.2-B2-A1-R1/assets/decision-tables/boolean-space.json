@@ -1,0 +1,83 @@
+{
+  "note": "All 8 combinations of the three derived booleans.",
+  "rows": [
+    {
+      "signature": false,
+      "all_required": false,
+      "positive": false,
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified correct-side positive evidence -> insufficient_evidence"
+      ]
+    },
+    {
+      "signature": false,
+      "all_required": false,
+      "positive": true,
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R4: qualified correct-side positive evidence () -> partial_understanding"
+      ]
+    },
+    {
+      "signature": false,
+      "all_required": true,
+      "positive": false,
+      "verdict": "correct_understanding",
+      "path": [
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding"
+      ]
+    },
+    {
+      "signature": false,
+      "all_required": true,
+      "positive": true,
+      "verdict": "correct_understanding",
+      "path": [
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding"
+      ]
+    },
+    {
+      "signature": true,
+      "all_required": false,
+      "positive": false,
+      "verdict": "misconception_present",
+      "path": [
+        "R2: misconception signature group satisfied -> misconception_present"
+      ]
+    },
+    {
+      "signature": true,
+      "all_required": false,
+      "positive": true,
+      "verdict": "misconception_present",
+      "path": [
+        "R2: misconception signature group satisfied -> misconception_present"
+      ]
+    },
+    {
+      "signature": true,
+      "all_required": true,
+      "positive": false,
+      "verdict": "misconception_present",
+      "path": [
+        "R2: misconception signature group satisfied -> misconception_present"
+      ]
+    },
+    {
+      "signature": true,
+      "all_required": true,
+      "positive": true,
+      "verdict": "misconception_present",
+      "path": [
+        "R2: misconception signature group satisfied -> misconception_present"
+      ]
+    }
+  ]
+}

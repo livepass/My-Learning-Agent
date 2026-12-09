@@ -121,8 +121,11 @@ R5  其余 → insufficient_evidence
 因此：
 
 - `not_observed` 不产生 `positive_progress`；
-- `contradicted` 也不产生 `positive_progress`（原型里只把 `judgment === "supported" && provenance === "qualified"` 计入）；
+- `contradicted` 也不产生 `positive_progress`（只把 `judgment === "supported" && provenance === "qualified"` 计入）；
+- **R1 修正**：`positive_progress` 只认正确理解侧、属于必要或辅助正确证据组的 qualified `supported`；误区侧的 `supported` 同样不产生进展；
 - 要判“已纠正”，必须有**必要正确理解证据**，不是“没有误区证据”。
+
+`insufficient_evidence` 因此既不是正面证据，也不是负面证据。它不表示“误区消失”，也不表示“理解建立”。
 
 ---
 
@@ -130,7 +133,7 @@ R5  其余 → insufficient_evidence
 
 | 形式 | 资格 | 能做什么 | 不能做什么 |
 | --- | --- | --- | --- |
-| `verbatim_quote`（子串校验通过） | **qualified** | 满足必要组、signature 组；计入 `positive_progress` | —— |
+| `verbatim_quote`（子串校验通过） | **qualified** | 满足必要组、signature 组；在正确理解侧且属于正确证据组时计入 `positive_progress` | —— |
 | `verbatim_quote`（不存在 / 超长） | none（降级） | 什么都不能 | 不能支持任何结论 |
 | `semantic_paraphrase` | **weak** | 只作为记录保留，供人工复核 | 不满足任何组；不计入 `positive_progress`；不得带引文 |
 | `model_inference` | **weak** | 同上 | 同上 |
@@ -139,6 +142,8 @@ R5  其余 → insufficient_evidence
 **资格由服务端判定，不由模型声明。** 模型只能提供 `judgment` / `form` / `quote`；`provenance` 由服务端写入。
 
 **必须明确声明的能力边界**：子串校验只证明“引文来自这份作答”，**不证明“引文支持这个判断”**。D17-2 把这句话做成了可复现的用例：引文真实存在、模型读反了语义，服务端判成 `misconception_present`——一个错误的诊断，且服务端无法发现。
+
+**`paraphrase` 与 `model_inference` 不能单独支撑任何确定诊断（R1 冻结）。** 它们不满足任何组，也不产生 `positive_progress`；R06 是定点检验：一条必要正确指标以 `semantic_paraphrase` 形式 supported，最终仍是 `insufficient_evidence`。
 
 完整规则见 `evidence-provenance-contract.md`。
 
@@ -201,6 +206,8 @@ R5  其余 → insufficient_evidence
 另有两组穷举：布尔空间 8 行、判定空间 64 行，各产生唯一 verdict。
 
 **这些实验证明的是契约逻辑，不是模型能力。** 所有模型输出都是确定性 fixture。
+
+R1 追加了 R01–R08（`E5.2-B2-A1-R1/assets/experiments/R01-R08.json`）与 15 条运行时 schema 用例，全部通过；D11–D17 在 R1 规则下重跑，verdict 与 A1 完全一致。
 
 ---
 
@@ -351,6 +358,26 @@ interface MisconceptionDiagnosis {
 4. 48 样本不足以支持统计结论。
 
 因此状态是 `READY_FOR_E52_B2_IMPLEMENTATION_REVIEW`，不是 `READY_FOR_PRODUCTION`。
+
+---
+
+## 15.1 R1 追加修正（`E5.2-B2-A1-R1`）
+
+独立复核在 A1 的 `derive()` 里发现一处判定来源错误：`positive_progress` 由“任意一条 qualified `supported`”产生，**没有限定侧别**。后果是：一份没有任何正确理解证据、只体现了一条非关键误区表现的作答，会被判 `partial_understanding`。R01 是复现用例，A1 代码返回 `partial_understanding`，修正后返回 `insufficient_evidence`（`E5.2-B2-A1-R1/assets/experiments/a1-defect-reproduction.json`）。
+
+R1 的修正范围与结论：
+
+| 项 | A1 | R1 |
+| --- | --- | --- |
+| `positive_progress` 来源 | 任意一侧的 qualified `supported` | 仅正确理解侧、且属于必要/辅助正确组 |
+| 审计字段 | 无 | `basis.positive_sources`（只能含正确侧 id） |
+| 计划校验 | `validatePlan(plan: DiagnosticPlan \| undefined)` | `validatePlan(input: unknown)`，12 类运行时检查 |
+| 定点用例 | 无 | R01–R08，每个用例带完整原始材料 |
+| 断言数 | 35 | 57 |
+
+**A1 的结论在 R1 之后仍然成立**，只有 `positive_progress` 的定义被收紧。64 行判定表的 verdict 分布不变（`misconception_present` 16 / `correct_understanding` 12 / `partial_understanding` 9 / `insufficient_evidence` 27），因为该表里的 `m_sig` 属于 signature 组，A1 与 R1 在该结构下行为一致；差异只在“误区侧指标不属于任何组”的情形，而该情形正是 R01 构造的。
+
+R1 的最终状态为 `E52_B2A1_R1_PASS` / `DIAGNOSTIC_CONTRACT_FROZEN` / `READY_FOR_E52_B2_IMPLEMENTATION_REVIEW`，见 `E5.2-B2-A1-R1/final-report.md`。
 
 ---
 

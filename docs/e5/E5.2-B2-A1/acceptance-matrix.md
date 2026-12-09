@@ -4,6 +4,8 @@
 
 **先说结论**：25 项中 25 项 `PASS`，0 项 `FAIL`，0 项 `NOT_VERIFIED`，0 项 `BLOCKED`。但“全部 PASS”只说明“该做的审查与设计都做了”，**不说明机制有效**。机制的可靠性单列在 §2，全部为 `NOT_VERIFIED`。
 
+> **R1 修正**：G06 与 G10 的原始判定在 R1 复核后需要补充证据。R1 发现 `positive_progress` 未限定侧别（缺陷 D-01），G06 的“互斥”证明没有覆盖“判定量本身算错”的情形。R1 追加 R01–R08 与 15 条运行时 schema 用例后，这两项仍为 `PASS`，但依据已更新（见 `E5.2-B2-A1-R1/acceptance-matrix.md`）。本表保留 A1 当轮的原始判定，不回溯改写。
+
 ---
 
 ## 1. 逐项判定
@@ -15,11 +17,11 @@
 | G03 | 原始四项诊断契约问题全部回应 | **PASS** | `baseline-audit.md` §3 逐项确认；修正分别在 `diagnostic-decision-rules.md`、`required-evidence-contract.md`、`evidence-provenance-contract.md`、`diagnostic-plan-quality.md` |
 | G04 | 诊断指标语义明确 | **PASS** | `diagnostic-decision-rules.md` §2.1；`diagnostic-contract-final.md` §1.1 |
 | G05 | 必要与辅助证据区分 | **PASS** | `required-evidence-contract.md` §1–§7；三个领域案例各含必要/辅助/关键表现 |
-| G06 | 诊断状态互斥 | **PASS** | `decision-tables.md` §5、§9；`assets/decision-tables/boolean-space.json`（8 行）、`exhaustive-judgment-space.json`（64 行）；断言 `G06-*` 共 6 条全通过 |
+| G06 | 诊断状态互斥 | **PASS**（R1 补充依据） | `decision-tables.md` §5、§9；`assets/decision-tables/boolean-space.json`（8 行）、`exhaustive-judgment-space.json`（64 行）；断言 `G06-*` 共 6 条全通过。**R1 补充**：原证明只覆盖“给定三个布尔量时互斥”，未覆盖“布尔量本身算错”；R01–R08 与 `G06-positive-sources-correct-side-only`、`G06-wrong-side-cannot-partial` 补上了这一层 |
 | G07 | 混合证据有唯一处理结果 | **PASS** | `diagnostic-decision-rules.md` §4；实验 D14 → `misconception_present`，且 `satisfied_groups` 保留 `g_outer` |
 | G08 | 矛盾及无效输入有明确规则 | **PASS** | `diagnostic-decision-rules.md` §6；九类拒绝码 + 两类降级；实验 `X-*` 11 条全通过 |
 | G09 | 引文真实性与资格明确 | **PASS** | `evidence-provenance-contract.md` §1–§5；D17 八种情形全部有结果；**但 §5.1 明确声明子串校验只证明来源** |
-| G10 | paraphrase 不再绕过证据资格 | **PASS** | `evidence-provenance-contract.md` §2；D17-4 → `insufficient_evidence`；原型 `qualifyJudgments` 中 paraphrase 恒为 `weak` |
+| G10 | paraphrase 不再绕过证据资格 | **PASS**（R1 补充依据） | `evidence-provenance-contract.md` §2；D17-4 → `insufficient_evidence`；原型 `qualifyJudgments` 中 paraphrase 恒为 `weak`。**R1 补充**：R06 证明一条必要正确指标以 paraphrase 形式 supported 时仍是 `insufficient_evidence` |
 | G11 | 诊断计划语义质量要求明确 | **PASS** | `diagnostic-plan-quality.md` §2 三层检查；§3 明确“结构合法 ≠ 有诊断价值”；**未声称能自动校验语义** |
 | G12 | 至少六篇文献全文完成阅读或明确记录无法获取 | **PASS**（带限制） | `literature-fulltext-review.md` §2：3 篇全文（L10/L07/L14），3 篇 `FULL_TEXT_UNAVAILABLE`（L02/L03/L06，各附 9–11 条失败路径）。**限制**：双层诊断与 CRI 两条线仍是摘要级 |
 | G13 | ECD 三层及推断关系得到准确解释 | **PASS** | `literature-fulltext-review.md` §5.1；`assets/fulltext-notes/L10-mislevy-2003.md` 全文，带行号定位 |
@@ -29,12 +31,26 @@
 | G17 | D11–D17 必要实验完成 | **PASS** | `diagnostic-experiment-results.md`；`assets/diagnostic-experiments/D11-D17.json`（35 用例，含输入、原始输出、服务端结果、引文检查、决策路径、失败原因） |
 | G18 | 同一知识点 M1/M2 独立身份验证 | **PASS** | D16；`misc_v2_f98e803ed90c71f912feedfcd351d40d` vs `misc_v2_b9f317328f9f5f14163ad140092adb5e`，均由 `createMisconceptionId` 复算；交叉结果 5 行 |
 | G19 | 跨领域诊断规则具备一致契约 | **PASS** | `cross-domain-validation.md` §5 六项一致性检验；§8 结论。**限制**：只有编程领域有实验 |
-| G20 | 诊断数据契约完整 | **PASS** | `diagnostic-contract-final.md` §1–§4 |
+| G20 | 诊断数据契约完整 | **PASS**（R1 补充依据） | `diagnostic-contract-final.md` §1–§4。**R1 补充**：§1.2.1 运行时校验 12 类情形、§2.3 `positive_sources` 审计字段、§3 冻结六条推论 |
 | G21 | 普通评分与专项诊断保持分离 | **PASS** | `diagnostic-contract-final.md` §5–§6；`decision-tables.md` §7 联合矩阵 20 行 |
 | G22 | B2/B3 边界明确 | **PASS** | `diagnostic-contract-final.md` §7；`correct_understanding ≠ resolved` 写进契约 |
 | G23 | 真实模型验证计划完整 | **PASS** | `real-model-evaluation-plan.md`；§7 逐项核查能评价四类新对象；**明确 48 样本无统计功效** |
 | G24 | 最小生产实现范围明确 | **PASS** | `implementation-plan.md` §2（14 项）、§12（明确不做）、§14（必须先实测的三件事） |
 | G25 | 原始证据完整且生产代码未修改 | **PASS** | `assets/diagnostic-experiments/`、`assets/decision-tables/`、`assets/contract-tests/assertions.json`；`Production files changed = 0` |
+
+---
+
+## 1.1 R1 追加的验收项
+
+R1 新增 5 项，全部 `PASS`，依据见 `E5.2-B2-A1-R1/acceptance-matrix.md`：
+
+| 门禁 | 内容 | 判定 | 证据 |
+| --- | --- | --- | --- |
+| R1-G01 | `positive_progress` 只来自正确理解侧 | **PASS** | R01 / R07 成对；`G06-positive-sources-correct-side-only` |
+| R1-G02 | R01–R08 八个定点用例全部符合期望 | **PASS** | `assets/experiments/R01-R08.json`，8/8 |
+| R1-G03 | 运行时 schema 校验覆盖 12 类非法计划 | **PASS** | `assets/contract-tests/schema-tests.json`，S01–S15 全通过 |
+| R1-G04 | 合法判定向量仍唯一映射，无回归 | **PASS** | 64 行分布不变；D11–D17 回归 6/6 + D16 + D17×8 |
+| R1-G05 | 生产代码零改动 | **PASS** | `Production files changed = 0` |
 
 ---
 
@@ -75,3 +91,5 @@
 ## 4. 一句话总结
 
 25/25 `PASS` 说明**审查与设计已经完成且自洽**；它不说明**机制有效**。N01–N10 的 `NOT_VERIFIED` 是进入生产实现前必须由真实模型实验回答的问题。
+
+R1 复核发现 A1 的 `positive_progress` 未限定侧别（缺陷 D-01），已修正并补充 R01–R08、15 条 schema 用例与 `positive_sources` 审计字段；修正后 A1 的 25 项判定全部维持，追加的 R1-G01–G05 也全部 `PASS`。最终契约以 `E5.2-B2-A1-R1/` 为准。

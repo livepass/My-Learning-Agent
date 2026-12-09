@@ -217,6 +217,25 @@ misconception_signature 组 × K          →  任一满足即触发 misconcepti
 
 **没有“可替代的必要组”。** 如果两条路径都能证明完整理解，它们应该放在**同一个组**里、用 `matching: "any"`，而不是两个可以 OR 的组。这样“必须满足哪些组”永远是一个确定的集合，不需要额外解释。
 
+### 7.1 R1 修正：`positive_progress` 的资格范围
+
+| 项 | 规则 |
+| --- | --- |
+| 只有正确理解侧计入 | 误区侧指标的 `supported` **一律不计入** `positive_progress` |
+| 只有必要或辅助正确组计入 | 不属于任何组、或属于 signature 组的指标不计入 |
+| 只有 qualified 计入 | `semantic_paraphrase` / `model_inference`（weak）与降级判定不计入 |
+| 只有 `supported` 计入 | `contradicted` 不计入（否认误区 ≠ 具备理解） |
+
+**为什么误区侧不能驱动 partial**：`partial_understanding` 的语义是“学习者已经具备部分正确理解”。一条非关键误区表现被支持，说明的是“误区仍有表现”，不是“理解已经建立”。若让它计入，就会把“只体现误区、没有任何正确理解证据”的作答判成 `partial`——这既高估理解，又让 `misconception_present` 与 `partial_understanding` 的边界依赖“误区指标是否恰好进了 signature 组”。R01 是这条规则的定点检验（见 `diagnostic-decision-rules.md` §3.5）。
+
+**`supporting` 组仍然只影响 `partial` 与 `insufficient` 的分界**，但它的方向被固定为“正确理解侧”。R07（只有辅助正确证据）→ `partial_understanding` 与 R01（只有非关键误区证据）→ `insufficient_evidence` 成对出现，正是这条边界的两个方向。
+
+### 7.2 三条不可让渡的判定约束
+
+1. **`correct_understanding` 要求全部必要组满足。** 任何单个必要指标 supported 都不足以判正确理解（§5.2 的反例）。R05 与 R02 的差异就是“全部满足”与“只满足一个”的差异。
+2. **signature 证据优先于正确证据。** 正确证据再多也不能覆盖一条被支持的 signature 组（R04）。理由见 `diagnostic-decision-rules.md` §2.3。
+3. **没观察到误区 ≠ 误区已纠正。** `insufficient_evidence` 只表示“这次作答没有提供判断依据”，它不表示误区消失，也不表示理解建立。B2 不据此推进任何状态。
+
 ---
 
 ## 8. 未验证的部分

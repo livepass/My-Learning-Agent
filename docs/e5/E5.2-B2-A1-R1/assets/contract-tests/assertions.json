@@ -1,0 +1,289 @@
+{
+  "assertions": [
+    {
+      "id": "R01",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "R02",
+      "ok": true,
+      "detail": "got partial_understanding, expected partial_understanding"
+    },
+    {
+      "id": "R03",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present"
+    },
+    {
+      "id": "R04",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present"
+    },
+    {
+      "id": "R05",
+      "ok": true,
+      "detail": "got correct_understanding, expected correct_understanding"
+    },
+    {
+      "id": "R06",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "R07",
+      "ok": true,
+      "detail": "got partial_understanding, expected partial_understanding"
+    },
+    {
+      "id": "R08",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "R01-positive-progress-false",
+      "ok": true,
+      "detail": "basis={\"signature_satisfied\":false,\"all_required_satisfied\":false,\"positive_progress\":false,\"satisfied_groups\":[],\"unsatisfied_required_groups\":[\"g_req_a\",\"g_req_b\"],\"positive_sources\":[]}"
+    },
+    {
+      "id": "D11-regression",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D12-regression",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D13-regression",
+      "ok": true,
+      "detail": "got partial_understanding, expected partial_understanding"
+    },
+    {
+      "id": "D14-regression",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present"
+    },
+    {
+      "id": "D15-regression",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D00-regression",
+      "ok": true,
+      "detail": "got correct_understanding, expected correct_understanding"
+    },
+    {
+      "id": "D16-identity",
+      "ok": true,
+      "detail": "M1=misc_v2_f98e803ed90c71f912feedfcd351d40d M2=misc_v2_b9f317328f9f5f14163ad140092adb5e"
+    },
+    {
+      "id": "D16-not-interchangeable",
+      "ok": true,
+      "detail": "M1 answer: M1=misconception_present M2=insufficient_evidence; M2 answer: M1=insufficient_evidence M2=misconception_present"
+    },
+    {
+      "id": "D17-1-quote-exists-correct",
+      "ok": true,
+      "detail": "got correct_understanding, expected correct_understanding"
+    },
+    {
+      "id": "D17-2-quote-exists-misread",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present"
+    },
+    {
+      "id": "D17-3-quote-absent",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D17-4-paraphrase-evasion",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D17-5-cross-attempt-quote",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D17-6-inference-without-evidence",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D17-7-not-observed-with-quote",
+      "ok": true,
+      "detail": "got REJECTED, expected REJECTED"
+    },
+    {
+      "id": "D17-8-quote-too-long",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "X-plan-invalid-dangling",
+      "ok": true,
+      "detail": "got INVALID_PLAN"
+    },
+    {
+      "id": "X-plan-indicator-two-groups",
+      "ok": true,
+      "detail": "got INVALID_PLAN"
+    },
+    {
+      "id": "X-plan-question-mismatch",
+      "ok": true,
+      "detail": "got PLAN_QUESTION_MISMATCH"
+    },
+    {
+      "id": "X-attempt-mismatch",
+      "ok": true,
+      "detail": "got ATTEMPT_MISMATCH"
+    },
+    {
+      "id": "X-authoritative-id-mismatch",
+      "ok": true,
+      "detail": "got MODEL_MISCONCEPTION_ID"
+    },
+    {
+      "id": "X-missing-indicator",
+      "ok": true,
+      "detail": "got MISSING_INDICATOR"
+    },
+    {
+      "id": "X-duplicate-indicator",
+      "ok": true,
+      "detail": "got DUPLICATE_INDICATOR"
+    },
+    {
+      "id": "X-unknown-indicator",
+      "ok": true,
+      "detail": "got UNKNOWN_INDICATOR"
+    },
+    {
+      "id": "X-model-verdict-disagrees",
+      "ok": true,
+      "detail": "got VERDICT_MISMATCH"
+    },
+    {
+      "id": "S01-null",
+      "ok": true,
+      "detail": "expected invalid, got plan is null or undefined"
+    },
+    {
+      "id": "S02-undefined",
+      "ok": true,
+      "detail": "expected invalid, got plan is null or undefined"
+    },
+    {
+      "id": "S03-array",
+      "ok": true,
+      "detail": "expected invalid, got plan is an array, expected object"
+    },
+    {
+      "id": "S04-string",
+      "ok": true,
+      "detail": "expected invalid, got plan is string, expected object"
+    },
+    {
+      "id": "S05-wrong-field-type",
+      "ok": true,
+      "detail": "expected invalid, got misconception_id must be a non-empty string within limit"
+    },
+    {
+      "id": "S06-unknown-field",
+      "ok": true,
+      "detail": "expected invalid, got unknown plan keys: extra_field"
+    },
+    {
+      "id": "S07-invalid-purpose",
+      "ok": true,
+      "detail": "expected invalid, got group purpose invalid: g_x"
+    },
+    {
+      "id": "S08-invalid-matching",
+      "ok": true,
+      "detail": "expected invalid, got group matching invalid: g_y; indicator in multiple groups: c_predict (g_predict, g_y)"
+    },
+    {
+      "id": "S09-overlong-description",
+      "ok": true,
+      "detail": "expected invalid, got indicator description invalid: c_outer"
+    },
+    {
+      "id": "S10-duplicate-indicator",
+      "ok": true,
+      "detail": "expected invalid, got indicator_id duplicated: c_outer"
+    },
+    {
+      "id": "S11-cross-side-group",
+      "ok": true,
+      "detail": "expected invalid, got group side mismatch: g_outer -> m_recursive; indicator in multiple groups: m_recursive (g_outer, g_signature); correct indicator not in any group: c_outer"
+    },
+    {
+      "id": "S12-no-signature-group",
+      "ok": true,
+      "detail": "expected invalid, got no misconception_signature group"
+    },
+    {
+      "id": "S13-no-required-group",
+      "ok": true,
+      "detail": "expected invalid, got no required_correct_understanding group"
+    },
+    {
+      "id": "S14-dangling-reference",
+      "ok": true,
+      "detail": "expected invalid, got dangling indicator reference: g_outer -> c_ghost; correct indicator not in any group: c_outer"
+    },
+    {
+      "id": "S15-correct-indicator-ungrouped",
+      "ok": true,
+      "detail": "expected invalid, got correct indicator not in any group: c_dead"
+    },
+    {
+      "id": "S00-valid-plan",
+      "ok": true,
+      "detail": "baseline plans must validate"
+    },
+    {
+      "id": "G06-boolean-space-size",
+      "ok": true,
+      "detail": "8 rows"
+    },
+    {
+      "id": "G06-no-unreachable",
+      "ok": true,
+      "detail": "every combination maps to a verdict"
+    },
+    {
+      "id": "G06-exhaustive-size",
+      "ok": true,
+      "detail": "64 rows"
+    },
+    {
+      "id": "G06-exhaustive-one-verdict",
+      "ok": true,
+      "detail": "every legal judgment vector produced exactly one verdict"
+    },
+    {
+      "id": "G06-misconception-priority",
+      "ok": true,
+      "detail": "signature + complete required must always be misconception_present"
+    },
+    {
+      "id": "G06-positive-sources-correct-side-only",
+      "ok": true,
+      "detail": "0 rows had a misconception-side positive source"
+    },
+    {
+      "id": "G06-wrong-side-cannot-partial",
+      "ok": true,
+      "detail": "9 rows with only misconception support; verdicts=misconception_present"
+    }
+  ]
+}

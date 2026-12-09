@@ -1,0 +1,1509 @@
+{
+  "note": "Synthetic answers only; deterministic fixtures, not real-model results.",
+  "plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+    "question_id": "q_r01",
+    "question_version": "v1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_req_a",
+        "side": "correct_understanding",
+        "description": "必要正确理解 A（外层）"
+      },
+      {
+        "indicator_id": "c_req_b",
+        "side": "correct_understanding",
+        "description": "必要正确理解 B（内层）"
+      },
+      {
+        "indicator_id": "c_sup",
+        "side": "correct_understanding",
+        "description": "辅助正确理解"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_sig",
+        "side": "misconception",
+        "description": "关键误区表现"
+      },
+      {
+        "indicator_id": "m_aux",
+        "side": "misconception",
+        "description": "非关键误区表现（不属于任何组）"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_req_a",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_req_a"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_req_b",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_req_b"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_sup",
+        "purpose": "supporting_correct_understanding",
+        "indicator_ids": [
+          "c_sup"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_sig",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_sig"
+        ],
+        "matching": "any"
+      }
+    ]
+  },
+  "plan_validation": {
+    "ok": true,
+    "errors": [],
+    "plan": {
+      "diagnostic_version": "d1",
+      "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+      "question_id": "q_r01",
+      "question_version": "v1",
+      "question_kind": "application",
+      "correct_understanding_indicators": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "description": "必要正确理解 A（外层）"
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "description": "必要正确理解 B（内层）"
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "description": "辅助正确理解"
+        }
+      ],
+      "misconception_indicators": [
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "description": "关键误区表现"
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "description": "非关键误区表现（不属于任何组）"
+        }
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "g_req_a",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_req_a"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_req_b",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_req_b"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_sup",
+          "purpose": "supporting_correct_understanding",
+          "indicator_ids": [
+            "c_sup"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_sig",
+          "purpose": "misconception_signature",
+          "indicator_ids": [
+            "m_sig"
+          ],
+          "matching": "any"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "case_id": "R01",
+      "purpose": "only a non-signature misconception indicator supported -> insufficient_evidence",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R01",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层是同一个对象"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_req_a",
+            "g_req_b"
+          ],
+          "positive_sources": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层是同一个对象",
+          "quote_in_answer": true
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified correct-side positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "R02",
+      "purpose": "one of two required correct groups satisfied -> partial_understanding",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R02",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "外层是新对象"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "partial_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_req_a"
+          ],
+          "unsatisfied_required_groups": [
+            "g_req_b"
+          ],
+          "positive_sources": [
+            "c_req_a"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "外层是新对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "外层是新对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R4: qualified correct-side positive evidence (c_req_a) -> partial_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "R03",
+      "purpose": "only signature misconception supported -> misconception_present",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R03",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层是同一个对象"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "misconception_present",
+        "basis": {
+          "signature_satisfied": true,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [
+            "g_sig"
+          ],
+          "unsatisfied_required_groups": [
+            "g_req_a",
+            "g_req_b"
+          ],
+          "positive_sources": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: misconception signature group satisfied -> misconception_present"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "R04",
+      "purpose": "correct evidence and signature evidence together -> misconception_present",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R04",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "外层是新对象"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层是同一个对象"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层是同一个对象"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "misconception_present",
+        "basis": {
+          "signature_satisfied": true,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_req_a",
+            "g_req_b",
+            "g_sig"
+          ],
+          "unsatisfied_required_groups": [],
+          "positive_sources": [
+            "c_req_a",
+            "c_req_b"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "外层是新对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "外层是新对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: misconception signature group satisfied -> misconception_present"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "R05",
+      "purpose": "all required correct groups satisfied -> correct_understanding",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R05",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "外层是新对象"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层是同一个对象"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "内层是同一个对象"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "correct_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": true,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_req_a",
+            "g_req_b"
+          ],
+          "unsatisfied_required_groups": [],
+          "positive_sources": [
+            "c_req_a",
+            "c_req_b"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "外层是新对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "外层是新对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: no misconception signature group satisfied",
+        "R3: all required correct-understanding groups satisfied -> correct_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "R06",
+      "purpose": "only paraphrase correct evidence -> insufficient_evidence",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R06",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "supported",
+            "form": "semantic_paraphrase"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_req_a",
+            "g_req_b"
+          ],
+          "positive_sources": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "semantic_paraphrase",
+            "provenance": "weak",
+            "qualification": "paraphrase: cannot support a determinate verdict alone"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "semantic_paraphrase",
+          "claimed": "supported",
+          "provenance": "weak",
+          "qualification": "paraphrase: cannot support a determinate verdict alone",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified correct-side positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "R07",
+      "purpose": "only supporting correct evidence -> partial_understanding",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R07",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "quote": "内层是同一个对象"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "partial_understanding",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": true,
+          "satisfied_groups": [
+            "g_sup"
+          ],
+          "unsatisfied_required_groups": [
+            "g_req_a",
+            "g_req_b"
+          ],
+          "positive_sources": [
+            "c_sup"
+          ]
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "内层是同一个对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "verbatim_quote",
+          "claimed": "supported",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "内层是同一个对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R4: qualified correct-side positive evidence (c_sup) -> partial_understanding"
+      ],
+      "failure_reason": null
+    },
+    {
+      "case_id": "R08",
+      "purpose": "required evidence incomplete and everything else not observed -> insufficient_evidence",
+      "input": {
+        "answer": "外层是新对象，内层是同一个对象。",
+        "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+        "plan_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "question": {
+          "question_id": "q_r01",
+          "question_version": "v1",
+          "question_kind": "application"
+        },
+        "authoritative_misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d"
+      },
+      "raw_model_output": {
+        "attempt_id": "a_R08",
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "quote": "外层是新对象"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "judgment": "not_observed",
+            "form": "not_observed"
+          }
+        ]
+      },
+      "server_derived": {
+        "verdict": "insufficient_evidence",
+        "basis": {
+          "signature_satisfied": false,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [],
+          "unsatisfied_required_groups": [
+            "g_req_a",
+            "g_req_b"
+          ],
+          "positive_sources": []
+        },
+        "judgments": [
+          {
+            "indicator_id": "c_req_a",
+            "side": "correct_understanding",
+            "judgment": "contradicted",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "外层是新对象",
+            "qualification": "verbatim quote found in current attempt"
+          },
+          {
+            "indicator_id": "c_req_b",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "c_sup",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_sig",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          },
+          {
+            "indicator_id": "m_aux",
+            "side": "misconception",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "not observed"
+          }
+        ]
+      },
+      "quote_check": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "form": "verbatim_quote",
+          "claimed": "contradicted",
+          "provenance": "qualified",
+          "qualification": "verbatim quote found in current attempt",
+          "quote": "外层是新对象",
+          "quote_in_answer": true
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "form": "not_observed",
+          "claimed": "not_observed",
+          "provenance": "none",
+          "qualification": "not observed",
+          "quote": null,
+          "quote_in_answer": null
+        }
+      ],
+      "decision_path": [
+        "R1: plan valid",
+        "R2: no misconception signature group satisfied",
+        "R3: required correct-understanding groups incomplete",
+        "R5: no qualified correct-side positive evidence -> insufficient_evidence"
+      ],
+      "failure_reason": null
+    }
+  ],
+  "assertions": [
+    {
+      "id": "R01",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "R02",
+      "ok": true,
+      "detail": "got partial_understanding, expected partial_understanding"
+    },
+    {
+      "id": "R03",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present"
+    },
+    {
+      "id": "R04",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present"
+    },
+    {
+      "id": "R05",
+      "ok": true,
+      "detail": "got correct_understanding, expected correct_understanding"
+    },
+    {
+      "id": "R06",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "R07",
+      "ok": true,
+      "detail": "got partial_understanding, expected partial_understanding"
+    },
+    {
+      "id": "R08",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "R01-positive-progress-false",
+      "ok": true,
+      "detail": "basis={\"signature_satisfied\":false,\"all_required_satisfied\":false,\"positive_progress\":false,\"satisfied_groups\":[],\"unsatisfied_required_groups\":[\"g_req_a\",\"g_req_b\"],\"positive_sources\":[]}"
+    }
+  ]
+}
