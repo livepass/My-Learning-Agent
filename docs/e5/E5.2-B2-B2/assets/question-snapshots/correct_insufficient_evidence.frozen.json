@@ -1,0 +1,117 @@
+{
+  "diagnostic_plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_b2b2",
+    "target_description_snapshot": "认为赋值会创建与原对象完全独立的副本",
+    "question_id": "q_331dce78dfcd4156",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_alias",
+        "side": "correct_understanding",
+        "description": "说明赋值让两个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "side": "correct_understanding",
+        "description": "说明修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "description": "说明复制会创建新对象"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "description": "认为赋值后两个变量互不影响"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "side": "misconception",
+        "description": "认为赋值会复制出一份新对象"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_alias",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_alias"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_effect",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_effect"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_copy",
+        "purpose": "supporting_correct_understanding",
+        "indicator_ids": [
+          "c_copy"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_signature",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_independent",
+          "m_copy_on_assign"
+        ],
+        "matching": "all"
+      }
+    ]
+  },
+  "question_id": "q_331dce78dfcd4156",
+  "question_version": "1",
+  "concept_id": "concept_assign",
+  "concept_label": "Python 赋值与复制",
+  "prompt": "请解释 Python 中赋值与复制的区别，并说明修改其中一个名字会影响另一个吗。",
+  "kind": "application",
+  "rubric_version": "c1-v1",
+  "rubric": [
+    {
+      "criterion_id": "c1",
+      "description": "指出赋值不复制对象",
+      "weight": 1
+    }
+  ],
+  "hints": [
+    "想想两个名字指向什么"
+  ],
+  "reference_answer": "赋值绑定名字到同一对象，修改一个会影响另一个；复制创建新对象。",
+  "knowledge": {
+    "kind": "model_knowledge",
+    "ground": "no_matching_source",
+    "bound_at": "2026-11-02T00:00:00.000Z",
+    "model": {
+      "provider_id": "fixture",
+      "model_id": "dummy",
+      "model_version": null,
+      "version_source": "unavailable"
+    }
+  },
+  "repair_target": {
+    "target_version": 1,
+    "misconception_id": "misc_b2b2",
+    "concept_id": "concept_assign",
+    "course_id": "course_python",
+    "description": "认为赋值会创建与原对象完全独立的副本",
+    "profile_version": 3,
+    "confirmed_at": "2026-11-02T00:00:00.000Z",
+    "source": "learner_selected"
+  },
+  "generation": {
+    "request_id": "req_correct_insufficient_evidence",
+    "fingerprint": "5e4a1977f8de06ff1670c0c4e4609e7e"
+  }
+}

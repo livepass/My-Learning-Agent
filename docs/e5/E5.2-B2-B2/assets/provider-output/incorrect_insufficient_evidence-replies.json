@@ -1,0 +1,10 @@
+[
+  {
+    "call": 1,
+    "text": "{\"prompt\":\"请解释 Python 中赋值与复制的区别，并说明修改其中一个名字会影响另一个吗。\",\"kind\":\"application\",\"reference_answer\":\"赋值绑定名字到同一对象，修改一个会影响另一个；复制创建新对象。\",\"rubric\":[{\"criterion_id\":\"c1\",\"description\":\"指出赋值不复制对象\",\"weight\":1}],\"hints\":[\"想想两个名字指向什么\"],\"diagnostic_plan_proposal\":{\"correct_understanding_indicators\":[{\"indicator_id\":\"c_alias\",\"side\":\"correct_understanding\",\"description\":\"说明赋值让两个名字指向同一个对象\"},{\"indicator_id\":\"c_effect\",\"side\":\"correct_understanding\",\"description\":\"说明修改其中一个会影响另一个\"},{\"indicator_id\":\"c_copy\",\"side\":\"correct_understanding\",\"description\":\"说明复制会创建新对象\"}],\"misconception_indicators\":[{\"indicator_id\":\"m_independent\",\"side\":\"misconception\",\"description\":\"认为赋值后两个变量互不影响\"},{\"indicator_id\":\"m_copy_on_assign\",\"side\":\"misconception\",\"description\":\"认为赋值会复制出一份新对象\"}],\"evidence_groups\":[{\"group_id\":\"g_alias\",\"purpose\":\"required_correct_understanding\",\"indicator_ids\":[\"c_alias\"],\"matching\":\"any\"},{\"group_id\":\"g_effect\",\"purpose\":\"required_correct_understanding\",\"indicator_ids\":[\"c_effect\"],\"matching\":\"any\"},{\"group_id\":\"g_copy\",\"purpose\":\"supporting_correct_understanding\",\"indicator_ids\":[\"c_copy\"],\"matching\":\"any\"},{\"group_id\":\"g_signature\",\"purpose\":\"misconception_signature\",\"indicator_ids\":[\"m_independent\",\"m_copy_on_assign\"],\"matching\":\"all\"}]}}"
+  },
+  {
+    "call": 2,
+    "text": "{\"result\":\"incorrect\",\"feedback\":\"反馈。\",\"criteria\":[{\"criterion_id\":\"c1\",\"judgment\":\"not_met\",\"explanation\":\"说明\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_alias\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"c_effect\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"c_copy\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"m_independent\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"m_copy_on_assign\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}"
+  }
+]

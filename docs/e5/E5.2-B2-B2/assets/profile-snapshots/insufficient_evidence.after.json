@@ -1,0 +1,54 @@
+{
+  "misconceptions": [
+    {
+      "misconception_id": "misc_v2_196dc6bd79df0292e04aff1a0416e23f",
+      "concept_id": "concept_assign",
+      "description": "认为赋值会创建与原对象完全独立的副本",
+      "status": "active",
+      "severity": 0.5,
+      "confidence": 0.4,
+      "first_seen_at": "2026-12-10T13:14:43.859Z",
+      "last_seen_at": "2026-12-10T13:14:43.859Z",
+      "evidence_ids": [
+        "evt_3467b172"
+      ],
+      "origin_event_id": "evt_3467b172",
+      "repair_strategy": ""
+    }
+  ],
+  "knowledge_states": [
+    {
+      "concept_id": "concept_assign",
+      "concept_name": "Python 变量赋值与复制",
+      "domain": "python",
+      "course_id": "course_python",
+      "mastery": 0.5428,
+      "confidence": 0.67,
+      "stability": 0.2816,
+      "evidence_ids": [
+        "evt_3467b172",
+        "legacy_evt_3467b172_concept_assign",
+        "evt_9dbd54a4",
+        "evd_0497d7d9"
+      ],
+      "diagnosis": "存在与当前概念相关的活跃误区，应先修复而不是继续叠加讲解。",
+      "next_actions": [
+        "使用反例或表征转换定位并修复误区。"
+      ],
+      "origin": "derived",
+      "state_label": "misconception",
+      "last_practiced_at": "2026-11-02T00:00:00.000Z",
+      "estimate_confidence": 0.67,
+      "stability_days": 1.9712,
+      "last_evidence_at": "2026-11-02T00:00:00.000Z",
+      "exposure_count": 1,
+      "retrieval_count": 1,
+      "lapse_count": 0,
+      "successful_transfer_count": 0,
+      "retrievability": 0.12737797430209563,
+      "last_successful_retrieval_at": "2026-11-02T00:00:00.000Z",
+      "last_result": "correct",
+      "review_due_at": "2026-11-08T16:09:12.881Z"
+    }
+  ]
+}

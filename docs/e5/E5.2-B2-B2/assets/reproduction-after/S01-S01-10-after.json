@@ -1,0 +1,127 @@
+{
+  "id": "S01-10",
+  "expected": "divergent",
+  "read_result": "accepted",
+  "evaluate_ok": false,
+  "evaluate_status": 409,
+  "evaluate_error": "learning_state_invalid",
+  "provider_calls": 0,
+  "prompt_plan_matching": [],
+  "persisted_stage": "answer_saved",
+  "questions_plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_fixture_target",
+    "target_description_snapshot": "认为赋值会创建与原对象完全独立的副本",
+    "question_id": "q_8f735d02109a4918",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_assign",
+        "side": "correct_understanding",
+        "description": "说明赋值只是把名字绑定到同一个对象"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "description": "说明复制会创建新的对象"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "description": "认为赋值后两个变量互不影响"
+      },
+      {
+        "indicator_id": "m_no_effect",
+        "side": "misconception",
+        "description": "认为修改原对象不会影响副本"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_assign",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_assign"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_copy",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_copy"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_signature",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_independent"
+        ],
+        "matching": "any"
+      }
+    ]
+  },
+  "attempt_plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_fixture_target",
+    "target_description_snapshot": "认为赋值会创建与原对象完全独立的副本",
+    "question_id": "q_8f735d02109a4918",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_assign",
+        "side": "correct_understanding",
+        "description": "说明赋值只是把名字绑定到同一个对象"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "description": "说明复制会创建新的对象"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "description": "认为赋值后两个变量互不影响"
+      },
+      {
+        "indicator_id": "m_no_effect",
+        "side": "misconception",
+        "description": "认为修改原对象不会影响副本"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_assign",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_assign"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_copy",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_copy"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_signature",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_independent"
+        ],
+        "matching": "any"
+      }
+    ]
+  }
+}

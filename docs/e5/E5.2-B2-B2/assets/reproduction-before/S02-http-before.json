@@ -1,0 +1,20 @@
+[
+  {
+    "id": "S02-02",
+    "ok": true,
+    "verdict": "correct_understanding",
+    "provider_calls": 1,
+    "persisted_stage": "evaluated",
+    "answer_preserved": true,
+    "diagnosis_persisted": true
+  },
+  {
+    "id": "S02-04",
+    "ok": true,
+    "verdict": "partial_understanding",
+    "provider_calls": 1,
+    "persisted_stage": "evaluated",
+    "answer_preserved": true,
+    "diagnosis_persisted": true
+  }
+]

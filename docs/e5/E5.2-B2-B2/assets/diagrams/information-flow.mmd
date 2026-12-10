@@ -1,0 +1,57 @@
+flowchart TD
+    subgraph L1[Learner L1]
+        P[profile.json]
+        E[events.jsonl]
+    end
+    subgraph T[Teaching]
+        R[resolveRepairTarget]
+        BT[beginTeachingTarget]
+        CT[completeTeachingTarget]
+        PR[setPendingRepairTarget]
+    end
+    subgraph Q[Question]
+        G[generateQuestion]
+        AP[assembleDiagnosticPlan]
+        VP[validateDiagnosticPlan]
+        B6[step 6b binding]
+        CQ[commitQuestion]
+    end
+    subgraph S[Scoring]
+        SA[saveAnswer -> attempt.question]
+        EV[evaluateAttempt]
+        SQ[sameQuestionSnapshot]
+        BP[buildScoringPrompt scoringQuestion]
+        PA[parseAssessmentCandidate scoringQuestion]
+        VD[validateDiagnosis]
+    end
+    subgraph D[Diagnosis]
+        QJ[qualifyDiagnosticJudgments]
+        DD[deriveDiagnosis S R P C U]
+        VB[verdictFromBasis]
+    end
+    subgraph PS[Persistence]
+        CE[completeEvaluation]
+        VR[validateRecord]
+        PV[publicAttemptView]
+        FA[finalizeAttempt]
+        EA[buildEvidenceFromAssessment]
+    end
+
+    P --> R
+    E --> R
+    R --> BT --> CT --> PR
+    PR --> G
+    G --> AP --> VP
+    VP --> B6 --> CQ
+    CQ --> SA
+    SA --> EV
+    EV --> SQ
+    SQ -->|equal| BP
+    SQ -->|differ| X[409 learning_state_invalid, no provider call]
+    BP --> PA
+    PA --> VD
+    VD --> QJ --> DD --> VB
+    EV --> CE
+    CE --> VR
+    VR --> PV
+    CE --> FA --> EA

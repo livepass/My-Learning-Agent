@@ -1,0 +1,46 @@
+[
+  {
+    "verdict": "correct_understanding",
+    "diagnosis_verdict": "correct_understanding",
+    "stage_after_evaluate": "evaluated",
+    "stage_after_finalize": "completed",
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "misconception_status_before": "active",
+    "misconception_status_after": "active"
+  },
+  {
+    "verdict": "partial_understanding",
+    "diagnosis_verdict": "partial_understanding",
+    "stage_after_evaluate": "evaluated",
+    "stage_after_finalize": "completed",
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "misconception_status_before": "active",
+    "misconception_status_after": "active"
+  },
+  {
+    "verdict": "misconception_present",
+    "diagnosis_verdict": "misconception_present",
+    "stage_after_evaluate": "evaluated",
+    "stage_after_finalize": "completed",
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "misconception_status_before": "active",
+    "misconception_status_after": "active"
+  },
+  {
+    "verdict": "insufficient_evidence",
+    "diagnosis_verdict": "insufficient_evidence",
+    "stage_after_evaluate": "evaluated",
+    "stage_after_finalize": "completed",
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "evidence_result": "correct",
+    "misconception_status_before": "active",
+    "misconception_status_after": "active"
+  }
+]

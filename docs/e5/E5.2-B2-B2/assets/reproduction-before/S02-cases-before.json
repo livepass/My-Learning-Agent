@@ -1,0 +1,240 @@
+[
+  {
+    "id": "S02-01",
+    "expected": "accept",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "accepted:correct_understanding",
+    "pass": true
+  },
+  {
+    "id": "S02-02",
+    "expected": "reject",
+    "expected_code": "NOT_OBSERVED_WITH_QUOTE",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "quote": ""
+      }
+    ],
+    "actual": "accepted:correct_understanding",
+    "pass": false
+  },
+  {
+    "id": "S02-03",
+    "expected": "reject",
+    "expected_code": "NOT_OBSERVED_WITH_QUOTE",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "quote": "   "
+      }
+    ],
+    "actual": "accepted:correct_understanding",
+    "pass": false
+  },
+  {
+    "id": "S02-04",
+    "expected": "reject",
+    "expected_code": "INVALID_FORM",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "semantic_paraphrase",
+        "quote": ""
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "accepted:insufficient_evidence",
+    "pass": false
+  },
+  {
+    "id": "S02-05",
+    "expected": "reject",
+    "expected_code": "INVALID_FORM",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "model_inference",
+        "quote": ""
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "accepted:insufficient_evidence",
+    "pass": false
+  },
+  {
+    "id": "S02-06",
+    "expected": "reject",
+    "expected_code": "INVALID_FORM",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "semantic_paraphrase",
+        "quote": "  "
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "accepted:insufficient_evidence",
+    "pass": false
+  },
+  {
+    "id": "S02-07",
+    "expected": "reject",
+    "expected_code": "INVALID_FORM",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": ""
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "rejected:INVALID_FORM",
+    "pass": true
+  },
+  {
+    "id": "S02-08",
+    "expected": "reject",
+    "expected_code": "INVALID_FORM",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "   "
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "rejected:INVALID_FORM",
+    "pass": true
+  },
+  {
+    "id": "S02-09",
+    "expected": "accept",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "accepted:correct_understanding",
+    "pass": true
+  },
+  {
+    "id": "S02-10",
+    "expected": "accept",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "这句话不在作答里"
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "accepted:insufficient_evidence",
+    "pass": true
+  },
+  {
+    "id": "S02-11",
+    "expected": "accept",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。"
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "accepted:insufficient_evidence",
+    "pass": true
+  },
+  {
+    "id": "S02-12",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "observations": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": 42
+      },
+      {
+        "indicator_id": "m1",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true
+  }
+]

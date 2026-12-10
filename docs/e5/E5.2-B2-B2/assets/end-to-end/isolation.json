@@ -1,0 +1,18 @@
+[
+  {
+    "tag": "A",
+    "requested_target": "misc_b2b2_evidence",
+    "question_target": "misc_b2b2_evidence",
+    "plan_target": "misc_b2b2_evidence",
+    "plan_description": "认为赋值会创建与原对象完全独立的副本",
+    "verdict": "correct_understanding"
+  },
+  {
+    "tag": "B",
+    "requested_target": "misc_b2b2_other",
+    "question_target": "misc_b2b2_other",
+    "plan_target": "misc_b2b2_other",
+    "plan_description": "认为复制会创建完全独立的对象，包括不可变对象",
+    "verdict": "correct_understanding"
+  }
+]

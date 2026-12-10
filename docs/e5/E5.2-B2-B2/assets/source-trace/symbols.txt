@@ -1,0 +1,51 @@
+## apps/learning-agent/src/memory/learner/types.ts
+apps/learning-agent/src/memory/learner/types.ts:159:export interface MisconceptionRepairTarget {
+apps/learning-agent/src/memory/learner/types.ts:242:export interface LearningEvidence {
+apps/learning-agent/src/memory/learner/types.ts:362:export interface MisconceptionDiagnosticPlan {
+apps/learning-agent/src/memory/learner/types.ts:379:export type MisconceptionDiagnosisVerdict =
+apps/learning-agent/src/memory/learner/types.ts:438:export interface MisconceptionDiagnosis {
+apps/learning-agent/src/memory/learner/types.ts:735:export interface LearningEvidenceCorrection {
+
+## apps/learning-agent/src/learning/repair-target.ts
+apps/learning-agent/src/learning/repair-target.ts:98:export function resolveRepairTarget(deps: ResolveRepairTargetDeps): RepairTargetResolution {
+
+## apps/learning-agent/src/learning/question-generator.ts
+apps/learning-agent/src/learning/question-generator.ts:183:export function parseGeneratedQuestion(raw: string, expected: {
+apps/learning-agent/src/learning/question-generator.ts:324:export function buildQuestionPrompt(input: {
+
+## apps/learning-agent/src/learning/diagnostic-plan.ts
+apps/learning-agent/src/learning/diagnostic-plan.ts:105:export function validateDiagnosticPlan(input: unknown): PlanValidation {
+
+## apps/learning-agent/src/learning/question-service.ts
+apps/learning-agent/src/learning/question-service.ts:169:export async function generateAndCommitQuestion(
+
+## apps/learning-agent/src/learning/record-store.ts
+apps/learning-agent/src/learning/record-store.ts:169:function publicAttemptView(attempt: LearningAttempt, maxEvaluationAttempts: number): PublicAttemptView {
+apps/learning-agent/src/learning/record-store.ts:376:function validateRecord(value: unknown): LearningSessionRecord {
+
+## apps/learning-agent/src/learning/answer-service.ts
+apps/learning-agent/src/learning/answer-service.ts:161:export async function saveAnswer(
+apps/learning-agent/src/learning/answer-service.ts:243:export async function evaluateAttempt(
+apps/learning-agent/src/learning/answer-service.ts:508:export function finalizeAttempt(
+apps/learning-agent/src/learning/answer-service.ts:518:async function finalizeAttemptUnlocked(
+
+## apps/learning-agent/src/learning/diagnostic-derive.ts
+apps/learning-agent/src/learning/diagnostic-derive.ts:114:export function qualifyDiagnosticJudgments(
+apps/learning-agent/src/learning/diagnostic-derive.ts:338:export function deriveDiagnosis(plan: MisconceptionDiagnosticPlan, qualified: QualifiedDiagnosticJudgment[]): DiagnosisBasis {
+apps/learning-agent/src/learning/diagnostic-derive.ts:420:export function verdictFromBasis(basis: DiagnosisBasis): { verdict: MisconceptionDiagnosisVerdict; path: string[] } {
+apps/learning-agent/src/learning/diagnostic-derive.ts:468:export function evaluateDiagnosis(input: {
+
+## apps/learning-agent/src/learning/scoring.ts
+apps/learning-agent/src/learning/scoring.ts:78:export function buildScoringPrompt(input: {
+apps/learning-agent/src/learning/scoring.ts:168:export function parseAssessmentCandidate(raw: string, question: LearningQuestion): ParsedAssessmentCandidate {
+
+## apps/learning-agent/src/learning/evidence-adapter.ts
+apps/learning-agent/src/learning/evidence-adapter.ts:33:export function buildEvidenceFromAssessment(
+
+## apps/learning-agent/src/server/routes/sessions.ts
+apps/learning-agent/src/server/routes/sessions.ts:1362:	const learningAnswerMatch = matchRoute("POST", method, url, "/api/sessions/:id/learning/attempts");
+apps/learning-agent/src/server/routes/sessions.ts:1413:	const learningEvaluateMatch = matchRoute("POST", method, url, "/api/sessions/:id/learning/attempts/:attemptId/evaluate");
+apps/learning-agent/src/server/routes/sessions.ts:1480:	const learningFinalizeMatch = matchRoute("POST", method, url, "/api/sessions/:id/learning/attempts/:attemptId/finalize");
+
+## apps/learning-agent/web/src/react/pages/practice/PracticeDiagnosis.tsx
+apps/learning-agent/web/src/react/pages/practice/PracticeDiagnosis.tsx:26:export function PracticeDiagnosis({ diagnosis }: { diagnosis: PublicMisconceptionDiagnosis | null }) {

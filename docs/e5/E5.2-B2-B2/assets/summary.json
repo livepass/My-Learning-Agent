@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-10T12:53:05.237Z",
+  "note": "确定性 fixture 实验：证明工程接线与判定规则，不证明真实模型能力。",
+  "round": "E5.2-B2-B2",
+  "assets": {
+    "semantic_fixtures": "M01-M08 (8/8)",
+    "cross_domain": "python/probability/english x 4 verdicts (12/12)",
+    "dual_track": "7/7",
+    "provider_counts": "normal 1 generation + 1 scoring; replay 0",
+    "end_to_end": "4 verdicts evaluate->finalize + 2 misconception isolation",
+    "recovery": "failed -> retried",
+    "concurrency": "1 success + 1 conflict, 1 call, 1 diagnosis",
+    "profiles": "4 verdicts before/after (active -> active)"
+  }
+}
