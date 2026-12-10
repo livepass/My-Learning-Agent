@@ -66,6 +66,29 @@ const JUDGMENT = (
 	? { indicator_id: id, judgment, form: "not_observed" }
 	: { indicator_id: id, judgment, form: "verbatim_quote", quote });
 
+/**
+ * A verification plan whose signature group needs **two** indicators, so a
+ * "signature group only partially supported" case is expressible at the
+ * service boundary (F01-02).
+ */
+const TWO_MEMBER_SIGNATURE_PROPOSAL = {
+	correct_understanding_indicators: [
+		{ indicator_id: "c_assign", side: "correct_understanding", description: "说明赋值只是把名字绑定到同一个对象" },
+		{ indicator_id: "c_copy", side: "correct_understanding", description: "说明复制会创建新的对象" },
+		{ indicator_id: "c_alias", side: "correct_understanding", description: "能说明修改一个名字会影响另一个" },
+	],
+	misconception_indicators: [
+		{ indicator_id: "m_independent", side: "misconception", description: "认为赋值后两个变量互不影响" },
+		{ indicator_id: "m_no_effect", side: "misconception", description: "认为修改原对象不会影响副本" },
+	],
+	evidence_groups: [
+		{ group_id: "g_assign", purpose: "required_correct_understanding", indicator_ids: ["c_assign"], matching: "any" },
+		{ group_id: "g_copy", purpose: "required_correct_understanding", indicator_ids: ["c_copy"], matching: "any" },
+		{ group_id: "g_alias", purpose: "supporting_correct_understanding", indicator_ids: ["c_alias"], matching: "any" },
+		{ group_id: "g_signature", purpose: "misconception_signature", indicator_ids: ["m_independent", "m_no_effect"], matching: "all" },
+	],
+} as const;
+
 /** One model call that returns both the ordinary assessment and the observations. */
 function dualModel(observations: unknown[]): ModelCompletion {
 	return async (request: ModelCompletionRequest): Promise<ModelCompletionOutcome> => {
@@ -323,6 +346,155 @@ describe("dual-track evaluation", { timeout: 30_000 }, () => {
 		]);
 		if (!evaluated.ok) throw new Error("expected success");
 		expect(evaluated.assessment?.diagnosis?.verdict).toBe("insufficient_evidence");
+	});
+
+	it("F01-09 at the service boundary: a valid alternative wording with another indicator unobserved stays correct_understanding", async () => {
+		// The learner explains aliasing and copy semantics but never uses the
+		// supporting "modifying one affects the other" wording. Not using a
+		// wording is not denying it, so the guard must stay silent.
+		const { evaluated } = await answerAndEvaluate([
+			JUDGMENT("c_assign", "supported", "赋值只是让另一个名字指向同一个对象"),
+			JUDGMENT("c_copy", "supported", "复制会创建新的对象"),
+			JUDGMENT("c_alias", "not_observed"),
+			JUDGMENT("m_independent", "not_observed"),
+		]);
+		if (!evaluated.ok) throw new Error("expected success");
+		const diagnosis = evaluated.assessment!.diagnosis!;
+		expect(diagnosis.verdict).toBe("correct_understanding");
+		expect(diagnosis.basis.incomplete_signature_support).toBe(false);
+		expect(diagnosis.basis.material_conflict).toBe(false);
+	});
+
+	it("F01-03 at the service boundary: a fully supported signature group is misconception_present", async () => {
+		const { evaluated } = await answerAndEvaluate([
+			JUDGMENT("c_assign", "supported", "赋值只是让另一个名字指向同一个对象"),
+			JUDGMENT("c_copy", "supported", "复制会创建新的对象"),
+			JUDGMENT("c_alias", "not_observed"),
+			JUDGMENT("m_independent", "supported", "修改其中一个会影响另一个"),
+		]);
+		if (!evaluated.ok) throw new Error("expected success");
+		expect(evaluated.assessment!.diagnosis?.verdict).toBe("misconception_present");
+		expect(evaluated.assessment!.diagnosis?.basis.signature_satisfied).toBe(true);
+	});
+
+	it("F01-02 at the service boundary: a partially supported signature group downgrades to partial_understanding", async () => {
+		// The fixture plan's signature group holds one indicator, so it can never
+		// be "partially" supported. Use a two-member `all` group here and run the
+		// whole generation → answer → evaluate chain.
+		const generated = await generateAndCommitQuestion(
+			questionDeps({
+				complete: async (request) => {
+					prompts.push(request.prompt);
+					return {
+						status: "ok",
+						text: JSON.stringify({ ...QUESTION_REPLY, diagnostic_plan_proposal: TWO_MEMBER_SIGNATURE_PROPOSAL }),
+						model: MODEL,
+					};
+				},
+			}),
+			"s1.jsonl",
+			parseQuestionRequest({
+				concept: "Python 赋值与复制",
+				concept_id: "concept_assign",
+				request_id: "req_f01_service",
+				expected_revision: 1,
+				allow_model_fallback: true,
+				intent: "misconception_verification",
+				repair_offer_id: offerId,
+			}),
+		);
+		if (!generated.ok) throw new Error(`generation failed: ${generated.error}`);
+		expect(generated.question.diagnostic_plan?.evidence_groups.find((group) => group.group_id === "g_signature")?.matching).toBe("all");
+
+		const observations = [
+			JUDGMENT("c_assign", "supported", "赋值只是让另一个名字指向同一个对象"),
+			JUDGMENT("c_copy", "supported", "复制会创建新的对象"),
+			JUDGMENT("c_alias", "supported", "修改其中一个会影响另一个"),
+			JUDGMENT("m_independent", "supported", "修改其中一个会影响另一个"),
+			JUDGMENT("m_no_effect", "not_observed"),
+		];
+		const saved = await saveAnswer(answerDeps(dualModel(observations)), "s1.jsonl", {
+			attempt_id: "att_f01_service",
+			question_id: generated.question.question_id,
+			question_version: generated.question.question_version,
+			expected_revision: generated.record.checkpoint.revision,
+			answer: ANSWER_TEXT,
+		});
+		if (!saved.ok) throw new Error(`save failed: ${saved.error}`);
+		const evaluated = await evaluateAttempt(
+			answerDeps(dualModel(observations)),
+			"s1.jsonl",
+			"att_f01_service",
+			saved.record.checkpoint.revision,
+		);
+		if (!evaluated.ok) throw new Error(`evaluate failed: ${evaluated.error}`);
+		const diagnosis = evaluated.assessment!.diagnosis!;
+		expect(diagnosis.verdict).toBe("partial_understanding");
+		expect(diagnosis.basis.incomplete_signature_support).toBe(true);
+		expect(diagnosis.basis.incomplete_signature_groups).toEqual(["g_signature"]);
+		expect(diagnosis.basis.material_conflict).toBe(false);
+		// Ordinary score stays untouched.
+		expect(evaluated.assessment!.result).toBe("correct");
+		// The persisted record round-trips the new audit fields.
+		const record = await store.get("s1.jsonl");
+		const attempt = record!.attempts.find((item) => item.attempt_id === "att_f01_service")!;
+		expect(attempt.progress.stage).toBe("evaluated");
+		if (attempt.progress.stage === "evaluated") {
+			expect(attempt.progress.assessment.diagnosis?.basis.incomplete_signature_groups).toEqual(["g_signature"]);
+		}
+	});
+
+	it("F02 at the service boundary: an unknown observation field fails the evaluation, keeps the answer, and a retry succeeds", async () => {
+		const generated = await verificationQuestion();
+		const saved = await saveAnswer(answerDeps(dualModel([])), "s1.jsonl", {
+			attempt_id: "att_f02_service",
+			question_id: generated.question.question_id,
+			question_version: generated.question.question_version,
+			expected_revision: generated.record.checkpoint.revision,
+			answer: ANSWER_TEXT,
+		});
+		if (!saved.ok) throw new Error(`save failed: ${saved.error}`);
+
+		const badObservations = [
+			{ indicator_id: "c_assign", judgment: "supported", form: "verbatim_quote", quote: "赋值只是让另一个名字指向同一个对象", misconception_id: "another_target" },
+			JUDGMENT("c_copy", "supported", "复制会创建新的对象"),
+			JUDGMENT("c_alias", "supported", "修改其中一个会影响另一个"),
+			JUDGMENT("m_independent", "not_observed"),
+		];
+		const failed = await evaluateAttempt(
+			answerDeps(dualModel(badObservations)),
+			"s1.jsonl",
+			"att_f02_service",
+			saved.record.checkpoint.revision,
+		);
+		expect(failed.ok).toBe(false);
+		if (failed.ok) return;
+		expect(failed.status).toBe(422);
+		expect(failed.error).toBe("invalid_assessment");
+
+		const afterFailure = await store.get("s1.jsonl");
+		const failedAttempt = afterFailure!.attempts.find((item) => item.attempt_id === "att_f02_service")!;
+		expect(failedAttempt.answer).toBe(ANSWER_TEXT);
+		expect(failedAttempt.progress.stage).toBe("evaluation_failed");
+		expect(afterFailure!.attempts).toHaveLength(1);
+
+		const goodObservations = [
+			JUDGMENT("c_assign", "supported", "赋值只是让另一个名字指向同一个对象"),
+			JUDGMENT("c_copy", "supported", "复制会创建新的对象"),
+			JUDGMENT("c_alias", "supported", "修改其中一个会影响另一个"),
+			JUDGMENT("m_independent", "not_observed"),
+		];
+		const retried = await evaluateAttempt(
+			answerDeps(dualModel(goodObservations)),
+			"s1.jsonl",
+			"att_f02_service",
+			afterFailure!.checkpoint.revision,
+			{ retry: true },
+		);
+		if (!retried.ok) throw new Error(`retry failed: ${retried.error}`);
+		expect(retried.assessment!.diagnosis?.verdict).toBe("correct_understanding");
+		const afterRetry = await store.get("s1.jsonl");
+		expect(afterRetry!.attempts).toHaveLength(1);
 	});
 
 	it("binds the diagnosis to the saved answer and question", async () => {

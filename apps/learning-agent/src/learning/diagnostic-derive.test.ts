@@ -184,6 +184,318 @@ describe("material conflict protection", () => {
 	});
 });
 
+/**
+ * E5.2-B2-B1-R1 (F01): an incomplete signature group must not read as
+ * "no reverse evidence". Two required groups, one signature group that needs
+ * two members (`matching=all`), plus one non-key misconception indicator.
+ */
+const F01_PLAN: MisconceptionDiagnosticPlan = {
+	diagnostic_version: "d1",
+	misconception_id: "misc_f01",
+	target_description_snapshot: "认为赋值创建独立副本",
+	question_id: "q_f01",
+	question_version: "1",
+	question_kind: "application",
+	correct_understanding_indicators: [
+		{ indicator_id: "c_one", side: "correct_understanding", description: "赋值只是绑定名字" },
+		{ indicator_id: "c_two", side: "correct_understanding", description: "复制创建新对象" },
+		{ indicator_id: "c_alt", side: "correct_understanding", description: "用另一个等价说法解释别名" },
+	],
+	misconception_indicators: [
+		{ indicator_id: "m_a", side: "misconception", description: "认为赋值创建独立副本" },
+		{ indicator_id: "m_b", side: "misconception", description: "认为修改互不影响" },
+		{ indicator_id: "m_aux", side: "misconception", description: "非关键的笼统答错" },
+	],
+	evidence_groups: [
+		{ group_id: "g_one", purpose: "required_correct_understanding", indicator_ids: ["c_one"], matching: "any" },
+		{ group_id: "g_two", purpose: "required_correct_understanding", indicator_ids: ["c_two"], matching: "any" },
+		{ group_id: "g_alt", purpose: "supporting_correct_understanding", indicator_ids: ["c_alt"], matching: "any" },
+		{ group_id: "g_sig", purpose: "misconception_signature", indicator_ids: ["m_a", "m_b"], matching: "all" },
+	],
+};
+
+const F01_ANSWER = "赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。";
+
+type F01Jud = { id: string; j: "supported" | "contradicted" | "not_observed"; f?: "verbatim_quote" | "semantic_paraphrase" | "model_inference" | "not_observed"; q?: string };
+
+const f01Raw = (judgments: F01Jud[]) => judgments.map(({ id, j, f, q }) => ({
+	indicator_id: id,
+	judgment: j,
+	form: f ?? (j === "not_observed" ? "not_observed" : "verbatim_quote"),
+	...(q ? { quote: q } : {}),
+}));
+
+const f01Eval = (judgments: F01Jud[]) => evaluateDiagnosis({ plan: F01_PLAN, answer: F01_ANSWER, raw: f01Raw(judgments) });
+
+const f01AllNotObserved = (): F01Jud[] => [
+	{ id: "c_one", j: "not_observed" }, { id: "c_two", j: "not_observed" }, { id: "c_alt", j: "not_observed" },
+	{ id: "m_a", j: "not_observed" }, { id: "m_b", j: "not_observed" }, { id: "m_aux", j: "not_observed" },
+];
+
+const f01With = (overrides: F01Jud[]): F01Jud[] => {
+	const map = new Map(overrides.map((item) => [item.id, item]));
+	return f01AllNotObserved().map((item) => map.get(item.id) ?? item);
+};
+
+const f01Sup = (id: string, quote = "赋值只是让另一个名字指向同一个对象"): F01Jud => ({ id, j: "supported", q: quote });
+
+describe("F01 — incomplete signature support (E5.2-B2-B1-R1)", () => {
+	const verdictOf = (judgments: F01Jud[]) => {
+		const result = f01Eval(judgments);
+		expect(result.ok).toBe(true);
+		if (!result.ok) throw new Error("unexpected rejection");
+		return result.outcome;
+	};
+
+	it("F01-01: all required satisfied with no reverse evidence -> correct_understanding", () => {
+		const outcome = verdictOf(f01With([f01Sup("c_one"), f01Sup("c_two", "复制会创建新的对象")]));
+		expect(outcome.verdict).toBe("correct_understanding");
+		expect(outcome.basis.incomplete_signature_support).toBe(false);
+	});
+
+	it("F01-02: all required satisfied but a signature group is partially supported -> partial_understanding", () => {
+		const outcome = verdictOf(f01With([
+			f01Sup("c_one"),
+			f01Sup("c_two", "复制会创建新的对象"),
+			f01Sup("m_a", "修改其中一个会影响另一个"),
+		]));
+		expect(outcome.verdict).toBe("partial_understanding");
+		expect(outcome.basis.incomplete_signature_support).toBe(true);
+		expect(outcome.basis.incomplete_signature_groups).toEqual(["g_sig"]);
+		expect(outcome.basis.material_conflict).toBe(false);
+		// The reverse evidence itself is preserved, not discarded.
+		expect(outcome.judgments.find((item) => item.indicator_id === "m_a")!.judgment).toBe("supported");
+	});
+
+	it("F01-03: all required satisfied and the signature group fully satisfied -> misconception_present", () => {
+		const outcome = verdictOf(f01With([
+			f01Sup("c_one"),
+			f01Sup("c_two", "复制会创建新的对象"),
+			f01Sup("m_a", "修改其中一个会影响另一个"),
+			f01Sup("m_b", "修改其中一个会影响另一个"),
+		]));
+		expect(outcome.verdict).toBe("misconception_present");
+		expect(outcome.basis.signature_satisfied).toBe(true);
+	});
+
+	it("F01-04: incomplete required groups with positive correct evidence -> partial_understanding", () => {
+		const outcome = verdictOf(f01With([f01Sup("c_one")]));
+		expect(outcome.verdict).toBe("partial_understanding");
+		expect(outcome.basis.all_required_satisfied).toBe(false);
+	});
+
+	it("F01-05: only an incomplete signature member and no positive evidence -> insufficient_evidence", () => {
+		const outcome = verdictOf(f01With([f01Sup("m_a", "修改其中一个会影响另一个")]));
+		expect(outcome.verdict).toBe("insufficient_evidence");
+		expect(outcome.basis.incomplete_signature_support).toBe(true);
+		expect(outcome.basis.positive_progress).toBe(false);
+	});
+
+	it("F01-06: only weak reverse evidence does not trigger the guard", () => {
+		const outcome = verdictOf(f01With([
+			f01Sup("c_one"),
+			f01Sup("c_two", "复制会创建新的对象"),
+			{ id: "m_a", j: "supported", f: "semantic_paraphrase" },
+		]));
+		expect(outcome.verdict).toBe("correct_understanding");
+		expect(outcome.basis.incomplete_signature_support).toBe(false);
+	});
+
+	it("F01-07: a non-key misconception indicator does not trigger the guard", () => {
+		const outcome = verdictOf(f01With([
+			f01Sup("c_one"),
+			f01Sup("c_two", "复制会创建新的对象"),
+			f01Sup("m_aux", "修改其中一个会影响另一个"),
+		]));
+		expect(outcome.verdict).toBe("correct_understanding");
+		expect(outcome.basis.incomplete_signature_support).toBe(false);
+	});
+
+	it("F01-08: an any required group with both support and denial -> partial_understanding", () => {
+		// Reuse the ANY_PLAN shape: one any group holding support + denial.
+		const plan: MisconceptionDiagnosticPlan = {
+			...PLAN,
+			correct_understanding_indicators: [
+				{ indicator_id: "c1", side: "correct_understanding", description: "外层独立" },
+				{ indicator_id: "c2", side: "correct_understanding", description: "内层共享" },
+			],
+			misconception_indicators: [{ indicator_id: "m_sig", side: "misconception", description: "关键" }],
+			evidence_groups: [
+				{ group_id: "g_any", purpose: "required_correct_understanding", indicator_ids: ["c1", "c2"], matching: "any" },
+				{ group_id: "g_sig", purpose: "misconception_signature", indicator_ids: ["m_sig"], matching: "any" },
+			],
+		};
+		const result = evaluateDiagnosis({
+			plan,
+			answer: ANSWER,
+			raw: [
+				{ indicator_id: "c1", judgment: "supported", form: "verbatim_quote", quote: "外层是新对象" },
+				{ indicator_id: "c2", judgment: "contradicted", form: "verbatim_quote", quote: "内层是同一个对象" },
+				{ indicator_id: "m_sig", judgment: "not_observed", form: "not_observed" },
+			],
+		});
+		expect(result.ok && result.outcome.verdict).toBe("partial_understanding");
+	});
+
+	it("F01-09: a valid alternative formulation, with another indicator unobserved -> correct_understanding", () => {
+		// The learner explains aliasing as "two names for one object" (c_one) and
+		// copy semantics (c_two), and simply never uses the alternative wording
+		// (c_alt). Not using a wording is not denying it, so no guard fires.
+		const outcome = verdictOf(f01With([
+			f01Sup("c_one", "赋值只是让另一个名字指向同一个对象"),
+			f01Sup("c_two", "复制会创建新的对象"),
+		]));
+		expect(outcome.verdict).toBe("correct_understanding");
+		expect(outcome.basis.incomplete_signature_support).toBe(false);
+	});
+
+	it("F01-10: material conflict and a fully satisfied signature together -> misconception_present", () => {
+		const plan: MisconceptionDiagnosticPlan = {
+			...PLAN,
+			correct_understanding_indicators: [
+				{ indicator_id: "c1", side: "correct_understanding", description: "外层独立" },
+				{ indicator_id: "c2", side: "correct_understanding", description: "内层共享" },
+			],
+			misconception_indicators: [{ indicator_id: "m_sig", side: "misconception", description: "关键" }],
+			evidence_groups: [
+				{ group_id: "g_any", purpose: "required_correct_understanding", indicator_ids: ["c1", "c2"], matching: "any" },
+				{ group_id: "g_sig", purpose: "misconception_signature", indicator_ids: ["m_sig"], matching: "any" },
+			],
+		};
+		const result = evaluateDiagnosis({
+			plan,
+			answer: ANSWER,
+			raw: [
+				{ indicator_id: "c1", judgment: "supported", form: "verbatim_quote", quote: "外层是新对象" },
+				{ indicator_id: "c2", judgment: "contradicted", form: "verbatim_quote", quote: "内层是同一个对象" },
+				{ indicator_id: "m_sig", judgment: "supported", form: "verbatim_quote", quote: "内层是同一个对象" },
+			],
+		});
+		expect(result.ok && result.outcome.verdict).toBe("misconception_present");
+	});
+
+	it("F01-11: only non-key misconception evidence -> insufficient_evidence", () => {
+		const outcome = verdictOf(f01With([f01Sup("m_aux", "修改其中一个会影响另一个")]));
+		expect(outcome.verdict).toBe("insufficient_evidence");
+		expect(outcome.basis.incomplete_signature_support).toBe(false);
+	});
+
+	it("F01-12: a signature quote that is not in the current answer does not trigger the guard", () => {
+		const outcome = verdictOf(f01With([
+			f01Sup("c_one"),
+			f01Sup("c_two", "复制会创建新的对象"),
+			{ id: "m_a", j: "supported", f: "verbatim_quote", q: "这句话不在作答中" },
+		]));
+		expect(outcome.verdict).toBe("correct_understanding");
+		expect(outcome.basis.incomplete_signature_support).toBe(false);
+	});
+});
+
+describe("F02 — closed per-indicator schema (E5.2-B2-B1-R1)", () => {
+	const F02_PLAN: MisconceptionDiagnosticPlan = {
+		diagnostic_version: "d1",
+		misconception_id: "misc_f02",
+		target_description_snapshot: "认为赋值创建独立副本",
+		question_id: "q_f02",
+		question_version: "1",
+		question_kind: "application",
+		correct_understanding_indicators: [
+			{ indicator_id: "c_one", side: "correct_understanding", description: "赋值只是绑定名字" },
+		],
+		misconception_indicators: [
+			{ indicator_id: "m_a", side: "misconception", description: "认为赋值创建独立副本" },
+		],
+		evidence_groups: [
+			{ group_id: "g_one", purpose: "required_correct_understanding", indicator_ids: ["c_one"], matching: "any" },
+			{ group_id: "g_sig", purpose: "misconception_signature", indicator_ids: ["m_a"], matching: "any" },
+		],
+	};
+	const observations = () => [
+		{ indicator_id: "c_one", judgment: "supported", form: "verbatim_quote", quote: "赋值只是让另一个名字指向同一个对象" },
+		{ indicator_id: "m_a", judgment: "not_observed", form: "not_observed" },
+	];
+
+	const rejects = (raw: unknown, code: string) => {
+		const result = evaluateDiagnosis({ plan: F02_PLAN, answer: F01_ANSWER, raw });
+		expect(result.ok).toBe(false);
+		if (result.ok) return;
+		expect(result.code).toBe(code);
+	};
+
+	it("F02-01: an unknown field is refused, not ignored", () => {
+		const raw = observations();
+		(raw[0] as Record<string, unknown>).unexpected_field = true;
+		rejects(raw, "MALFORMED_OUTPUT");
+	});
+
+	it("F02-02: a model-supplied misconception_id is refused", () => {
+		const raw = observations();
+		(raw[0] as Record<string, unknown>).misconception_id = "another_target";
+		rejects(raw, "MALFORMED_OUTPUT");
+	});
+
+	it("F02-03: model-supplied provenance is refused with its dedicated code", () => {
+		const raw = observations();
+		(raw[0] as Record<string, unknown>).provenance = "qualified";
+		rejects(raw, "MALFORMED_OUTPUT");
+	});
+
+	it("F02-04: a model-supplied verdict is refused", () => {
+		const raw = observations();
+		(raw[0] as Record<string, unknown>).verdict = "correct_understanding";
+		rejects(raw, "VERDICT_MISMATCH");
+	});
+
+	it("F02-05: a model-supplied side is refused", () => {
+		const raw = observations();
+		(raw[0] as Record<string, unknown>).side = "misconception";
+		rejects(raw, "MALFORMED_OUTPUT");
+	});
+
+	it("F02-06: a model-supplied conflict flag is refused", () => {
+		const raw = observations();
+		(raw[0] as Record<string, unknown>).material_conflict = false;
+		rejects(raw, "MALFORMED_OUTPUT");
+	});
+
+	it("F02-07/08/09: a non-string quote is a format error, never an empty quote", () => {
+		for (const quote of [123, null, ["赋值只是让另一个名字指向同一个对象"]]) {
+			const raw = observations();
+			(raw[0] as Record<string, unknown>).quote = quote;
+			rejects(raw, "MALFORMED_OUTPUT");
+		}
+	});
+
+	it("F02-10: not_observed carrying a quote is refused", () => {
+		const raw = observations();
+		(raw[1] as Record<string, unknown>).quote = "赋值只是让另一个名字指向同一个对象";
+		rejects(raw, "NOT_OBSERVED_WITH_QUOTE");
+	});
+
+	it("F02-11: a paraphrase carrying a quote is refused", () => {
+		const raw = observations();
+		raw[0] = { indicator_id: "c_one", judgment: "supported", form: "semantic_paraphrase", quote: "赋值只是让另一个名字指向同一个对象" } as never;
+		rejects(raw, "INVALID_FORM");
+	});
+
+	it("F02-12: a valid verbatim quote is accepted", () => {
+		const result = evaluateDiagnosis({ plan: F02_PLAN, answer: F01_ANSWER, raw: observations() });
+		expect(result.ok).toBe(true);
+	});
+
+	it("F02-13/14: an absent or oversized quote is downgraded, not rejected", () => {
+		const absent = observations();
+		(absent[0] as Record<string, unknown>).quote = "这句话不在作答中";
+		const absentResult = evaluateDiagnosis({ plan: F02_PLAN, answer: F01_ANSWER, raw: absent });
+		expect(absentResult.ok && absentResult.outcome.judgments[0].provenance).toBe("none");
+
+		const oversized = observations();
+		(oversized[0] as Record<string, unknown>).quote = F01_ANSWER.repeat(40);
+		const oversizedResult = evaluateDiagnosis({ plan: F02_PLAN, answer: F01_ANSWER, raw: oversized });
+		expect(oversizedResult.ok && oversizedResult.outcome.judgments[0].provenance).toBe("none");
+	});
+});
+
 describe("evidence qualification", () => {
 	it("downgrades a quote that is not in the current answer", () => {
 		const { qualified, errors } = qualifyDiagnosticJudgments(
@@ -246,34 +558,43 @@ describe("evidence qualification", () => {
 });
 
 describe("boolean space and judgement space", () => {
-	it("maps all 8 boolean combinations to exactly one verdict", () => {
+	it("maps all 32 boolean combinations to exactly one verdict", () => {
 		const seen = new Map<string, string>();
 		for (const signature of [false, true]) {
 			for (const allRequired of [false, true]) {
 				for (const positive of [false, true]) {
 					for (const conflict of [false, true]) {
-						const basis = {
-							signature_satisfied: signature,
-							all_required_satisfied: allRequired,
-							positive_progress: positive,
-							satisfied_groups: [],
-							unsatisfied_required_groups: [],
-							positive_sources: [],
-							conflict_groups: conflict ? ["g"] : [],
-							material_conflict: conflict,
-						};
-						const { verdict } = verdictFromBasis(basis);
-						seen.set(`${signature}|${allRequired}|${positive}|${conflict}`, verdict);
+						for (const incomplete of [false, true]) {
+							const basis = {
+								signature_satisfied: signature,
+								all_required_satisfied: allRequired,
+								positive_progress: positive,
+								satisfied_groups: [],
+								unsatisfied_required_groups: [],
+								positive_sources: [],
+								conflict_groups: conflict ? ["g"] : [],
+								material_conflict: conflict,
+								incomplete_signature_support: incomplete,
+								incomplete_signature_groups: incomplete ? ["g_sig"] : [],
+							};
+							const { verdict } = verdictFromBasis(basis);
+							seen.set(`${signature}|${allRequired}|${positive}|${conflict}|${incomplete}`, verdict);
+						}
 					}
 				}
 			}
 		}
-		expect(seen.size).toBe(16);
-		// The conflict flag only ever changes the "clean correct" branch.
-		expect(seen.get("false|true|true|true")).toBe("partial_understanding");
-		expect(seen.get("false|true|true|false")).toBe("correct_understanding");
-		expect(seen.get("false|true|false|true")).toBe("insufficient_evidence");
-		expect(seen.get("true|true|true|true")).toBe("misconception_present");
+		expect(seen.size).toBe(32);
+		// Both guards only ever change the "clean correct" branch, and only when
+		// all required groups are satisfied.
+		expect(seen.get("false|true|true|true|false")).toBe("partial_understanding");
+		expect(seen.get("false|true|true|false|false")).toBe("correct_understanding");
+		expect(seen.get("false|true|true|false|true")).toBe("partial_understanding");
+		expect(seen.get("false|true|true|true|true")).toBe("partial_understanding");
+		expect(seen.get("false|false|true|false|true")).toBe("partial_understanding");
+		expect(seen.get("false|false|false|false|true")).toBe("insufficient_evidence");
+		expect(seen.get("false|true|false|true|false")).toBe("insufficient_evidence");
+		expect(seen.get("true|true|true|true|true")).toBe("misconception_present");
 	});
 
 	it("exhausts 64 legal judgement vectors with exactly one verdict each", () => {

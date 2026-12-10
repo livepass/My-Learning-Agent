@@ -1,0 +1,99 @@
+branch: feat/e52-b2-diagnostic-assessment
+parent_commit: c5f4e9cfa2cb1d0cf36de01adad7577f2586ad87
+remote_main: 4c21b7e4777951f46935b4df03ce8595f17102de
+research_contract: deab34e47c9562058413dd8be03d76f2324b4507
+
+=== changed files (working tree vs HEAD)
+   M apps/learning-agent/src/learning/answer-service.ts
+   M apps/learning-agent/src/learning/contracts.ts
+   M apps/learning-agent/src/learning/diagnostic-assessment.test.ts
+   M apps/learning-agent/src/learning/diagnostic-derive.test.ts
+   M apps/learning-agent/src/learning/diagnostic-derive.ts
+   M apps/learning-agent/src/learning/question-generator.ts
+   M apps/learning-agent/src/learning/question-service.ts
+   M apps/learning-agent/src/learning/record-store.ts
+   M apps/learning-agent/src/learning/scoring.ts
+   M apps/learning-agent/src/memory/learner/types.ts
+  ?? apps/learning-agent/src/learning/diagnostic-persistence.test.ts
+  ?? apps/learning-agent/src/server.e52-b2b1r1-http.test.ts
+  ?? docs/e5/E5.2-B2-B1-R1/assets/assessment-snapshots/F01-02.assessment.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/assessment-snapshots/F01-03.assessment.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/assessment-snapshots/F01-09.assessment.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/attempt-snapshots/F01-02.attempt.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/attempt-snapshots/F01-03.attempt.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/attempt-snapshots/F01-09.attempt.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/01-diagnosis-correct-understanding.png
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/02-diagnosis-misconception-present.png
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/03-ordinary-practice.png
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/04-dark-theme.png
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/05-mobile-390.png
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/06-evaluation-failed.png
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/07-partial-understanding.png
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/browser-run.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/browser-summary.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/browser/run.mjs
+  ?? docs/e5/E5.2-B2-B1-R1/assets/build/build.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/build/exit-code.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/contract-tests/F01-verdicts.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/contract-tests/F02-schema.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/contract-tests/ordinary-question.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/decision-tables/boolean-space-r1.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/decision-tables/reachable-combinations.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/evidence-events/T12-CORRECT.event.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/evidence-events/T12-INSUFFICIENT.event.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/evidence-events/T12-MISCONCEPTION.event.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/evidence-events/T12-PARTIAL.event.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/full-suite/full-suite-maxworkers2.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/git/baseline.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/http-tests/service-cycles.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/http-tests/t12-isolation.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-02-call01-generation.prompt.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-02-call02-scoring.prompt.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-02-calls.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-03-call01-generation.prompt.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-03-call02-scoring.prompt.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-03-calls.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-09-call01-generation.prompt.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-09-call02-scoring.prompt.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/F01-09-calls.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-input/all-calls.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-02-call01.reply.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-02-call02.reply.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-02-replies.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-03-call01.reply.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-03-call02.reply.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-03-replies.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-09-call01.reply.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-09-call02.reply.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/F01-09-replies.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/provider-output/all-replies.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/question-snapshots/F01-02.frozen.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/question-snapshots/F01-03.frozen.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/question-snapshots/F01-09.frozen.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/recovery/failed-attempt.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/recovery/recovery.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/recovery/retried-attempt.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-after/F01-after.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-after/F01-service-after.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-after/F02-after.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-after/F03-after.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-after/F03-baseline-after.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-before/F01-before.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-before/F01-service-before.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-before/F02-before.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-before/F03-baseline.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/reproduction-before/F03-before.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/summary.json
+  ?? docs/e5/E5.2-B2-B1-R1/assets/targeted-tests/exit-code.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/targeted-tests/targeted.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/typecheck/backend.exit.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/typecheck/backend.stderr.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/typecheck/backend.stdout.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/typecheck/web.exit.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/typecheck/web.stderr.txt
+  ?? docs/e5/E5.2-B2-B1-R1/assets/typecheck/web.stdout.txt
+  ?? scripts/e52-b2b1r1-experiments.mts
+  ?? scripts/e52-b2b1r1-reproduce.mts
+
+=== forbidden files (must be empty)
+=== end

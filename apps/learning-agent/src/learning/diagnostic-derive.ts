@@ -16,6 +16,14 @@
  *    qualified `contradicted`，该组虽然“满足”，但成员之间存在实质否定。此时不得
  *    无条件判 `correct_understanding`；原始正反证据全部保留，落到 `partial_understanding`。
  *
+ * E5.2-B2-B1-R1（F01）：
+ *
+ * 5. **不完整关键证据保护。** 一个尚未成立的 `misconception_signature` 组里，只要
+ *    有一条 qualified `supported`，就记 `incomplete_signature_support`。它不等于
+ *    “已证明完整误区”，也不等于语义矛盾，只是阻止“关键组未成立”被读成“没有任何
+ *    反向证据”而直接判 `correct_understanding`。weak / paraphrase / inference /
+ *    not_observed / 无效引文都不计入。
+ *
  * 本模块是纯函数：不读文件、不调用 Provider、不写持久化。
  */
 
@@ -71,6 +79,15 @@ export interface QualifyResult {
 	notes: string[];
 }
 
+/**
+ * E5.2-B2-B1-R1 (F02): the only fields a model may put on one observation.
+ *
+ * Everything else — identity (`misconception_id`, `question_id`, …), derived
+ * state (`side`, `provenance`, `verdict`, `material_conflict`, …) and plain
+ * junk — is refused by `qualifyDiagnosticJudgments`.
+ */
+const RAW_JUDGMENT_KEYS = new Set(["indicator_id", "judgment", "form", "quote"]);
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -115,7 +132,8 @@ export function qualifyDiagnosticJudgments(
 			notes.push("judgment 不是对象");
 			continue;
 		}
-		// 模型不得填写服务端权威字段：provenance 由服务端判定，verdict 由服务端推导。
+		// Keep the two dedicated codes for the fields the model most plausibly
+		// tries to control; the whitelist below catches everything else.
 		if (item.provenance !== undefined) {
 			errors.push("MALFORMED_OUTPUT");
 			notes.push(`模型不得声明 provenance: ${String(item.indicator_id)}`);
@@ -124,6 +142,25 @@ export function qualifyDiagnosticJudgments(
 		if (item.verdict !== undefined) {
 			errors.push("VERDICT_MISMATCH");
 			notes.push("模型不得自行声明诊断结论");
+			continue;
+		}
+		// E5.2-B2-B1-R1 (F02): the per-indicator object is a closed schema. Any
+		// field the model adds beyond these four is refused instead of ignored —
+		// otherwise `misconception_id`, `side`, `material_conflict` and friends
+		// would look accepted while silently doing nothing, and a later reader
+		// could believe the model had set them.
+		const extraKeys = Object.keys(item).filter((key) => !RAW_JUDGMENT_KEYS.has(key));
+		if (extraKeys.length > 0) {
+			errors.push("MALFORMED_OUTPUT");
+			notes.push(`逐指标观察包含不允许的字段: ${extraKeys.join(", ")}`);
+			continue;
+		}
+		// The quote must be a string when present. A number/array/object/null is a
+		// format error, not an empty quote: treating it as empty would silently
+		// turn a malformed paraphrase into an accepted weak observation.
+		if (item.quote !== undefined && typeof item.quote !== "string") {
+			errors.push("MALFORMED_OUTPUT");
+			notes.push(`quote 不是字符串: ${String(item.indicator_id)}`);
 			continue;
 		}
 
@@ -274,10 +311,21 @@ function groupHasQualifiedContradiction(
 	});
 }
 
+/** 组内是否存在 qualified `supported`（仅用于「关键组未成立但已有反向支持」）。 */
+function groupHasQualifiedSupport(
+	group: DiagnosticEvidenceGroup,
+	byId: Map<string, QualifiedDiagnosticJudgment>,
+): boolean {
+	return group.indicator_ids.some((id) => {
+		const item = byId.get(id);
+		return item !== undefined && item.judgment === "supported" && item.provenance === "qualified";
+	});
+}
+
 /**
- * 从已资格化的判定推导三个布尔量 + 矛盾标记。
+ * 从已资格化的判定推导布尔量 + 两个保守保护标记。
  *
- * verdict 只依赖这四个量，因此互斥性可以在布尔空间里穷举证明
+ * verdict 只依赖这些量，因此互斥性可以在布尔空间里穷举证明
  * （见 `diagnostic-derive.test.ts`）。
  */
 export function deriveDiagnosis(plan: MisconceptionDiagnosticPlan, qualified: QualifiedDiagnosticJudgment[]): DiagnosisBasis {
@@ -285,6 +333,10 @@ export function deriveDiagnosis(plan: MisconceptionDiagnosticPlan, qualified: Qu
 	const satisfiedGroups: string[] = [];
 	const unsatisfiedRequired: string[] = [];
 	const conflictGroups: string[] = [];
+	// E5.2-B2-B1-R1 (F01): a signature group that is not satisfied but holds a
+	// qualified `supported` member. "The signature is incomplete" is not "no
+	// reverse evidence was observed", so it must block a clean correct verdict.
+	const incompleteSignatureGroups: string[] = [];
 
 	// 指标 -> 组目的。一个指标只属于一个组（validateDiagnosticPlan 已保证）。
 	const purposeOf = new Map<string, DiagnosticGroupPurpose>();
@@ -299,7 +351,12 @@ export function deriveDiagnosis(plan: MisconceptionDiagnosticPlan, qualified: Qu
 	for (const group of plan.evidence_groups) {
 		const ok = groupSatisfied(group, byId);
 		if (ok) satisfiedGroups.push(group.group_id);
-		if (group.purpose === "misconception_signature" && ok) signature = true;
+		if (group.purpose === "misconception_signature") {
+			if (ok) signature = true;
+			// Only qualified `supported` counts; weak / paraphrase / inference /
+			// not_observed never trigger this guard.
+			else if (groupHasQualifiedSupport(group, byId)) incompleteSignatureGroups.push(group.group_id);
+		}
 		if (group.purpose === "required_correct_understanding") {
 			requiredCount += 1;
 			if (ok) requiredSatisfied += 1;
@@ -332,19 +389,26 @@ export function deriveDiagnosis(plan: MisconceptionDiagnosticPlan, qualified: Qu
 		positive_sources: positiveSources,
 		conflict_groups: conflictGroups,
 		material_conflict: conflictGroups.length > 0,
+		incomplete_signature_support: incompleteSignatureGroups.length > 0,
+		incomplete_signature_groups: incompleteSignatureGroups,
 	};
 }
 
 /**
- * 互斥优先级阶梯（R1 + 矛盾保护）。
+ * 互斥优先级阶梯（R1 + 矛盾保护 + R1 修正的不完整关键证据保护）。
  *
- *   R2  signature                              → misconception_present
- *   R3  ¬signature ∧ all_required ∧ ¬conflict  → correct_understanding
- *   R4  ¬signature ∧ ¬(all_required ∧ ¬conflict) ∧ positive → partial_understanding
- *   R5  其余                                    → insufficient_evidence
+ *   R2  signature                                   → misconception_present
+ *   R3  ¬signature ∧ all_required ∧ ¬conflict ∧ ¬incomplete → correct_understanding
+ *   R4  ¬R3 ∧ positive                              → partial_understanding
+ *   R5  其余                                         → insufficient_evidence
  *
- * 每一级都显式否定前一级的条件，最后一级是前四级的补集。
+ * 每一级都显式否定前一级的条件，最后一级是前面的补集。
  * R3 与 R4 的条件互斥（R4 取 R3 条件的否定），R4 与 R5 由 positive 互斥。
+ *
+ * F01（E5.2-B2-B1-R1）：「关键组未成立」不等于「没有观察到反向证据」。
+ * `incomplete_signature_support` 把「关键组已有合格支持成员、但组本身未满足」
+ * 降级到 R4，而不是无条件判 correct_understanding。这是保守保护，不宣称服务端
+ * 能理解自然语言语义矛盾。
  */
 export function verdictFromBasis(basis: DiagnosisBasis): { verdict: MisconceptionDiagnosisVerdict; path: string[] } {
 	const path: string[] = [];
@@ -354,13 +418,17 @@ export function verdictFromBasis(basis: DiagnosisBasis): { verdict: Misconceptio
 	}
 	path.push("R2: 指定误区关键证据组未成立");
 
-	const cleanCorrect = basis.all_required_satisfied && !basis.material_conflict;
+	const cleanCorrect = basis.all_required_satisfied
+		&& !basis.material_conflict
+		&& !basis.incomplete_signature_support;
 	if (cleanCorrect) {
-		path.push("R3: 必要正确理解组全部满足且无实质矛盾 -> correct_understanding");
+		path.push("R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding");
 		return { verdict: "correct_understanding", path };
 	}
 	if (basis.all_required_satisfied && basis.material_conflict) {
 		path.push(`R3: 必要组满足但存在实质矛盾（${basis.conflict_groups.join(",")}），不判正确理解`);
+	} else if (basis.all_required_satisfied && basis.incomplete_signature_support) {
+		path.push(`R3: 必要组满足，但关键误区组存在未完整的合格反向证据（${(basis.incomplete_signature_groups ?? []).join(",")}），不判正确理解`);
 	} else {
 		path.push("R3: 必要正确理解组不完整");
 	}

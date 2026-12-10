@@ -1,0 +1,354 @@
+[
+  {
+    "id": "F02-01",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "unexpected_field": true
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "逐指标观察包含不允许的字段: unexpected_field; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-02",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "misconception_id": "another_target"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "逐指标观察包含不允许的字段: misconception_id; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-03",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "provenance": "qualified"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "模型不得声明 provenance: c_one; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-04",
+    "expected": "reject",
+    "expected_code": "VERDICT_MISMATCH",
+    "actual": "rejected:VERDICT_MISMATCH",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "verdict": "correct_understanding"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "模型不得自行声明诊断结论; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-05",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "side": "misconception"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "逐指标观察包含不允许的字段: side; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-06",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "material_conflict": false
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "逐指标观察包含不允许的字段: material_conflict; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-07",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": 123
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "quote 不是字符串: c_one; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-08",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": null
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "quote 不是字符串: c_one; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-09",
+    "expected": "reject",
+    "expected_code": "MALFORMED_OUTPUT",
+    "actual": "rejected:MALFORMED_OUTPUT",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": [
+          "赋值只是让另一个名字指向同一个对象"
+        ]
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "quote 不是字符串: c_one; 缺少指标判定: c_one"
+  },
+  {
+    "id": "F02-10",
+    "expected": "reject",
+    "expected_code": "NOT_OBSERVED_WITH_QUOTE",
+    "actual": "rejected:NOT_OBSERVED_WITH_QUOTE",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      }
+    ],
+    "detail": "not_observed 携带了证据: m_a"
+  },
+  {
+    "id": "F02-11",
+    "expected": "reject",
+    "expected_code": "INVALID_FORM",
+    "actual": "rejected:INVALID_FORM",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "semantic_paraphrase",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "detail": "semantic_paraphrase 不得携带引文: c_one"
+  },
+  {
+    "id": "F02-12",
+    "expected": "accept",
+    "actual": "accepted:correct_understanding",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "m_a",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      }
+    ]
+  },
+  {
+    "id": "F02-13",
+    "expected": "accept",
+    "actual": "accepted:insufficient_evidence",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "这句话不在作答里"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "verbatim_quote",
+        "provenance": "none",
+        "qualification": "引文不在当前作答中"
+      },
+      {
+        "indicator_id": "m_a",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      }
+    ]
+  },
+  {
+    "id": "F02-14",
+    "expected": "accept",
+    "actual": "accepted:insufficient_evidence",
+    "pass": true,
+    "observations": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "verbatim_quote",
+        "provenance": "none",
+        "qualification": "引文超长（1640 > 200）"
+      },
+      {
+        "indicator_id": "m_a",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      }
+    ]
+  }
+]

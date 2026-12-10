@@ -1,0 +1,177 @@
+{
+  "plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_reach",
+    "target_description_snapshot": "认为赋值创建独立副本",
+    "question_id": "q_reach",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c1",
+        "side": "correct_understanding",
+        "description": "必要 A"
+      },
+      {
+        "indicator_id": "c2",
+        "side": "correct_understanding",
+        "description": "必要 B"
+      },
+      {
+        "indicator_id": "c3",
+        "side": "correct_understanding",
+        "description": "辅助 C"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m1",
+        "side": "misconception",
+        "description": "关键 1"
+      },
+      {
+        "indicator_id": "m2",
+        "side": "misconception",
+        "description": "关键 2"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_any",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c1",
+          "c2"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_sup",
+        "purpose": "supporting_correct_understanding",
+        "indicator_ids": [
+          "c3"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_sig",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m1",
+          "m2"
+        ],
+        "matching": "all"
+      }
+    ]
+  },
+  "judgement_vectors": 1024,
+  "reachable_shapes": [
+    {
+      "key": "false|false|false|false|false",
+      "count": 243,
+      "verdicts": [
+        "insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|false|false|false|true",
+      "count": 162,
+      "verdicts": [
+        "insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|false|true|false|false",
+      "count": 81,
+      "verdicts": [
+        "partial_understanding"
+      ]
+    },
+    {
+      "key": "false|false|true|false|true",
+      "count": 54,
+      "verdicts": [
+        "partial_understanding"
+      ]
+    },
+    {
+      "key": "false|true|true|false|false",
+      "count": 180,
+      "verdicts": [
+        "correct_understanding"
+      ]
+    },
+    {
+      "key": "false|true|true|false|true",
+      "count": 120,
+      "verdicts": [
+        "partial_understanding"
+      ]
+    },
+    {
+      "key": "false|true|true|true|false",
+      "count": 72,
+      "verdicts": [
+        "partial_understanding"
+      ]
+    },
+    {
+      "key": "false|true|true|true|true",
+      "count": 48,
+      "verdicts": [
+        "partial_understanding"
+      ]
+    },
+    {
+      "key": "true|false|false|false|false",
+      "count": 27,
+      "verdicts": [
+        "misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|true|false|false",
+      "count": 9,
+      "verdicts": [
+        "misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|true|false|false",
+      "count": 20,
+      "verdicts": [
+        "misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|true|true|false",
+      "count": 8,
+      "verdicts": [
+        "misconception_present"
+      ]
+    }
+  ],
+  "unreachable_shapes": [
+    "false|false|false|true|false",
+    "false|false|false|true|true",
+    "false|false|true|true|false",
+    "false|false|true|true|true",
+    "false|true|false|false|false",
+    "false|true|false|false|true",
+    "false|true|false|true|false",
+    "false|true|false|true|true",
+    "true|false|false|false|true",
+    "true|false|false|true|false",
+    "true|false|false|true|true",
+    "true|false|true|false|true",
+    "true|false|true|true|false",
+    "true|false|true|true|true",
+    "true|true|false|false|false",
+    "true|true|false|false|true",
+    "true|true|false|true|false",
+    "true|true|false|true|true",
+    "true|true|true|false|true",
+    "true|true|true|true|true"
+  ],
+  "note": "布尔空间 32 组合互斥；可达组合由真实计划穷举得到，二者分开登记。"
+}

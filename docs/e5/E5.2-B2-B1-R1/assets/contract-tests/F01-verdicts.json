@@ -1,0 +1,736 @@
+[
+  {
+    "id": "F01-01",
+    "expected": "correct_understanding",
+    "actual": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "复制会创建新的对象"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ]
+  },
+  {
+    "id": "F01-02",
+    "expected": "partial_understanding",
+    "actual": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": true,
+      "incomplete_signature_groups": [
+        "g_sig"
+      ]
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要组满足，但关键误区组存在未完整的合格反向证据（g_sig），不判正确理解",
+      "R4: 存在正确侧合格正面证据（c_one,c_two） -> partial_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "复制会创建新的对象"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ]
+  },
+  {
+    "id": "F01-03",
+    "expected": "misconception_present",
+    "actual": "misconception_present",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two",
+        "g_sig"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组成立 -> misconception_present"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "复制会创建新的对象"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ]
+  },
+  {
+    "id": "F01-04",
+    "expected": "partial_understanding",
+    "actual": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one"
+      ],
+      "unsatisfied_required_groups": [
+        "g_two"
+      ],
+      "positive_sources": [
+        "c_one"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R4: 存在正确侧合格正面证据（c_one） -> partial_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ]
+  },
+  {
+    "id": "F01-05",
+    "expected": "insufficient_evidence",
+    "actual": "insufficient_evidence",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": true,
+      "incomplete_signature_groups": [
+        "g_sig"
+      ]
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ]
+  },
+  {
+    "id": "F01-06",
+    "expected": "correct_understanding",
+    "actual": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "复制会创建新的对象"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "supported",
+        "form": "semantic_paraphrase"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ]
+  },
+  {
+    "id": "F01-07",
+    "expected": "correct_understanding",
+    "actual": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "复制会创建新的对象"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      }
+    ]
+  },
+  {
+    "id": "F01-08",
+    "expected": "partial_understanding",
+    "actual": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_any"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c1"
+      ],
+      "conflict_groups": [
+        "g_any"
+      ],
+      "material_conflict": true,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要组满足但存在实质矛盾（g_any），不判正确理解",
+      "R4: 存在正确侧合格正面证据（c1） -> partial_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c2",
+        "judgment": "contradicted",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "m_sig",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ]
+  },
+  {
+    "id": "F01-09",
+    "expected": "correct_understanding",
+    "actual": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "复制会创建新的对象"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "note": "另一种合法说法未被使用，不算否认"
+  },
+  {
+    "id": "F01-10",
+    "expected": "misconception_present",
+    "actual": "misconception_present",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_any",
+        "g_sig"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c1"
+      ],
+      "conflict_groups": [
+        "g_any"
+      ],
+      "material_conflict": true,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组成立 -> misconception_present"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c1",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c2",
+        "judgment": "contradicted",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "m_sig",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      }
+    ]
+  },
+  {
+    "id": "F01-11",
+    "expected": "insufficient_evidence",
+    "actual": "insufficient_evidence",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      }
+    ]
+  },
+  {
+    "id": "F01-12",
+    "expected": "correct_understanding",
+    "actual": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+    ],
+    "judgments": [
+      {
+        "indicator_id": "c_one",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_two",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "复制会创建新的对象"
+      },
+      {
+        "indicator_id": "c_alt",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_a",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "这句话不在作答中"
+      },
+      {
+        "indicator_id": "m_b",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_aux",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "note": "反向引文不来自当前作答"
+  }
+]

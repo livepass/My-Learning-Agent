@@ -3,9 +3,8 @@ import { logger } from "../logger.js";
 import { FileStoreError, readJsonStrict, removeFile, writeJsonDurable } from "../storage/file-store.js";
 import { WriterLockError, acquireWriterLock, type WriterLockHandle } from "../storage/writer-lock.js";
 import { SessionMetaStore, type SessionLearningProjection } from "../shared/session-meta-store.js";
-import { advanceCheckpointForAttempt, assertSameAttempt, canCommitNextQuestion, LearningContractError, nextQuestionRejectionMessage, publicQuestion, learningRecoveryAction, type LearningRecoveryAction } from "./contracts.js";
+import { advanceCheckpointForAttempt, assertSameAttempt, canCommitNextQuestion, LearningContractError, nextQuestionRejectionMessage, publicQuestion, learningRecoveryAction, validateDiagnosisBinding, validateQuestionDiagnosticBinding, type LearningRecoveryAction } from "./contracts.js";
 import { withTeachingOffer } from "./repair-target.js";
-import { validateDiagnosticPlan } from "./diagnostic-plan.js";
 import type {
 	LearningAttempt,
 	LearningAttemptProgress,
@@ -425,22 +424,15 @@ function validateRecord(value: unknown): LearningSessionRecord {
 		if (question.repair_target !== undefined) {
 			validateRepairTarget(question.repair_target, "题目");
 		}
-		// E5.2-B2-B1: a frozen plan is optional (ordinary and pre-B2-B1 questions
-		// have none), but when present it must be structurally sound and bound to
-		// this very question. An unsupported version is refused here rather than
-		// silently ignored, so a newer plan can never be read as "no plan".
-		if (question.diagnostic_plan !== undefined) {
-			const planValidation = validateDiagnosticPlan(question.diagnostic_plan);
-			if (!planValidation.ok) {
-				throw new LearningRecordError("RECORD_CORRUPT", `学习记录中的诊断计划不合法: ${planValidation.errors.join("; ")}`);
-			}
-			const plan = planValidation.plan;
-			if (plan.question_id !== question.question_id || plan.question_version !== question.question_version) {
-				throw new LearningRecordError("RECORD_CORRUPT", "学习记录中的诊断计划与题目不一致");
-			}
-			if (question.repair_target && plan.misconception_id !== question.repair_target.misconception_id) {
-				throw new LearningRecordError("RECORD_CORRUPT", "学习记录中的诊断计划与验证目标不一致");
-			}
+		// E5.2-B2-B1 / R1 (F03): a frozen plan is optional (ordinary and pre-B2-B1
+		// questions have none), but when present it must be structurally sound and
+		// bound to this very question **and** to its repair target. An unsupported
+		// version is refused here rather than silently ignored, so a newer plan can
+		// never be read as "no plan". The rule itself lives in `contracts.ts` so the
+		// commit, the read and the scoring snapshot cannot drift apart.
+		const planBinding = validateQuestionDiagnosticBinding(question as LearningQuestion);
+		if (!planBinding.ok) {
+			throw new LearningRecordError("RECORD_CORRUPT", `学习记录中的诊断计划与题目绑定异常: ${planBinding.reason}`);
 		}
 		const key = `${question.question_id}@${question.question_version}`;
 		if (questionIds.has(key)) {
@@ -474,6 +466,22 @@ function validateRecord(value: unknown): LearningSessionRecord {
 	if (cp.pending_attempt_id) {
 		if (!record.attempts.some((attempt) => attempt.attempt_id === cp.pending_attempt_id)) {
 			throw new LearningRecordError("RECORD_CORRUPT", "检查点引用的待处理作答不存在");
+		}
+	}
+	// E5.2-B2-B1-R1 (F03): a saved diagnosis must describe this attempt and the
+	// exact answer it was derived from. A mismatch is corruption, never a reason
+	// to substitute the current target or re-hash the answer.
+	for (const attempt of record.attempts) {
+		if (!isPlainObject(attempt) || !isPlainObject(attempt.progress)) continue;
+		const progress = attempt.progress as Record<string, unknown>;
+		const assessment = progress.assessment;
+		if (!isPlainObject(assessment) || assessment.diagnosis === undefined) continue;
+		const binding = validateDiagnosisBinding(
+			attempt as Parameters<typeof validateDiagnosisBinding>[0],
+			assessment.diagnosis as Parameters<typeof validateDiagnosisBinding>[1],
+		);
+		if (!binding.ok) {
+			throw new LearningRecordError("RECORD_CORRUPT", `学习记录中的专项诊断绑定异常: ${binding.reason}`);
 		}
 	}
 	return record;

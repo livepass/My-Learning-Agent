@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { evaluateDiagnosis } from "./diagnostic-derive.js";
+import { validateDiagnosticPlan } from "./diagnostic-plan.js";
 import type {
 	LearningAttempt, LearningAttemptSubmission, LearningCheckpoint, LearningCriterionJudgment,
 	LearningExposure, LearningHintSnapshot, LearningModelIdentity, LearningQuestion,
@@ -98,6 +100,77 @@ export function prepareLearningAttempt(checkpoint: LearningCheckpoint, question:
 		question: structuredClone(question), hints: captureHintSnapshot(question, history, checkpoint.exposure_sequence),
 		evaluation_attempts: 0, progress: { stage: "answer_saved" },
 	};
+}
+
+/**
+ * E5.2-B2-B1-R1 (F03) — the single rule for "this plan belongs to this question
+ * and verifies this target".
+ *
+ * It is used at every boundary that must hold the binding: the question commit
+ * (the service already cross-checks, this is the shared statement of the rule),
+ * the record read, and the attempt snapshot the scoring run reads. Keeping one
+ * function means the three boundaries cannot drift apart.
+ *
+ * Returns a reason instead of throwing so each caller can raise its own error
+ * type (`LearningRecordError` on read, `LearningContractError` elsewhere).
+ */
+export function validateQuestionDiagnosticBinding(
+	question: Pick<LearningQuestion, "question_id" | "question_version" | "kind"> & {
+		diagnostic_plan?: unknown;
+		repair_target?: { misconception_id?: unknown; description?: unknown };
+	},
+): { ok: true } | { ok: false; reason: string } {
+	if (question.diagnostic_plan === undefined) return { ok: true };
+	const validation = validateDiagnosticPlan(question.diagnostic_plan);
+	if (!validation.ok) return { ok: false, reason: `计划结构不合法：${validation.errors.join("; ")}` };
+	const plan = validation.plan;
+	if (!question.repair_target) return { ok: false, reason: "有诊断计划却没有验证目标" };
+	if (plan.misconception_id !== question.repair_target.misconception_id) {
+		return { ok: false, reason: "计划与验证目标的误区身份不一致" };
+	}
+	if (plan.target_description_snapshot !== question.repair_target.description) {
+		return { ok: false, reason: "计划的目标描述快照与验证目标不一致" };
+	}
+	if (plan.question_id !== question.question_id || plan.question_version !== question.question_version) {
+		return { ok: false, reason: "计划与题目身份不一致" };
+	}
+	if (plan.question_kind !== question.kind) {
+		return { ok: false, reason: "计划的题型与题目不一致" };
+	}
+	return { ok: true };
+}
+
+/**
+ * E5.2-B2-B1-R1 (F03) — a saved diagnosis must describe the attempt it is
+ * stored on, and the exact answer it was derived from.
+ *
+ * Never re-binds silently: a mismatch is a corrupt record, not a reason to
+ * substitute the current target.
+ */
+export function validateDiagnosisBinding(
+	attempt: Pick<LearningAttempt, "attempt_id" | "question_id" | "question_version" | "answer"> & {
+		question: Pick<LearningQuestion, "diagnostic_plan">;
+	},
+	diagnosis: {
+		diagnostic_version?: unknown;
+		misconception_id?: unknown;
+		question_id?: unknown;
+		question_version?: unknown;
+		attempt_id?: unknown;
+		answer_sha256?: unknown;
+	},
+): { ok: true } | { ok: false; reason: string } {
+	const plan = attempt.question.diagnostic_plan;
+	if (!plan) return { ok: false, reason: "题目没有冻结计划却保存了诊断" };
+	if (diagnosis.diagnostic_version !== plan.diagnostic_version) return { ok: false, reason: "诊断版本与计划不一致" };
+	if (diagnosis.misconception_id !== plan.misconception_id) return { ok: false, reason: "诊断的误区身份与计划不一致" };
+	if (diagnosis.question_id !== attempt.question_id || diagnosis.question_version !== attempt.question_version) {
+		return { ok: false, reason: "诊断与题目身份不一致" };
+	}
+	if (diagnosis.attempt_id !== attempt.attempt_id) return { ok: false, reason: "诊断与作答身份不一致" };
+	const expected = createHash("sha256").update(attempt.answer, "utf8").digest("hex");
+	if (diagnosis.answer_sha256 !== expected) return { ok: false, reason: "诊断的作答哈希与保存的作答不一致" };
+	return { ok: true };
 }
 
 /** Stable learner-facing wording for each verdict. Server-owned: the model never writes it. */

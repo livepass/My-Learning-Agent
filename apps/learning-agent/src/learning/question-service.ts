@@ -1,6 +1,6 @@
 import { readTextAsync } from "../storage/file-store.js";
 import { resolveContainedPathAsync } from "../utils/path-safety.js";
-import { canCommitNextQuestion, nextQuestionRejectionMessage, publicQuestion } from "./contracts.js";
+import { canCommitNextQuestion, nextQuestionRejectionMessage, publicQuestion, validateQuestionDiagnosticBinding } from "./contracts.js";
 import { LearningRecordError, type LearningRecordStore } from "./record-store.js";
 import { selectKnowledgeSource, type KnowledgeCandidate, type KnowledgeSource } from "./knowledge-source.js";
 import { adoptableExcerpt, resolveDesignation, retrievalCandidates, type KnowledgeLookupDeps } from "./knowledge-lookup.js";
@@ -368,11 +368,18 @@ export async function generateAndCommitQuestion(
 		if (!plan) {
 			return failure(422, "diagnostic_plan_missing", "正式验证题没有生成专项诊断计划，未保存题目。", { code: "invalid_output" });
 		}
-		if (plan.misconception_id !== repairTarget.misconception_id
-			|| plan.question_id !== generation.question.question_id
-			|| plan.question_version !== generation.question.question_version
-			|| plan.question_kind !== generation.question.kind) {
-			return failure(422, "diagnostic_plan_mismatch", "专项诊断计划与验证目标或题目不一致，未保存题目。", { code: "invalid_output" });
+		// E5.2-B2-B1-R1 (F03): the same shared rule the record read applies —
+		// target identity, target description snapshot, question identity and
+		// question kind. One rule, three boundaries (commit / read / scoring).
+		const binding = validateQuestionDiagnosticBinding({
+			question_id: generation.question.question_id,
+			question_version: generation.question.question_version,
+			kind: generation.question.kind,
+			diagnostic_plan: plan,
+			repair_target: repairTarget,
+		});
+		if (!binding.ok) {
+			return failure(422, "diagnostic_plan_mismatch", `专项诊断计划与验证目标或题目不一致（${binding.reason}），未保存题目。`, { code: "invalid_output" });
 		}
 	}
 

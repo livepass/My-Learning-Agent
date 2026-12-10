@@ -414,6 +414,18 @@ export interface DiagnosisBasisRecord {
 	conflict_groups: string[];
 	/** True when a required group holds both qualified support and qualified denial. */
 	material_conflict: boolean;
+	/**
+	 * E5.2-B2-B1-R1: a signature group is **not** satisfied but at least one of
+	 * its members is a qualified `supported` observation.
+	 *
+	 * This is a conservative guard, not proof of the misconception and not a
+	 * semantic contradiction: it only says "reverse evidence is present but the
+	 * full signature is not established", so a clean `correct_understanding`
+	 * must not be declared. Absent on diagnoses written before R1.
+	 */
+	incomplete_signature_support?: boolean;
+	/** The signature groups behind `incomplete_signature_support`. */
+	incomplete_signature_groups?: string[];
 }
 
 /**

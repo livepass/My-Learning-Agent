@@ -1,0 +1,55 @@
+[
+  {
+    "id": "F03-01 legal ordinary history",
+    "expected": "accept",
+    "read": "accepted"
+  },
+  {
+    "id": "F03-04 plan without repair_target",
+    "expected": "refuse",
+    "read": "accepted"
+  },
+  {
+    "id": "F03-05 misconception id mismatch",
+    "expected": "refuse",
+    "read": "refused",
+    "code": "RECORD_CORRUPT",
+    "message": "学习记录中的诊断计划与验证目标不一致"
+  },
+  {
+    "id": "F03-06 question id mismatch",
+    "expected": "refuse",
+    "read": "refused",
+    "code": "RECORD_CORRUPT",
+    "message": "学习记录中的诊断计划与题目不一致"
+  },
+  {
+    "id": "F03-07 question version mismatch",
+    "expected": "refuse",
+    "read": "refused",
+    "code": "RECORD_CORRUPT",
+    "message": "学习记录中的诊断计划与题目不一致"
+  },
+  {
+    "id": "F03-08 question kind mismatch",
+    "expected": "refuse",
+    "read": "accepted"
+  },
+  {
+    "id": "F03-09 target description snapshot mismatch",
+    "expected": "refuse",
+    "read": "accepted"
+  },
+  {
+    "id": "F03-10 unsupported plan version",
+    "expected": "refuse",
+    "read": "refused",
+    "code": "RECORD_CORRUPT",
+    "message": "学习记录中的诊断计划不合法: diagnostic_version 不受支持"
+  },
+  {
+    "id": "F03-12 diagnosis answer hash mismatch",
+    "expected": "refuse",
+    "read": "accepted"
+  }
+]

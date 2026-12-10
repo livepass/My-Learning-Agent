@@ -7,6 +7,7 @@ import {
 	prepareLearningAttempt,
 	validateAssessmentCandidate,
 	validateDiagnosis,
+	validateQuestionDiagnosticBinding,
 } from "./contracts.js";
 import { buildScoringPrompt, parseAssessmentCandidate } from "./scoring.js";
 import { LearningRecordError, type LearningRecordStore } from "./record-store.js";
@@ -301,6 +302,16 @@ export async function evaluateAttempt(
 
 	const question = questionFor(existing, attempt.question_id, attempt.question_version);
 	if (!question) return failure(409, "learning_state_invalid", "作答对应的题目已不在记录中。");
+
+	// E5.2-B2-B1-R1 (F03): scoring uses the attempt's own frozen question
+	// snapshot, so that is where the plan/target binding must hold. The record
+	// reader already validates the saved questions; this guards the copy the
+	// scoring run actually reads, and refuses to diagnose against a snapshot
+	// whose plan no longer matches the target it claims to verify.
+	const binding = validateQuestionDiagnosticBinding(attempt.question);
+	if (!binding.ok) {
+		return failure(409, "learning_state_invalid", `作答冻结题目与专项诊断计划绑定异常（${binding.reason}）。`);
+	}
 
 	// Durable "started" marker first, so a crash mid-call is recoverable.
 	const evaluationRunId = `eval_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
