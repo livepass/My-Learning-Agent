@@ -1,0 +1,14 @@
+branch: feat/e52-b2-diagnostic-assessment
+parent_commit: f8228848b1868b015f14c8bc5c2c571706733579
+parent_tree: e9a4554abfe897924c37aa93ae46ad61b4adb843
+
+tested_source_commit: abc5249f0b8d90e76e5ff78629958fe66cecee58
+tested_source_tree: dd1da56515a37c5ee31465f0eb01224d6c9a6892
+  (production fix + tests + experiment scripts; the production and test
+   content is identical to 501d398fd988138d21f2ce7ddcb2c8ea9a9226eb)
+
+delivery_commit: 4ad309a23e0e2c97ffc4c0f3dcde9890fd5cbcba
+delivery_tree: c7008a044c3f96363b876bafc75b06d91255bac1
+  (docs/e5/E5.2-B2-B2/ final report, acceptance matrix and evidence)
+
+remote_main: 4c21b7e4777951f46935b4df03ce8595f17102de (unmodified)
