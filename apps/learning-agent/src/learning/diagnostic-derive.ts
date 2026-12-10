@@ -197,10 +197,15 @@ export function qualifyDiagnosticJudgments(
 			continue;
 		}
 
+		// E5.2-B2-B2 (S02): presence is checked on the field itself, not on the
+		// trimmed text. A rule that says "must not carry a quote" cannot be
+		// satisfied by `quote: ""` or `quote: "   "` — those are still a quote
+		// field the model chose to write.
+		const hasQuote = Object.prototype.hasOwnProperty.call(item, "quote");
 		const quote = typeof item.quote === "string" ? item.quote.trim() : "";
 
 		if (judgment === "not_observed") {
-			if (form !== "not_observed" || quote) {
+			if (form !== "not_observed" || hasQuote) {
 				errors.push("NOT_OBSERVED_WITH_QUOTE");
 				notes.push(`not_observed 携带了证据: ${indicatorId}`);
 				continue;
@@ -223,6 +228,8 @@ export function qualifyDiagnosticJudgments(
 		}
 
 		if (form === "verbatim_quote") {
+			// A quote field that trims to empty is a format error: the form
+			// promises a verbatim excerpt, and there is none.
 			if (!quote) {
 				errors.push("INVALID_FORM");
 				notes.push(`verbatim_quote 缺少引文: ${indicatorId}`);
@@ -265,7 +272,7 @@ export function qualifyDiagnosticJudgments(
 		}
 
 		// semantic_paraphrase / model_inference
-		if (quote) {
+		if (hasQuote) {
 			errors.push("INVALID_FORM");
 			notes.push(`${form} 不得携带引文: ${indicatorId}`);
 			continue;

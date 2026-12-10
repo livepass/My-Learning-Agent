@@ -8,6 +8,7 @@ import {
 	validateAssessmentCandidate,
 	validateDiagnosis,
 	validateQuestionDiagnosticBinding,
+	sameQuestionSnapshot,
 } from "./contracts.js";
 import { buildScoringPrompt, parseAssessmentCandidate } from "./scoring.js";
 import { LearningRecordError, type LearningRecordStore } from "./record-store.js";
@@ -313,6 +314,23 @@ export async function evaluateAttempt(
 		return failure(409, "learning_state_invalid", `作答冻结题目与专项诊断计划绑定异常（${binding.reason}）。`);
 	}
 
+	// E5.2-B2-B2 (S01): the record holds the question twice — in `questions[]`
+	// and frozen on the attempt. The prompt, the reply parsing, the ordinary
+	// rubric and the diagnosis must all read the **same** copy, or the provider
+	// could answer against plan A while the server derives from plan B. Compare
+	// the immutable fields before any provider call; a divergent pair is refused
+	// with the existing state-invalid path (no provider call, no retry consumed,
+	// no partial assessment, answer preserved).
+	const snapshot = sameQuestionSnapshot(question, attempt.question);
+	if (!snapshot.ok) {
+		return failure(
+			409,
+			"learning_state_invalid",
+			`作答冻结题目与已保存题目不一致（${snapshot.fields.join(", ")}），本次评分已停止。`,
+		);
+	}
+	const scoringQuestion = attempt.question;
+
 	// Durable "started" marker first, so a crash mid-call is recoverable.
 	const evaluationRunId = `eval_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
 	const evaluating: Extract<LearningAttemptProgress, { stage: "evaluating" }> = {
@@ -334,7 +352,7 @@ export async function evaluateAttempt(
 	}
 
 	// Model call outside the write boundary.
-	const prompt = buildScoringPrompt({ question, answer: attempt.answer });
+	const prompt = buildScoringPrompt({ question: scoringQuestion, answer: attempt.answer });
 	const completion = await deps.complete({ prompt, maxTokens: 2_000, timeoutMs: 60_000 });
 
 	if (completion.status === "not_ready") {
@@ -378,7 +396,7 @@ export async function evaluateAttempt(
 	// Validate the model reply and re-derive result/score server-side.
 	let assessment: ValidatedLearningAssessment;
 	try {
-		const candidate = parseAssessmentCandidate(completion.text, question);
+		const candidate = parseAssessmentCandidate(completion.text, scoringQuestion);
 		assessment = validateAssessmentCandidate(
 			{
 				question_id: attempt.question_id,
@@ -396,7 +414,7 @@ export async function evaluateAttempt(
 		// and the saved answer. It never feeds back into `result`/`score`, and a
 		// failure here fails the whole evaluation (see the catch below) rather than
 		// being silently dropped.
-		if (question.diagnostic_plan) {
+		if (scoringQuestion.diagnostic_plan) {
 			assessment = {
 				...assessment,
 				diagnosis: validateDiagnosis(attempt, answerSha256(attempt.answer), candidate.diagnostic_observations),

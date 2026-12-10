@@ -173,6 +173,50 @@ export function validateDiagnosisBinding(
 	return { ok: true };
 }
 
+/**
+ * E5.2-B2-B2 (S01) — the record keeps two copies of the same question: the one
+ * in `questions[]` and the one frozen on the attempt. Scoring must read **one**
+ * of them for both the provider prompt and the diagnosis, but a divergent pair
+ * would let the provider see plan A while the server derives from plan B.
+ *
+ * This compares the immutable fields only. Runtime metadata that is allowed to
+ * differ (a later projection, a re-read of the same object) is not included.
+ * Comparison is canonical JSON — key order and `undefined` members never make
+ * two equal snapshots look different.
+ */
+export function sameQuestionSnapshot(
+	a: LearningQuestion,
+	b: LearningQuestion,
+): { ok: true } | { ok: false; fields: string[] } {
+	const fields: string[] = [];
+	const differs = (field: string, left: unknown, right: unknown) => {
+		if (canonicalJson(left) !== canonicalJson(right)) fields.push(field);
+	};
+	differs("question_id", a.question_id, b.question_id);
+	differs("question_version", a.question_version, b.question_version);
+	differs("concept_id", a.concept_id, b.concept_id);
+	differs("goal_id", a.goal_id, b.goal_id);
+	differs("kind", a.kind, b.kind);
+	differs("prompt", a.prompt, b.prompt);
+	differs("reference_answer", a.reference_answer, b.reference_answer);
+	// Arrays are compared in order: a reordered rubric or evidence group is a
+	// real difference, not a cosmetic one.
+	differs("rubric", a.rubric, b.rubric);
+	differs("repair_target", a.repair_target, b.repair_target);
+	differs("diagnostic_plan", a.diagnostic_plan, b.diagnostic_plan);
+	return fields.length === 0 ? { ok: true } : { ok: false, fields };
+}
+
+/** Stable key order, `undefined` members dropped, so equal data compares equal. */
+function canonicalJson(value: unknown): string {
+	if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "undefined";
+	if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+	const entries = Object.entries(value as Record<string, unknown>)
+		.filter(([, item]) => item !== undefined)
+		.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+	return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(",")}}`;
+}
+
 /** Stable learner-facing wording for each verdict. Server-owned: the model never writes it. */
 export function diagnosisSummaryFor(verdict: MisconceptionDiagnosis["verdict"]): string {
 	switch (verdict) {

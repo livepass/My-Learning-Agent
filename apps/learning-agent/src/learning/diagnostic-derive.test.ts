@@ -391,25 +391,27 @@ describe("F01 — incomplete signature support (E5.2-B2-B1-R1)", () => {
 	});
 });
 
+const F02_PLAN: MisconceptionDiagnosticPlan = {
+	diagnostic_version: "d1",
+	misconception_id: "misc_f02",
+	target_description_snapshot: "认为赋值创建独立副本",
+	question_id: "q_f02",
+	question_version: "1",
+	question_kind: "application",
+	correct_understanding_indicators: [
+		{ indicator_id: "c_one", side: "correct_understanding", description: "赋值只是绑定名字" },
+	],
+	misconception_indicators: [
+		{ indicator_id: "m_a", side: "misconception", description: "认为赋值创建独立副本" },
+	],
+	evidence_groups: [
+		{ group_id: "g_one", purpose: "required_correct_understanding", indicator_ids: ["c_one"], matching: "any" },
+		{ group_id: "g_sig", purpose: "misconception_signature", indicator_ids: ["m_a"], matching: "any" },
+	],
+};
+
 describe("F02 — closed per-indicator schema (E5.2-B2-B1-R1)", () => {
-	const F02_PLAN: MisconceptionDiagnosticPlan = {
-		diagnostic_version: "d1",
-		misconception_id: "misc_f02",
-		target_description_snapshot: "认为赋值创建独立副本",
-		question_id: "q_f02",
-		question_version: "1",
-		question_kind: "application",
-		correct_understanding_indicators: [
-			{ indicator_id: "c_one", side: "correct_understanding", description: "赋值只是绑定名字" },
-		],
-		misconception_indicators: [
-			{ indicator_id: "m_a", side: "misconception", description: "认为赋值创建独立副本" },
-		],
-		evidence_groups: [
-			{ group_id: "g_one", purpose: "required_correct_understanding", indicator_ids: ["c_one"], matching: "any" },
-			{ group_id: "g_sig", purpose: "misconception_signature", indicator_ids: ["m_a"], matching: "any" },
-		],
-	};
+
 	const observations = () => [
 		{ indicator_id: "c_one", judgment: "supported", form: "verbatim_quote", quote: "赋值只是让另一个名字指向同一个对象" },
 		{ indicator_id: "m_a", judgment: "not_observed", form: "not_observed" },
@@ -493,6 +495,78 @@ describe("F02 — closed per-indicator schema (E5.2-B2-B1-R1)", () => {
 		(oversized[0] as Record<string, unknown>).quote = F01_ANSWER.repeat(40);
 		const oversizedResult = evaluateDiagnosis({ plan: F02_PLAN, answer: F01_ANSWER, raw: oversized });
 		expect(oversizedResult.ok && oversizedResult.outcome.judgments[0].provenance).toBe("none");
+	});
+});
+
+describe("S02 — quote field presence (E5.2-B2-B2)", () => {
+	const PLAN_S02 = F02_PLAN;
+	const base = () => [
+		{ indicator_id: "c_one", judgment: "supported", form: "verbatim_quote", quote: "赋值只是让另一个名字指向同一个对象" },
+		{ indicator_id: "m_a", judgment: "not_observed", form: "not_observed" },
+	];
+
+	const run = (raw: unknown) => evaluateDiagnosis({ plan: PLAN_S02, answer: F01_ANSWER, raw });
+
+	it("S02-01: not_observed without a quote field is accepted", () => {
+		expect(run(base()).ok).toBe(true);
+	});
+
+	it("S02-02/03: not_observed carrying an empty or blank quote is refused", () => {
+		for (const quote of ["", "   "]) {
+			const raw = base();
+			(raw[1] as Record<string, unknown>).quote = quote;
+			const result = run(raw);
+			expect(result.ok).toBe(false);
+			if (result.ok) continue;
+			expect(result.code).toBe("NOT_OBSERVED_WITH_QUOTE");
+		}
+	});
+
+	it("S02-04/05/06: a paraphrase or inference carrying a quote (even empty) is refused", () => {
+		for (const [form, quote] of [["semantic_paraphrase", ""], ["model_inference", ""], ["semantic_paraphrase", "  "]] as const) {
+			const raw = base();
+			raw[0] = { indicator_id: "c_one", judgment: "supported", form, quote } as never;
+			const result = run(raw);
+			expect(result.ok).toBe(false);
+			if (result.ok) continue;
+			expect(result.code).toBe("INVALID_FORM");
+		}
+	});
+
+	it("S02-07/08: verbatim_quote with an empty or blank quote is refused", () => {
+		for (const quote of ["", "   "]) {
+			const raw = base();
+			raw[0] = { indicator_id: "c_one", judgment: "supported", form: "verbatim_quote", quote } as never;
+			const result = run(raw);
+			expect(result.ok).toBe(false);
+			if (result.ok) continue;
+			expect(result.code).toBe("INVALID_FORM");
+		}
+	});
+
+	it("S02-09/10/11: a legal quote stays qualified; absent and oversized quotes still downgrade", () => {
+		const legal = run(base());
+		expect(legal.ok && legal.outcome.judgments[0].provenance).toBe("qualified");
+
+		for (const quote of ["这句话不在作答里", F01_ANSWER.repeat(40)]) {
+			const raw = base();
+			(raw[0] as Record<string, unknown>).quote = quote;
+			const result = run(raw);
+			expect(result.ok).toBe(true);
+			if (!result.ok) continue;
+			expect(result.outcome.judgments[0].provenance).toBe("none");
+		}
+	});
+
+	it("S02-12: a non-string quote is a format error", () => {
+		for (const quote of [42, null, ["文本"], { text: "文本" }]) {
+			const raw = base();
+			(raw[0] as Record<string, unknown>).quote = quote;
+			const result = run(raw);
+			expect(result.ok).toBe(false);
+			if (result.ok) continue;
+			expect(result.code).toBe("MALFORMED_OUTPUT");
+		}
 	});
 });
 
