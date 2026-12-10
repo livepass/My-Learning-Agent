@@ -170,10 +170,10 @@ S01/S02 的修正是收紧，没有放宽任何既有校验。
 |---|---|
 | Branch | `feat/e52-b2-diagnostic-assessment` |
 | Parent Commit SHA | `f8228848b1868b015f14c8bc5c2c571706733579` |
-| Tested Source Commit SHA | 见下方「交付提交」 |
-| Tested Source Tree SHA | 见下方「交付提交」 |
-| Delivery Commit SHA | 见下方「交付提交」 |
-| Delivery Tree SHA | 见下方「交付提交」 |
+| Tested Source Commit SHA | `abc5249f0b8d90e76e5ff78629958fe66cecee58`（生产修复 + 测试 + 实验脚本；生产与测试内容与 `501d398` 相同） |
+| Tested Source Tree SHA | `dd1da56515a37c5ee31465f0eb01224d6c9a6892` |
+| Delivery Commit SHA | 本报告所在的文档提交；其 SHA 与 tree 由紧随其后的 `chore(learning): record E5.2-B2-B2 delivery SHA` 提交写入 `assets/git/delivery.txt` 供复核 |
+| Delivery Tree SHA | 同上 |
 | Remote Main Commit SHA | `4c21b7e4777951f46935b4df03ce8595f17102de`（未修改） |
 | Production Files Changed | 3（`answer-service.ts`、`contracts.ts`、`diagnostic-derive.ts`） |
 | Test Files Changed | 4（1 修改 + 3 新增） |
