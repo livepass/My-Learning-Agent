@@ -1,13 +1,12 @@
 {
-  "generated_at": "2026-12-11T12:55:47.938Z",
+  "generated_at": "2026-12-11T13:00:39.495Z",
   "sends_requests": false,
   "source": {
-    "commit": "63822398e64c7ae1482944c69787adfe3668cb35",
-    "tree": "aa58d97bc865c4cfbc57708d8d100163ab42cfa0",
-    "manifest_sha256": "5ec4f93649589782cfb9821152d2147e53cc4aea7ceb1bc28a19e7fcc797bb7c",
+    "commit": "89b046c50b7a30bea45b85f91d9ce2d4f79caa7d",
+    "tree": "d72d0b74be23525481cd7f3c74bad6c251b1f5b6",
+    "manifest_sha256": "783dbed2eb93a674fa2d1cdea95c1dc327d1d1bb7670d4e6881267b17058ba4b",
     "dirty_files": [
-      "scripts/b2b3/source-manifest.ts",
-      "scripts/e52-b2b3-metrics.mts"
+      "scripts/b2b3/source-manifest.ts"
     ]
   },
   "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
@@ -18,17 +17,17 @@
     {
       "condition": "EXPERIMENT_SOURCE_CLEAN",
       "ok": false,
-      "detail": "dirty: scripts/b2b3/source-manifest.ts, scripts/e52-b2b3-metrics.mts"
+      "detail": "dirty: scripts/b2b3/source-manifest.ts"
     },
     {
       "condition": "EXPERIMENT_SOURCE_MANIFEST",
       "ok": true,
-      "detail": "5ec4f93649589782cfb9821152d2147e53cc4aea7ceb1bc28a19e7fcc797bb7c over all files"
+      "detail": "783dbed2eb93a674fa2d1cdea95c1dc327d1d1bb7670d4e6881267b17058ba4b over all files"
     },
     {
       "condition": "EXPERIMENT_SOURCE_COMMIT",
       "ok": true,
-      "detail": "63822398e64c7ae1482944c69787adfe3668cb35 / aa58d97bc865c4cfbc57708d8d100163ab42cfa0"
+      "detail": "89b046c50b7a30bea45b85f91d9ce2d4f79caa7d / d72d0b74be23525481cd7f3c74bad6c251b1f5b6"
     },
     {
       "condition": "PILOT_DATASET_PRESENT",
@@ -68,7 +67,7 @@
     {
       "condition": "PILOT_GATE",
       "ok": false,
-      "detail": "STAGE_AUTHORIZED: authorization_status is \"pending\" | STAGE_AUTHORIZED: approved_by/approved_at missing | STAGE_AUTHORIZED: authorization_id missing | STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none) | STAGE_AUTHORIZED: run directory does not match the authorization | STAGE_AUTHORIZED: ledger directory does not match the authorization | PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization | DATASET_FROZEN: dataset hash does not match the authorization | HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization | EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/source-manifest.ts, scripts/e52-b2b3-metrics.mts | PROVIDER_CONFIG_READY: no credential in the environment | PROVIDER_CONFIG_READY: provider does not match the authorization | PROVIDER_CONFIG_READY: model does not match the authorization | STAGE_AUTHORIZED: stage \"pilot\" is not approved | CALL_BUDGET_APPROVED: approved_max_calls missing | CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
+      "detail": "STAGE_AUTHORIZED: authorization_status is \"pending\" | STAGE_AUTHORIZED: approved_by/approved_at missing | STAGE_AUTHORIZED: authorization_id missing | STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none) | STAGE_AUTHORIZED: run directory does not match the authorization | STAGE_AUTHORIZED: ledger directory does not match the authorization | PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization | DATASET_FROZEN: dataset hash does not match the authorization | HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization | EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/source-manifest.ts | PROVIDER_CONFIG_READY: no credential in the environment | PROVIDER_CONFIG_READY: provider does not match the authorization | PROVIDER_CONFIG_READY: model does not match the authorization | STAGE_AUTHORIZED: stage \"pilot\" is not approved | CALL_BUDGET_APPROVED: approved_max_calls missing | CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
     }
   ],
   "gate_reasons": [
@@ -84,7 +83,7 @@
     "EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization",
     "EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization",
     "EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization",
-    "EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/source-manifest.ts, scripts/e52-b2b3-metrics.mts",
+    "EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/source-manifest.ts",
     "PROVIDER_CONFIG_READY: no credential in the environment",
     "PROVIDER_CONFIG_READY: provider does not match the authorization",
     "PROVIDER_CONFIG_READY: model does not match the authorization",

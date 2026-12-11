@@ -5,5 +5,5 @@
     "noUnusedLocals": true,
     "types": ["node"]
   },
-  "include": ["./**/*.ts", "../e52-b2b3-experiment.mts", "../e52-b2b3-pilot-preflight.mts"]
+  "include": ["./**/*.ts", "../e52-b2b3-experiment.mts", "../e52-b2b3-pilot-preflight.mts", "../e52-b2b3-gold-freeze.mts"]
 }

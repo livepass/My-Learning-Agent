@@ -39,6 +39,7 @@ export const SOURCE_MANIFEST_FILES = [
 	"scripts/e52-b2b3-experiment.mts",
 	"scripts/e52-b2b3-metrics.mts",
 	"scripts/e52-b2b3-pilot-preflight.mts",
+	"scripts/e52-b2b3-gold-freeze.mts",
 	"scripts/b2b3/accounting.ts",
 	"scripts/b2b3/args.ts",
 	"scripts/b2b3/arms.ts",
