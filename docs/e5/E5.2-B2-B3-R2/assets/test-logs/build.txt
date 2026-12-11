@@ -447,5 +447,5 @@ computing gzip size...
 [2mdist/[22m[36massets/index-CL4z8Fsq.js                         [39m[1m[2m1,136.82 kB[22m[1m[22m[2m │ gzip: 382.25 kB[22m
 [2mdist/[22m[36massets/viz-B4Fhf_6-.js                           [39m[1m[2m1,349.70 kB[22m[1m[22m[2m │ gzip: 484.79 kB[22m
 [2mdist/[22m[36massets/index-D_ow6CUU.js                         [39m[1m[2m1,961.55 kB[22m[1m[22m[2m │ gzip: 584.96 kB[22m
-[32m✓ built in 51.82s[39m
+[32m✓ built in 23.08s[39m
 exit=0

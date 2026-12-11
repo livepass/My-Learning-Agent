@@ -10,23 +10,23 @@
   "prompt_sha256": "2fd72c18454515c1541fb2091cca384b3dc000831f0ae97e7dfcfe1c32d6cb4f",
   "raw_response_sha256": "8756989c95069e53961f1f16cfb771744cf410e813064e10567e9f2c04d4f439",
   "result_sha256": "f1ac65a109b809246b37028f49b7cfba837e1f365edbdbd3ee0c361c585eda10",
-  "updated_at": "2026-12-11T11:22:41.227Z",
+  "updated_at": "2026-12-11T11:41:32.470Z",
   "history": [
     {
       "state": "reserved",
-      "at": "2026-12-11T11:22:41.200Z"
+      "at": "2026-12-11T11:41:32.444Z"
     },
     {
       "state": "request_issued",
-      "at": "2026-12-11T11:22:41.207Z"
+      "at": "2026-12-11T11:41:32.451Z"
     },
     {
       "state": "raw_response_saved",
-      "at": "2026-12-11T11:22:41.220Z"
+      "at": "2026-12-11T11:41:32.463Z"
     },
     {
       "state": "result_committed",
-      "at": "2026-12-11T11:22:41.227Z"
+      "at": "2026-12-11T11:41:32.470Z"
     }
   ]
 }

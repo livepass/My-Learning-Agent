@@ -125,12 +125,20 @@ not_started → reserved → request_issued → raw_response_saved → result_co
 
 ### 4.1 源码清单
 
-`scripts/b2b3/source-manifest.ts` 对 26 个实际依赖文件做 `path:sha256` 清单：
+`scripts/b2b3/source-manifest.ts` 对 27 个实际依赖文件做 `path:sha256` 清单：
 
 - 生产诊断模块：`diagnostic-plan.ts`、`diagnostic-derive.ts`、`contracts.ts`、`scoring.ts`、
   `evidence-adapter.ts`、`repair-target.ts`、`misconception-identity.ts`、`state-engine.ts`、
   `types.ts`；
-- 实验入口与全部 `scripts/b2b3/*.ts`。
+- 实验入口与全部 `scripts/b2b3/*.ts`（共 18 个脚本文件）。
+
+清单比两个入口的直接 import 闭包更大：额外包含 `evidence-adapter.ts`、`repair-target.ts`、
+`misconception-identity.ts`、`state-engine.ts`。这四者不在本次脚本的 import 闭包里（闭包为
+23 个文件），它们是被评估的生产诊断机制的一部分，纳入清单是为了让「实验依赖的源码」比
+「脚本碰巧 import 的文件」更宽，而不是更窄。
+
+清单不允许重复项（`runner.test.ts` 新增断言 `new Set(SOURCE_MANIFEST_FILES).size` 等于长度）：
+重复项会让「N 个文件」的说法失真，也会让某个缺失文件被同名的另一项掩盖。
 
 授权必须绑定 `experiment_source_manifest_sha256`。环境变量覆盖已删除；`B2B3_TEST_SOURCE_IDENTITY`
 只在 base URL 是回环地址时放宽「工作树必须干净」，清单哈希仍然必须一致。

@@ -111,4 +111,4 @@ fixture 主实验实测：`issued 156 / unknown 0`。fixture 运行没有真实�
 - `assets/interruption-recovery/`：中断与恢复用例输出
 - `assets/call-ledger/fixture-main-c3/ledger.jsonl`：312 行 / 156 唯一调用
 - `assets/frozen-plans/`：12 份计划记录
-- `assets/test-logs/experiment-tests.txt`：11 文件 / 139 用例
+- `assets/test-logs/experiment-tests.txt`：11 文件 / 140 用例

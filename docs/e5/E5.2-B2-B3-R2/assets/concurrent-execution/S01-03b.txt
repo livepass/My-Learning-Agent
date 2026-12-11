@@ -1,14 +1,14 @@
 
 [1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
 
-(node:2812) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:11376) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
- [32m✓[39m scripts/b2b3/__tests__/runner.test.ts [2m([22m[2m19 tests[22m[2m | [22m[33m18 skipped[39m[2m)[22m[33m 7525[2mms[22m[39m
-   [33m[2m✓[22m[39m S01: run lock[2m > [22mS01-03b: two real processes race for one authorization and only one runs [33m 7524[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/runner.test.ts [2m([22m[2m20 tests[22m[2m | [22m[33m19 skipped[39m[2m)[22m[33m 5250[2mms[22m[39m
+   [33m[2m✓[22m[39m S01: run lock[2m > [22mS01-03b: two real processes race for one authorization and only one runs [33m 5249[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
-[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m18 skipped[39m[90m (19)[39m
-[2m   Start at [22m 19:15:39
-[2m   Duration [22m 9.03s[2m (transform 298ms, setup 209ms, collect 596ms, tests 7.53s, environment 0ms, prepare 264ms)[22m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m19 skipped[39m[90m (20)[39m
+[2m   Start at [22m 19:46:57
+[2m   Duration [22m 6.30s[2m (transform 224ms, setup 137ms, collect 469ms, tests 5.25s, environment 0ms, prepare 151ms)[22m
 
 exit=0

@@ -84,11 +84,12 @@ node_modules/.bin/tsx scripts/e52-b2b3-experiment.mts \
   --ledger-dir docs/e5/E5.2-B2-B3-R2/assets/call-ledger/fixture-main-c3
 ```
 
-结果：
+结果（清单修正后按新源码重跑，`run.json` 绑定清单哈希 `0d769c2e…`）：
 
 ```
 cases 48 / calls 156 / byStatus { ok: 156 }
 plans 12 条全部 valid
+source_manifest_sha256 0d769c2edc88a0dd7199e479ff5fefa2a8095b3dc1e3b943987fc41a381fbbe2
 ```
 
 指标：
@@ -117,7 +118,7 @@ E2 → E0 → E1
 
 ## 6. 证据
 
-- `assets/test-logs/experiment-tests.txt`：11 文件 / 139 用例，退出码 0
+- `assets/test-logs/experiment-tests.txt`：11 文件 / 140 用例，退出码 0
 - `assets/concurrent-execution/`：I10、S01-03b 原始日志
 - `assets/interruption-recovery/`：I06–I09 原始日志
 - `assets/mock-provider/README.txt`：模拟 Provider 说明

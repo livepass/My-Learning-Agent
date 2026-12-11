@@ -6,11 +6,19 @@
 |---|---|
 | 仓库 | `https://github.com/livepass/My-Learning-Agent` |
 | 分支 | `feat/e52-b2-diagnostic-assessment` |
-| 父提交（R1 记录提交） | `b517524f280aca88084dedafbd11756e37610dc8` |
+| 父提交（首次交付的记录提交） | `1078b109cbcf3bc37f816a3170379c7fbb202420` |
+| R1 记录提交 | `b517524f280aca88084dedafbd11756e37610dc8` |
 | R1 实际交付 | `cda2ce0f4476e4aecf15453b4352a67614773e93` |
 | B2-B3 交付 | `0c65bc730bc903f362ec2eb4f322ef0a58790684` |
+| 首次交付提交 | `25f9b4bf05ef7044ffdea0fedc9dc7f30b83b6fe` |
+| 实际实验源码（commit / tree） | `648a655ad22b7c7bac5d36a56bbf946d300fef30` / `8aed69cd952ae828461bf16be878b471a7d6eea1` |
+| 实验源码清单 SHA256 | `0d769c2edc88a0dd7199e479ff5fefa2a8095b3dc1e3b943987fc41a381fbbe2`（27 文件） |
 | 远程 main（实测） | `f68f29ad3d186f9cacd6b820baf9c07631f5bfcb` |
-| 交付提交 / 实际实验源码 | 记录在 `assets/git/delivery.txt`（交付提交后回填） |
+| 本次交付提交 | 记录在 `assets/git/delivery.txt`（交付提交后由记录提交回填） |
+
+首次交付后发现 `SOURCE_MANIFEST_FILES` 把 `scripts/b2b3/stages.ts` 写了两次（28 项、27 个
+唯一文件，文档却写 26），已删除重复项并新增「清单无重复」断言；清单哈希因此变为
+`0d769c2e…`，fixture 主实验、指标与账本全部按新源码重新生成。
 
 生产代码零改动；未修改 main，未创建 PR，未自动合并。
 
@@ -61,7 +69,7 @@ I10 用两个并发 `runExperiment` 得到同样结果。
 
 ### 8. 实际源码身份是否与授权一致？
 
-一致且不可被环境变量覆盖。源码身份 = git commit + tree + 26 个依赖文件的清单哈希；
+一致且不可被环境变量覆盖。源码身份 = git commit + tree + 27 个依赖文件的清单哈希；
 工作树有未提交改动时拒绝（仅回环地址的测试模式放宽脏树，清单哈希仍必须一致）。
 
 ### 9. 原始模型引文的资格统计是否真实接通？
@@ -104,7 +112,7 @@ E1 显式标 `N/A`（null），不报 0%。fixture 实测：E2 82/82 通过，E1
 
 | 项 | 结果 |
 |---|---|
-| 实验脚本测试 | 11 文件 / 139 用例通过（`assets/test-logs/experiment-tests.txt`） |
+| 实验脚本测试 | 11 文件 / 140 用例通过（`assets/test-logs/experiment-tests.txt`） |
 | 定向生产测试 | 4 文件 / 142 用例通过 |
 | 实验脚本类型检查 | 退出码 0 |
 | `npm run build` | 成功 |
@@ -168,3 +176,23 @@ ChatGPT 独立审查
 
 `assets/git/delivery.txt` 记录交付提交、实际实验源码 commit/tree 与清单哈希。该文件由交付
 提交之后的一次记录提交写入，因此不包含在交付提交本身中。
+
+## 9. 交付后修正（R2.1）
+
+首次交付提交 `25f9b4b` 之后复核发现：`SOURCE_MANIFEST_FILES` 中 `scripts/b2b3/stages.ts`
+出现两次，数组 28 项、唯一文件 27 个，而文档写「26 个实际依赖文件」。重复项不会让运行失败，
+但让文件数失真，也可能掩盖同名文件的缺失。
+
+修正（提交 `648a655`）：
+
+- 删除重复项，清单为 27 个唯一文件；
+- `runner.test.ts` 新增断言：`new Set(SOURCE_MANIFEST_FILES).size === SOURCE_MANIFEST_FILES.length`；
+- 清单哈希由 `a6abb66f…` 变为 `0d769c2e…`；
+- fixture 主实验按新源码重跑：48 案例 / 156 调用 / 全部 ok / `COMPLETE`，
+  `run.json` 绑定新清单哈希；指标、混淆矩阵、引文统计、计划记录、账本全部重新生成；
+- 实验测试 11 文件 / 140 用例（新增 1 条）、定向生产测试 4 文件 / 142 用例、类型检查、
+  构建、`git diff --check` 全部通过；生产目录差异仍为 0。
+
+`assets/artifact-manifest.txt` 同时改为完整清单（513 项，逐文件列出 `runs/`、`raw/`、`tasks/`
+等此前只在文档里描述的产物），此前只列了 43 项摘要。
+`delivery.txt` 的 `delivery_commit` 由随后的记录提交回填。

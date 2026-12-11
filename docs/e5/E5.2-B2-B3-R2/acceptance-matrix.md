@@ -9,12 +9,12 @@
 | G01 | 授权、固定账本及并发预算保护通过 | PASS | `execution-integration-fixes.md` 第 2 节；I06、I10、I11、`runner.test.ts` S01-03b；`assets/concurrent-execution/` |
 | G02 | 实际请求中断恢复通过 | PASS | `budget-and-recovery-validation.md`；I07、I08、I09；`assets/interruption-recovery/` |
 | G03 | 诊断计划及原始结果不可静默覆盖 | PASS | `PlanStore.save` 不覆盖；`writeResult` 不覆盖；`bindPlans` 对已变计划抛错；`plan-freeze.test.ts` P02/P07/P10 |
-| G04 | 实际源码、配置、数据及人工记录绑定通过 | PASS（机制） | 源码清单 26 文件；`run.json` 绑定 `source_manifest_sha256` 与 `authorization_id`；标注完整性检查；I03、I12 |
+| G04 | 实际源码、配置、数据及人工记录绑定通过 | PASS（机制） | 源码清单 27 文件（无重复项）；`run.json` 绑定 `source_manifest_sha256` 与 `authorization_id`；标注完整性检查；I03、I12 |
 | G05 | 未实现阶段不能触发调用 | PASS | `stages.ts`；I16 退出码 2，HTTP 0 |
 | G06 | 全样本指标与运行完整性正确 | PASS | `metric-and-quote-validation.md`；`runner.test.ts` S04-02；I18 `INCOMPLETE` |
 | G07 | 原始引文、资格统计及双轨有效性接线正确 | PASS | `arms.ts` 接入 `attachQualification`；`runner.test.ts` S04-04/S04-08；`assets/quote-tests/summary.json` |
 | G08 | candidate-3 已知事实错误得到修正 | PASS | `dataset-fact-correction.md`；`assets/dataset/fact-checks.txt`；0 error / 0 warning |
-| G09 | 实际 CLI 入口集成验收通过 | PASS | `integration-test-results.md`；I01–I18；139 用例通过 |
+| G09 | 实际 CLI 入口集成验收通过 | PASS | `integration-test-results.md`；I01–I18；140 用例通过 |
 | G10 | 生产零改动、外部真实模型调用为零 | PASS | `assets/test-logs/production-diff.txt` 0 行；全部运行使用 fixture 或本地模拟 Provider |
 
 ## 2. 外部条件

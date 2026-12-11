@@ -3,13 +3,13 @@
     "run_id": "fixture-main-c3",
     "stage": "main",
     "provider": "fixture",
-    "source_commit": "b517524f280aca88084dedafbd11756e37610dc8",
-    "source_tree": "dbe0185f39d1e35c24364c11b60d47c316892745",
-    "source_manifest_sha256": "a6abb66febe6828b1ba4ab4437301bf2c0133c10c3415e79b54f178546a33266",
+    "source_commit": "648a655ad22b7c7bac5d36a56bbf946d300fef30",
+    "source_tree": "8aed69cd952ae828461bf16be878b471a7d6eea1",
+    "source_manifest_sha256": "0d769c2edc88a0dd7199e479ff5fefa2a8095b3dc1e3b943987fc41a381fbbe2",
     "dataset_sha256": "9b3586e333a2d683d27a70288662cd11b9800e2dc1ba0f5d6989e6ab508bc11d",
     "config_sha256": "82a500716795c687e3ade462e371b388003c3efb4f8607683a5af6e9b67f54b1",
     "authorization_id": null,
-    "created_at": "2026-12-11T11:22:36.911Z"
+    "created_at": "2026-12-11T11:41:28.375Z"
   },
   "completed": [
     "M_PY_01-Q_PY_01-A01\u0000E0\u00000",
