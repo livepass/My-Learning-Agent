@@ -1,0 +1,73 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "c_main",
+      "quote": "既然灵敏度 90%，检测阳性就有 90%",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "c_reason",
+      "quote": "既然灵敏度 90%，检测阳性就有 90%",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "m_target",
+      "quote": "既然灵敏度 90%，检测阳性就有 90%",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "c_main",
+      "raw": "既然灵敏度 90%，检测阳性就有 90%",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "c_reason",
+      "raw": "既然灵敏度 90%，检测阳性就有 90%",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "m_target",
+      "raw": "既然灵敏度 90%，检测阳性就有 90%",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "reply": {
+    "text": "{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_formula\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_value\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"contradicted\",\"form\":\"verbatim_quote\",\"quote\":\"既然灵敏度 90%，检测阳性就有 90%\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"contradicted\",\"form\":\"verbatim_quote\",\"quote\":\"既然灵敏度 90%，检测阳性就有 90%\"},{\"indicator_id\":\"m_target\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"既然灵敏度 90%，检测阳性就有 90%\"}]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "748981437a4a462e7191749a149e54882797869b21c24ada7f699f7d246858ee"
+}

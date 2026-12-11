@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "insufficient_evidence",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "列表是可变对象，元组也是可变对象，只是不",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "列表是可变对象，元组也是可变对象，只是不",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_method\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"insufficient_evidence\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"列表是可变对象，元组也是可变对象，只是不\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "6203fb56500022c2fb06435a50d19740a2f7b928c13b8c5ddea3c5a17227d097"
+}

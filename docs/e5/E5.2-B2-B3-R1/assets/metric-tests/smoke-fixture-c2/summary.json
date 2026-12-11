@@ -1,0 +1,7 @@
+{
+  "run_id": "smoke-fixture-c2",
+  "cases": 48,
+  "E1_invalid": 0,
+  "E2_invalid": 0,
+  "note": "无效输出进入正式分母：缺失与非法都按未命中计。"
+}

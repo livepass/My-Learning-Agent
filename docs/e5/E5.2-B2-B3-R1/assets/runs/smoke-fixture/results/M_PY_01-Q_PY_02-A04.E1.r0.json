@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "insufficient_evidence",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "Python 里变量不需要声明类型。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "Python 里变量不需要声明类型。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 18,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_judge\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_method\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"insufficient_evidence\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"Python 里变量不需要声明类型。\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "a6c0a1d8d1171bf90357fc99f907ce7db52b8eb9c244a3dc66c28fa384bd0633"
+}

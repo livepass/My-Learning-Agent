@@ -1,0 +1,194 @@
+import { appendFile, mkdir, readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+
+/**
+ * E5.2-B2-B3-R1 — durable call ledger and budget guard.
+ *
+ * The budget is a property of the *ledger*, not of a variable in the process:
+ * every call is appended before the request is issued, so a crash, a restart or
+ * a second process cannot reset it. A call that was started but whose outcome
+ * is unknown still counts — it may have been billed.
+ */
+
+export interface LedgerEntry {
+	run_id: string;
+	call_id: string;
+	stage: string;
+	case_id: string | null;
+	question_id: string | null;
+	target_id: string | null;
+	arm: "E0" | "E1" | "E2" | "plan" | "teaching" | "other";
+	call_type: "plan_generation" | "scoring" | "teaching" | "retry";
+	repeat_index: number;
+	retry_index: number;
+	request_sha256: string;
+	plan_sha256: string | null;
+	provider_id: string;
+	model_id: string;
+	requested_at: string;
+	completed_at: string | null;
+	status: "started" | "ok" | "error" | "timeout" | "invalid_json" | "output_truncated" | "unknown";
+	finish_reason: string | null;
+	input_tokens: number | null;
+	output_tokens: number | null;
+	latency_ms: number | null;
+}
+
+export class BudgetExhaustedError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "BudgetExhaustedError";
+	}
+}
+
+/** Every entry that consumed a real request, including unknown outcomes. */
+export function countCalls(entries: readonly LedgerEntry[]): number {
+	return new Set(entries.map((entry) => entry.call_id)).size;
+}
+
+/** Total entries — the number of requests the provider may have seen. */
+export function totalIssued(entries: readonly LedgerEntry[]): number {
+	return entries.length;
+}
+
+export interface LedgerOptions {
+	dir: string;
+	runId: string;
+	maxCalls: number;
+}
+
+/**
+ * One run's ledger. `reserve()` is synchronous with respect to the in-process
+ * call path: it appends the `started` row before returning, so the next
+ * `reserve()` in the same process sees it. Cross-process safety comes from the
+ * durable file plus `--resume` refusing to start when another process owns the
+ * run (a lock file is written at run start by the runner).
+ */
+export class CallLedger {
+	private constructor(private readonly options: LedgerOptions) {}
+
+	static async open(options: LedgerOptions): Promise<CallLedger> {
+		const ledger = new CallLedger(options);
+		await mkdir(options.dir, { recursive: true });
+		return ledger;
+	}
+
+	get path(): string {
+		return join(this.options.dir, "ledger.jsonl");
+	}
+
+	async read(): Promise<LedgerEntry[]> {
+		try {
+			const text = await readFile(this.path, "utf-8");
+			return text
+				.split("\n")
+				.filter((line) => line.trim().length > 0)
+				.map((line) => JSON.parse(line) as LedgerEntry);
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+			throw err;
+		}
+	}
+
+	/**
+	 * Calls already issued for this run, from the durable file. A call has a
+	 * start row and (usually) a completion row; the budget counts the call once.
+	 */
+	async used(): Promise<number> {
+		return new Set((await this.read()).map((row) => row.call_id)).size;
+	}
+
+	/** Remaining budget for this run, computed from the ledger. */
+	async remaining(): Promise<number> {
+		return Math.max(0, this.options.maxCalls - (await this.used()));
+	}
+
+	/**
+	 * Reserve one call. Throws `BudgetExhaustedError` when the reservation would
+	 * exceed `maxCalls`. The row is durable before the caller issues the request.
+	 */
+	async reserve(entry: Omit<LedgerEntry, "call_id" | "run_id" | "requested_at" | "completed_at" | "status">): Promise<LedgerEntry> {
+		const used = await this.used();
+		if (used >= this.options.maxCalls) {
+			throw new BudgetExhaustedError(`call budget exhausted: ${used}/${this.options.maxCalls}`);
+		}
+		const rows = await this.read();
+		const sequence = new Set(rows.map((row) => row.call_id)).size + 1;
+		const row: LedgerEntry = {
+			...entry,
+			run_id: this.options.runId,
+			call_id: `call_${String(sequence).padStart(5, "0")}`,
+			requested_at: new Date().toISOString(),
+			completed_at: null,
+			status: "started",
+		};
+		await appendFile(this.path, JSON.stringify(row) + "\n", "utf-8");
+		return row;
+	}
+
+	/** Record the outcome of a reserved call as a new row (the start row stays). */
+	async complete(callId: string, outcome: Pick<LedgerEntry, "status" | "finish_reason" | "input_tokens" | "output_tokens" | "latency_ms">): Promise<void> {
+		const rows = await this.read();
+		const start = rows.find((row) => row.call_id === callId && row.status === "started");
+		if (!start) throw new Error(`no started call ${callId}`);
+		const finished: LedgerEntry = {
+			...start,
+			...outcome,
+			status: outcome.status,
+			completed_at: new Date().toISOString(),
+		};
+		await appendFile(this.path, JSON.stringify(finished) + "\n", "utf-8");
+	}
+
+	/** Mark a reserved call whose outcome was never learned (crash, kill). */
+	async markUnknown(callId: string): Promise<void> {
+		await this.complete(callId, { status: "unknown", finish_reason: "outcome_unknown", input_tokens: null, output_tokens: null, latency_ms: null });
+	}
+
+	/**
+	 * Collapse start/complete pairs into one row per call, for reporting. A
+	 * started row without a completion is reported as `unknown`.
+	 */
+	async summary(): Promise<{ calls: number; byStatus: Record<string, number>; entries: LedgerEntry[] }> {
+		const rows = await this.read();
+		const byCall = new Map<string, LedgerEntry>();
+		for (const row of rows) {
+			const existing = byCall.get(row.call_id);
+			if (!existing || row.status !== "started") byCall.set(row.call_id, row);
+		}
+		const entries = [...byCall.values()];
+		const byStatus: Record<string, number> = {};
+		for (const entry of entries) {
+			const status = entry.status === "started" ? "unknown" : entry.status;
+			byStatus[status] = (byStatus[status] ?? 0) + 1;
+		}
+		return { calls: entries.length, byStatus, entries };
+	}
+}
+
+/** Consecutive-failure tracker used by the stop conditions. */
+export class FailureStreak {
+	private streak = 0;
+
+	constructor(private readonly limit: number) {}
+
+	record(status: string): void {
+		this.streak = status === "error" || status === "timeout" ? this.streak + 1 : 0;
+	}
+
+	get tripped(): boolean {
+		return this.streak >= this.limit;
+	}
+
+	get current(): number {
+		return this.streak;
+	}
+}
+
+export function ledgerDir(root: string, runId: string): string {
+	return join(root, "call-ledger", runId);
+}
+
+export function ensureParent(path: string): string {
+	return dirname(path);
+}

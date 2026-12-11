@@ -1,0 +1,56 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "c_main",
+      "quote": "would 吧……不对，live 是状态",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "c_reason",
+      "quote": "would 吧……不对，live 是状态",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "c_main",
+      "raw": "would 吧……不对，live 是状态",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "c_reason",
+      "raw": "would 吧……不对，live 是状态",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "reply": {
+    "text": "{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"would 吧……不对，live 是状态\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"would 吧……不对，live 是状态\"},{\"indicator_id\":\"m_target\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "942dca93cfb964eac6bf93437e45936203d79bbdafc1de3fbfe80fa254d7aa5d"
+}

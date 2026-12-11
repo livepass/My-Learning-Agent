@@ -1,0 +1,348 @@
+{
+  "generated_at": "2026-12-11T05:27:09.062Z",
+  "F01": {
+    "pending_authorization_refused": true,
+    "conditions_failed": 8,
+    "reasons": 16,
+    "limit_bypass_refused": true
+  },
+  "F02": {
+    "budget_of_2_refuses_third": true,
+    "used": 2,
+    "failure_streak_trips_at_5": true
+  },
+  "F03": {
+    "first_save": true,
+    "second_save_overwrote": false,
+    "unique_questions": 1
+  },
+  "F04": {
+    "first_write": true,
+    "second_write_overwrote": false,
+    "value_kept": "first",
+    "changed_binding_refused": true
+  },
+  "F05": {
+    "overall_accuracy": 0.5,
+    "conditional_accuracy": 1,
+    "coverage": 0.5,
+    "macro_f1": 0.6666666666666666
+  },
+  "F06": {
+    "submitted": 2,
+    "in_answer": 1,
+    "source_rate": 0.5
+  },
+  "F07": {
+    "e1_ordinary_validated": true,
+    "test": "scripts/b2b3/__tests__/arms.test.ts"
+  },
+  "F08": {
+    "dataset_errors": 0,
+    "dataset_warnings": 0,
+    "correct_result_wrong_reason_count": 4,
+    "wrong_result_correct_reason_count": 4
+  },
+  "F09": {
+    "generated_at": "2026-12-11T05:14:24.062Z",
+    "provider": "fixture",
+    "note": "确定性 Provider；只证明工程链路能承载语义区分，不宣称真实模型具备该能力。",
+    "seeded": {
+      "m1": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "m2": "misc_v2_d25c468441278bf807395484fecbfdf4"
+    },
+    "cases": [
+      {
+        "key": "M1-correct",
+        "target": "M1",
+        "label": "明确理解赋值共享对象",
+        "expected_verdict": "correct_understanding",
+        "actual_verdict": "correct_understanding",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "plan_indicators": [
+          "c_assign:说明赋值只是让两个名字指向同一个对象",
+          "c_copy:说明复制才会创建新的对象",
+          "m_independent:认为赋值后两个变量互不影响",
+          "m_copy_on_assign:认为赋值会复制出一份新对象"
+        ],
+        "answer": "输出 [1, 2, 3]。b = a 只是让 b 指向同一个列表，修改 b 会影响 a；复制才会创建新对象。",
+        "status": "completed"
+      },
+      {
+        "key": "M1-misconception",
+        "target": "M1",
+        "label": "明确认为赋值自动复制",
+        "expected_verdict": "misconception_present",
+        "actual_verdict": "misconception_present",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "plan_indicators": [
+          "c_assign:说明赋值只是让两个名字指向同一个对象",
+          "c_copy:说明复制才会创建新的对象",
+          "m_independent:认为赋值后两个变量互不影响",
+          "m_copy_on_assign:认为赋值会复制出一份新对象"
+        ],
+        "answer": "输出 [1, 2]。赋值会复制出一份新对象，所以修改 b 不会影响 a，两个变量互不影响。",
+        "status": "completed"
+      },
+      {
+        "key": "M2-correct",
+        "target": "M2",
+        "label": "明确理解浅拷贝内层共享",
+        "expected_verdict": "correct_understanding",
+        "actual_verdict": "correct_understanding",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "plan_indicators": [
+          "c_outer:说明 copy() 复制了外层列表",
+          "c_inner:说明内层列表仍与原列表共享",
+          "m_recursive:认为浅拷贝会递归复制所有嵌套列表",
+          "m_isolated:认为修改内层元素不会影响原列表"
+        ],
+        "answer": "输出 [[1, 2, 5], [3, 4]]。copy() 只复制了外层列表，内层列表仍与原列表共享。",
+        "status": "completed"
+      },
+      {
+        "key": "M2-misconception",
+        "target": "M2",
+        "label": "明确认为浅拷贝递归复制",
+        "expected_verdict": "misconception_present",
+        "actual_verdict": "misconception_present",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "plan_indicators": [
+          "c_outer:说明 copy() 复制了外层列表",
+          "c_inner:说明内层列表仍与原列表共享",
+          "m_recursive:认为浅拷贝会递归复制所有嵌套列表",
+          "m_isolated:认为修改内层元素不会影响原列表"
+        ],
+        "answer": "输出 [[1, 2], [3, 4]]。浅拷贝会递归复制所有嵌套列表，修改内层元素不会影响原列表。",
+        "status": "completed"
+      },
+      {
+        "key": "M1-correct-on-M2",
+        "target": "M2",
+        "label": "赋值共享答案，评 M2 计划",
+        "expected_verdict": "insufficient_evidence",
+        "actual_verdict": "insufficient_evidence",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "plan_indicators": [
+          "c_outer:说明 copy() 复制了外层列表",
+          "c_inner:说明内层列表仍与原列表共享",
+          "m_recursive:认为浅拷贝会递归复制所有嵌套列表",
+          "m_isolated:认为修改内层元素不会影响原列表"
+        ],
+        "answer": "输出 [1, 2, 3]。b = a 只是让 b 指向同一个列表，修改 b 会影响 a；复制才会创建新对象。",
+        "status": "completed"
+      },
+      {
+        "key": "M1-misconception-on-M2",
+        "target": "M2",
+        "label": "赋值复制误区答案，评 M2 计划",
+        "expected_verdict": "insufficient_evidence",
+        "actual_verdict": "insufficient_evidence",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "plan_indicators": [
+          "c_outer:说明 copy() 复制了外层列表",
+          "c_inner:说明内层列表仍与原列表共享",
+          "m_recursive:认为浅拷贝会递归复制所有嵌套列表",
+          "m_isolated:认为修改内层元素不会影响原列表"
+        ],
+        "answer": "输出 [1, 2]。赋值会复制出一份新对象，所以修改 b 不会影响 a，两个变量互不影响。",
+        "status": "completed"
+      },
+      {
+        "key": "M2-correct-on-M1",
+        "target": "M1",
+        "label": "浅拷贝共享答案，评 M1 计划",
+        "expected_verdict": "insufficient_evidence",
+        "actual_verdict": "insufficient_evidence",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "plan_indicators": [
+          "c_assign:说明赋值只是让两个名字指向同一个对象",
+          "c_copy:说明复制才会创建新的对象",
+          "m_independent:认为赋值后两个变量互不影响",
+          "m_copy_on_assign:认为赋值会复制出一份新对象"
+        ],
+        "answer": "输出 [[1, 2, 5], [3, 4]]。copy() 只复制了外层列表，内层列表仍与原列表共享。",
+        "status": "completed"
+      },
+      {
+        "key": "M2-misconception-on-M1",
+        "target": "M1",
+        "label": "浅拷贝递归误区答案，评 M1 计划",
+        "expected_verdict": "insufficient_evidence",
+        "actual_verdict": "insufficient_evidence",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "plan_indicators": [
+          "c_assign:说明赋值只是让两个名字指向同一个对象",
+          "c_copy:说明复制才会创建新的对象",
+          "m_independent:认为赋值后两个变量互不影响",
+          "m_copy_on_assign:认为赋值会复制出一份新对象"
+        ],
+        "answer": "输出 [[1, 2], [3, 4]]。浅拷贝会递归复制所有嵌套列表，修改内层元素不会影响原列表。",
+        "status": "completed"
+      },
+      {
+        "key": "M1-unrelated-error",
+        "target": "M1",
+        "label": "无关知识错误，评 M1 计划",
+        "expected_verdict": "insufficient_evidence",
+        "actual_verdict": "insufficient_evidence",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "plan_indicators": [
+          "c_assign:说明赋值只是让两个名字指向同一个对象",
+          "c_copy:说明复制才会创建新的对象",
+          "m_independent:认为赋值后两个变量互不影响",
+          "m_copy_on_assign:认为赋值会复制出一份新对象"
+        ],
+        "answer": "列表可以用 append 添加元素，append 的时间复杂度是 O(n)，因为要移动整个列表。",
+        "status": "completed"
+      },
+      {
+        "key": "M2-unrelated-error",
+        "target": "M2",
+        "label": "无关知识错误，评 M2 计划",
+        "expected_verdict": "insufficient_evidence",
+        "actual_verdict": "insufficient_evidence",
+        "matches_expectation": true,
+        "misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "plan_indicators": [
+          "c_outer:说明 copy() 复制了外层列表",
+          "c_inner:说明内层列表仍与原列表共享",
+          "m_recursive:认为浅拷贝会递归复制所有嵌套列表",
+          "m_isolated:认为修改内层元素不会影响原列表"
+        ],
+        "answer": "列表是可变对象，元组也是可变对象，只是不能 append。",
+        "status": "completed"
+      }
+    ],
+    "semantic_checks": [
+      {
+        "key": "M1-correct",
+        "target": "M1",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "mentions_outer_inner": false,
+        "mentions_assignment_only": true,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M1-misconception",
+        "target": "M1",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "mentions_outer_inner": false,
+        "mentions_assignment_only": true,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M2-correct",
+        "target": "M2",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "mentions_outer_inner": true,
+        "mentions_assignment_only": false,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M2-misconception",
+        "target": "M2",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "mentions_outer_inner": true,
+        "mentions_assignment_only": false,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M1-correct-on-M2",
+        "target": "M2",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "mentions_outer_inner": true,
+        "mentions_assignment_only": false,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M1-misconception-on-M2",
+        "target": "M2",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "mentions_outer_inner": true,
+        "mentions_assignment_only": false,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M2-correct-on-M1",
+        "target": "M1",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "mentions_outer_inner": false,
+        "mentions_assignment_only": true,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M2-misconception-on-M1",
+        "target": "M1",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "mentions_outer_inner": false,
+        "mentions_assignment_only": true,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M1-unrelated-error",
+        "target": "M1",
+        "plan_target_snapshot": "认为赋值会自动复制对象",
+        "mentions_outer_inner": false,
+        "mentions_assignment_only": true,
+        "plan_misconception_id_matches_target": true
+      },
+      {
+        "key": "M2-unrelated-error",
+        "target": "M2",
+        "plan_target_snapshot": "认为浅拷贝会递归复制所有嵌套对象",
+        "mentions_outer_inner": true,
+        "mentions_assignment_only": false,
+        "plan_misconception_id_matches_target": true
+      }
+    ],
+    "all_expectations_met": true,
+    "identity_isolated": true,
+    "semantic_isolated": true
+  },
+  "F10": {
+    "pilot_dataset": "docs/e5/E5.2-B2-B3-R1/assets/pilot-dataset/pilot.jsonl",
+    "pilot_run": "docs/e5/E5.2-B2-B3-R1/assets/pilot-fixture",
+    "planned_calls": 12,
+    "repeatability": "NOT_STARTED",
+    "generation": "NOT_STARTED",
+    "production_chain": "NOT_STARTED"
+  },
+  "plan_prompt_forbidden_fields": [
+    "student_answer",
+    "gold_diagnosis",
+    "gold_ordinary_result",
+    "gold_evidence",
+    "gold_explanation"
+  ],
+  "plan_prompt_contains_question": true
+}

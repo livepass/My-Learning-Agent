@@ -1,0 +1,19 @@
+{
+  "authorization_version": "v1",
+  "experiment_id": "E52-B2B3-R1",
+  "authorization_status": "pending",
+  "approved_by": null,
+  "approved_at": null,
+  "approved_stages": [],
+  "phase_zero_evidence_sha256": null,
+  "experiment_source_commit": null,
+  "experiment_source_tree": null,
+  "dataset_sha256": null,
+  "annotation_records_sha256": null,
+  "experiment_config_sha256": null,
+  "provider_id": null,
+  "model_id": null,
+  "approved_max_calls": null,
+  "approved_cost_limit": null,
+  "note": "初始状态。只有用户在真实审核完成后才能写入批准人、批准时间、批准阶段与预算；不得由自动化流程填写。"
+}

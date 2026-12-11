@@ -1,0 +1,30 @@
+{
+  "ok": false,
+  "failed": [
+    "STAGE_AUTHORIZED",
+    "DATASET_FROZEN",
+    "HUMAN_ANNOTATION_CONFIRMED",
+    "EXPERIMENT_CONFIG_FROZEN",
+    "EXPERIMENT_SOURCE_FROZEN",
+    "PROVIDER_CONFIG_READY",
+    "CALL_BUDGET_APPROVED"
+  ],
+  "reasons": [
+    "STAGE_AUTHORIZED: authorization_status is \"pending\"",
+    "STAGE_AUTHORIZED: approved_by/approved_at missing",
+    "DATASET_FROZEN: dataset hash does not match the authorization",
+    "HUMAN_ANNOTATION_CONFIRMED: 47 samples are not confirmed",
+    "HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization",
+    "HUMAN_ANNOTATION_CONFIRMED: 48 samples have no annotation record",
+    "HUMAN_ANNOTATION_CONFIRMED: 48 annotation records do not match the dataset label",
+    "EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization",
+    "PROVIDER_CONFIG_READY: no credential in the environment",
+    "PROVIDER_CONFIG_READY: provider_id is a placeholder",
+    "PROVIDER_CONFIG_READY: model_id is a placeholder",
+    "PROVIDER_CONFIG_READY: base_url is a placeholder",
+    "STAGE_AUTHORIZED: stage \"main\" is not approved",
+    "DATASET_FROZEN: --limit 1 would shrink the formal dataset",
+    "CALL_BUDGET_APPROVED: approved_max_calls missing"
+  ]
+}

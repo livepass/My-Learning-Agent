@@ -1,0 +1,20 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "insufficient_evidence",
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "reply": {
+    "text": "{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_judge\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"m_target\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "f37bf809363bc493f8728485b6b36cff4d656e401349c3b376c9c68e1fea1c71"
+}

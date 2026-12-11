@@ -1,0 +1,26 @@
+{
+  "run_id": "pilot-fixture",
+  "E1": {
+    "total_submitted": 3,
+    "non_empty_strings": 3,
+    "in_answer": 3,
+    "source_rate": 1,
+    "qualification_rate": 0,
+    "empty_strings": 0,
+    "non_string_values": 0,
+    "too_long": 0,
+    "not_in_answer": 0
+  },
+  "E2": {
+    "total_submitted": 6,
+    "non_empty_strings": 6,
+    "in_answer": 6,
+    "source_rate": 1,
+    "qualification_rate": 0,
+    "empty_strings": 0,
+    "non_string_values": 0,
+    "too_long": 0,
+    "not_in_answer": 0
+  },
+  "note": "来源率以原始模型输出的全部引文字段为分母；空字符串不计为来源。"
+}

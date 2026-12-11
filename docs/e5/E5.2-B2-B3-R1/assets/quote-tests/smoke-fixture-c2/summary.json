@@ -1,0 +1,26 @@
+{
+  "run_id": "smoke-fixture-c2",
+  "E1": {
+    "total_submitted": 48,
+    "non_empty_strings": 48,
+    "in_answer": 48,
+    "source_rate": 1,
+    "qualification_rate": 0,
+    "empty_strings": 0,
+    "non_string_values": 0,
+    "too_long": 0,
+    "not_in_answer": 0
+  },
+  "E2": {
+    "total_submitted": 82,
+    "non_empty_strings": 82,
+    "in_answer": 82,
+    "source_rate": 1,
+    "qualification_rate": 0,
+    "empty_strings": 0,
+    "non_string_values": 0,
+    "too_long": 0,
+    "not_in_answer": 0
+  },
+  "note": "来源率以原始模型输出的全部引文字段为分母；空字符串不计为来源。"
+}

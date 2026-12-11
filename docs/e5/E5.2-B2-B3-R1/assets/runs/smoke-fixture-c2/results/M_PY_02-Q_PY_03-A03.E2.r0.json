@@ -1,0 +1,73 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "c_main",
+      "quote": "输出 [[1, 2, 5], [3, 4",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "c_reason",
+      "quote": "输出 [[1, 2, 5], [3, 4",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "m_target",
+      "quote": "输出 [[1, 2, 5], [3, 4",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "c_main",
+      "raw": "输出 [[1, 2, 5], [3, 4",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "c_reason",
+      "raw": "输出 [[1, 2, 5], [3, 4",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "m_target",
+      "raw": "输出 [[1, 2, 5], [3, 4",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "reply": {
+    "text": "{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_output\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"contradicted\",\"form\":\"verbatim_quote\",\"quote\":\"输出 [[1, 2, 5], [3, 4\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"contradicted\",\"form\":\"verbatim_quote\",\"quote\":\"输出 [[1, 2, 5], [3, 4\"},{\"indicator_id\":\"m_target\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"输出 [[1, 2, 5], [3, 4\"}]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "1c48c62aaf06f54da078c96798b1e14d5a31414a6c2716216e2285b747a903d8"
+}

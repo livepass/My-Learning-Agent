@@ -1,0 +1,9 @@
+{"case_id":"P_PY_01","arm":"E1","indicator_id":null,"raw":"输出 {'a': 1, 'b': 2}。","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_PY_01","arm":"E2","indicator_id":"c_main","raw":"输出 {'a': 1, 'b': 2}。","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_PY_01","arm":"E2","indicator_id":"c_reason","raw":"输出 {'a': 1, 'b': 2}。","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_PR_01","arm":"E1","indicator_id":null,"raw":"两个条件概率相等，所以 P(A|B) 也","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_PR_01","arm":"E2","indicator_id":"c_main","raw":"两个条件概率相等，所以 P(A|B) 也","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_PR_01","arm":"E2","indicator_id":"c_reason","raw":"两个条件概率相等，所以 P(A|B) 也","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_PR_01","arm":"E2","indicator_id":"m_target","raw":"两个条件概率相等，所以 P(A|B) 也","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_EN_01","arm":"E1","indicator_id":null,"raw":"used to 吧，因为讲的是过去的事，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"P_EN_01","arm":"E2","indicator_id":"c_main","raw":"used to 吧，因为讲的是过去的事，","is_string":true,"is_empty":false,"length":20,"in_answer":true}

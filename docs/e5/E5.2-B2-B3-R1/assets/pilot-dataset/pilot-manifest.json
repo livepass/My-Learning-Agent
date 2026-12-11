@@ -1,0 +1,27 @@
+{
+  "dataset_version": "pilot-1",
+  "created_at": "2026-12-11T05:15:10.116Z",
+  "status": "PILOT",
+  "sample_count": 3,
+  "question_count": 3,
+  "planned_calls": 12,
+  "note": "3 道独立题、3 条作答；3 次计划生成 + 9 次评分 = 12 次调用。不与正式 48 条重复。",
+  "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "P_Q_PY_01: no misconception_present sample",
+      "P_Q_PR_01: no correct_understanding sample",
+      "P_Q_EN_01: no correct_understanding sample",
+      "P_Q_EN_01: no misconception_present sample",
+      "coverage: other_knowledge_error 0 < target 6",
+      "coverage: correct_result_wrong_reason 0 < target 4",
+      "coverage: wrong_result_correct_reason 0 < target 4",
+      "coverage: alternative_expression 0 < target 4",
+      "coverage: contradictory_answer 0 < target 4",
+      "coverage: self_correction 0 < target 3",
+      "coverage: hint_assisted 0 < target 3",
+      "coverage: irrelevant_answer 0 < target 3"
+    ]
+  }
+}

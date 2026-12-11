@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "partial_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "c_main",
+      "quote": "它们不互斥，因为 6 同时满足；独立我还",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "c_main",
+      "raw": "它们不互斥，因为 6 同时满足；独立我还",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "reply": {
+    "text": "{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_exclusive\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_independent\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"它们不互斥，因为 6 同时满足；独立我还\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"m_target\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "65bded8fda11fb420c37e1a32e286e80f4b61dd05e42c3aba805ebebb75d98ad"
+}

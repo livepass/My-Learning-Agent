@@ -1,0 +1,130 @@
+{"case_id":"M_PY_01-Q_PY_01-A01","arm":"E1","indicator_id":null,"raw":"输出 [1, 2, 3]。b = a 只","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A01","arm":"E2","indicator_id":"c_main","raw":"输出 [1, 2, 3]。b = a 只","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A01","arm":"E2","indicator_id":"c_reason","raw":"输出 [1, 2, 3]。b = a 只","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E1","indicator_id":null,"raw":"输出 [1, 2]。b = a 会把列表","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E2","indicator_id":"c_main","raw":"输出 [1, 2]。b = a 会把列表","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E2","indicator_id":"c_reason","raw":"输出 [1, 2]。b = a 会把列表","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E2","indicator_id":"m_target","raw":"输出 [1, 2]。b = a 会把列表","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A03","arm":"E1","indicator_id":null,"raw":"输出 [1, 2]。b = a 让两个名","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A03","arm":"E2","indicator_id":"c_main","raw":"输出 [1, 2]。b = a 让两个名","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A03","arm":"E2","indicator_id":"c_reason","raw":"输出 [1, 2]。b = a 让两个名","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_01-A04","arm":"E1","indicator_id":null,"raw":"列表可以用 append 添加元素，ap","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A01","arm":"E1","indicator_id":null,"raw":"会变。y = x 只是给同一个对象起了第","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A01","arm":"E2","indicator_id":"c_main","raw":"会变。y = x 只是给同一个对象起了第","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A01","arm":"E2","indicator_id":"c_reason","raw":"会变。y = x 只是给同一个对象起了第","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E1","indicator_id":null,"raw":"不会变。y = x 时系统会复制一份，之","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E2","indicator_id":"c_main","raw":"不会变。y = x 时系统会复制一份，之","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E2","indicator_id":"c_reason","raw":"不会变。y = x 时系统会复制一份，之","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E2","indicator_id":"m_target","raw":"不会变。y = x 时系统会复制一份，之","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A03","arm":"E1","indicator_id":null,"raw":"会变吧，因为它们是同一个变量？但我不太确","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A03","arm":"E2","indicator_id":"c_main","raw":"会变吧，因为它们是同一个变量？但我不太确","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_01-Q_PY_02-A04","arm":"E1","indicator_id":null,"raw":"Python 里变量不需要声明类型，但列","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A01","arm":"E1","indicator_id":null,"raw":"输出 [[1, 2, 5], [3, 4","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A01","arm":"E2","indicator_id":"c_main","raw":"输出 [[1, 2, 5], [3, 4","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A01","arm":"E2","indicator_id":"c_reason","raw":"输出 [[1, 2, 5], [3, 4","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E1","indicator_id":null,"raw":"输出 [[1, 2], [3, 4]]。","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E2","indicator_id":"c_main","raw":"输出 [[1, 2], [3, 4]]。","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E2","indicator_id":"c_reason","raw":"输出 [[1, 2], [3, 4]]。","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E2","indicator_id":"m_target","raw":"输出 [[1, 2], [3, 4]]。","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A03","arm":"E1","indicator_id":null,"raw":"输出 [[1, 2, 5], [3, 4","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A03","arm":"E2","indicator_id":"c_main","raw":"输出 [[1, 2, 5], [3, 4","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A03","arm":"E2","indicator_id":"c_reason","raw":"输出 [[1, 2, 5], [3, 4","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A03","arm":"E2","indicator_id":"m_target","raw":"输出 [[1, 2, 5], [3, 4","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_03-A04","arm":"E1","indicator_id":null,"raw":"列表可以嵌套，也可以用 for 循环遍历","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A01","arm":"E1","indicator_id":null,"raw":"用 [[x for x in row] ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A01","arm":"E2","indicator_id":"c_main","raw":"用 [[x for x in row] ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A01","arm":"E2","indicator_id":"c_reason","raw":"用 [[x for x in row] ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E1","indicator_id":null,"raw":"用 data.copy() 就够了，它会","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E2","indicator_id":"c_main","raw":"用 data.copy() 就够了，它会","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E2","indicator_id":"c_reason","raw":"用 data.copy() 就够了，它会","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E2","indicator_id":"m_target","raw":"用 data.copy() 就够了，它会","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A03","arm":"E1","indicator_id":null,"raw":"应该用 copy 模块里的方法，data","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A03","arm":"E2","indicator_id":"c_main","raw":"应该用 copy 模块里的方法，data","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PY_02-Q_PY_04-A04","arm":"E1","indicator_id":null,"raw":"列表是可变对象，元组也是可变对象，只是不","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A01","arm":"E1","indicator_id":null,"raw":"P(下雨|地湿) 就是 0.9……不对，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A01","arm":"E2","indicator_id":"c_main","raw":"P(下雨|地湿) 就是 0.9……不对，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A01","arm":"E2","indicator_id":"c_reason","raw":"P(下雨|地湿) 就是 0.9……不对，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E1","indicator_id":null,"raw":"两个条件概率相等，所以 P(下雨|地湿)","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E2","indicator_id":"c_main","raw":"两个条件概率相等，所以 P(下雨|地湿)","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E2","indicator_id":"c_reason","raw":"两个条件概率相等，所以 P(下雨|地湿)","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E2","indicator_id":"m_target","raw":"两个条件概率相等，所以 P(下雨|地湿)","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A03","arm":"E1","indicator_id":null,"raw":"要用贝叶斯公式 P(下雨|地湿)=P(地","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A03","arm":"E2","indicator_id":"c_main","raw":"要用贝叶斯公式 P(下雨|地湿)=P(地","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A03","arm":"E2","indicator_id":"c_reason","raw":"要用贝叶斯公式 P(下雨|地湿)=P(地","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_01-A04","arm":"E1","indicator_id":null,"raw":"概率是介于 0 和 1 之间的数，互斥事","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A01","arm":"E1","indicator_id":null,"raw":"约 15%。用贝叶斯：0.9×0.01 ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A01","arm":"E2","indicator_id":"c_main","raw":"约 15%。用贝叶斯：0.9×0.01 ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A01","arm":"E2","indicator_id":"c_reason","raw":"约 15%。用贝叶斯：0.9×0.01 ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E1","indicator_id":null,"raw":"既然灵敏度 90%，检测阳性就有 90%","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E2","indicator_id":"c_main","raw":"既然灵敏度 90%，检测阳性就有 90%","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E2","indicator_id":"c_reason","raw":"既然灵敏度 90%，检测阳性就有 90%","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E2","indicator_id":"m_target","raw":"既然灵敏度 90%，检测阳性就有 90%","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A03","arm":"E1","indicator_id":null,"raw":"要用贝叶斯公式：P(患病|阳性)=0.9","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A03","arm":"E2","indicator_id":"c_main","raw":"要用贝叶斯公式：P(患病|阳性)=0.9","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A03","arm":"E2","indicator_id":"c_reason","raw":"要用贝叶斯公式：P(患病|阳性)=0.9","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_01-Q_PR_02-A04","arm":"E1","indicator_id":null,"raw":"检测结果有真阳性和假阳性两种。","is_string":true,"is_empty":false,"length":15,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A01","arm":"E1","indicator_id":null,"raw":"不互斥，因为 6 同时是偶数和 3 的倍","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A01","arm":"E2","indicator_id":"c_main","raw":"不互斥，因为 6 同时是偶数和 3 的倍","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A01","arm":"E2","indicator_id":"c_reason","raw":"不互斥，因为 6 同时是偶数和 3 的倍","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E1","indicator_id":null,"raw":"互斥事件就是独立事件，A 和 B 互斥，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E2","indicator_id":"c_main","raw":"互斥事件就是独立事件，A 和 B 互斥，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E2","indicator_id":"c_reason","raw":"互斥事件就是独立事件，A 和 B 互斥，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E2","indicator_id":"m_target","raw":"互斥事件就是独立事件，A 和 B 互斥，","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A03","arm":"E1","indicator_id":null,"raw":"不互斥，因为 6 同时是偶数和 3 的倍","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A03","arm":"E2","indicator_id":"c_main","raw":"不互斥，因为 6 同时是偶数和 3 的倍","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A03","arm":"E2","indicator_id":"c_reason","raw":"不互斥，因为 6 同时是偶数和 3 的倍","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A03","arm":"E2","indicator_id":"m_target","raw":"不互斥，因为 6 同时是偶数和 3 的倍","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_03-A04","arm":"E1","indicator_id":null,"raw":"骰子每个面概率都是 1/6，所以任意两个","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A01","arm":"E1","indicator_id":null,"raw":"不一定。互斥只说明 P(A∩B)=0。用","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A01","arm":"E2","indicator_id":"c_main","raw":"不一定。互斥只说明 P(A∩B)=0。用","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A01","arm":"E2","indicator_id":"c_reason","raw":"不一定。互斥只说明 P(A∩B)=0。用","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E1","indicator_id":null,"raw":"是的，不能同时发生就是互不影响，所以互斥","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E2","indicator_id":"c_main","raw":"是的，不能同时发生就是互不影响，所以互斥","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E2","indicator_id":"c_reason","raw":"是的，不能同时发生就是互不影响，所以互斥","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E2","indicator_id":"m_target","raw":"是的，不能同时发生就是互不影响，所以互斥","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A03","arm":"E1","indicator_id":null,"raw":"两者不一样吧，互斥是不能同时发生，独立是","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A03","arm":"E2","indicator_id":"c_main","raw":"两者不一样吧，互斥是不能同时发生，独立是","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_PR_02-Q_PR_04-A04","arm":"E1","indicator_id":null,"raw":"事件是样本空间的子集。","is_string":true,"is_empty":false,"length":11,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A01","arm":"E1","indicator_id":null,"raw":"have lived。现在完成时表示从过","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A01","arm":"E2","indicator_id":"c_main","raw":"have lived。现在完成时表示从过","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A01","arm":"E2","indicator_id":"c_reason","raw":"have lived。现在完成时表示从过","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E1","indicator_id":null,"raw":"lived。一般过去时和现在完成时在这里","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E2","indicator_id":"c_main","raw":"lived。一般过去时和现在完成时在这里","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E2","indicator_id":"c_reason","raw":"lived。一般过去时和现在完成时在这里","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E2","indicator_id":"m_target","raw":"lived。一般过去时和现在完成时在这里","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A03","arm":"E1","indicator_id":null,"raw":"have lived，因为表示持续。不过","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A03","arm":"E2","indicator_id":"c_main","raw":"have lived，因为表示持续。不过","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_01-A04","arm":"E1","indicator_id":null,"raw":"英语动词有时态变化，现在完成时的构成是 ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A01","arm":"E1","indicator_id":null,"raw":"I finished my homewo","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A01","arm":"E2","indicator_id":"c_main","raw":"I finished my homewo","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A01","arm":"E2","indicator_id":"c_reason","raw":"I finished my homewo","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E1","indicator_id":null,"raw":"I have finished my h","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E2","indicator_id":"c_main","raw":"I have finished my h","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E2","indicator_id":"c_reason","raw":"I have finished my h","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E2","indicator_id":"m_target","raw":"I have finished my h","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A03","arm":"E1","indicator_id":null,"raw":"I have finished my h","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A03","arm":"E2","indicator_id":"c_main","raw":"I have finished my h","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A03","arm":"E2","indicator_id":"c_reason","raw":"I have finished my h","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_01-Q_EN_02-A04","arm":"E1","indicator_id":null,"raw":"英语句子的基本语序是谓语加主语。","is_string":true,"is_empty":false,"length":16,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A01","arm":"E1","indicator_id":null,"raw":"would 吧……不对，live 是状态","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A01","arm":"E2","indicator_id":"c_main","raw":"would 吧……不对，live 是状态","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A01","arm":"E2","indicator_id":"c_reason","raw":"would 吧……不对，live 是状态","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E1","indicator_id":null,"raw":"would。used to 和 woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E2","indicator_id":"c_main","raw":"would。used to 和 woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E2","indicator_id":"c_reason","raw":"would。used to 和 woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E2","indicator_id":"m_target","raw":"would。used to 和 woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A03","arm":"E1","indicator_id":null,"raw":"used to 更合适，因为 live ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A03","arm":"E2","indicator_id":"c_main","raw":"used to 更合适，因为 live ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A03","arm":"E2","indicator_id":"c_reason","raw":"used to 更合适，因为 live ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A03","arm":"E2","indicator_id":"m_target","raw":"used to 更合适，因为 live ","is_string":true,"is_empty":false,"length":19,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_03-A04","arm":"E1","indicator_id":null,"raw":"used to 后面接动词原形。","is_string":true,"is_empty":false,"length":16,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A01","arm":"E1","indicator_id":null,"raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A01","arm":"E2","indicator_id":"c_main","raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A01","arm":"E2","indicator_id":"c_reason","raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E1","indicator_id":null,"raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E2","indicator_id":"c_main","raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E2","indicator_id":"c_reason","raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E2","indicator_id":"m_target","raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A03","arm":"E1","indicator_id":null,"raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A03","arm":"E2","indicator_id":"c_main","raw":"Every summer we woul","is_string":true,"is_empty":false,"length":20,"in_answer":true}
+{"case_id":"M_EN_02-Q_EN_04-A04","arm":"E1","indicator_id":null,"raw":"seaside 是海边的意思。","is_string":true,"is_empty":false,"length":15,"in_answer":true}

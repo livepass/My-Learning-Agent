@@ -1,0 +1,19 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m scripts/b2b3/__tests__/metrics.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/args.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/authorization.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/recovery.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 125[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/plan-freeze.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 157[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/ledger.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 237[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/arms.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/quotes.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/dataset-validation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m101 passed[39m[22m[90m (101)[39m
+[2m   Start at [22m 13:38:07
+[2m   Duration [22m 1.44s[2m (transform 558ms, setup 1.21s, collect 1.26s, tests 598ms, environment 2ms, prepare 1.69s)[22m
+
+exit=0
