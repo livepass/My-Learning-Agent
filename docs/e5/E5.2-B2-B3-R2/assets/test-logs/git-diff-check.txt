@@ -1,0 +1,6 @@
+warning: in the working copy of 'scripts/b2b3/arms.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/authorization.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/metrics.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/quotes.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/e52-b2b3-metrics.mts', LF will be replaced by CRLF the next time Git touches it
+exit=0

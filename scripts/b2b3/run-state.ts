@@ -1,14 +1,21 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { atomicWrite } from "./tasks.js";
+
 /**
- * E5.2-B2-B3-R1 — resume state and original-result protection.
+ * E5.2-B2-B3-R2 — resume state and original-result protection.
  *
  * A run is a directory. Its `run.json` records what the run is bound to; its
  * `results/` holds one file per case and arm. A second start against the same
  * directory either resumes (same binding, existing results kept) or refuses
  * (different binding, or the directory already holds formal results from
  * another run).
+ *
+ * R2 split the binding in two so the *binding check* can run before any plan
+ * is generated (§4.6): the run identity is written when the directory is
+ * opened, and the frozen plan hashes are attached afterwards, once the plans
+ * exist. A resumed run compares them against the plans it found on disk.
  */
 
 export interface RunBinding {
@@ -17,10 +24,10 @@ export interface RunBinding {
 	provider: string;
 	source_commit: string;
 	source_tree: string;
+	source_manifest_sha256: string;
 	dataset_sha256: string;
 	config_sha256: string;
-	/** `question_id -> frozen plan hash`; a changed plan invalidates the run. */
-	plan_hashes: Record<string, string>;
+	authorization_id: string | null;
 	created_at: string;
 }
 
@@ -28,6 +35,8 @@ export interface RunState {
 	binding: RunBinding;
 	/** `case_id\u0000arm\u0000repeat` values that already produced a formal result. */
 	completed: string[];
+	/** `question_id -> frozen plan hash`; filled after plan generation. */
+	plans: Record<string, string>;
 }
 
 export class RunDirectoryError extends Error {
@@ -66,26 +75,31 @@ export class RunStateStore {
 	}
 
 	/**
-	 * Open (or create) a run directory.
-	 *
-	 * - No state yet: create it.
-	 * - Existing state with the same binding: resume.
-	 * - Existing state with a different binding: refuse — the caller must choose
-	 *   a new run id, never overwrite another run's results.
+	 * Open (or create) a run directory. This happens *before* any plan is
+	 * generated, so a changed dataset/config/source is refused before the first
+	 * provider call rather than after a new plan was written.
 	 */
 	async open(binding: RunBinding): Promise<RunState> {
 		await mkdir(this.resultsDir, { recursive: true });
 		const existing = await this.load();
 		if (!existing) {
-			const state: RunState = { binding, completed: [] };
-			await writeFile(this.statePath, JSON.stringify(state, null, 2) + "\n", "utf-8");
+			const state: RunState = { binding, completed: [], plans: {} };
+			await atomicWrite(this.statePath, JSON.stringify(state, null, 2) + "\n");
 			return state;
 		}
-		const differences = compareBindings(existing.binding, binding);
+		// R1 files stored plan hashes inside the binding; accept them as the
+		// initial `plans` map so an old directory still resumes correctly.
+		const legacyPlans = (existing.binding as unknown as { plan_hashes?: Record<string, string> }).plan_hashes;
+		const normalized: RunState = {
+			binding: existing.binding,
+			completed: existing.completed,
+			plans: existing.plans ?? legacyPlans ?? {},
+		};
+		const differences = compareBindings(normalized.binding, binding);
 		if (differences.length > 0) {
 			throw new RunDirectoryError(`run directory is bound to a different run (${differences.join(", ")})`);
 		}
-		return existing;
+		return normalized;
 	}
 
 	/** Record that one case/arm/repeat has a durable result. Idempotent. */
@@ -95,11 +109,25 @@ export class RunStateStore {
 		const key = completionKey(caseId, arm, repeatIndex);
 		if (state.completed.includes(key)) return;
 		state.completed.push(key);
-		await writeFile(this.statePath, JSON.stringify(state, null, 2) + "\n", "utf-8");
+		await atomicWrite(this.statePath, JSON.stringify(state, null, 2) + "\n");
 	}
 
 	isCompleted(state: RunState, caseId: string, arm: string, repeatIndex = 0): boolean {
 		return state.completed.includes(completionKey(caseId, arm, repeatIndex));
+	}
+
+	/** Attach the frozen plan hashes. An existing different hash is a hard error. */
+	async bindPlans(hashes: Record<string, string>): Promise<void> {
+		const state = await this.load();
+		if (!state) throw new RunDirectoryError("run state missing");
+		const conflicts = Object.entries(hashes).filter(([questionId, hash]) => (
+			state.plans[questionId] !== undefined && state.plans[questionId] !== hash
+		));
+		if (conflicts.length > 0) {
+			throw new RunDirectoryError(`frozen plan changed for ${conflicts.map(([id]) => id).join(", ")}`);
+		}
+		state.plans = { ...state.plans, ...hashes };
+		await atomicWrite(this.statePath, JSON.stringify(state, null, 2) + "\n");
 	}
 
 	/** Write a result file once; an existing file is never overwritten. */
@@ -112,7 +140,7 @@ export class RunStateStore {
 		} catch (err) {
 			if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
 		}
-		await writeFile(path, JSON.stringify(value, null, 2) + "\n", "utf-8");
+		await atomicWrite(path, JSON.stringify(value, null, 2) + "\n");
 		return true;
 	}
 
@@ -128,18 +156,10 @@ export class RunStateStore {
 
 export function compareBindings(a: RunBinding, b: RunBinding): string[] {
 	const fields: Array<keyof RunBinding> = [
-		"run_id", "stage", "provider", "source_commit", "source_tree", "dataset_sha256", "config_sha256",
+		"run_id", "stage", "provider", "source_commit", "source_tree", "source_manifest_sha256",
+		"dataset_sha256", "config_sha256", "authorization_id",
 	];
-	const differences = fields.filter((field) => a[field] !== b[field]);
-	if (canonicalPlanHashes(a.plan_hashes) !== canonicalPlanHashes(b.plan_hashes)) differences.push("plan_hashes");
-	return differences;
-}
-
-function canonicalPlanHashes(hashes: Record<string, string>): string {
-	return Object.entries(hashes)
-		.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
-		.map(([key, value]) => `${key}=${value}`)
-		.join(";");
+	return fields.filter((field) => a[field] !== b[field]);
 }
 
 function sanitize(id: string): string {

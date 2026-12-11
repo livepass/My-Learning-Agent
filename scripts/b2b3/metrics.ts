@@ -19,6 +19,19 @@ export type Label = (typeof LABELS)[number];
 export const INVALID = "invalid" as const;
 export type Predicted = Label | typeof INVALID;
 
+/**
+ * Why a case has no usable verdict. The distinction matters for the run's
+ * completeness: "not executed yet" is not the same as "executed and failed",
+ * and neither is "missing file" — but all three are false negatives.
+ */
+export type OutcomeKind =
+	| "executed_valid"
+	| "executed_invalid"
+	| "plan_unavailable"
+	| "outcome_unknown"
+	| "not_executed"
+	| "result_missing";
+
 export interface Prediction {
 	case_id: string;
 	gold: Label;
@@ -26,6 +39,17 @@ export interface Prediction {
 	predicted: Label | null;
 	/** Why there is no verdict: provider error, invalid JSON, plan missing, … */
 	error?: string | null;
+	/** How far this task got; drives the run's `complete` flag. */
+	outcome?: OutcomeKind;
+}
+
+export interface ExecutionCounts {
+	executed_valid: number;
+	executed_invalid: number;
+	plan_unavailable: number;
+	outcome_unknown: number;
+	not_executed: number;
+	result_missing: number;
 }
 
 export interface ClassMetrics {
@@ -62,7 +86,15 @@ export interface MetricsReport {
 	per_class: Record<Label, ClassMetrics>;
 	/** Rows are gold labels; columns are predictions plus an invalid bucket. */
 	confusion: Record<Label, Record<Predicted, number>>;
+	/** How each expected case ended. */
+	counts: ExecutionCounts;
+	/** Any expected case did not reach a formal result. */
 	incomplete: boolean;
+	/**
+	 * Every expected case was executed and produced a valid output. This — not
+	 * "the metrics script ran" — is what may be called COMPLETE.
+	 */
+	complete: boolean;
 }
 
 function emptyConfusion(): Record<Label, Record<Predicted, number>> {
@@ -85,19 +117,39 @@ function f1Of(tp: number, fp: number, fn: number): number {
 	return precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
 }
 
+/** One formal case and its gold label. The gold label is authoritative here, not the prediction's. */
+export interface ExpectedCase {
+	case_id: string;
+	gold: Label;
+}
+
+function normalizeExpected(expected: readonly (string | ExpectedCase)[]): Array<{ case_id: string; gold: Label | undefined }> {
+	// A bare id keeps R1 behaviour: the row's own gold label is authoritative.
+	// The metrics script passes `{case_id, gold}` so a missing row still has a
+	// class.
+	return expected.map((item) => typeof item === "string" ? { case_id: item, gold: undefined } : item);
+}
+
 /**
  * Compute the report for a formal sample set.
  *
- * `expectedIds` is the authoritative list of formal cases. Any prediction whose
- * id is not in it is reported as unexpected and excluded from the metrics;
- * any id in it with no prediction is a missing case and counts as an invalid
- * output for its class.
+ * `expected` is the authoritative list of formal cases with their gold labels.
+ * Passing a bare id keeps R1 behaviour (gold comes from the prediction row) for
+ * the unit tests; the metrics script passes `{case_id, gold}` from the dataset,
+ * so a case whose result file is missing still contributes to its class's
+ * support and false negatives instead of vanishing.
+ *
+ * Any prediction whose id is not in `expected` is reported as unexpected and
+ * excluded from the metrics.
  */
 export function computeMetrics(
 	predictions: readonly Prediction[],
-	expectedIds: readonly string[],
+	expectedInput: readonly (string | ExpectedCase)[],
 ): MetricsReport {
-	const expected = new Set(expectedIds);
+	const expected = normalizeExpected(expectedInput);
+	const expectedIds = expected.map((item) => item.case_id);
+	const expectedSet = new Set(expectedIds);
+	const goldById = new Map(expected.map((item) => [item.case_id, item.gold]));
 	const byId = new Map<string, Prediction>();
 	const duplicateCases: string[] = [];
 	for (const prediction of predictions) {
@@ -107,26 +159,44 @@ export function computeMetrics(
 		}
 		byId.set(prediction.case_id, prediction);
 	}
-	const unexpected = [...byId.keys()].filter((id) => !expected.has(id));
+	const unexpected = [...byId.keys()].filter((id) => !expectedSet.has(id));
 	const missing = expectedIds.filter((id) => !byId.has(id));
 
 	const confusion = emptyConfusion();
+	const counts: ExecutionCounts = {
+		executed_valid: 0,
+		executed_invalid: 0,
+		plan_unavailable: 0,
+		outcome_unknown: 0,
+		not_executed: 0,
+		result_missing: 0,
+	};
 	let valid = 0;
 	let correct = 0;
 	for (const id of expectedIds) {
 		const prediction = byId.get(id);
-		// A missing row has no gold label in the predictions list; the caller is
-		// expected to supply one row per formal case. Missing rows still lower
-		// coverage below, and `incomplete` is set.
-		if (!prediction) continue;
-		const gold = prediction.gold;
-		if (!LABELS.includes(gold)) continue;
+		const gold = goldById.get(id) ?? prediction?.gold;
+		if (!gold || !LABELS.includes(gold)) continue;
+		if (!prediction) {
+			// No row at all: a miss for the true class, never an excluded sample.
+			confusion[gold].invalid += 1;
+			counts.result_missing += 1;
+			continue;
+		}
 		if (prediction.predicted && LABELS.includes(prediction.predicted)) {
 			confusion[gold][prediction.predicted] += 1;
 			valid += 1;
+			counts.executed_valid += 1;
 			if (prediction.predicted === gold) correct += 1;
 		} else {
 			confusion[gold].invalid += 1;
+			switch (prediction.outcome) {
+				case "plan_unavailable": counts.plan_unavailable += 1; break;
+				case "outcome_unknown": counts.outcome_unknown += 1; break;
+				case "not_executed": counts.not_executed += 1; break;
+				case "result_missing": counts.result_missing += 1; break;
+				default: counts.executed_invalid += 1; break;
+			}
 		}
 	}
 
@@ -169,7 +239,7 @@ export function computeMetrics(
 	const expectedCount = expectedIds.length;
 	return {
 		expected_samples: expectedCount,
-		present_samples: expectedIds.length - missing.length,
+		present_samples: expectedCount - missing.length,
 		missing_cases: missing,
 		duplicate_cases: duplicateCases,
 		unexpected_cases: unexpected,
@@ -182,7 +252,9 @@ export function computeMetrics(
 		conditional_macro_f1: conditionalSum / LABELS.length,
 		per_class: perClass,
 		confusion,
-		incomplete: missing.length > 0 || duplicateCases.length > 0 || unexpected.length > 0,
+		counts,
+		incomplete: missing.length > 0 || duplicateCases.length > 0 || unexpected.length > 0 || valid < expectedCount,
+		complete: expectedCount > 0 && valid === expectedCount && duplicateCases.length === 0 && unexpected.length === 0,
 	};
 }
 
@@ -199,6 +271,57 @@ export interface RiskMetrics {
 	other_error_attributed: { numerator: number; denominator: number; cases: string[] };
 	/** D: insufficient-evidence gold judged correct. */
 	insufficient_as_correct: { numerator: number; denominator: number; cases: string[] };
+}
+
+/**
+ * Dual-track validity (§6.6). E1 and E2 both produce an ordinary result and a
+ * diagnostic verdict; the two tracks can fail independently. Reporting only the
+ * verdict hides an invalid ordinary score, and reporting only the ordinary score
+ * hides a missing verdict — so the joint rate is the headline for "complete
+ * assessment", and the diagnostic-only rate is reported beside it.
+ *
+ * The same definitions are used for E1 and E2. E2's verdict needs a usable
+ * ordinary candidate (production parses both from one reply), so an E2 ordinary
+ * failure also removes the diagnostic verdict; that coupling is reported, not
+ * hidden.
+ */
+export interface TrackValidity {
+	ordinary_valid: number;
+	diagnostic_valid: number;
+	joint_valid: number;
+	expected_samples: number;
+	/** ordinary_valid / expected */
+	ordinary_rate: number;
+	/** diagnostic_valid / expected */
+	diagnostic_rate: number;
+	/** joint_valid / expected */
+	joint_rate: number;
+}
+
+export function computeTrackValidity(
+	cases: ReadonlyArray<{ ordinary_result: string | null; verdict: string | null }>,
+	expectedSamples: number,
+): TrackValidity {
+	let ordinary = 0;
+	let diagnostic = 0;
+	let joint = 0;
+	for (const item of cases) {
+		const o = item.ordinary_result !== null;
+		const d = item.verdict !== null;
+		if (o) ordinary += 1;
+		if (d) diagnostic += 1;
+		if (o && d) joint += 1;
+	}
+	const denominator = expectedSamples === 0 ? 1 : expectedSamples;
+	return {
+		ordinary_valid: ordinary,
+		diagnostic_valid: diagnostic,
+		joint_valid: joint,
+		expected_samples: expectedSamples,
+		ordinary_rate: ordinary / denominator,
+		diagnostic_rate: diagnostic / denominator,
+		joint_rate: joint / denominator,
+	};
 }
 
 export function computeRisks(

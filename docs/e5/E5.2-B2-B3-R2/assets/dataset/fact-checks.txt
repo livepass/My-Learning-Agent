@@ -1,0 +1,42 @@
+E5.2-B2-B3-R2 — executable fact checks for the 12 fixed questions
+
+Environment: Python 3.12.10, Node 24.14.0, run 2026-12-11.
+
+--- Python outputs (actually executed) ---
+$ python -c "a=[1,2]; b=a; b.append(3); print(a)"
+[1, 2, 3]                       -> Q_PY_01 reference answer is correct
+
+$ python -c "a=[[1,2],[3,4]]; b=a.copy(); b[0].append(5); print(a)"
+[[1, 2, 5], [3, 4]]             -> Q_PY_03 reference answer is correct
+
+$ python -c "a=[[1,2],[3,4]]; b=list(a); b[0].append(5); print(a)"
+[[1, 2, 5], [3, 4]]             -> list() is also a shallow copy (Q_PY_02 method note)
+
+$ python -c "import copy; a=[[1,2],[3,4]]; b=copy.deepcopy(a); b[0].append(5); print(a)"
+[[1, 2], [3, 4]]                -> Q_PY_04 reference answer (deepcopy) is correct
+
+--- Probability arithmetic (executed) ---
+P(下雨|地湿) = 0.9*0.3/0.5 = 0.54                    -> Q_PR_01 reference answer correct
+P(患病|阳性) = 0.9*0.01/(0.9*0.01+0.05*0.99) = 0.15384615384615385 -> Q_PR_02 "约 15%" correct
+Q_PR_03: P(A)=1/2, P(B)=1/3, P(A∩B)=1/6, P(A)P(B)=1/6 -> independent (candidate-3 fix)
+Q_PR_03 sample M_PR_02-Q_PR_03-A01: P(A)P(B)=1/18 was the candidate-2 error.
+
+--- Python claim in a distractor answer ---
+Q_PY_01-A04 says append is O(n) "because the whole list must move".
+list.append is amortised O(1); the answer is a genuine other-knowledge error,
+which is what the sample claims to be.
+
+--- English items ---
+Q_EN_01: "have lived ... and I still do" requires the present perfect; correct.
+Q_EN_02: "yesterday" forces the simple past; "I have finished ... yesterday" is
+         ungrammatical in standard English; correct.
+Q_EN_03: live is a state verb; used to is the standard choice for past states.
+         candidate-2's reference answer already qualifies the would rule with
+         "通常" (D05 from R1); unchanged.
+Q_EN_04: would describes repeated past actions, not past states; used to live
+         is the expected form. Unchanged from R1.
+
+--- Not asserted ---
+The semantic labels (what a given answer shows about the learner's belief) are
+candidate labels; they are not facts and are not "verified" here. They stay
+pending human review.

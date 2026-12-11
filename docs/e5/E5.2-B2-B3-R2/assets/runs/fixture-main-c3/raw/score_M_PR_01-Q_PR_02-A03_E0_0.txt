@@ -1,0 +1,1 @@
+{"result":"incorrect","feedback":"fixture","criteria":[{"criterion_id":"c_formula","judgment":"not_met","explanation":"fixture"},{"criterion_id":"c_value","judgment":"not_met","explanation":"fixture"}]}

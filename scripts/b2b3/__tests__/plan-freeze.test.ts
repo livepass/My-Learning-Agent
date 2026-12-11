@@ -146,7 +146,8 @@ function binding(overrides: Partial<RunBinding> = {}): RunBinding {
 		source_tree: "tree",
 		dataset_sha256: "dataset",
 		config_sha256: "config",
-		plan_hashes: { Q1: "h1" },
+		source_manifest_sha256: "manifest",
+		authorization_id: null,
 		created_at: "2026-12-11T00:00:00.000Z",
 		...overrides,
 	};
@@ -196,6 +197,10 @@ describe("run directory", () => {
 
 	it("a changed plan hash refuses to resume", async () => {
 		await new RunStateStore(dir).open(binding());
-		await expect(new RunStateStore(dir).open(binding({ plan_hashes: { Q1: "h2" } }))).rejects.toBeInstanceOf(RunDirectoryError);
+		// Plans are bound after generation; a changed hash is a hard error there.
+		const store = new RunStateStore(dir);
+		await store.open(binding());
+		await store.bindPlans({ Q1: "h1" });
+		await expect(store.bindPlans({ Q1: "h2" })).rejects.toBeInstanceOf(RunDirectoryError);
 	});
 });

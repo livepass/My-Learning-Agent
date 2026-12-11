@@ -1,0 +1,33 @@
+{
+  "run_id": "fixture-main-c3",
+  "E1": {
+    "total_submitted": 48,
+    "non_empty_strings": 48,
+    "in_answer": 48,
+    "source_rate": 1,
+    "qualification_rate": null,
+    "qualified_true": 0,
+    "qualified_false": 0,
+    "unqualified": 48,
+    "empty_strings": 0,
+    "non_string_values": 0,
+    "too_long": 0,
+    "not_in_answer": 0,
+    "not_applicable": true
+  },
+  "E2": {
+    "total_submitted": 82,
+    "non_empty_strings": 82,
+    "in_answer": 82,
+    "source_rate": 1,
+    "qualification_rate": 1,
+    "qualified_true": 82,
+    "qualified_false": 0,
+    "unqualified": 0,
+    "empty_strings": 0,
+    "non_string_values": 0,
+    "too_long": 0,
+    "not_in_answer": 0
+  },
+  "note": "E1 has no per-indicator qualification: rate is null (N/A), never 0%. E2 rate counts only quotes that reached qualification."
+}

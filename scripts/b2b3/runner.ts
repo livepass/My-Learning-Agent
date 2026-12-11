@@ -1,0 +1,845 @@
+import { readFile, realpath } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
+
+import { assembleDiagnosticPlan, validateDiagnosticPlan } from "../../apps/learning-agent/src/learning/diagnostic-plan.js";
+import { buildScoringPrompt } from "../../apps/learning-agent/src/learning/scoring.js";
+import type {
+	LearningModelIdentity,
+	LearningQuestion,
+	MisconceptionDiagnosticPlan,
+	MisconceptionRepairTarget,
+} from "../../apps/learning-agent/src/memory/learner/types.js";
+
+import { emptyArm, parseJson, runE0, runE1, runE2, type ArmResult, type ProviderReply } from "./arms.js";
+import { checkCoverage, parseRunRequest, type RunRequest } from "./args.js";
+import { checkExecutionGate, loadAuthorization, type ExecutionAuthorization, type GateInput } from "./authorization.js";
+import { sha256, sha256File } from "./hash.js";
+import { CallLedger, FailureStreak, summarizeBudget, type LedgerEntry } from "./ledger.js";
+import { LockHeldError, RunLock } from "./lock.js";
+import { buildPlanPrompt, frozenPlanHash, PlanStore, promptHash, uniqueQuestions, type FrozenPlanRecord } from "./plan-freeze.js";
+import { RunStateStore, type RunBinding } from "./run-state.js";
+import { computeSourceManifest, dirtyManifestFiles, isLoopbackUrl, resolveSourceIdentity } from "./source-manifest.js";
+import { TaskStore } from "./tasks.js";
+
+export type Verdict = "correct_understanding" | "misconception_present" | "partial_understanding" | "insufficient_evidence";
+
+export interface Sample {
+	case_id: string;
+	domain: string;
+	concept: string;
+	target_id: string;
+	target_description: string;
+	question_id: string;
+	question: string;
+	reference_answer: string;
+	ordinary_rubric: Array<{ criterion_id: string; description: string; weight: number }>;
+	student_answer: string;
+	hint_context: string | null;
+	gold_diagnosis: Verdict;
+	gold_ordinary_result: string;
+	gold_evidence: string[];
+	gold_explanation: string;
+	case_attributes: string[];
+	ambiguity: boolean;
+	annotation_status: string;
+}
+
+export interface LiveConfig {
+	provider_id: string;
+	model_id: string;
+	base_url: string;
+	api_key_env: string;
+	temperature: number | null;
+	top_p: number | null;
+	max_tokens: number;
+	timeout_ms: number;
+	seed: number | null;
+}
+
+export interface RunOptions {
+	root: string;
+	provider: string;
+	stage: string;
+	runId: string;
+	runDir: string;
+	ledgerDir: string;
+	datasetPath: string;
+	annotationsPath: string;
+	configPath: string;
+	authorizationPath: string;
+	phaseZeroPath: string;
+	limit?: number;
+	/** Integration-test mode: relax the dirty-tree rule for a loopback endpoint only. */
+	testSourceIdentity?: boolean;
+	/** Integration-test crash injection; absent in every real run. */
+	hooks?: RunHooks;
+}
+
+export interface RunSummary {
+	run: string;
+	stage: string;
+	provider: string;
+	cases: number;
+	calls: number;
+	byStatus: Record<string, number>;
+	budget: ReturnType<typeof summarizeBudget>;
+	plans: Array<{ question_id: string; status: string }>;
+	stopped: string | null;
+}
+
+export class RunRefusedError extends Error {
+	constructor(message: string, readonly reasons: string[] = []) {
+		super(message);
+		this.name = "RunRefusedError";
+	}
+}
+
+export class StopConditionError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "StopConditionError";
+	}
+}
+
+/**
+ * Integration tests simulate an interrupted process at a named point. The
+ * default is a no-op; the hook never changes what the runner does unless a test
+ * explicitly asks for a crash.
+ */
+export type CrashPoint = "after_request_issued" | "after_raw_saved" | "after_result_committed";
+export interface RunHooks {
+	onPoint?: (point: CrashPoint, taskId: string) => void;
+}
+
+export class SimulatedCrash extends Error {
+	constructor(readonly point: CrashPoint, readonly taskId: string) {
+		super(`simulated crash at ${point} (${taskId})`);
+		this.name = "SimulatedCrash";
+	}
+}
+
+const MODEL_FIXTURE: LearningModelIdentity = {
+	provider_id: "fixture",
+	model_id: "fixture-b2b3r2",
+	model_version: null,
+	version_source: "unavailable",
+};
+
+/** Rotate the arm order per sample so no arm always runs first (§8.4). */
+export function armOrder(index: number): Array<"E0" | "E1" | "E2"> {
+	const orders: Array<Array<"E0" | "E1" | "E2">> = [
+		["E0", "E1", "E2"],
+		["E1", "E2", "E0"],
+		["E2", "E0", "E1"],
+	];
+	return orders[index % orders.length]!;
+}
+
+function fixtureReply(kind: "E0" | "E1" | "E2", sample: Sample, plan: MisconceptionDiagnosticPlan | null): ProviderReply {
+	const started = Date.now();
+	const verdict = sample.gold_diagnosis;
+	const ordinary = sample.gold_ordinary_result;
+	const criteria = sample.ordinary_rubric.map((item) => ({
+		criterion_id: item.criterion_id,
+		judgment: ordinary === "correct" ? "met" : ordinary === "partial" ? "partially_met" : "not_met",
+		explanation: "fixture",
+	}));
+	const base = { result: ordinary, feedback: "fixture", criteria };
+	const quote = sample.student_answer.slice(0, 20);
+	let payload: Record<string, unknown> = base;
+	if (kind === "E1") {
+		payload = {
+			ordinary_assessment: base,
+			diagnosis: { verdict, explanation: "fixture", evidence_quotes: [quote] },
+		};
+	}
+	if (kind === "E2" && plan) {
+		const supported = new Set(
+			verdict === "correct_understanding"
+				? plan.correct_understanding_indicators.map((item) => item.indicator_id)
+				: verdict === "partial_understanding"
+					? plan.correct_understanding_indicators.slice(0, 1).map((item) => item.indicator_id)
+					: [],
+		);
+		const judgments = plan.correct_understanding_indicators.map((item) => {
+			if (supported.has(item.indicator_id)) return { indicator_id: item.indicator_id, judgment: "supported", form: "verbatim_quote", quote };
+			if (verdict === "misconception_present") return { indicator_id: item.indicator_id, judgment: "contradicted", form: "verbatim_quote", quote };
+			return { indicator_id: item.indicator_id, judgment: "not_observed", form: "not_observed" };
+		});
+		const misconception = plan.misconception_indicators.map((item) => (
+			verdict === "misconception_present"
+				? { indicator_id: item.indicator_id, judgment: "supported", form: "verbatim_quote", quote }
+				: { indicator_id: item.indicator_id, judgment: "not_observed", form: "not_observed" }
+		));
+		payload = { ...base, diagnostic_observations: { judgments: [...judgments, ...misconception] } };
+	}
+	return {
+		text: JSON.stringify(payload),
+		status: "ok",
+		finish_reason: "stop",
+		usage: { input_tokens: null, output_tokens: null },
+		latency_ms: Date.now() - started,
+	};
+}
+
+function fixturePlanReply(sample: Sample): ProviderReply {
+	const payload = {
+		correct_understanding_indicators: [
+			{ indicator_id: "c_main", side: "correct_understanding", description: "给出与参考答案一致的核心判断或结果" },
+			{ indicator_id: "c_reason", side: "correct_understanding", description: "说明支撑该判断的机制或规则" },
+		],
+		misconception_indicators: [
+			{ indicator_id: "m_target", side: "misconception", description: sample.target_description },
+		],
+		evidence_groups: [
+			{ group_id: "g_main", purpose: "required_correct_understanding", indicator_ids: ["c_main"], matching: "any" },
+			{ group_id: "g_reason", purpose: "required_correct_understanding", indicator_ids: ["c_reason"], matching: "any" },
+			{ group_id: "g_sig", purpose: "misconception_signature", indicator_ids: ["m_target"], matching: "any" },
+		],
+	};
+	return {
+		text: JSON.stringify(payload),
+		status: "ok",
+		finish_reason: "stop",
+		usage: { input_tokens: null, output_tokens: null },
+		latency_ms: 0,
+	};
+}
+
+async function liveReply(prompt: string, config: LiveConfig): Promise<ProviderReply> {
+	const started = Date.now();
+	const apiKey = process.env[config.api_key_env];
+	if (!apiKey) {
+		return { text: "", status: "error", finish_reason: "missing_credentials", usage: { input_tokens: null, output_tokens: null }, latency_ms: 0 };
+	}
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), config.timeout_ms);
+	try {
+		const response = await fetch(`${config.base_url.replace(/\/$/u, "")}/chat/completions`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+			body: JSON.stringify({
+				model: config.model_id,
+				messages: [{ role: "user", content: prompt }],
+				max_tokens: config.max_tokens,
+				...(config.temperature === null ? {} : { temperature: config.temperature }),
+				...(config.top_p === null ? {} : { top_p: config.top_p }),
+				...(config.seed === null ? {} : { seed: config.seed }),
+			}),
+			signal: controller.signal,
+		});
+		if (!response.ok) {
+			return { text: "", status: "error", finish_reason: `http_${response.status}`, usage: { input_tokens: null, output_tokens: null }, latency_ms: Date.now() - started };
+		}
+		const body = await response.json() as {
+			choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
+			usage?: { prompt_tokens?: number; completion_tokens?: number };
+		};
+		const choice = body.choices?.[0];
+		return {
+			text: choice?.message?.content ?? "",
+			status: choice?.finish_reason === "length" ? "output_truncated" : "ok",
+			finish_reason: choice?.finish_reason ?? null,
+			usage: { input_tokens: body.usage?.prompt_tokens ?? null, output_tokens: body.usage?.completion_tokens ?? null },
+			latency_ms: Date.now() - started,
+		};
+	} catch (err) {
+		const timedOut = err instanceof Error && err.name === "AbortError";
+		return {
+			text: "",
+			status: timedOut ? "timeout" : "error",
+			finish_reason: timedOut ? "timeout" : "fetch_error",
+			usage: { input_tokens: null, output_tokens: null },
+			latency_ms: Date.now() - started,
+		};
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+function ordinaryQuestion(sample: Sample): LearningQuestion {
+	return {
+		question_id: sample.question_id,
+		question_version: "1",
+		concept_id: sample.target_id,
+		prompt: sample.question,
+		kind: "application",
+		rubric_version: "b2b3-v1",
+		rubric: sample.ordinary_rubric,
+		hints: [],
+		reference_answer: sample.reference_answer,
+	};
+}
+
+function withPlan(question: LearningQuestion, plan: MisconceptionDiagnosticPlan, sample: Sample): LearningQuestion {
+	const target: MisconceptionRepairTarget = {
+		target_version: 1,
+		misconception_id: sample.target_id,
+		concept_id: sample.target_id,
+		course_id: "course_b2b3",
+		description: sample.target_description,
+		profile_version: 1,
+		confirmed_at: "2026-12-11T00:00:00.000Z",
+		source: "learner_selected",
+	};
+	return { ...question, repair_target: target, diagnostic_plan: plan };
+}
+
+const VERDICT_DEFINITIONS = [
+	"- correct_understanding：作答提供了足以支持指定认知正确理解的证据。",
+	"- misconception_present：作答明确体现指定误区。",
+	"- partial_understanding：存在正向认知证据，但不足以确认完整理解。",
+	"- insufficient_evidence：当前作答不足以判断目标认知状态。",
+].join("\n");
+
+function e1Prompt(sample: Sample): string {
+	const rubric = sample.ordinary_rubric
+		.map((item) => `- ${item.criterion_id}：${item.description}（权重 ${item.weight}）`)
+		.join("\n");
+	return [
+		"你是一位严谨的评分与诊断助手。请同时完成普通评分和专项诊断。",
+		"只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。",
+		"顶层字段：",
+		'- "ordinary_assessment"：对象，字段 "result"（"correct" | "partial" | "incorrect" | "unknown"）、"feedback"、"criteria"（每条 rubric 一项 {"criterion_id", "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation"}）',
+		'- "diagnosis"：对象，字段 "verdict"、"explanation"、"evidence_quotes"（字符串数组，逐字摘自学生作答）',
+		"",
+		"## 待验证的历史目标误区",
+		"以下是需要验证的历史目标误区。请只依据本次作答判断当前认知状态，不能因为该误区已经登记就认定本次作答仍体现该误区。",
+		`历史目标误区：${sample.target_description}`,
+		"判定类别：",
+		VERDICT_DEFINITIONS,
+		"",
+		"<<<QUESTION",
+		sample.question,
+		"QUESTION>>>",
+		"",
+		"<<<RUBRIC",
+		rubric,
+		"RUBRIC>>>",
+		"",
+		"<<<REFERENCE_ANSWER",
+		sample.reference_answer,
+		"REFERENCE_ANSWER>>>",
+		"",
+		"<<<STUDENT_ANSWER",
+		sample.student_answer,
+		"STUDENT_ANSWER>>>",
+	].join("\n");
+}
+
+/**
+ * Canonicalize a directory path so `a/../b` and `b` compare equal.
+ *
+ * `realpath` is applied to the nearest ancestor that exists and the remainder
+ * is appended, so the result is stable whether or not the directory has been
+ * created yet (the authorization is written before the run directory exists)
+ * and still resolves symlinks in the part that does exist.
+ */
+export async function canonicalDir(path: string): Promise<string> {
+	const absolute = resolve(path);
+	const missing: string[] = [];
+	let current = absolute;
+	for (;;) {
+		try {
+			const real = await realpath(current);
+			const joined = missing.length > 0 ? join(real, ...missing.reverse()) : real;
+			return joined.replace(/\\/gu, "/").toLowerCase();
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code !== "ENOENT") break;
+			const parent = dirname(current);
+			if (parent === current) break;
+			missing.push(basename(current));
+			current = parent;
+		}
+	}
+	return absolute.replace(/\\/gu, "/").toLowerCase();
+}
+
+interface CallMeta {
+	arm: LedgerEntry["arm"];
+	case_id: string | null;
+	question_id: string | null;
+	call_type: LedgerEntry["call_type"];
+	sample?: Sample;
+	plan?: MisconceptionDiagnosticPlan | null;
+	plan_sha256?: string | null;
+}
+
+class ProviderCaller {
+	private readonly streak = new FailureStreak(5);
+	stopRequested = false;
+	stopReason: string | null = null;
+
+	constructor(
+		private readonly ledger: CallLedger,
+		private readonly provider: string,
+		private readonly model: LearningModelIdentity,
+		private readonly liveConfig: LiveConfig | null,
+	) {}
+
+	async call(prompt: string, meta: CallMeta): Promise<{ reply: ProviderReply; callId: string }> {
+		const reserved = await this.ledger.reserve({
+			stage: "main",
+			case_id: meta.case_id,
+			question_id: meta.question_id,
+			target_id: meta.sample?.target_id ?? null,
+			arm: meta.arm,
+			call_type: meta.call_type,
+			repeat_index: 0,
+			retry_index: 0,
+			request_sha256: sha256(prompt),
+			plan_sha256: meta.plan_sha256 ?? null,
+			provider_id: this.model.provider_id,
+			model_id: this.model.model_id,
+			finish_reason: null,
+			input_tokens: null,
+			output_tokens: null,
+			latency_ms: null,
+		});
+		const reply = this.provider === "fixture"
+			? (meta.arm === "plan" ? fixturePlanReply(meta.sample!) : fixtureReply(meta.arm as "E0" | "E1" | "E2", meta.sample!, meta.plan ?? null))
+			: await liveReply(prompt, this.liveConfig!);
+		await this.ledger.complete(reserved.call_id, {
+			status: reply.status,
+			finish_reason: reply.finish_reason,
+			input_tokens: reply.usage.input_tokens,
+			output_tokens: reply.usage.output_tokens,
+			latency_ms: reply.latency_ms,
+		});
+		this.streak.record(reply.status);
+		// §4.5: the caller must persist the failing reply before the run stops, so
+		// the stop is a flag here and a throw after the record is written.
+		if (this.streak.tripped && !this.stopRequested) {
+			this.stopRequested = true;
+			this.stopReason = "five consecutive provider failures";
+		}
+		return { reply, callId: reserved.call_id };
+	}
+}
+
+/** Tasks the run still has to execute, for the budget gate. */
+export function remainingCalls(samples: readonly Sample[], plansByQuestion: ReadonlyMap<string, MisconceptionDiagnosticPlan | null>, executedScoring: ReadonlySet<string> = new Set()): number {
+	const questions = new Set(samples.map((item) => item.question_id));
+	let calls = 0;
+	for (const questionId of questions) {
+		if (!plansByQuestion.has(questionId)) calls += 1;
+	}
+	for (const sample of samples) {
+		for (const arm of ["E0", "E1", "E2"] as const) {
+			if (!executedScoring.has(`${sample.case_id}:${arm}`)) calls += 1;
+		}
+	}
+	return calls;
+}
+
+export async function runExperiment(options: RunOptions): Promise<RunSummary> {
+	const request: RunRequest = parseRunRequest(options.provider, options.stage, options.limit);
+	const root = resolve(options.root);
+	const runDir = resolve(options.runDir);
+	const ledgerDir = resolve(options.ledgerDir);
+
+	const rawDataset = await readFile(options.datasetPath, "utf-8");
+	const allSamples = rawDataset.trim().split("\n").map((line) => JSON.parse(line) as Sample);
+	checkCoverage(request, {
+		samples: allSamples.length,
+		questions: new Set(allSamples.map((item) => item.question_id)).size,
+	}, { samples: 48, questions: 12 });
+	const samples = options.limit ? allSamples.slice(0, options.limit) : allSamples;
+
+	const annotationsRaw = await readFile(options.annotationsPath, "utf-8");
+	const annotations = annotationsRaw.trim().split("\n").filter(Boolean)
+		.map((line) => JSON.parse(line) as { case_id: string; final_label: string | null; final_ordinary_result?: string | null; status: string; reviewer_type?: string });
+
+	let liveConfig: LiveConfig | null = null;
+	let authorization: ExecutionAuthorization | null = null;
+	if (request.provider === "live") {
+		liveConfig = JSON.parse(await readFile(options.configPath, "utf-8")) as LiveConfig;
+		authorization = await loadAuthorization(options.authorizationPath);
+	}
+
+	const datasetSha = sha256(rawDataset);
+	const annotationsSha = await sha256File(options.annotationsPath);
+	const configSha = await sha256File(options.configPath);
+	const source = await resolveSourceIdentity(root);
+	const canonicalRunDir = await canonicalDir(runDir);
+	const canonicalLedgerDir = await canonicalDir(ledgerDir);
+
+	// --- run directory binding, before any plan is generated (§4.6) -----------
+	const runs = new RunStateStore(runDir);
+	const existingState = await runs.load();
+	const binding: RunBinding = {
+		run_id: options.runId,
+		stage: request.stage,
+		provider: request.provider,
+		source_commit: source.commit,
+		source_tree: source.tree,
+		source_manifest_sha256: source.manifest_sha256,
+		dataset_sha256: datasetSha,
+		config_sha256: configSha ?? "",
+		authorization_id: authorization?.authorization_id ?? null,
+		created_at: existingState?.binding.created_at ?? new Date().toISOString(),
+	};
+	// The gate compares the binding before anything is written: a changed
+	// dataset/config/source is refused before the first provider call.
+	const plans = new PlanStore(join(runDir, "plans"));
+	const existingPlans = await plans.all();
+	const plansByQuestion = new Map<string, MisconceptionDiagnosticPlan | null>();
+	for (const record of existingPlans) {
+		plansByQuestion.set(record.question_id, record.status === "valid" && record.frozen_plan
+			? record.frozen_plan as MisconceptionDiagnosticPlan
+			: null);
+	}
+	// What is *left*: a resumed run asks the gate for its remaining tasks only,
+	// so 50 spent + 106 left fits a 156 approval (§3.5).
+	const existingTasks = await new TaskStore(runDir).all();
+	const executedScoring = new Set(existingTasks
+		.filter((task) => task.kind === "scoring" && task.state === "result_committed")
+		.map((task) => `${task.case_id}:${task.arm}`));
+	const plannedCalls = remainingCalls(samples, plansByQuestion, executedScoring);
+
+	const gate: GateInput = {
+		request: { provider: request.provider, stage: request.stage, ...(options.limit === undefined ? {} : { limit: options.limit }) },
+		authorization,
+		actual: {
+			dataset_sha256: datasetSha,
+			annotation_records_sha256: annotationsSha,
+			experiment_config_sha256: configSha,
+			phase_zero_evidence_sha256: await sha256File(options.phaseZeroPath),
+			source_commit: source.commit,
+			source_tree: source.tree,
+			source_manifest_sha256: source.manifest_sha256,
+			source_dirty_files: source.dirty_files,
+			run_id: options.runId,
+			canonical_run_directory: canonicalRunDir,
+			canonical_ledger_directory: canonicalLedgerDir,
+		},
+		samples: allSamples.map((item) => ({
+			case_id: item.case_id,
+			target_id: item.target_id,
+			question_id: item.question_id,
+			gold_diagnosis: item.gold_diagnosis,
+			gold_ordinary_result: item.gold_ordinary_result,
+			annotation_status: item.annotation_status,
+		})),
+		annotations,
+		expected_sample_count: allSamples.length,
+		configured: {
+			provider_id: liveConfig?.provider_id ?? null,
+			model_id: liveConfig?.model_id ?? null,
+			base_url: liveConfig?.base_url ?? null,
+		},
+		calls_used: await CallLedger.open({ dir: ledgerDir, runId: options.runId, maxCalls: 0 }).then((ledger) => ledger.used()),
+		credentials_ready: Boolean(liveConfig && process.env[liveConfig.api_key_env]),
+		planned_calls: plannedCalls,
+		test_source_identity: options.testSourceIdentity === true,
+	};
+	if (request.provider === "live") {
+		const result = checkExecutionGate(gate);
+		if (!result.ok) throw new RunRefusedError(`live run refused: ${result.reasons.join(" | ")}`, result.reasons);
+	}
+
+	// --- exclusive lock, before any provider request --------------------------
+	const lock = await RunLock.acquire(join(runDir, "run.lock"), options.runId, authorization?.authorization_id ?? "fixture");
+	try {
+		await runs.open(binding);
+		const tasks = new TaskStore(runDir);
+		const ledger = await CallLedger.open({
+			dir: ledgerDir,
+			runId: options.runId,
+			maxCalls: authorization?.approved_max_calls ?? (request.provider === "fixture" ? 10_000 : 0),
+		});
+		const model: LearningModelIdentity = request.provider === "fixture"
+			? MODEL_FIXTURE
+			: { provider_id: liveConfig!.provider_id, model_id: liveConfig!.model_id, model_version: null, version_source: "unavailable" };
+		const caller = new ProviderCaller(ledger, request.provider, model, liveConfig);
+
+		// --- plans -------------------------------------------------------------
+		const { questions, conflicts } = uniqueQuestions(samples);
+		if (conflicts.length > 0) throw new RunRefusedError(`question identity conflict: ${JSON.stringify(conflicts)}`);
+		const planSummary: Array<{ question_id: string; status: string }> = [];
+
+		for (const question of questions) {
+			const taskId = `plan:${question.question_id}`;
+			const task = await tasks.load(taskId);
+			const frozen = await plans.load(question.question_id);
+			// A raw plan reply was saved but never turned into a plan record (the
+			// process died between the two): parse it offline, never re-request.
+			if (!frozen && task?.state === "raw_response_saved") {
+				const raw = await tasks.readRaw(taskId);
+				if (raw !== undefined) {
+					const recovered: ProviderReply = { text: raw, status: "ok", finish_reason: "recovered", usage: { input_tokens: null, output_tokens: null }, latency_ms: 0 };
+					const record = planRecord(question, buildPlanPrompt({
+						target_description: question.target_description,
+						question: question.question,
+						reference_answer: question.reference_answer,
+						ordinary_rubric: question.ordinary_rubric,
+					}), recovered, task.call_id ?? "", model);
+					await plans.save(record);
+					await tasks.transition(taskId, "result_committed", {
+						result_sha256: record.frozen_plan_sha256 ?? sha256(JSON.stringify(record)),
+					}, "parsed from saved plan reply");
+					planSummary.push({ question_id: question.question_id, status: record.status });
+					if (record.status === "valid" && record.frozen_plan) {
+						plansByQuestion.set(question.question_id, record.frozen_plan as MisconceptionDiagnosticPlan);
+					}
+					continue;
+				}
+			}
+			if (frozen) {
+				planSummary.push({ question_id: question.question_id, status: frozen.status });
+				if (frozen.status === "valid" && frozen.frozen_plan) {
+					plansByQuestion.set(question.question_id, frozen.frozen_plan as MisconceptionDiagnosticPlan);
+				}
+				continue;
+			}
+			// A request may have been issued but never answered: freeze the unknown
+			// outcome instead of paying for it again.
+			if (task && (task.state === "request_issued" || task.state === "reserved" || task.state === "outcome_unknown")) {
+				const unknown: FrozenPlanRecord = {
+					question_id: question.question_id,
+					target_id: question.target_id,
+					question_version: "1",
+					status: "request_outcome_unknown",
+					generation_prompt: null,
+					generation_prompt_sha256: task.prompt_sha256,
+					raw_provider_reply: null,
+					validation_result: null,
+					frozen_plan: null,
+					frozen_plan_sha256: null,
+					generation_call_id: task.call_id,
+					model_identity: { provider_id: model.provider_id, model_id: model.model_id },
+					reason: "request issued but no reply was recorded; not retried",
+				};
+				await plans.save(unknown);
+				await tasks.transition(taskId, "outcome_unknown", {}, "plan reply never saved");
+				planSummary.push({ question_id: question.question_id, status: unknown.status });
+				continue;
+			}
+
+			const prompt = buildPlanPrompt({
+				target_description: question.target_description,
+				question: question.question,
+				reference_answer: question.reference_answer,
+				ordinary_rubric: question.ordinary_rubric,
+			});
+			const representative = samples.find((item) => item.question_id === question.question_id)!;
+			await tasks.transition(taskId, "reserved", { kind: "plan_generation", question_id: question.question_id, prompt_sha256: promptHash(prompt) });
+			await tasks.transition(taskId, "request_issued", {});
+			options.hooks?.onPoint?.("after_request_issued", taskId);
+			const { reply, callId } = await caller.call(prompt, {
+				arm: "plan",
+				case_id: null,
+				question_id: question.question_id,
+				call_type: "plan_generation",
+				sample: representative,
+			});
+			const rawSha = await tasks.saveRaw(taskId, reply.text);
+			await tasks.transition(taskId, "raw_response_saved", { call_id: callId, raw_response_sha256: rawSha });
+			options.hooks?.onPoint?.("after_raw_saved", taskId);
+
+			const record = planRecord(question, prompt, reply, callId, model);
+			await plans.save(record);
+			await tasks.transition(taskId, "result_committed", {
+				result_sha256: record.frozen_plan_sha256 ?? sha256(JSON.stringify(record)),
+			});
+			options.hooks?.onPoint?.("after_result_committed", taskId);
+			planSummary.push({ question_id: question.question_id, status: record.status });
+			if (record.status === "valid" && record.frozen_plan) {
+				plansByQuestion.set(question.question_id, record.frozen_plan as MisconceptionDiagnosticPlan);
+			}
+			if (caller.stopRequested) break;
+		}
+
+		await runs.bindPlans(Object.fromEntries([...plansByQuestion.entries()]
+			.filter(([, plan]) => plan !== null)
+			.map(([questionId, plan]) => [questionId, frozenPlanHash(plan!)])));
+
+		// --- scoring -----------------------------------------------------------
+		let rows = 0;
+		if (!caller.stopRequested) {
+			for (const [index, sample] of samples.entries()) {
+				const question = ordinaryQuestion(sample);
+				const plan = plansByQuestion.get(sample.question_id) ?? null;
+				const prompts: Record<"E0" | "E1" | "E2", string | null> = {
+					E0: buildScoringPrompt({ question, answer: sample.student_answer }),
+					E1: e1Prompt(sample),
+					E2: plan ? buildScoringPrompt({ question: withPlan(question, plan, sample), answer: sample.student_answer }) : null,
+				};
+				const results: Partial<Record<"E0" | "E1" | "E2", ArmResult>> = {};
+
+				for (const arm of armOrder(index)) {
+					if (arm === "E2" && !plan) {
+						results.E2 = { ...emptyArm(), ordinary_error: "no_plan", error: "plan_unavailable" };
+						continue;
+					}
+					const taskId = `score:${sample.case_id}:${arm}:0`;
+					const task = await tasks.load(taskId);
+
+					if (task?.state === "result_committed" && await runs.readResult(sample.case_id, arm, 0)) {
+						results[arm] = (await runs.readResult(sample.case_id, arm, 0)) as ArmResult;
+						continue;
+					}
+					// R1 directories have a result file and a completion mark but no
+					// task record: adopt them instead of paying for the same answer.
+					if (!task && await runs.readResult(sample.case_id, arm, 0)) {
+						const cached = (await runs.readResult(sample.case_id, arm, 0)) as ArmResult;
+						await tasks.transition(taskId, "result_committed", {
+							kind: "scoring",
+							case_id: sample.case_id,
+							arm,
+							repeat_index: 0,
+							result_sha256: sha256(JSON.stringify(cached)),
+						}, "adopted an existing formal result");
+						results[arm] = cached;
+						continue;
+					}
+					// A reply was saved but the result never committed: parse offline.
+					if (task?.state === "raw_response_saved") {
+						const raw = await tasks.readRaw(taskId);
+						if (raw !== undefined) {
+							const reply: ProviderReply = {
+								text: raw,
+								status: "ok",
+								finish_reason: "recovered",
+								usage: { input_tokens: null, output_tokens: null },
+								latency_ms: 0,
+							};
+							const result = parseArm(arm, sample, question, plan, reply, model);
+							await runs.writeResult(sample.case_id, arm, 0, result);
+							await runs.markCompleted(sample.case_id, arm, 0);
+							await tasks.transition(taskId, "result_committed", { result_sha256: sha256(JSON.stringify(result)) }, "parsed from saved reply");
+							results[arm] = result;
+							continue;
+						}
+					}
+					// The request may have been issued and lost: charge it, never retry.
+					if (task && (task.state === "request_issued" || task.state === "reserved" || task.state === "outcome_unknown")) {
+						await tasks.transition(taskId, "outcome_unknown", {}, "scoring reply never saved");
+						results[arm] = { ...emptyArm(), error: "outcome_unknown", ordinary_error: "outcome_unknown" };
+						continue;
+					}
+					if (task?.state === "failed") {
+						results[arm] = { ...emptyArm(), error: "failed", ordinary_error: "failed" };
+						continue;
+					}
+
+					const prompt = prompts[arm]!;
+					await tasks.transition(taskId, "reserved", {
+						kind: "scoring",
+						case_id: sample.case_id,
+						arm,
+						repeat_index: 0,
+						prompt_sha256: sha256(prompt),
+					});
+					await tasks.transition(taskId, "request_issued", {});
+					options.hooks?.onPoint?.("after_request_issued", taskId);
+					const { reply, callId } = await caller.call(prompt, {
+						arm,
+						case_id: sample.case_id,
+						question_id: sample.question_id,
+						call_type: "scoring",
+						sample,
+						plan,
+						plan_sha256: plan ? frozenPlanHash(plan) : null,
+					});
+					const rawSha = await tasks.saveRaw(taskId, reply.text);
+					await tasks.transition(taskId, "raw_response_saved", { call_id: callId, raw_response_sha256: rawSha });
+					options.hooks?.onPoint?.("after_raw_saved", taskId);
+					const result = parseArm(arm, sample, question, plan, reply, model);
+					const written = await runs.writeResult(sample.case_id, arm, 0, result);
+					if (written) await runs.markCompleted(sample.case_id, arm, 0);
+					await tasks.transition(taskId, "result_committed", { result_sha256: sha256(JSON.stringify(result)) });
+					options.hooks?.onPoint?.("after_result_committed", taskId);
+					results[arm] = result;
+					if (caller.stopRequested) break;
+				}
+				rows += 1;
+				if (caller.stopRequested) break;
+			}
+		}
+
+		const summary = await ledger.summary();
+		const budget = summarizeBudget(await ledger.read(), authorization?.approved_max_calls ?? 10_000);
+		return {
+			run: options.runId,
+			stage: request.stage,
+			provider: request.provider,
+			cases: rows,
+			calls: summary.calls,
+			byStatus: summary.byStatus,
+			budget,
+			plans: planSummary,
+			stopped: caller.stopReason,
+		};
+	} finally {
+		await lock.release();
+	}
+}
+
+function planRecord(
+	question: { question_id: string; target_id: string; target_description: string; question: string; reference_answer: string; ordinary_rubric: unknown },
+	prompt: string,
+	reply: ProviderReply,
+	callId: string,
+	model: LearningModelIdentity,
+): FrozenPlanRecord {
+	const base = {
+		question_id: question.question_id,
+		target_id: question.target_id,
+		question_version: "1",
+		generation_prompt: prompt,
+		generation_prompt_sha256: promptHash(prompt),
+		raw_provider_reply: reply.text || null,
+		generation_call_id: callId,
+		model_identity: { provider_id: model.provider_id, model_id: model.model_id },
+	};
+	if (reply.status !== "ok") {
+		return {
+			...base,
+			status: "provider_failure",
+			validation_result: null,
+			frozen_plan: null,
+			frozen_plan_sha256: null,
+			reason: reply.status,
+		};
+	}
+	const parsed = parseJson(reply.text) as Record<string, unknown> | undefined;
+	const assembled = parsed
+		? assembleDiagnosticPlan({
+			misconceptionId: question.target_id,
+			targetDescription: question.target_description,
+			questionId: question.question_id,
+			questionVersion: "1",
+			questionKind: "application",
+			proposal: {
+				correct_understanding_indicators: parsed.correct_understanding_indicators,
+				misconception_indicators: parsed.misconception_indicators,
+				evidence_groups: parsed.evidence_groups,
+			},
+		})
+		: null;
+	const validation = assembled ? validateDiagnosticPlan(assembled) : { ok: false as const, errors: ["unparseable reply"] };
+	return {
+		...base,
+		status: validation.ok ? "valid" : "invalid_plan",
+		validation_result: validation.ok ? { ok: true } : { ok: false, errors: validation.errors },
+		frozen_plan: validation.ok ? validation.plan : null,
+		frozen_plan_sha256: validation.ok ? frozenPlanHash(validation.plan) : null,
+		reason: validation.ok ? null : validation.errors.join("; "),
+	};
+}
+
+function parseArm(
+	arm: "E0" | "E1" | "E2",
+	sample: Sample,
+	question: LearningQuestion,
+	plan: MisconceptionDiagnosticPlan | null,
+	reply: ProviderReply,
+	model: LearningModelIdentity,
+): ArmResult {
+	if (arm === "E0") return runE0(sample, question, reply, model);
+	if (arm === "E1") return runE1(sample, question, reply, model);
+	return runE2(sample, withPlan(question, plan!, sample), reply, model);
+}
+
+export { isLoopbackUrl, computeSourceManifest, dirtyManifestFiles, LockHeldError, StopConditionError as StopCondition };

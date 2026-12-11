@@ -1,0 +1,1 @@
+{"result":"correct","feedback":"fixture","criteria":[{"criterion_id":"c_exclusive","judgment":"met","explanation":"fixture"},{"criterion_id":"c_independent","judgment":"met","explanation":"fixture"}]}

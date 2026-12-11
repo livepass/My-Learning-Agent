@@ -255,14 +255,19 @@ async function main() {
 	// F01 after: the new gate refuses the same input.
 	const auth: ExecutionAuthorization = {
 		authorization_version: "v1",
+		authorization_id: null,
 		experiment_id: "repro",
 		authorization_status: "pending",
 		approved_by: null,
 		approved_at: null,
 		approved_stages: [],
+		run_id: null,
+		canonical_run_directory: null,
+		canonical_ledger_directory: null,
 		phase_zero_evidence_sha256: null,
 		experiment_source_commit: null,
 		experiment_source_tree: null,
+		experiment_source_manifest_sha256: null,
 		dataset_sha256: null,
 		annotation_records_sha256: null,
 		experiment_config_sha256: null,
@@ -270,6 +275,7 @@ async function main() {
 		model_id: null,
 		approved_max_calls: null,
 		approved_cost_limit: null,
+		cost_limit_enforcement: null,
 	};
 	const gate: GateInput = {
 		request: { provider: "live", stage: "main", limit: 1 },
@@ -281,6 +287,11 @@ async function main() {
 			phase_zero_evidence_sha256: sha256("phase-zero"),
 			source_commit: "abc",
 			source_tree: "tree",
+			source_manifest_sha256: sha256("manifest"),
+			source_dirty_files: [],
+			run_id: "repro",
+			canonical_run_directory: "d:/repro/run",
+			canonical_ledger_directory: "d:/repro/ledger",
 		},
 		samples: Array.from({ length: 48 }, (_, index) => ({
 			case_id: `C${index + 1}`,

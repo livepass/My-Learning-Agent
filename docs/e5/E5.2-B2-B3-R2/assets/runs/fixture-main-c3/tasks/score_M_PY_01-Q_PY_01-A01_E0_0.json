@@ -1,0 +1,32 @@
+{
+  "task_id": "score:M_PY_01-Q_PY_01-A01:E0:0",
+  "kind": "scoring",
+  "question_id": null,
+  "case_id": "M_PY_01-Q_PY_01-A01",
+  "arm": "E0",
+  "repeat_index": 0,
+  "state": "result_committed",
+  "call_id": "call_00013",
+  "prompt_sha256": "863a47a1cb3e7c8965c7f31a2c9ae795c032c0990f4fb2922eff0f2122ed9134",
+  "raw_response_sha256": "233ccd784c8b7c68778a07282a8ec42427d77a60e7a3ebb4e11a9790fcdc4512",
+  "result_sha256": "e6b019a80c7de5941a534c25bf9d8d717c00c7d8f415da4dce13f549c7b68c85",
+  "updated_at": "2026-12-11T11:22:37.317Z",
+  "history": [
+    {
+      "state": "reserved",
+      "at": "2026-12-11T11:22:37.291Z"
+    },
+    {
+      "state": "request_issued",
+      "at": "2026-12-11T11:22:37.298Z"
+    },
+    {
+      "state": "raw_response_saved",
+      "at": "2026-12-11T11:22:37.310Z"
+    },
+    {
+      "state": "result_committed",
+      "at": "2026-12-11T11:22:37.317Z"
+    }
+  ]
+}

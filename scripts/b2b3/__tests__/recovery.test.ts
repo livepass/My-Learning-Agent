@@ -32,7 +32,8 @@ function binding(overrides: Partial<RunBinding> = {}): RunBinding {
 		source_tree: "tree",
 		dataset_sha256: "dataset",
 		config_sha256: "config",
-		plan_hashes: { Q1: "h1" },
+		source_manifest_sha256: "manifest",
+		authorization_id: null,
 		created_at: "2026-12-11T00:00:00.000Z",
 		...overrides,
 	};

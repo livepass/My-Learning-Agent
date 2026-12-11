@@ -1,5 +1,8 @@
 import { readFile } from "node:fs/promises";
 
+import { LABELS } from "./metrics.js";
+import { ORDINARY_RESULTS } from "./dataset-validation.js";
+import { isLoopbackUrl } from "./source-manifest.js";
 import { canonicalJson, sha256 } from "./hash.js";
 
 /**
@@ -38,15 +41,24 @@ export type Condition = (typeof REQUIRED_CONDITIONS)[number];
 
 export interface ExecutionAuthorization {
 	authorization_version: string;
+	/** Stable identity of this approval; a copied file keeps it, so it cannot buy budget. */
+	authorization_id: string | null;
 	experiment_id: string;
 	authorization_status: "pending" | "approved" | "revoked";
 	approved_by: string | null;
 	approved_at: string | null;
 	approved_stages: string[];
+	/** The run this approval is for. A different `--run-id` is refused. */
+	run_id: string | null;
+	/** Canonical absolute paths; a different `--run-dir`/`--ledger-dir` is refused. */
+	canonical_run_directory: string | null;
+	canonical_ledger_directory: string | null;
 	/** Hash of the phase-zero evidence the approval was given against. */
 	phase_zero_evidence_sha256: string | null;
 	experiment_source_commit: string | null;
 	experiment_source_tree: string | null;
+	/** Hash over the exact source files the experiment depends on. */
+	experiment_source_manifest_sha256: string | null;
 	dataset_sha256: string | null;
 	annotation_records_sha256: string | null;
 	experiment_config_sha256: string | null;
@@ -54,6 +66,8 @@ export interface ExecutionAuthorization {
 	model_id: string | null;
 	approved_max_calls: number | null;
 	approved_cost_limit: number | null;
+	/** How the cost limit is enforced; `null` with a non-null limit is refused. */
+	cost_limit_enforcement: string | null;
 }
 
 export interface SampleRecord {
@@ -61,13 +75,17 @@ export interface SampleRecord {
 	target_id: string;
 	question_id: string;
 	gold_diagnosis: string;
+	gold_ordinary_result?: string;
 	annotation_status: string;
 }
 
 export interface AnnotationRecord {
 	case_id: string;
 	final_label: string | null;
+	final_ordinary_result?: string | null;
 	status: string;
+	/** `human` only; AI-assisted review must never be registered as the human confirmation. */
+	reviewer_type?: string;
 }
 
 export interface GateInput {
@@ -83,6 +101,14 @@ export interface GateInput {
 		phase_zero_evidence_sha256: string | undefined;
 		source_commit: string;
 		source_tree: string;
+		/** Hash over the exact source files the experiment depends on. */
+		source_manifest_sha256: string;
+		/** Files under the source manifest that differ from HEAD. */
+		source_dirty_files: string[];
+		/** Where this run is writing, canonicalized; must equal the authorization. */
+		run_id: string;
+		canonical_run_directory: string;
+		canonical_ledger_directory: string;
 	};
 	/** The dataset and annotation records themselves, for the per-sample checks. */
 	samples: SampleRecord[];
@@ -91,12 +117,19 @@ export interface GateInput {
 	expected_sample_count: number;
 	/** Provider/model read from the frozen config. */
 	configured: { provider_id: string | null; model_id: string | null; base_url: string | null };
-	/** Calls already recorded in the ledger for this experiment. */
+	/** Calls already recorded in the ledger for this experiment (including unknown outcomes). */
 	calls_used: number;
 	/** Whether a credential is available in the environment (never the value). */
 	credentials_ready: boolean;
-	/** Names the run wants to consume; defaults to the sample count. */
+	/**
+	 * Tasks that are still eligible and not yet executed — *not* the size of the
+	 * whole experiment. A resumed run only asks for what is left, so 50 calls
+	 * spent out of 156 with 106 tasks left is allowed, while re-planning the
+	 * whole 156 is not.
+	 */
 	planned_calls: number;
+	/** Integration-test mode: allows a dirty tree, only with a loopback base URL. */
+	test_source_identity?: boolean;
 }
 
 export type GateResult =
@@ -136,6 +169,20 @@ export function checkExecutionGate(input: GateInput): GateResult {
 	}
 	if (!auth.approved_by || !auth.approved_at) fail("STAGE_AUTHORIZED", "approved_by/approved_at missing");
 
+	// --- authorization identity ----------------------------------------------
+	// A copied authorization file must not buy a fresh budget: the run id and
+	// both directories are part of the approval, and are compared canonicalized.
+	if (!auth.authorization_id) fail("STAGE_AUTHORIZED", "authorization_id missing");
+	if (!auth.run_id || auth.run_id !== input.actual.run_id) {
+		fail("STAGE_AUTHORIZED", `run_id "${input.actual.run_id}" does not match the authorization (${auth.run_id ?? "none"})`);
+	}
+	if (!auth.canonical_run_directory || auth.canonical_run_directory !== input.actual.canonical_run_directory) {
+		fail("STAGE_AUTHORIZED", "run directory does not match the authorization");
+	}
+	if (!auth.canonical_ledger_directory || auth.canonical_ledger_directory !== input.actual.canonical_ledger_directory) {
+		fail("STAGE_AUTHORIZED", "ledger directory does not match the authorization");
+	}
+
 	// --- phase-zero evidence --------------------------------------------------
 	// §3.3 lists PHASE_ZERO_EVIDENCE_PASS as a condition in its own right. It
 	// used to be reported as satisfied whenever the other checks passed, which
@@ -160,7 +207,18 @@ export function checkExecutionGate(input: GateInput): GateResult {
 	if (!auth.annotation_records_sha256 || auth.annotation_records_sha256 !== input.actual.annotation_records_sha256) {
 		fail("HUMAN_ANNOTATION_CONFIRMED", "annotation records hash does not match the authorization");
 	}
+	// §5.3: not just `annotation_status = confirmed`. Records must be unique, must
+	// name only formal cases, must be human-sourced, and both labels must be in
+	// their legal enums. An empty record file fails here even if the dataset says
+	// confirmed — a dataset cannot confirm itself.
+	const annotationIds = input.annotations.map((item) => item.case_id);
+	if (new Set(annotationIds).size !== annotationIds.length) {
+		fail("HUMAN_ANNOTATION_CONFIRMED", "duplicate annotation record for one case");
+	}
 	const byCase = new Map(input.annotations.map((item) => [item.case_id, item]));
+	const formal = new Set(input.samples.map((item) => item.case_id));
+	const unknown = annotationIds.filter((id) => !formal.has(id));
+	if (unknown.length > 0) fail("HUMAN_ANNOTATION_CONFIRMED", `${unknown.length} annotation records name unknown case ids`);
 	const missing = input.samples.filter((item) => !byCase.has(item.case_id));
 	if (missing.length > 0) fail("HUMAN_ANNOTATION_CONFIRMED", `${missing.length} samples have no annotation record`);
 	const mismatched = input.samples.filter((item) => {
@@ -170,6 +228,27 @@ export function checkExecutionGate(input: GateInput): GateResult {
 	if (mismatched.length > 0) {
 		fail("HUMAN_ANNOTATION_CONFIRMED", `${mismatched.length} annotation records do not match the dataset label`);
 	}
+	const illegal = input.annotations.filter((item) => (
+		item.final_label !== null && !(LABELS as readonly string[]).includes(item.final_label)
+	) || (
+		item.final_ordinary_result !== undefined
+		&& item.final_ordinary_result !== null
+		&& !(ORDINARY_RESULTS as readonly string[]).includes(item.final_ordinary_result)
+	));
+	if (illegal.length > 0) fail("HUMAN_ANNOTATION_CONFIRMED", `${illegal.length} annotation records use an illegal label`);
+	const notHuman = input.annotations.filter((item) => item.reviewer_type !== undefined && item.reviewer_type !== "human");
+	if (notHuman.length > 0) {
+		fail("HUMAN_ANNOTATION_CONFIRMED", `${notHuman.length} annotation records are not human-sourced`);
+	}
+	const ordinaryMismatch = input.samples.filter((item) => {
+		const record = byCase.get(item.case_id);
+		return record?.final_ordinary_result !== undefined
+			&& record.final_ordinary_result !== null
+			&& record.final_ordinary_result !== item.gold_ordinary_result;
+	});
+	if (ordinaryMismatch.length > 0) {
+		fail("HUMAN_ANNOTATION_CONFIRMED", `${ordinaryMismatch.length} annotation records disagree on the ordinary result`);
+	}
 
 	// --- config --------------------------------------------------------------
 	if (!auth.experiment_config_sha256 || auth.experiment_config_sha256 !== input.actual.experiment_config_sha256) {
@@ -177,8 +256,19 @@ export function checkExecutionGate(input: GateInput): GateResult {
 	}
 
 	// --- source freeze -------------------------------------------------------
+	// The commit alone is not enough: the manifest hash covers the production
+	// modules the experiment calls and the experiment scripts themselves.
 	if (auth.experiment_source_commit !== input.actual.source_commit || auth.experiment_source_tree !== input.actual.source_tree) {
 		fail("EXPERIMENT_SOURCE_FROZEN", "source commit/tree does not match the authorization");
+	}
+	if (!auth.experiment_source_manifest_sha256 || auth.experiment_source_manifest_sha256 !== input.actual.source_manifest_sha256) {
+		fail("EXPERIMENT_SOURCE_FROZEN", "source manifest hash does not match the authorization");
+	}
+	// The test-only relaxation is honoured for a loopback endpoint only, so a
+	// production endpoint can never run from an uncommitted tree.
+	const loopback = input.configured.base_url !== null && isLoopbackUrl(input.configured.base_url);
+	if (input.actual.source_dirty_files.length > 0 && !(input.test_source_identity && loopback)) {
+		fail("EXPERIMENT_SOURCE_FROZEN", `working tree has uncommitted changes: ${input.actual.source_dirty_files.join(", ")}`);
 	}
 
 	// --- provider ------------------------------------------------------------
@@ -202,7 +292,14 @@ export function checkExecutionGate(input: GateInput): GateResult {
 	if (typeof auth.approved_max_calls !== "number" || auth.approved_max_calls <= 0) {
 		fail("CALL_BUDGET_APPROVED", "approved_max_calls missing");
 	} else if (input.calls_used + input.planned_calls > auth.approved_max_calls) {
-		fail("CALL_BUDGET_APPROVED", `budget exhausted: ${input.calls_used} used + ${input.planned_calls} planned > ${auth.approved_max_calls}`);
+		// `planned_calls` is what is *left* to execute, not the whole experiment:
+		// a resumed run with 50 spent and 106 left fits a 156 approval.
+		fail("CALL_BUDGET_APPROVED", `budget exhausted: ${input.calls_used} used + ${input.planned_calls} remaining > ${auth.approved_max_calls}`);
+	}
+	// A cost limit that exists but cannot be enforced is worse than none: the
+	// field would look like a protection nobody applies.
+	if (auth.approved_cost_limit !== null && auth.approved_cost_limit !== undefined && !auth.cost_limit_enforcement) {
+		fail("CALL_BUDGET_APPROVED", "approved_cost_limit has no stated enforcement");
 	}
 
 	if (failed.size === 0) {
@@ -223,11 +320,16 @@ export async function loadAuthorization(path: string): Promise<ExecutionAuthoriz
 /** The canonical hash of an authorization's binding fields (not its status). */
 export function authorizationBinding(auth: ExecutionAuthorization): string {
 	return sha256(canonicalJson({
+		authorization_id: auth.authorization_id,
+		run_id: auth.run_id,
+		canonical_run_directory: auth.canonical_run_directory,
+		canonical_ledger_directory: auth.canonical_ledger_directory,
 		dataset_sha256: auth.dataset_sha256,
 		annotation_records_sha256: auth.annotation_records_sha256,
 		experiment_config_sha256: auth.experiment_config_sha256,
 		experiment_source_commit: auth.experiment_source_commit,
 		experiment_source_tree: auth.experiment_source_tree,
+		experiment_source_manifest_sha256: auth.experiment_source_manifest_sha256,
 		provider_id: auth.provider_id,
 		model_id: auth.model_id,
 	}));

@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"correct","feedback":"fixture","criteria":[{"criterion_id":"c_exclusive","judgment":"met","explanation":"fixture"},{"criterion_id":"c_independent","judgment":"met","explanation":"fixture"}]},"diagnosis":{"verdict":"misconception_present","explanation":"fixture","evidence_quotes":["不互斥，因为 6 同时是偶数和 3 的倍"]}}

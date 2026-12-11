@@ -1,0 +1,61 @@
+{
+  "run_status": "COMPLETE",
+  "budget": {
+    "approved_max_calls": 156,
+    "issued_calls": 156,
+    "remaining_budget": 0,
+    "unknown_outcome_calls": 0
+  },
+  "E1": {
+    "counts": {
+      "executed_valid": 48,
+      "executed_invalid": 0,
+      "plan_unavailable": 0,
+      "outcome_unknown": 0,
+      "not_executed": 0,
+      "result_missing": 0
+    },
+    "tracks": {
+      "ordinary_valid": 48,
+      "diagnostic_valid": 48,
+      "joint_valid": 48,
+      "expected_samples": 48,
+      "ordinary_rate": 1,
+      "diagnostic_rate": 1,
+      "joint_rate": 1
+    },
+    "accuracy": 1,
+    "macro_f1": 1
+  },
+  "E2": {
+    "counts": {
+      "executed_valid": 48,
+      "executed_invalid": 0,
+      "plan_unavailable": 0,
+      "outcome_unknown": 0,
+      "not_executed": 0,
+      "result_missing": 0
+    },
+    "tracks": {
+      "ordinary_valid": 48,
+      "diagnostic_valid": 48,
+      "joint_valid": 48,
+      "expected_samples": 48,
+      "ordinary_rate": 1,
+      "diagnostic_rate": 1,
+      "joint_rate": 1
+    },
+    "accuracy": 1,
+    "macro_f1": 1
+  },
+  "E0": {
+    "ordinary": 1,
+    "coverage": 1
+  },
+  "paired": {
+    "both_correct": 48,
+    "e1_only": 0,
+    "e2_only": 0,
+    "both_wrong": 0
+  }
+}

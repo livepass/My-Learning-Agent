@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"partial","feedback":"fixture","criteria":[{"criterion_id":"c_form","judgment":"partially_met","explanation":"fixture"},{"criterion_id":"c_reason","judgment":"partially_met","explanation":"fixture"}]},"diagnosis":{"verdict":"misconception_present","explanation":"fixture","evidence_quotes":["Every summer we woul"]}}

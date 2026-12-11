@@ -21,7 +21,7 @@ import type {
 } from "../../apps/learning-agent/src/memory/learner/types.js";
 
 import { parseJson } from "./json.js";
-import { extractE1Quotes, extractRawQuotes, type RawQuote } from "./quotes.js";
+import { attachQualification, extractE1Quotes, extractRawQuotes, type RawQuote } from "./quotes.js";
 
 export type ReplyStatus = "ok" | "error" | "timeout" | "invalid_json" | "output_truncated";
 
@@ -47,6 +47,16 @@ export interface ArmResult {
 	quotes: Array<{ indicator_id?: string; quote: string; in_answer: boolean }>;
 	raw_quotes: RawQuote[];
 	explanation?: string;
+	/** E2 only: the server-side derivation, kept for post-hoc attribution. */
+	basis?: unknown;
+	judgments?: unknown;
+	path?: string[];
+	/** The model's own ordinary verdict before the server recomputed it. */
+	candidate_result?: string;
+	criteria?: unknown;
+	/** Raw reply, for the record; the runner stores it separately as well. */
+	raw_reply?: string;
+	prompt?: string | null;
 }
 
 export function emptyArm(): ArmResult {
@@ -89,23 +99,30 @@ export function validateOrdinary(
 
 export function runE0(sample: ArmSample, question: LearningQuestion, reply: ProviderReply, model: LearningModelIdentity): ArmResult {
 	const empty = emptyArm();
-	if (reply.status !== "ok") return { ...empty, error: reply.status, ordinary_error: reply.status };
+	if (reply.status !== "ok") return { ...empty, error: reply.status, ordinary_error: reply.status, raw_reply: reply.text };
 	try {
 		const candidate = parseAssessmentCandidate(reply.text, question);
 		const assessment = validateOrdinary(sample, question, candidate, model);
-		return { ...empty, ordinary_result: assessment.result, ordinary_score: assessment.score ?? null };
+		return {
+			...empty,
+			ordinary_result: assessment.result,
+			ordinary_score: assessment.score ?? null,
+			candidate_result: candidate.result,
+			criteria: candidate.criteria,
+			raw_reply: reply.text,
+		};
 	} catch (err) {
 		const message = `invalid:${err instanceof Error ? err.message : String(err)}`;
-		return { ...empty, error: message, ordinary_error: message };
+		return { ...empty, error: message, ordinary_error: message, raw_reply: reply.text };
 	}
 }
 
 export function runE1(sample: ArmSample, question: LearningQuestion, reply: ProviderReply, model: LearningModelIdentity): ArmResult {
 	const empty = emptyArm();
 	const rawQuotes = extractE1Quotes(reply.text, sample.student_answer);
-	if (reply.status !== "ok") return { ...empty, error: reply.status, ordinary_error: reply.status, raw_quotes: rawQuotes };
+	if (reply.status !== "ok") return { ...empty, error: reply.status, ordinary_error: reply.status, raw_quotes: rawQuotes, raw_reply: reply.text };
 	const parsed = parseJson(reply.text);
-	if (!parsed || typeof parsed !== "object") return { ...empty, error: "invalid_json", raw_quotes: rawQuotes };
+	if (!parsed || typeof parsed !== "object") return { ...empty, error: "invalid_json", raw_quotes: rawQuotes, raw_reply: reply.text };
 	const record = parsed as Record<string, unknown>;
 	const ordinary = record.ordinary_assessment as Record<string, unknown> | undefined;
 	const diagnosis = record.diagnosis as Record<string, unknown> | undefined;
@@ -140,12 +157,12 @@ export function runE1(sample: ArmSample, question: LearningQuestion, reply: Prov
 	}
 
 	if (!diagnosis || typeof diagnosis.verdict !== "string") {
-		return { ...empty, ordinary_result: ordinaryResult, ordinary_score: ordinaryScore, ordinary_error: ordinaryError, error: "invalid_diagnosis", raw_quotes: rawQuotes };
+		return { ...empty, ordinary_result: ordinaryResult, ordinary_score: ordinaryScore, ordinary_error: ordinaryError, error: "invalid_diagnosis", raw_quotes: rawQuotes, raw_reply: reply.text };
 	}
 	const verdict = diagnosis.verdict;
 	const valid = ["correct_understanding", "misconception_present", "partial_understanding", "insufficient_evidence"];
 	if (!valid.includes(verdict)) {
-		return { ...empty, ordinary_result: ordinaryResult, ordinary_score: ordinaryScore, ordinary_error: ordinaryError, error: "invalid_verdict", raw_quotes: rawQuotes };
+		return { ...empty, ordinary_result: ordinaryResult, ordinary_score: ordinaryScore, ordinary_error: ordinaryError, error: "invalid_verdict", raw_quotes: rawQuotes, raw_reply: reply.text };
 	}
 	const quotes = rawQuotes
 		.filter((quote) => quote.is_string && !quote.is_empty)
@@ -157,15 +174,22 @@ export function runE1(sample: ArmSample, question: LearningQuestion, reply: Prov
 		verdict,
 		error: null,
 		quotes,
+		// E1 has no per-indicator qualification: `qualified` stays null and the
+		// statistics report N/A rather than a fabricated 0%.
 		raw_quotes: rawQuotes,
 		explanation: typeof diagnosis.explanation === "string" ? diagnosis.explanation : undefined,
+		candidate_result: ordinary ? String(ordinary.result ?? "") : undefined,
+		criteria: ordinary && Array.isArray(ordinary.criteria) ? ordinary.criteria : undefined,
+		raw_reply: reply.text,
 	};
 }
 
 export function runE2(sample: ArmSample, question: LearningQuestion, reply: ProviderReply, model: LearningModelIdentity): ArmResult {
 	const empty = emptyArm();
-	if (reply.status !== "ok") return { ...empty, error: reply.status, ordinary_error: reply.status };
+	// F06: extract the raw quotes before anything can reject the reply, so a
+	// malformed answer still reports the quotes it actually submitted.
 	const rawQuotes = extractRawQuotes(reply.text, sample.student_answer);
+	if (reply.status !== "ok") return { ...empty, error: reply.status, ordinary_error: reply.status, raw_quotes: rawQuotes };
 	try {
 		const candidate = parseAssessmentCandidate(reply.text, question);
 		const assessment = validateOrdinary(sample, question, candidate, model);
@@ -180,6 +204,9 @@ export function runE2(sample: ArmSample, question: LearningQuestion, reply: Prov
 				raw_quotes: rawQuotes,
 			};
 		}
+		// R2 (§6.4): qualification is part of the formal result, not a separate
+		// reporting pass. Each submitted quote carries what the server decided.
+		const qualified = attachQualification(rawQuotes, evaluation.outcome.judgments);
 		const quotes = evaluation.outcome.judgments
 			.filter((item) => typeof item.quote === "string" && item.quote.length > 0)
 			.map((item) => ({ indicator_id: item.indicator_id, quote: item.quote!, in_answer: sample.student_answer.includes(item.quote!) }));
@@ -190,11 +217,19 @@ export function runE2(sample: ArmSample, question: LearningQuestion, reply: Prov
 			verdict: evaluation.outcome.verdict,
 			error: null,
 			quotes,
-			raw_quotes: rawQuotes,
+			raw_quotes: qualified,
+			// R2 (§6.7): keep the derivation so a real run can be attributed later.
+			basis: evaluation.outcome.basis,
+			judgments: evaluation.outcome.judgments,
+			path: evaluation.outcome.path,
+			prompt: null,
+			raw_reply: reply.text,
+			candidate_result: candidate.result,
+			criteria: candidate.criteria,
 		};
 	} catch (err) {
 		const message = `invalid:${err instanceof Error ? err.message : String(err)}`;
-		return { ...empty, error: message, ordinary_error: message, raw_quotes: rawQuotes };
+		return { ...empty, error: message, ordinary_error: message, raw_quotes: rawQuotes, raw_reply: reply.text };
 	}
 }
 

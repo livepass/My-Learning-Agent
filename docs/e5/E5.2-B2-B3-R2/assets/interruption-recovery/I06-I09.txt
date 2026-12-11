@@ -1,0 +1,15 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m scripts/b2b3/__tests__/integration.test.ts [2m([22m[2m19 tests[22m[2m | [22m[33m15 skipped[39m[2m)[22m[33m 10737[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI06: 50 calls spent, then resume completes within the 156 budget [33m 7900[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI07: a request issued but unanswered is charged and not retried [33m 922[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI08: a reply saved but not committed is recovered offline with no new request [33m 1023[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI09: an invalid first plan is frozen and its four E2 answers report plan_unavailable [33m 891[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m15 skipped[39m[90m (19)[39m
+[2m   Start at [22m 19:15:51
+[2m   Duration [22m 12.14s[2m (transform 273ms, setup 178ms, collect 564ms, tests 10.74s, environment 0ms, prepare 233ms)[22m
+
+exit=0

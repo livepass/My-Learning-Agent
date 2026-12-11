@@ -1,0 +1,1 @@
+{"result":"partial","feedback":"fixture","criteria":[{"criterion_id":"c_output","judgment":"partially_met","explanation":"fixture"},{"criterion_id":"c_reason","judgment":"partially_met","explanation":"fixture"}]}

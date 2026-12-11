@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"correct","feedback":"fixture","criteria":[{"criterion_id":"c_judge","judgment":"met","explanation":"fixture"},{"criterion_id":"c_reason","judgment":"met","explanation":"fixture"}]},"diagnosis":{"verdict":"correct_understanding","explanation":"fixture","evidence_quotes":["不一定。互斥只说明 P(A∩B)=0。用"]}}

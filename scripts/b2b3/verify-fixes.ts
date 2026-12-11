@@ -26,14 +26,19 @@ const OUT = join(ROOT, "docs", "e5", "E5.2-B2-B3-R1", "assets", "reproduction-af
 
 const PENDING: ExecutionAuthorization = {
 	authorization_version: "v1",
+	authorization_id: null,
 	experiment_id: "E52-B2B3-R1",
 	authorization_status: "pending",
 	approved_by: null,
 	approved_at: null,
 	approved_stages: [],
+	run_id: null,
+	canonical_run_directory: null,
+	canonical_ledger_directory: null,
 	phase_zero_evidence_sha256: null,
 	experiment_source_commit: null,
 	experiment_source_tree: null,
+	experiment_source_manifest_sha256: null,
 	dataset_sha256: null,
 	annotation_records_sha256: null,
 	experiment_config_sha256: null,
@@ -41,6 +46,7 @@ const PENDING: ExecutionAuthorization = {
 	model_id: null,
 	approved_max_calls: null,
 	approved_cost_limit: null,
+	cost_limit_enforcement: null,
 };
 
 function gateInput(authorization: ExecutionAuthorization | null, limit?: number): GateInput {
@@ -54,6 +60,11 @@ function gateInput(authorization: ExecutionAuthorization | null, limit?: number)
 			phase_zero_evidence_sha256: sha256("phase-zero"),
 			source_commit: "abc",
 			source_tree: "tree",
+			source_manifest_sha256: sha256("manifest"),
+			source_dirty_files: [],
+			run_id: "after",
+			canonical_run_directory: "d:/after/run",
+			canonical_ledger_directory: "d:/after/ledger",
 		},
 		samples: Array.from({ length: 48 }, (_, index) => ({
 			case_id: `C${index + 1}`,
@@ -151,7 +162,8 @@ async function main(): Promise<void> {
 		// F04 — a run directory never overwrites a result, and refuses a changed binding.
 		const binding: RunBinding = {
 			run_id: "after", stage: "main", provider: "fixture", source_commit: "abc", source_tree: "tree",
-			dataset_sha256: "d", config_sha256: "c", plan_hashes: { Q1: "h" }, created_at: "2026-12-11T00:00:00.000Z",
+			source_manifest_sha256: "m", authorization_id: null,
+			dataset_sha256: "d", config_sha256: "c", created_at: "2026-12-11T00:00:00.000Z",
 		};
 		const runs = new RunStateStore(join(dir, "run"));
 		await runs.open(binding);

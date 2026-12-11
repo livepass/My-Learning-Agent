@@ -1,0 +1,78 @@
+E5.2-B2-B3-R2 — S01–S05 reproduced against the R1 delivery (cda2ce0)
+
+Method: `git worktree add --detach <tmp> cda2ce0` (read-only checkout), then run the
+R1 code from that worktree with the same inputs. Worktree removed afterwards with
+`git worktree remove` (no -f), so nothing was deleted recursively by hand.
+
+--------------------------------------------------------------------
+S01 / S02: budget gate counts the whole experiment again on resume
+--------------------------------------------------------------------
+Input: fully approved authorization, 156 max calls, 50 already issued,
+48 samples / 12 questions, remaining tasks = 106.
+
+R1 output:
+{
+  "ok": false,
+  "failed": ["CALL_BUDGET_APPROVED"],
+  "reasons": ["CALL_BUDGET_APPROVED: budget exhausted: 50 used + 156 planned > 156"]
+}
+
+R2 output (same situation): the gate is given planned_calls = 106 and passes;
+`summarizeBudget` reports issued 50, remaining 106.
+
+--------------------------------------------------------------------
+S02: plan records lose the generation call id; E2 ledger rows lose plan_sha256
+--------------------------------------------------------------------
+R1 fixture main run over candidate-2 (156 calls, all ok):
+  plans/Q_EN_01.json generation_call_id: null
+  plans/Q_EN_02.json generation_call_id: null
+  plans/Q_EN_03.json generation_call_id: null
+  ledger rows 312, scoring rows 288, plan_sha256 non-null: 0
+
+R2: generation_call_id is the reserved call id; every E2 ledger row carries the
+frozen plan hash.
+
+--------------------------------------------------------------------
+S02: E2 raw quotes never carry a qualification decision
+--------------------------------------------------------------------
+R1 result file M_PY_01-Q_PY_01-A01.E2.r0.json:
+  raw_quotes qualified: [null, null]
+  keys: ordinary_result,ordinary_score,ordinary_error,verdict,error,quotes,raw_quotes,reply,prompt_sha256
+  => qualification_rate reported as 0, which reads as "every quote failed".
+
+R2: raw_quotes qualified: [true, ...]; qualification_rate = 1.0 for the fixture
+run (82/82), null for E1 (no per-indicator qualification, N/A).
+
+--------------------------------------------------------------------
+S03: the run binding names neither the source manifest nor the authorization
+--------------------------------------------------------------------
+R1 run.json binding keys:
+  run_id,stage,provider,source_commit,source_tree,dataset_sha256,config_sha256,plan_hashes,created_at
+No source manifest, no authorization id; B2B3_SOURCE_COMMIT / B2B3_SOURCE_TREE
+could override the git identity in a live run.
+
+R2 binding adds source_manifest_sha256 and authorization_id; the environment
+override is gone.
+
+--------------------------------------------------------------------
+S04: a missing result leaves its class support at 24 instead of 48
+--------------------------------------------------------------------
+Input: 48 expected cases, 24 present and correct, 24 absent.
+
+R1 computeMetrics output:
+{"accuracy":0.5,"coverage":0.5,"macro":0.25,"support":24,"missing":24}
+
+R2 output:
+{"accuracy":0.5,"coverage":0.5,"macro":0.6667,"support":48,"missing":24}
+(macro-F1 per T03: each class precision 1, recall 0.5, F1 2/3.)
+
+--------------------------------------------------------------------
+S05: Q_PR_03 states a false independence claim
+--------------------------------------------------------------------
+candidate-2 reference answer:
+  "不互斥（6 同时属于 A、B），也不独立（P(A∩B)=1/6，P(A)P(B)=1/18）。"
+Facts: A={2,4,6}, B={3,6}; P(A)=1/2, P(B)=1/3; P(A∩B)=1/6; P(A)P(B)=1/6.
+The events are independent.
+
+candidate-3 reference answer:
+  "不互斥（6 同时属于 A、B），但相互独立：P(A)=1/2，P(B)=1/3，P(A∩B)=1/6，且 P(A)P(B)=1/2×1/3=1/6。"

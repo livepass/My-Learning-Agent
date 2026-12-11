@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"partial","feedback":"fixture","criteria":[{"criterion_id":"c_value","judgment":"partially_met","explanation":"fixture"},{"criterion_id":"c_direction","judgment":"partially_met","explanation":"fixture"}]},"diagnosis":{"verdict":"correct_understanding","explanation":"fixture","evidence_quotes":["要用贝叶斯公式 P(下雨|地湿)=P(地"]}}

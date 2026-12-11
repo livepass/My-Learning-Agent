@@ -1,0 +1,42 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "insufficient_evidence",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "检测结果有真阳性和假阳性两种。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "检测结果有真阳性和假阳性两种。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 15,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_formula",
+      "judgment": "not_met",
+      "explanation": "fixture"
+    },
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "fixture"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_formula\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_value\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"insufficient_evidence\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"检测结果有真阳性和假阳性两种。\"]}}"
+}

@@ -51,6 +51,33 @@ export function totalIssued(entries: readonly LedgerEntry[]): number {
 	return entries.length;
 }
 
+export interface BudgetSummary {
+	/** The approved ceiling. */
+	approved_max_calls: number;
+	/** Unique calls in the ledger, including failures and unknown outcomes. */
+	issued_calls: number;
+	/** approved - issued, floored at 0. */
+	remaining_budget: number;
+	/** Calls whose outcome was never learned; charged, never retried silently. */
+	unknown_outcome_calls: number;
+}
+
+export function summarizeBudget(entries: readonly LedgerEntry[], approvedMaxCalls: number): BudgetSummary {
+	const byCall = new Map<string, LedgerEntry>();
+	for (const entry of entries) {
+		const existing = byCall.get(entry.call_id);
+		if (!existing || entry.status !== "started") byCall.set(entry.call_id, entry);
+	}
+	const issued = byCall.size;
+	const unknown = [...byCall.values()].filter((entry) => entry.status === "started" || entry.status === "unknown").length;
+	return {
+		approved_max_calls: approvedMaxCalls,
+		issued_calls: issued,
+		remaining_budget: Math.max(0, approvedMaxCalls - issued),
+		unknown_outcome_calls: unknown,
+	};
+}
+
 export interface LedgerOptions {
 	dir: string;
 	runId: string;
@@ -101,6 +128,23 @@ export class CallLedger {
 	/** Remaining budget for this run, computed from the ledger. */
 	async remaining(): Promise<number> {
 		return Math.max(0, this.options.maxCalls - (await this.used()));
+	}
+
+	/** Issued / remaining / unknown, for reporting and for the pre-run gate. */
+	async budget(): Promise<BudgetSummary> {
+		return summarizeBudget(await this.read(), this.options.maxCalls);
+	}
+
+	/** Whether this logical task already consumed a call (a retry gets a new id, the task does not). */
+	async callsForTask(predicate: (entry: LedgerEntry) => boolean): Promise<LedgerEntry[]> {
+		const rows = await this.read();
+		const byCall = new Map<string, LedgerEntry>();
+		for (const row of rows) {
+			if (!predicate(row)) continue;
+			const existing = byCall.get(row.call_id);
+			if (!existing || row.status !== "started") byCall.set(row.call_id, row);
+		}
+		return [...byCall.values()];
 	}
 
 	/**

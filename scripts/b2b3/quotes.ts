@@ -38,12 +38,22 @@ export interface QuoteLayerStats {
 	in_answer: number;
 	/** in_answer / total_submitted; `null` when nothing was submitted. */
 	source_rate: number | null;
-	/** qualified / total_submitted; `null` when nothing was submitted. */
+	/**
+	 * `qualified / determined` where determined = qualified true + false.
+	 * `null` when no quote reached qualification — never 0, which would read as
+	 * "every quote failed".
+	 */
 	qualification_rate: number | null;
+	qualified_true: number;
+	qualified_false: number;
+	/** Quotes that never reached qualification (`qualified === null`). */
+	unqualified: number;
 	empty_strings: number;
 	non_string_values: number;
 	too_long: number;
 	not_in_answer: number;
+	/** True when this arm has no per-indicator qualification mechanism (E1). */
+	not_applicable?: boolean;
 }
 
 /**
@@ -114,13 +124,19 @@ export function summarizeQuotes(quotes: readonly RawQuote[]): QuoteLayerStats {
 	const total = quotes.length;
 	const nonEmpty = quotes.filter((quote) => quote.is_string && !quote.is_empty);
 	const inAnswer = nonEmpty.filter((quote) => quote.in_answer);
-	const qualified = quotes.filter((quote) => quote.qualified === true);
+	const qualifiedTrue = quotes.filter((quote) => quote.qualified === true);
+	const qualifiedFalse = quotes.filter((quote) => quote.qualified === false);
+	const determined = qualifiedTrue.length + qualifiedFalse.length;
 	return {
 		total_submitted: total,
 		non_empty_strings: nonEmpty.length,
 		in_answer: inAnswer.length,
 		source_rate: total === 0 ? null : inAnswer.length / total,
-		qualification_rate: total === 0 ? null : qualified.length / total,
+		// `null` means "no qualification happened", not "all quotes were refused".
+		qualification_rate: determined === 0 ? null : qualifiedTrue.length / determined,
+		qualified_true: qualifiedTrue.length,
+		qualified_false: qualifiedFalse.length,
+		unqualified: quotes.filter((quote) => quote.qualified === null).length,
 		empty_strings: quotes.filter((quote) => quote.is_string && quote.is_empty).length,
 		non_string_values: quotes.filter((quote) => !quote.is_string).length,
 		too_long: nonEmpty.filter((quote) => quote.length > MAX_QUOTE_CHARS).length,
