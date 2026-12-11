@@ -1,0 +1,15 @@
+branch: feat/e52-b2-diagnostic-assessment
+parent_commit: a4bcca556fec2ef31d5d0ba138efa79b78f93dbb
+parent_tree: eca1cb36a8b87c62a35c4cb2439b1a026b014718
+
+experiment_source_commit: 9452e0e659a5741eb637574a164e90c9722c7c9a
+experiment_source_tree: 416c2120bd7c5ea56e338095db9ceac37d53504c
+  (phase-zero, dataset and experiment scripts)
+
+delivery_commit: 1723f064cc9aae1b4f3cbb74f7efd35f1faef962
+delivery_tree: 90030a0f49306174a55691f832e832e5b58f1f97
+  (docs/e5/E5.2-B2-B3: report, acceptance matrix, dataset, evidence)
+
+dataset_sha256: 7afb952a19b6f5636076a1ed49d52bbda8393f68356195717fcacfa609bcac52
+remote_main: 4c21b7e4777951f46935b4df03ce8595f17102de (unmodified)
+production_files_changed: none
