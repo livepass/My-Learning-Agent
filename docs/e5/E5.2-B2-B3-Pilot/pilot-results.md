@@ -25,8 +25,8 @@ fixture，其账本位于临时目录并在测试结束后删除。
 
 | 条件 | 结果 |
 |---|---|
-| EXPERIMENT_SOURCE_CLEAN | 本轮代码提交前为 false（未提交改动），提交后需重跑 |
-| EXPERIMENT_SOURCE_MANIFEST | true |
+| EXPERIMENT_SOURCE_CLEAN | true（提交 `7238540` 上重跑，清单文件无未提交改动） |
+| EXPERIMENT_SOURCE_MANIFEST | true（`783dbed2…`，32 文件） |
 | PILOT_DATASET_PRESENT / VALID | true / true |
 | PILOT_REFERENCE_LABELS_REVIEWED | true（3/3 登记为 `PILOT_REFERENCE_LABEL`） |
 | PROVIDER_CONFIGURATION_READY | false（proposal 未确认） |
