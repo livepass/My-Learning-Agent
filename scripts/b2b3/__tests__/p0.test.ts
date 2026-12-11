@@ -386,7 +386,9 @@ describe("P0-02: response and result integrity", () => {
 		const options = await optionsFor({ runId: "tamper-metrics", maxCalls: 12 });
 		await runExperiment(options);
 		const resultsDir = join(options.runDir, "results");
-		const name = (await readdir(resultsDir))[0]!;
+		// Tamper an E1 result: the E1/E2 reports carry `result_problems`, so the
+		// report itself shows which arm refused the file.
+		const name = (await readdir(resultsDir)).find((item) => item.includes(".E1."))!;
 		const path = join(resultsDir, name);
 		const value = JSON.parse(await readFile(path, "utf-8")) as Record<string, unknown>;
 		await writeFile(path, JSON.stringify({ ...value, verdict: "misconception_present" }), "utf-8");

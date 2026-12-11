@@ -1,0 +1,54 @@
+{
+  "proposal_version": "v1",
+  "experiment_id": "E52-B2B3-PILOT",
+  "status": "PROPOSAL_PENDING_USER_CONFIRMATION",
+  "selection_principle": "复用 My-Learning-Agent 当前实际使用的 Provider 与 Model，使结论对项目自身有外推意义；不做多模型横向比较。",
+  "observed_project_defaults": {
+    "source": "runtime/config/config.json（只读取 defaultProvider/defaultModel，未读取任何密钥）",
+    "defaultProvider": "bailian",
+    "defaultModel": "qwen3.8-flash",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "api": "openai-completions"
+  },
+  "proposed": {
+    "provider_id": "bailian",
+    "model_id": "qwen3.8-flash",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "api_key_env": "B2B3_MODEL_API_KEY",
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "max_tokens": 2000,
+    "timeout_ms": 60000
+  },
+  "parameter_policy": {
+    "temperature": "null 表示不发送，使用 Provider 默认；未假定支持固定温度",
+    "top_p": "null 表示不发送",
+    "seed": "null 表示不发送；未假定模型支持固定随机种子",
+    "max_tokens": "2000，与 R2 集成测试一致；预运行若出现截断则登记 output_truncated，不自动放大",
+    "stream": false
+  },
+  "credentials": {
+    "storage": "只从环境变量 B2B3_MODEL_API_KEY 读取；不写入仓库、报告或任何资产文件",
+    "required_before_pilot": true
+  },
+  "cost_estimation_inputs": {
+    "input_price_per_1k_tokens": null,
+    "output_price_per_1k_tokens": null,
+    "note": "价格必须以用户确认的计价规则为准；null 时登记 COST_LIMIT_NOT_VERIFIED，Pilot 阻塞。"
+  },
+  "unconfirmed_fields": [
+    "provider_id",
+    "model_id",
+    "base_url",
+    "api_key_env",
+    "temperature",
+    "top_p",
+    "seed",
+    "max_tokens",
+    "timeout_ms",
+    "input_price_per_1k_tokens",
+    "output_price_per_1k_tokens"
+  ],
+  "note": "这是建议配置，不是已确认配置。用户确认前，真实调用保持阻塞。"
+}

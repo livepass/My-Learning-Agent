@@ -164,8 +164,10 @@ async function main(): Promise<void> {
 		if (task.kind !== "scoring" || task.state !== "result_committed" || !task.case_id || !task.arm || !task.result_sha256) continue;
 		const path = join(RUN_DIR, "results", `${sanitize(task.case_id)}.${task.arm}.r${task.repeat_index}.json`);
 		try {
-			const text = await readFile(path, "utf-8");
-			if (sha256(text) !== task.result_sha256) {
+			// The task stores `sha256(JSON.stringify(result))`; the file is the same
+			// value pretty-printed, so the check parses before hashing.
+			const value = JSON.parse(await readFile(path, "utf-8")) as unknown;
+			if (sha256(JSON.stringify(value)) !== task.result_sha256) {
 				bindingIssues.push(`${task.case_id}:${task.arm} result was modified after it was committed`);
 				tampered.add(`${task.case_id}:${task.arm}`);
 			}
