@@ -7,6 +7,8 @@ assets/authorization/pilot-authorization.pending.json
 assets/configurations/provider-configuration-proposal.json
 assets/dataset/gold-freeze-refused.json
 assets/dataset/pilot-dataset-manifest.json
+assets/git/baseline.txt
+assets/git/delivery.txt
 assets/preflight/preflight-report.json
 assets/test-logs/build.txt
 assets/test-logs/experiment-tests.txt
