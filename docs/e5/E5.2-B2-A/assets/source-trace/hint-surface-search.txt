@@ -1,0 +1,18 @@
+# search: how hints reach the learner (git 4c21b7e)
+
+## server: any hint route or delivery
+(no matches)
+
+## web api client: any hint field
+(no matches)
+
+## practice card hint rendering
+35:	verification?: { description: string };
+64:	verification,
+120:					{verification ? (
+123:						<div className="mla-practice-verification" role="note">
+124:							<span className="mla-small mla-muted">{t("practice.question.verificationLabel")}</span>
+125:							<p className="mla-text" style={{ margin: 0 }}>{verification.description}</p>
+131:					<p className="mla-small mla-muted mla-practice-hint">
+133:							? t("practice.question.hintReview")
+134:							: t("practice.question.hint")}

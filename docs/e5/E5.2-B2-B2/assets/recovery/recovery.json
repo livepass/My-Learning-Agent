@@ -1,0 +1,16 @@
+{
+  "failed": {
+    "ok": false,
+    "error": "model_error",
+    "stage": "evaluation_failed",
+    "diagnosis": null
+  },
+  "retried": {
+    "ok": true,
+    "error": null,
+    "verdict": "correct_understanding",
+    "stage": "evaluated",
+    "evaluation_attempts": 2,
+    "attempt_count": 1
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "note": "Synthetic answer only. A1 is not modified; this script imports it read-only.",
+  "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+  "misconception_id_recomputed": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+  "plan_validation_r1": {
+    "ok": true,
+    "errors": [],
+    "plan": {
+      "diagnostic_version": "d1",
+      "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+      "question_id": "q_r01",
+      "question_version": "v1",
+      "question_kind": "application",
+      "correct_understanding_indicators": [
+        {
+          "indicator_id": "c_req_a",
+          "side": "correct_understanding",
+          "description": "必要正确理解 A（外层）"
+        },
+        {
+          "indicator_id": "c_req_b",
+          "side": "correct_understanding",
+          "description": "必要正确理解 B（内层）"
+        },
+        {
+          "indicator_id": "c_sup",
+          "side": "correct_understanding",
+          "description": "辅助正确理解"
+        }
+      ],
+      "misconception_indicators": [
+        {
+          "indicator_id": "m_sig",
+          "side": "misconception",
+          "description": "关键误区表现"
+        },
+        {
+          "indicator_id": "m_aux",
+          "side": "misconception",
+          "description": "非关键误区表现（不属于任何组）"
+        }
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "g_req_a",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_req_a"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_req_b",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_req_b"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_sup",
+          "purpose": "supporting_correct_understanding",
+          "indicator_ids": [
+            "c_sup"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_sig",
+          "purpose": "misconception_signature",
+          "indicator_ids": [
+            "m_sig"
+          ],
+          "matching": "any"
+        }
+      ]
+    }
+  },
+  "input": {
+    "answer": "外层是新对象，内层是同一个对象。",
+    "answer_sha256": "272664eb3e83d8856443cd10cbc8f75055836208a610c72ac62bc3bfbc7a080b",
+    "question": {
+      "question_id": "q_r01",
+      "question_version": "v1",
+      "question_kind": "application"
+    },
+    "raw_model_output": {
+      "attempt_id": "a_R01",
+      "judgments": [
+        {
+          "indicator_id": "c_req_a",
+          "judgment": "not_observed",
+          "form": "not_observed"
+        },
+        {
+          "indicator_id": "c_req_b",
+          "judgment": "not_observed",
+          "form": "not_observed"
+        },
+        {
+          "indicator_id": "c_sup",
+          "judgment": "not_observed",
+          "form": "not_observed"
+        },
+        {
+          "indicator_id": "m_sig",
+          "judgment": "not_observed",
+          "form": "not_observed"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "supported",
+          "form": "verbatim_quote",
+          "quote": "内层是同一个对象"
+        }
+      ]
+    }
+  },
+  "a1": {
+    "status": "diagnosed",
+    "verdict": "partial_understanding",
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_req_a",
+        "g_req_b"
+      ]
+    },
+    "path": [
+      "R1: plan present",
+      "R2: no misconception signature group satisfied",
+      "R3: required correct-understanding groups incomplete",
+      "R4: qualified positive evidence exists -> partial_understanding"
+    ]
+  },
+  "r1": {
+    "status": "diagnosed",
+    "verdict": "insufficient_evidence",
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_req_a",
+        "g_req_b"
+      ],
+      "positive_sources": []
+    },
+    "path": [
+      "R1: plan valid",
+      "R2: no misconception signature group satisfied",
+      "R3: required correct-understanding groups incomplete",
+      "R5: no qualified correct-side positive evidence -> insufficient_evidence"
+    ]
+  },
+  "defect_confirmed": true,
+  "explanation": "A1 的 positive_progress 由 qualified 中任意 judgment==='supported' 产生，未限定侧别；m_aux 属于误区侧且不在任何组内，它的 supported 仍把 positive_progress 置为 true，于是落到 R4 分支得到 partial_understanding。R1 把来源限定为正确理解侧且属于正确证据组的qualified supported，因此同一输入得到 insufficient_evidence。"
+}

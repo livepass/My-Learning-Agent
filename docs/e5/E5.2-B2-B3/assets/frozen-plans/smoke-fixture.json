@@ -1,0 +1,74 @@
+[
+  {
+    "question_id": "Q_PY_01",
+    "provider": "fixture",
+    "prompt_sha256": "12e5d25deb4a9c34d24a65ecbadfa020dec04665ac5fd9b44d4cf1b398a51165",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_PY_02",
+    "provider": "fixture",
+    "prompt_sha256": "a34aa338925fa47d0dcf3068ba631a74216598104a51c218b121afac037e0108",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_PY_03",
+    "provider": "fixture",
+    "prompt_sha256": "15c027a45eed6c398d25743d83cd1723a73e86e007ab50610e35b3064fb32067",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_PY_04",
+    "provider": "fixture",
+    "prompt_sha256": "b9da222665eec4effa4aba253eb835d75e29f0545a2a3de197b37638ed2b4c9b",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_PR_01",
+    "provider": "fixture",
+    "prompt_sha256": "a550ba4638da7bb0f83c232a8909a5502c2aaae00bdb3ba409ca9756106e7bff",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_PR_02",
+    "provider": "fixture",
+    "prompt_sha256": "245ae9dc1900f9159186ed12d6b15a209dd0347b3ce8d891f817eaac1e703043",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_PR_03",
+    "provider": "fixture",
+    "prompt_sha256": "47dad27af8a27e84097ec722c47bc472e1963f2c7d2874f7945e5b7dd19ee46f",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_PR_04",
+    "provider": "fixture",
+    "prompt_sha256": "d97e5e416d902d0d9a48248b4f315b0a58a8fe3188f786ccb5bd3b5640845f4b",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_EN_01",
+    "provider": "fixture",
+    "prompt_sha256": "eda41e109247b937fa7eaccc9191e1f8c1a15c85ec5dab7b8009dc4b1fce09b6",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_EN_02",
+    "provider": "fixture",
+    "prompt_sha256": "802ecff32ef7a2fe1973492414f27a46ae0cdaef9bff322823c193148e6d06d6",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_EN_03",
+    "provider": "fixture",
+    "prompt_sha256": "ba732f81bee513e2893799a95d7dd74512475573c943fcb5e81457c2f763e65f",
+    "status": "fixture"
+  },
+  {
+    "question_id": "Q_EN_04",
+    "provider": "fixture",
+    "prompt_sha256": "2f18430e10e2e64f03fef9fa75d0b495dfd5cc26dc9e14da2ec4d6d202108bfd",
+    "status": "fixture"
+  }
+]

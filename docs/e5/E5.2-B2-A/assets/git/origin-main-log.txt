@@ -1,0 +1,5 @@
+4c21b7e4777951f46935b4df03ce8595f17102de 0bf68209cc318d9f5b18ad104b09e68bd5b3e386 Merge pull request #33 from livepass/fix/e52-b1-g11-session-archive-commit
+79118cd77c7ff52ee581d20984a2b7634771ce6e 0bf68209cc318d9f5b18ad104b09e68bd5b3e386 docs(learning): note docs-only commits after evidence binding
+49a8181409eec4c802db3dc888553ef8eb0d5509 ac1c38e71c2e399adaa7dbe0f742e4df8519125c docs(learning): correct baseline worktree removal note
+c8e36ac1e501b5ab4c5993adb6cad96e31ca178c 162530feffc304e2c06ae0f618b0176fe2bd9284 docs(learning): note baseline worktree cleanup after F01 attribution
+63265860b32d50eac1fcf5807367e55ac6f8158d 893ad9e50f05376339baee1f668f373b35fc6ce2 docs(learning): record G11 closure evidence commit binding

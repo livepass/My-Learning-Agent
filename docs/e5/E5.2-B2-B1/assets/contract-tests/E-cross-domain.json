@@ -1,0 +1,214 @@
+{
+  "rows": [
+    {
+      "family": "E-PY",
+      "case": "P_CORRECT",
+      "concept": "Python 浅拷贝",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "correct",
+      "ordinary_score": 1,
+      "diagnosis": {
+        "verdict": "correct_understanding",
+        "learner_summary": "本次回答提供了支持正确理解的证据。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-PY",
+      "case": "P_MISCONCEPTION",
+      "concept": "Python 浅拷贝",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "partial",
+      "ordinary_score": 0.25,
+      "diagnosis": {
+        "verdict": "misconception_present",
+        "learner_summary": "本次回答仍体现目标误区。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-PY",
+      "case": "P_PARTIAL",
+      "concept": "Python 浅拷贝",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "partial",
+      "ordinary_score": 0.5,
+      "diagnosis": {
+        "verdict": "partial_understanding",
+        "learner_summary": "本次回答体现部分正确理解，但还不足以确认完整理解。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-PY",
+      "case": "P_INSUFFICIENT",
+      "concept": "Python 浅拷贝",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "partial",
+      "ordinary_score": 0.25,
+      "diagnosis": {
+        "verdict": "insufficient_evidence",
+        "learner_summary": "当前回答不足以判断该误区是否得到纠正。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-PROB",
+      "case": "Q_CORRECT",
+      "concept": "条件概率方向",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "correct",
+      "ordinary_score": 1,
+      "diagnosis": {
+        "verdict": "correct_understanding",
+        "learner_summary": "本次回答提供了支持正确理解的证据。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-PROB",
+      "case": "Q_MISCONCEPTION",
+      "concept": "条件概率方向",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "incorrect",
+      "ordinary_score": 0,
+      "diagnosis": {
+        "verdict": "misconception_present",
+        "learner_summary": "本次回答仍体现目标误区。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-PROB",
+      "case": "Q_PARTIAL",
+      "concept": "条件概率方向",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "partial",
+      "ordinary_score": 0.5,
+      "diagnosis": {
+        "verdict": "partial_understanding",
+        "learner_summary": "本次回答体现部分正确理解，但还不足以确认完整理解。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-PROB",
+      "case": "Q_INSUFFICIENT",
+      "concept": "条件概率方向",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "incorrect",
+      "ordinary_score": 0,
+      "diagnosis": {
+        "verdict": "insufficient_evidence",
+        "learner_summary": "当前回答不足以判断该误区是否得到纠正。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-EN",
+      "case": "E_CORRECT",
+      "concept": "英语一般过去时与现在完成时",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "correct",
+      "ordinary_score": 1,
+      "diagnosis": {
+        "verdict": "correct_understanding",
+        "learner_summary": "本次回答提供了支持正确理解的证据。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-EN",
+      "case": "E_MISCONCEPTION",
+      "concept": "英语一般过去时与现在完成时",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "incorrect",
+      "ordinary_score": 0,
+      "diagnosis": {
+        "verdict": "misconception_present",
+        "learner_summary": "本次回答仍体现目标误区。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-EN",
+      "case": "E_PARTIAL",
+      "concept": "英语一般过去时与现在完成时",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "partial",
+      "ordinary_score": 0.5,
+      "diagnosis": {
+        "verdict": "correct_understanding",
+        "learner_summary": "本次回答提供了支持正确理解的证据。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    },
+    {
+      "family": "E-EN",
+      "case": "E_INSUFFICIENT",
+      "concept": "英语一般过去时与现在完成时",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "ordinary_result": "partial",
+      "ordinary_score": 0.25,
+      "diagnosis": {
+        "verdict": "partial_understanding",
+        "learner_summary": "本次回答体现部分正确理解，但还不足以确认完整理解。"
+      },
+      "plan_present": true,
+      "evidence_has_misconception_id": false,
+      "profile_misconception_status": "active"
+    }
+  ],
+  "verdict_counts": {
+    "correct_understanding": 4,
+    "misconception_present": 3,
+    "partial_understanding": 3,
+    "insufficient_evidence": 2
+  }
+}

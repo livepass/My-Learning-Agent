@@ -1,0 +1,32 @@
+# generation chain symbols (git 4c21b7e)
+
+## QUESTION_KINDS / rubric version / limits
+26:export const QUESTION_RUBRIC_VERSION = "c1-v1";
+27:export const MAX_PROMPT_CHARS = 2_000;
+28:export const MAX_ANSWER_CHARS = 8_000;
+29:export const MAX_CRITERIA = 8;
+31:export const MAX_HINTS = 5;
+32:export const MAX_HINT_CHARS = 300;
+36:export const QUESTION_KINDS = ["free_recall", "application", "transfer"] as const;
+
+## model-owned vs server-owned fields
+104:	const allowed = ["prompt", "kind", "reference_answer", "rubric", "hints"];
+
+## misconception block in generation prompt
+252:	misconception?: { target_description: string; verification_goal: string };
+283:				"## 本次针对性验证",
+285:				"<<<MISCONCEPTION",
+286:				input.misconception.target_description.slice(0, 400),
+287:				"MISCONCEPTION>>>",
+288:				`验证目标：${input.misconception.verification_goal}`,
+323:		misconception?: { target_description: string; verification_goal: string };
+
+## execution gate in question-service
+222:	if (request.intent === "misconception_verification" && !repairTarget) {
+223:		return failure(409, "repair_target_missing", "本次验证没有可用的已确认目标，未生成题目。");
+226:		return failure(409, "repair_target_unexpected", "普通出题请求不能携带误区验证目标。");
+345:						verification_goal: "检查学习者是否已经用正确概念取代这条错误认知，而不是复述它。",
+
+## public projection
+53:export function publicQuestion(question: LearningQuestion): PublicLearningQuestion {
+62:			? { verification: { description: question.repair_target.description } }

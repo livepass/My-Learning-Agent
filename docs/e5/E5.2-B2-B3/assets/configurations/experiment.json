@@ -1,0 +1,12 @@
+{
+  "provider_id": "REPLACE_WITH_PROVIDER_ID",
+  "model_id": "REPLACE_WITH_MODEL_ID",
+  "base_url": "https://REPLACE_WITH_ENDPOINT/v1",
+  "api_key_env": "B2B3_MODEL_API_KEY",
+  "temperature": null,
+  "top_p": null,
+  "max_tokens": 2000,
+  "timeout_ms": 60000,
+  "seed": null,
+  "note": "Fill in before a live run. Null means the parameter is not sent (provider default); never invent a value the provider does not support. The API key is read from the environment variable named here and is never written to any archive."
+}

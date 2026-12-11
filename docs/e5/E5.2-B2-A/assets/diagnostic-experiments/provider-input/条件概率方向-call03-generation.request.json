@@ -1,0 +1,6 @@
+{
+  "kind": "generation",
+  "maxTokens": 4096,
+  "timeoutMs": 60000,
+  "prompt_chars": 692
+}

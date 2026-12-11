@@ -1,0 +1,6 @@
+{
+  "kind": "scoring",
+  "maxTokens": 2000,
+  "timeoutMs": 60000,
+  "prompt_chars": 884
+}

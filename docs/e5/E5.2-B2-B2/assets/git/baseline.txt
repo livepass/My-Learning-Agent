@@ -1,0 +1,22 @@
+branch: feat/e52-b2-diagnostic-assessment
+parent_commit: f8228848b1868b015f14c8bc5c2c571706733579
+parent_tree: e9a4554abfe897924c37aa93ae46ad61b4adb843
+remote_main: 4c21b7e4777951f46935b4df03ce8595f17102de
+research_contract: deab34e47c9562058413dd8be03d76f2324b4507
+
+=== modified production files
+apps/learning-agent/src/learning/answer-service.ts
+apps/learning-agent/src/learning/contracts.ts
+apps/learning-agent/src/learning/diagnostic-derive.ts
+
+=== all changed/untracked under apps
+   M apps/learning-agent/src/learning/answer-service.ts
+   M apps/learning-agent/src/learning/contracts.ts
+   M apps/learning-agent/src/learning/diagnostic-derive.test.ts
+   M apps/learning-agent/src/learning/diagnostic-derive.ts
+  ?? apps/learning-agent/src/learning/diagnostic-recovery.test.ts
+  ?? apps/learning-agent/src/learning/diagnostic-snapshot.test.ts
+  ?? apps/learning-agent/src/server.e52-b2b2-e2e.test.ts
+
+=== forbidden files (must be empty)
+=== end

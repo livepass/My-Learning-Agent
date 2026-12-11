@@ -1,5 +1,9 @@
 import { LearningContractError } from "./contracts.js";
-import type { LearningCriterionJudgment, LearningQuestion } from "../memory/learner/types.js";
+import type {
+	LearningCriterionJudgment,
+	LearningQuestion,
+	MisconceptionDiagnosticPlan,
+} from "../memory/learner/types.js";
 
 /**
  * C2 scoring: build the assessment prompt and parse the model's reply.
@@ -22,6 +26,12 @@ export interface ParsedAssessmentCandidate {
 	feedback: string;
 	unknown_reason?: string;
 	criteria: { criterion_id: string; judgment: LearningCriterionJudgment; explanation: string }[];
+	/**
+	 * E5.2-B2-B1: the raw per-indicator observations. Present only for a question
+	 * with a frozen plan; still unqualified here — `qualifyDiagnosticJudgments`
+	 * decides provenance and `evaluateDiagnosis` derives the verdict.
+	 */
+	diagnostic_observations?: unknown;
 }
 
 function fail(message: string): never {
@@ -73,6 +83,9 @@ export function buildScoringPrompt(input: {
 	const rubricLines = question.rubric
 		.map((item, index) => `- ${item.criterion_id}：${item.description}（权重 ${item.weight}）`)
 		.join("\n");
+	const planSection = question.diagnostic_plan
+		? diagnosticPlanSection(question.diagnostic_plan)
+		: [];
 	return [
 		"你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。",
 		"只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。",
@@ -82,6 +95,7 @@ export function buildScoringPrompt(input: {
 		'- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}',
 		'仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定',
 		"不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。",
+		...planSection,
 		"",
 		"<<<QUESTION",
 		question.prompt,
@@ -102,6 +116,48 @@ export function buildScoringPrompt(input: {
 }
 
 /**
+ * The `<<<DIAGNOSTIC_PLAN` section, present only for a question with a frozen
+ * plan. Ordinary questions keep the exact prompt they had before B2-B1.
+ */
+function diagnosticPlanSection(plan: MisconceptionDiagnosticPlan): string[] {
+	const indicatorLines = [
+		...plan.correct_understanding_indicators.map((item) => `- ${item.indicator_id}（正确理解）：${item.description}`),
+		...plan.misconception_indicators.map((item) => `- ${item.indicator_id}（误区）：${item.description}`),
+	].join("\n");
+	const groupLines = plan.evidence_groups
+		.map((group) => `- ${group.group_id}（${group.purpose}, matching=${group.matching}）：${group.indicator_ids.join(", ")}`)
+		.join("\n");
+	return [
+		"",
+		"## 专项诊断观察（与普通评分相互独立）",
+		"本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。",
+		"在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。",
+		"\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：",
+		'{"indicator_id": 指标 ID, "judgment": "supported" | "contradicted" | "not_observed", "form": "verbatim_quote" | "semantic_paraphrase" | "model_inference" | "not_observed", "quote": 可选原文}',
+		"规则：",
+		"- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。",
+		"- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。",
+		"- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。",
+		"- not_observed 的 form 必须是 not_observed，且不要填 quote。",
+		"- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。",
+		"- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。",
+		"判断口径（务必区分）：",
+		"- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。",
+		"- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。",
+		"- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。",
+		"- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。",
+		"",
+		"<<<DIAGNOSTIC_PLAN",
+		`目标误区：${plan.target_description_snapshot}`,
+		"指标：",
+		indicatorLines,
+		"证据组：",
+		groupLines,
+		"DIAGNOSTIC_PLAN>>>",
+	];
+}
+
+/**
  * Parse the model's assessment reply.
  *
  * Strict: extra keys are rejected, judgments must be from the closed set, and
@@ -113,7 +169,11 @@ export function parseAssessmentCandidate(raw: string, question: LearningQuestion
 	const parsed = extractJsonObject(raw);
 	if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) fail("模型输出不是单个对象");
 	const record = parsed as Record<string, unknown>;
-	const allowed = ["result", "feedback", "unknown_reason", "criteria"];
+	// The diagnostic observations are accepted only for a question that froze a
+	// plan: an ordinary question must keep rejecting every extra field.
+	const allowed = question.diagnostic_plan
+		? ["result", "feedback", "unknown_reason", "criteria", "diagnostic_observations"]
+		: ["result", "feedback", "unknown_reason", "criteria"];
 	for (const key of Object.keys(record)) {
 		if (!allowed.includes(key)) fail(`模型输出包含不允许的字段: ${key}`);
 	}
@@ -153,6 +213,22 @@ export function parseAssessmentCandidate(raw: string, question: LearningQuestion
 		candidate.unknown_reason = boundedText(record.unknown_reason, 4_000, "无法判定原因");
 	} else if (record.unknown_reason !== undefined) {
 		fail("非 unknown 结果不应带 unknown_reason");
+	}
+	if (question.diagnostic_plan) {
+		if (record.diagnostic_observations === undefined) {
+			fail("本题有专项诊断计划，模型输出缺少 diagnostic_observations");
+		}
+		const observations = record.diagnostic_observations;
+		if (!observations || typeof observations !== "object" || Array.isArray(observations)) {
+			fail("diagnostic_observations 必须是对象");
+		}
+		const entry = observations as Record<string, unknown>;
+		for (const key of Object.keys(entry)) {
+			if (key !== "judgments") fail(`diagnostic_observations 包含不允许的字段: ${key}`);
+		}
+		// The array itself is validated (indicator identity, forms, quotes) by
+		// `evaluateDiagnosis`, which is the single qualification path.
+		candidate.diagnostic_observations = entry.judgments;
 	}
 	return candidate;
 }

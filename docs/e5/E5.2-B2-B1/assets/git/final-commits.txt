@@ -1,0 +1,46 @@
+branch: feat/e52-b2-diagnostic-assessment
+main: 19e16e41ddc067efccd96885e3355b4be66ecd4f
+research_contract: deab34e47c9562058413dd8be03d76f2324b4507
+merge_base_with_main: 19e16e41ddc067efccd96885e3355b4be66ecd4f
+docs_commit: HEAD (the commit that contains this file; its SHA cannot be written inside itself)
+
+=== feature commits
+d39f0a28b9c58610ac530ac8ff798147823998d0 feat(learning): expose attempt-level misconception diagnostic feedback
+d1dcb1ca65e817ec42e92d4c461908181093279b feat(learning): derive dual-track assessment from frozen evidence
+b288d3177f38e809c09c31bbba2ccfc00e7df1a0 feat(learning): freeze diagnostic plans with verification questions
+1a47c69094d004251d017847a3b7180a78af43ff feat(learning): implement misconception diagnostic contracts
+
+=== production files changed
+apps/learning-agent/src/learning/answer-service.ts
+apps/learning-agent/src/learning/contracts.ts
+apps/learning-agent/src/learning/diagnostic-derive.ts
+apps/learning-agent/src/learning/diagnostic-plan.ts
+apps/learning-agent/src/learning/question-generator.ts
+apps/learning-agent/src/learning/question-service.ts
+apps/learning-agent/src/learning/record-store.ts
+apps/learning-agent/src/learning/scoring.ts
+apps/learning-agent/src/memory/learner/types.ts
+apps/learning-agent/src/server/routes/sessions.ts
+apps/learning-agent/web/src/api/learning.ts
+apps/learning-agent/web/src/i18n/locales/en.json
+apps/learning-agent/web/src/i18n/locales/zh-CN.json
+apps/learning-agent/web/src/react/pages/PracticePage.tsx
+apps/learning-agent/web/src/react/pages/practice/PracticeDiagnosis.tsx
+apps/learning-agent/web/src/react/shell/shell.css
+apps/learning-agent/web/src/stores/learning-store.ts
+
+=== test files changed
+apps/learning-agent/src/e52-b1f-repro.test.ts
+apps/learning-agent/src/e52-b1f-specialized.test.ts
+apps/learning-agent/src/learning/diagnostic-assessment.test.ts
+apps/learning-agent/src/learning/diagnostic-derive.test.ts
+apps/learning-agent/src/learning/diagnostic-plan.test.ts
+apps/learning-agent/src/server.e52-b1-verification.test.ts
+apps/learning-agent/src/server.g11-commit-boundary.test.ts
+apps/learning-agent/web/src/react/pages/practice/PracticeDiagnosis.test.tsx
+
+=== fixture
+apps/learning-agent/src/learning/diagnostic-fixture.ts
+
+=== forbidden files touched (must be empty)
+=== end

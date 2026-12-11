@@ -303,6 +303,155 @@ export interface LearningQuestion extends LearningQuestionRef {
 	 * a question without it stays an ordinary practice question.
 	 */
 	repair_target?: MisconceptionRepairTarget;
+	/**
+	 * E5.2-B2-B1: the diagnostic plan frozen in the same commit as this
+	 * verification question. Present only on formal verification questions
+	 * generated after B2-B1; ordinary questions and all earlier rows have none.
+	 */
+	diagnostic_plan?: MisconceptionDiagnosticPlan;
+}
+
+// ============================================================================
+// E5.2-B2-B1 — Misconception diagnostic plan & result
+// ============================================================================
+
+/**
+ * Which side of the diagnosis an indicator observes.
+ *
+ * A `correct_understanding` indicator observes knowledge that must be present;
+ * a `misconception` indicator observes the targeted wrong belief itself.
+ */
+export type DiagnosticIndicatorSide = "correct_understanding" | "misconception";
+
+/**
+ * What a group of indicators is for. The three purposes are not interchangeable:
+ * only `misconception_signature` can produce `misconception_present`, only
+ * `required_correct_understanding` participates in `correct_understanding`, and
+ * `supporting_correct_understanding` can only contribute positive progress.
+ */
+export type DiagnosticGroupPurpose =
+	| "required_correct_understanding"
+	| "supporting_correct_understanding"
+	| "misconception_signature";
+
+export interface DiagnosticIndicator {
+	indicator_id: string;
+	side: DiagnosticIndicatorSide;
+	description: string;
+}
+
+export interface DiagnosticEvidenceGroup {
+	group_id: string;
+	purpose: DiagnosticGroupPurpose;
+	indicator_ids: string[];
+	matching: "any" | "all";
+}
+
+/**
+ * E5.2-B2-B1 — the diagnostic plan frozen onto one verification question.
+ *
+ * Every field except the indicators and groups is written by the server:
+ * `misconception_id` / `target_description_snapshot` come from the B1 repair
+ * target, `question_id` / `question_version` / `question_kind` from the frozen
+ * question. The model may only propose indicators and groups, and its proposal
+ * is structurally validated before it is assembled into this shape.
+ *
+ * Absent on ordinary questions and on every pre-B2-B1 row: a question without
+ * one stays an ordinary practice question and never produces a diagnosis.
+ */
+export interface MisconceptionDiagnosticPlan {
+	diagnostic_version: "d1";
+	misconception_id: string;
+	target_description_snapshot: string;
+	question_id: string;
+	question_version: string;
+	question_kind: LearningQuestion["kind"];
+	correct_understanding_indicators: DiagnosticIndicator[];
+	misconception_indicators: DiagnosticIndicator[];
+	evidence_groups: DiagnosticEvidenceGroup[];
+}
+
+/**
+ * `not_assessed` means "no diagnostic standard applied" (an ordinary or
+ * pre-B2-B1 question). It is **not** a fifth cognitive outcome and must never be
+ * collapsed into `insufficient_evidence`.
+ */
+export type MisconceptionDiagnosisVerdict =
+	| "correct_understanding"
+	| "misconception_present"
+	| "partial_understanding"
+	| "insufficient_evidence"
+	| "not_assessed";
+
+export type DiagnosticJudgmentValue = "supported" | "contradicted" | "not_observed";
+export type DiagnosticEvidenceForm = "verbatim_quote" | "semantic_paraphrase" | "model_inference" | "not_observed";
+export type DiagnosticProvenance = "qualified" | "weak" | "none";
+
+/** One indicator observation after server-side qualification. */
+export interface DiagnosticJudgmentRecord {
+	indicator_id: string;
+	side: DiagnosticIndicatorSide;
+	judgment: DiagnosticJudgmentValue;
+	form: DiagnosticEvidenceForm;
+	provenance: DiagnosticProvenance;
+	quote?: string;
+	qualification: string;
+}
+
+/**
+ * How the verdict was derived. Persisted so a later reviewer can re-check the
+ * conclusion without re-running the model.
+ */
+export interface DiagnosisBasisRecord {
+	signature_satisfied: boolean;
+	all_required_satisfied: boolean;
+	positive_progress: boolean;
+	satisfied_groups: string[];
+	unsatisfied_required_groups: string[];
+	/** Indicator ids that produced `positive_progress`; correct side only. */
+	positive_sources: string[];
+	/** Required groups that are satisfied but contain a qualified contradiction. */
+	conflict_groups: string[];
+	/** True when a required group holds both qualified support and qualified denial. */
+	material_conflict: boolean;
+	/**
+	 * E5.2-B2-B1-R1: a signature group is **not** satisfied but at least one of
+	 * its members is a qualified `supported` observation.
+	 *
+	 * This is a conservative guard, not proof of the misconception and not a
+	 * semantic contradiction: it only says "reverse evidence is present but the
+	 * full signature is not established", so a clean `correct_understanding`
+	 * must not be declared. Absent on diagnoses written before R1.
+	 */
+	incomplete_signature_support?: boolean;
+	/** The signature groups behind `incomplete_signature_support`. */
+	incomplete_signature_groups?: string[];
+}
+
+/**
+ * E5.2-B2-B1 — the diagnosis of one attempt against its frozen plan.
+ *
+ * Identity and derivation are server-owned: `verdict` and `basis` are derived
+ * from qualified judgments, never taken from the model. `answer_sha256` binds
+ * the diagnosis to the exact saved answer.
+ */
+export interface MisconceptionDiagnosis {
+	diagnostic_version: "d1";
+	misconception_id: string;
+	question_id: string;
+	question_version: string;
+	attempt_id: string;
+	answer_sha256: string;
+	verdict: MisconceptionDiagnosisVerdict;
+	judgments: DiagnosticJudgmentRecord[];
+	basis: DiagnosisBasisRecord;
+	learner_summary: string;
+}
+
+/** Learner-facing projection: the verdict and its wording, nothing internal. */
+export interface PublicMisconceptionDiagnosis {
+	verdict: MisconceptionDiagnosisVerdict;
+	learner_summary: string;
 }
 
 export type PublicLearningQuestion = Pick<LearningQuestion,
@@ -430,6 +579,15 @@ export interface ValidatedLearningAssessment extends LearningAttemptProvenance {
 	unknown_reason?: string;
 	criteria: { criterion_id: string; judgment: LearningCriterionJudgment; explanation: string }[];
 	assessed_at: string;
+	/**
+	 * E5.2-B2-B1: the independent diagnosis of this attempt against the question's
+	 * frozen plan. Absent on ordinary questions, on pre-B2-B1 questions, and when
+	 * the frozen plan could not be evaluated.
+	 *
+	 * It never influences `result` or `score`, and it never advances the
+	 * misconception lifecycle — B3 decides whether a diagnosis is evidence.
+	 */
+	diagnosis?: MisconceptionDiagnosis;
 }
 
 export interface LearningEvaluationFailure {

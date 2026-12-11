@@ -1,0 +1,1 @@
+{"result":"partial","feedback":"选择与理由正确，可再补充与一般过去时的对比。","criteria":[{"criterion_id":"c1","judgment":"met","explanation":"选择正确。"},{"criterion_id":"c2","judgment":"met","explanation":"说明持续到现在。"},{"criterion_id":"c3","judgment":"partially_met","explanation":"暗示了对比但未明确说明。"}]}

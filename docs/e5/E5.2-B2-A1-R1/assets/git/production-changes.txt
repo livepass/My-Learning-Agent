@@ -1,0 +1,12 @@
+# 生产代码变更核验
+
+命令: git diff --name-only 4c21b7e4777951f46935b4df03ce8595f17102de HEAD -- apps/ electron/ package.json package-lock.json
+行数: 0
+
+本轮工作区改动（提交前）:
+ M docs/e5/E5.2-B2-A1/acceptance-matrix.md
+ M docs/e5/E5.2-B2-A1/diagnostic-contract-final.md
+ M docs/e5/E5.2-B2-A1/diagnostic-decision-rules.md
+ M docs/e5/E5.2-B2-A1/final-report.md
+ M docs/e5/E5.2-B2-A1/required-evidence-contract.md
+?? docs/e5/E5.2-B2-A1-R1/

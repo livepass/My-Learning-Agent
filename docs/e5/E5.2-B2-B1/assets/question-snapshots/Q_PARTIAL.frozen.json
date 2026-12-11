@@ -1,0 +1,122 @@
+{
+  "diagnostic_plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_c79c4c675aa4d9824d2eb3f0f07939e2",
+    "target_description_snapshot": "认为 P(A|B) 与 P(B|A) 总是相等",
+    "question_id": "q_652190f157a14100",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_direction",
+        "description": "区分 P(A|B) 与 P(B|A)",
+        "side": "correct_understanding"
+      },
+      {
+        "indicator_id": "c_formula",
+        "description": "使用贝叶斯公式",
+        "side": "correct_understanding"
+      },
+      {
+        "indicator_id": "c_value",
+        "description": "结果为 0.54",
+        "side": "correct_understanding"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_equal",
+        "description": "认为两个方向的条件概率相等",
+        "side": "misconception"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_direction",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_direction"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_formula",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_formula"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_value",
+        "purpose": "supporting_correct_understanding",
+        "indicator_ids": [
+          "c_value"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_signature",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_equal"
+        ],
+        "matching": "any"
+      }
+    ]
+  },
+  "question_id": "q_652190f157a14100",
+  "question_version": "1",
+  "concept_id": "concept_a53f521904af",
+  "concept_label": "条件概率方向",
+  "prompt": "已知某地区下雨（B）的概率是 0.3，地面湿（A）的概率是 0.5，下雨时地面湿的概率是 0.9。请计算地面湿时下雨的概率，并说明你用的是哪一个条件概率。",
+  "kind": "application",
+  "rubric_version": "c1-v1",
+  "rubric": [
+    {
+      "criterion_id": "c1",
+      "description": "正确识别已知的是 P(A|B)",
+      "weight": 2
+    },
+    {
+      "criterion_id": "c2",
+      "description": "使用贝叶斯公式或等价推导",
+      "weight": 1
+    },
+    {
+      "criterion_id": "c3",
+      "description": "结果 0.54",
+      "weight": 1
+    }
+  ],
+  "hints": [
+    "题目给的是「下雨时地面湿」，这是哪一个条件概率？"
+  ],
+  "reference_answer": "P(B|A) = P(A|B)P(B)/P(A) = 0.9 × 0.3 / 0.5 = 0.54。这里用 P(A|B)（下雨时地面湿）而不是 P(B|A)。",
+  "knowledge": {
+    "kind": "model_knowledge",
+    "ground": "no_matching_source",
+    "bound_at": "2026-12-09T10:07:31.005Z",
+    "model": {
+      "provider_id": "fixture",
+      "model_id": "scripted-diagnostic",
+      "model_version": null,
+      "version_source": "unavailable"
+    }
+  },
+  "repair_target": {
+    "target_version": 1,
+    "misconception_id": "misc_v2_c79c4c675aa4d9824d2eb3f0f07939e2",
+    "concept_id": "concept_a53f521904af",
+    "course_id": "course_8aaad71e",
+    "description": "认为 P(A|B) 与 P(B|A) 总是相等",
+    "profile_version": 5,
+    "confirmed_at": "2026-12-09T10:07:31.011Z",
+    "source": "learner_selected"
+  },
+  "generation": {
+    "request_id": "req_Q_PARTIAL",
+    "fingerprint": "a4e71b73975317b11bcf346903baf9e5",
+    "course_id": "course_8aaad71e"
+  }
+}

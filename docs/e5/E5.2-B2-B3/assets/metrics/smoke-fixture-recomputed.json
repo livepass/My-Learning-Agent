@@ -1,0 +1,169 @@
+{
+  "stage": "smoke",
+  "provider": "fixture",
+  "cases": 48,
+  "arms": {
+    "E1": {
+      "accuracy": 1,
+      "macro_f1": 1,
+      "coverage": 1,
+      "matrix": {
+        "correct_understanding": {
+          "correct_understanding": 12,
+          "misconception_present": 0,
+          "partial_understanding": 0,
+          "insufficient_evidence": 0
+        },
+        "misconception_present": {
+          "correct_understanding": 0,
+          "misconception_present": 12,
+          "partial_understanding": 0,
+          "insufficient_evidence": 0
+        },
+        "partial_understanding": {
+          "correct_understanding": 0,
+          "misconception_present": 0,
+          "partial_understanding": 12,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "correct_understanding": 0,
+          "misconception_present": 0,
+          "partial_understanding": 0,
+          "insufficient_evidence": 12
+        }
+      },
+      "per_class": {
+        "correct_understanding": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        },
+        "misconception_present": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        },
+        "partial_understanding": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        },
+        "insufficient_evidence": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        }
+      },
+      "failures": [],
+      "quotes": {
+        "total": 48,
+        "in_answer": 48,
+        "source_rate": 1
+      },
+      "cost": {
+        "calls": 48,
+        "input_tokens": null,
+        "output_tokens": null,
+        "mean_latency_ms": 1
+      }
+    },
+    "E2": {
+      "accuracy": 1,
+      "macro_f1": 1,
+      "coverage": 1,
+      "matrix": {
+        "correct_understanding": {
+          "correct_understanding": 12,
+          "misconception_present": 0,
+          "partial_understanding": 0,
+          "insufficient_evidence": 0
+        },
+        "misconception_present": {
+          "correct_understanding": 0,
+          "misconception_present": 12,
+          "partial_understanding": 0,
+          "insufficient_evidence": 0
+        },
+        "partial_understanding": {
+          "correct_understanding": 0,
+          "misconception_present": 0,
+          "partial_understanding": 12,
+          "insufficient_evidence": 0
+        },
+        "insufficient_evidence": {
+          "correct_understanding": 0,
+          "misconception_present": 0,
+          "partial_understanding": 0,
+          "insufficient_evidence": 12
+        }
+      },
+      "per_class": {
+        "correct_understanding": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        },
+        "misconception_present": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        },
+        "partial_understanding": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        },
+        "insufficient_evidence": {
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "support": 12
+        }
+      },
+      "failures": [],
+      "quotes": {
+        "total": 72,
+        "in_answer": 72,
+        "source_rate": 1
+      },
+      "cost": {
+        "calls": 48,
+        "input_tokens": null,
+        "output_tokens": null,
+        "mean_latency_ms": 1
+      }
+    }
+  },
+  "other_error_attribution": {
+    "E1": {
+      "numerator": 0,
+      "denominator": 2,
+      "cases": []
+    },
+    "E2": {
+      "numerator": 0,
+      "denominator": 2,
+      "cases": []
+    }
+  },
+  "paired": {
+    "both_correct": 48,
+    "e1_only": 0,
+    "e2_only": 0,
+    "both_wrong": 0
+  },
+  "e0": {
+    "ordinary_accuracy": 1,
+    "classified": 48,
+    "coverage": 1,
+    "mentioned_gold_verdict": 48
+  }
+}

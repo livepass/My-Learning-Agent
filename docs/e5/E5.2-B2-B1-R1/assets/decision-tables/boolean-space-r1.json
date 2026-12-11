@@ -1,0 +1,265 @@
+{
+  "combinations": 32,
+  "counts": {
+    "insufficient_evidence": 7,
+    "partial_understanding": 7,
+    "correct_understanding": 2,
+    "misconception_present": 16
+  },
+  "rows": [
+    {
+      "key": "false|false|false|false|false",
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|false|false|false|true",
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|false|false|true|false",
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|false|false|true|true",
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|false|true|false|false",
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R4: 存在正确侧合格正面证据（） -> partial_understanding"
+      ]
+    },
+    {
+      "key": "false|false|true|false|true",
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R4: 存在正确侧合格正面证据（） -> partial_understanding"
+      ]
+    },
+    {
+      "key": "false|false|true|true|false",
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R4: 存在正确侧合格正面证据（） -> partial_understanding"
+      ]
+    },
+    {
+      "key": "false|false|true|true|true",
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组不完整",
+        "R4: 存在正确侧合格正面证据（） -> partial_understanding"
+      ]
+    },
+    {
+      "key": "false|true|false|false|false",
+      "verdict": "correct_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+      ]
+    },
+    {
+      "key": "false|true|false|false|true",
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要组满足，但关键误区组存在未完整的合格反向证据（g_sig），不判正确理解",
+        "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|true|false|true|false",
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要组满足但存在实质矛盾（g），不判正确理解",
+        "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|true|false|true|true",
+      "verdict": "insufficient_evidence",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要组满足但存在实质矛盾（g），不判正确理解",
+        "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+      ]
+    },
+    {
+      "key": "false|true|true|false|false",
+      "verdict": "correct_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+      ]
+    },
+    {
+      "key": "false|true|true|false|true",
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要组满足，但关键误区组存在未完整的合格反向证据（g_sig），不判正确理解",
+        "R4: 存在正确侧合格正面证据（） -> partial_understanding"
+      ]
+    },
+    {
+      "key": "false|true|true|true|false",
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要组满足但存在实质矛盾（g），不判正确理解",
+        "R4: 存在正确侧合格正面证据（） -> partial_understanding"
+      ]
+    },
+    {
+      "key": "false|true|true|true|true",
+      "verdict": "partial_understanding",
+      "path": [
+        "R2: 指定误区关键证据组未成立",
+        "R3: 必要组满足但存在实质矛盾（g），不判正确理解",
+        "R4: 存在正确侧合格正面证据（） -> partial_understanding"
+      ]
+    },
+    {
+      "key": "true|false|false|false|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|false|false|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|false|true|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|false|true|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|true|false|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|true|false|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|true|true|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|false|true|true|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|false|false|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|false|false|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|false|true|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|false|true|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|true|false|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|true|false|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|true|true|false",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    },
+    {
+      "key": "true|true|true|true|true",
+      "verdict": "misconception_present",
+      "path": [
+        "R2: 指定误区关键证据组成立 -> misconception_present"
+      ]
+    }
+  ]
+}

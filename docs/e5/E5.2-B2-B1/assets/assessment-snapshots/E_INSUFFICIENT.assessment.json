@@ -1,0 +1,26 @@
+{
+  "result": "partial",
+  "score": 0.25,
+  "feedback": "选择正确，但缺少理由。",
+  "criteria": [
+    {
+      "criterion_id": "c1",
+      "judgment": "met",
+      "explanation": "选择正确。"
+    },
+    {
+      "criterion_id": "c2",
+      "judgment": "not_met",
+      "explanation": "没有理由。"
+    },
+    {
+      "criterion_id": "c3",
+      "judgment": "not_met",
+      "explanation": "没有理由。"
+    }
+  ],
+  "diagnosis": {
+    "verdict": "partial_understanding",
+    "learner_summary": "本次回答体现部分正确理解，但还不足以确认完整理解。"
+  }
+}

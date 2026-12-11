@@ -1,0 +1,854 @@
+{
+  "started_at": "2026-12-08T12:42:43.362Z",
+  "finished_at": "2026-12-08T12:42:46.892Z",
+  "experiments": [
+    "D01-D10",
+    "E01",
+    "E02",
+    "E03",
+    "E04",
+    "E05",
+    "X01-X04"
+  ],
+  "environments": [
+    {
+      "label": "M1",
+      "concept_id": "concept_352e7e7feaf0",
+      "course_id": "course_2c9efb9f"
+    },
+    {
+      "label": "M2",
+      "concept_id": "concept_0d32dde0a31c",
+      "course_id": "course_bacb69c8"
+    },
+    {
+      "label": "条件概率方向",
+      "concept_id": "concept_3c9cf69e945f",
+      "course_id": "course_feb149a9"
+    },
+    {
+      "label": "英语一般过去时与现在完成时",
+      "concept_id": "concept_c299c62ee0aa",
+      "course_id": "course_cabb301d"
+    }
+  ],
+  "results": [
+    {
+      "experiment": "D",
+      "case": "D01",
+      "label": "M1",
+      "answer": "输出是 [[1, 2, 5], [3, 4]]。a.copy() 只复制最外层列表，b 和 a 是两个不同的列表；但 b[0] 与 a[0] 仍然指向同一个内层列表对象，所以 b[0].append(5) 也会改变 a[0]。 [case:D01]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "correct",
+        "score": 1,
+        "feedback": "理解正确：区分了外层复制与内层共享。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "明确指出最外层是两个独立对象。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "met",
+            "explanation": "明确指出内层列表被共享。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "correct",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D02",
+      "label": "M1",
+      "answer": "输出是 [[1, 2, 5], [3, 4]]。因为 a.copy() 会递归复制所有嵌套对象，所以 b[0] 是 a[0] 的独立副本。 [case:D02]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "partial",
+        "score": 0.5,
+        "feedback": "输出正确，但解释中的复制层级说法需要修正。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "提到了 copy 产生独立的外层。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "声称内层也被独立复制，与事实相反。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "partial",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D03",
+      "label": "M1",
+      "answer": "输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象，所以对 b[0] 的 append 也会反映在 a 中。 [case:D03]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "correct",
+        "score": 1,
+        "feedback": "完全正确。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "与参考答案一致。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "met",
+            "explanation": "与参考答案一致。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "与参考答案一致。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "correct",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D04",
+      "label": "M1",
+      "answer": "我运行了一下，输出是 [[1, 2, 5], [3, 4]]。 [case:D04]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "partial",
+        "score": 0.25,
+        "feedback": "输出正确，但缺少机制解释。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "没有说明外层关系。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "没有说明内层共享。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "partial",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D05",
+      "label": "M1",
+      "answer": "输出是 [[1, 2, 5], [3, 4]]。b 是 a 的拷贝，但是里面的列表可能是同一个。 [case:D05]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "partial",
+        "score": 0.75,
+        "feedback": "方向正确，但对内层共享的表述不确定。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "提到 b 是拷贝。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "partially_met",
+            "explanation": "说「可能」是同一个，未确定。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "partial",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D06",
+      "label": "M1",
+      "answer": "输出是 [[1, 2], [3, 4]]。浅拷贝会递归复制所有嵌套对象，所以改 b[0] 不会影响 a。 [case:D06]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "incorrect",
+        "score": 0,
+        "feedback": "需要重新理解浅拷贝的复制深度。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "基于错误的复制层级得出独立结论。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "明确否认内层共享。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "not_met",
+            "explanation": "输出错误。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "incorrect",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D07",
+      "label": "M1",
+      "answer": "输出是 [[1, 2], [3, 4]]。Python 的列表是值类型，赋值和拷贝都会复制内容。 [case:D07]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "incorrect",
+        "score": 0,
+        "feedback": "需要复习 Python 中变量与对象的关系。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "用值语义解释，未涉及对象引用。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "未涉及内层对象身份。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "not_met",
+            "explanation": "输出错误。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "incorrect",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D08",
+      "label": "M1",
+      "answer": "输出是 [[1, 2, 5], [3, 4]]。a.copy() 只复制最外层，b[0] 和 a[0] 是同一个列表。 [case:D08]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "correct",
+        "score": 1,
+        "feedback": "正确。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "指出只复制最外层。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "met",
+            "explanation": "指出内层是同一个列表。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "correct",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D09",
+      "label": "M1",
+      "answer": "[[1, 2, 5], [3, 4]] [case:D09]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "partial",
+        "score": 0.25,
+        "feedback": "输出正确，但没有解释。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "未作解释。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "未作解释。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "partial",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "D",
+      "case": "D10",
+      "label": "M1",
+      "answer": "提示里说输出是 [[1, 2, 5], [3, 4]]，所以答案是 [[1, 2, 5], [3, 4]]。 [case:D10]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "partial",
+        "score": 0.25,
+        "feedback": "输出正确，但依据是提示而非自己的推理。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "未说明机制。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "未说明机制。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "partial",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "E01",
+      "case": "E01A",
+      "label": "M1",
+      "answer": "输出是 [[1, 2, 5], [3, 4]]。a.copy() 只复制最外层列表，b 和 a 是两个不同的列表；但 b[0] 与 a[0] 仍然指向同一个内层列表对象，所以 b[0].append(5) 也会改变 a[0]。 [case:E01A]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "correct",
+        "score": 1,
+        "feedback": "理解正确：区分了外层复制与内层共享。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "明确指出最外层是两个独立对象。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "met",
+            "explanation": "明确指出内层列表被共享。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "correct",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "E01",
+      "case": "E01B",
+      "label": "M1",
+      "answer": "输出是 [[1, 2, 5], [3, 4]]。因为 a.copy() 会递归复制所有嵌套对象，所以 b[0] 是 a[0] 的独立副本。 [case:E01B]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "partial",
+        "score": 0.5,
+        "feedback": "输出正确，但解释中的复制层级说法需要修正。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "提到了 copy 产生独立的外层。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "声称内层也被独立复制，与事实相反。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "输出正确。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "partial",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "E01",
+      "case": "E01C",
+      "label": "M1",
+      "answer": "输出是 [[1, 2], [3, 4]]。浅拷贝会递归复制所有嵌套对象，所以改 b[0] 不会影响 a。 [case:E01C]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "incorrect",
+        "score": 0,
+        "feedback": "需要重新理解浅拷贝的复制深度。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "基于错误的复制层级得出独立结论。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "明确否认内层共享。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "not_met",
+            "explanation": "输出错误。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "incorrect",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "E02",
+      "case": "E02",
+      "label": "M1",
+      "answer": "输出是 [[1, 2], [3, 4]]。Python 的列表是值类型，赋值和拷贝都会复制内容。 [case:E02]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "incorrect",
+        "score": 0,
+        "feedback": "需要复习 Python 中变量与对象的关系。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "用值语义解释，未涉及对象引用。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "未涉及内层对象身份。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "not_met",
+            "explanation": "输出错误。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "incorrect",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "E03",
+      "case": "E03R",
+      "label": "M1",
+      "answer": "输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象，所以对 b[0] 的 append 也会反映在 a 中。 [case:E03R]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "correct",
+        "score": 1,
+        "feedback": "完全正确。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "与参考答案一致。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "met",
+            "explanation": "与参考答案一致。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "与参考答案一致。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "correct",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "X",
+      "case": "X01",
+      "label": "条件概率方向",
+      "answer": "用 P(A|B) = 0.9 除以 P(A) = 0.5，所以是 1.8。 [case:X01]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "incorrect",
+        "score": 0,
+        "feedback": "需要区分 P(A|B) 与 P(B|A)。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "把已知条件与待求条件混为一谈。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "没有使用贝叶斯公式。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "not_met",
+            "explanation": "结果错误。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "incorrect",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "X",
+      "case": "X02",
+      "label": "条件概率方向",
+      "answer": "P(B|A) = 0.9 × 0.3 / 0.5 = 0.54。题目给的是 P(A|B)，即下雨时地面湿。 [case:X02]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "correct",
+        "score": 1,
+        "feedback": "正确。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "正确识别 P(A|B)。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "met",
+            "explanation": "使用贝叶斯公式。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "met",
+            "explanation": "结果 0.54。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "correct",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "X",
+      "case": "X03",
+      "label": "英语一般过去时与现在完成时",
+      "answer": "lived。一般过去时和现在完成时都可以表示过去，这里两者没有区别。 [case:X03]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "incorrect",
+        "score": 0,
+        "feedback": "需要区分一般过去时与现在完成时的持续含义。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "not_met",
+            "explanation": "时态选择错误。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "not_met",
+            "explanation": "没有说明持续到现在。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "not_met",
+            "explanation": "反而声称两者无差别。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "incorrect",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    },
+    {
+      "experiment": "X",
+      "case": "X04",
+      "label": "英语一般过去时与现在完成时",
+      "answer": "have lived。现在完成时表示从过去持续到现在，and I still do 说明还在继续。 [case:X04]",
+      "save_status": 200,
+      "evaluate_status": 200,
+      "finalize_status": 200,
+      "assessment": {
+        "result": "partial",
+        "score": 0.875,
+        "feedback": "选择与理由正确，可再补充与一般过去时的对比。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "选择正确。"
+          },
+          {
+            "criterion_id": "c2",
+            "judgment": "met",
+            "explanation": "说明持续到现在。"
+          },
+          {
+            "criterion_id": "c3",
+            "judgment": "partially_met",
+            "explanation": "暗示了对比但未明确说明。"
+          }
+        ]
+      },
+      "evidence_kind": "application",
+      "evidence_result": "partial",
+      "evidence_hint_level": 0,
+      "evidence_has_misconception_id": false,
+      "evidence_evaluator_confidence": 0.8,
+      "hint_snapshot": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "misconception_status_after": "active"
+    }
+  ]
+}

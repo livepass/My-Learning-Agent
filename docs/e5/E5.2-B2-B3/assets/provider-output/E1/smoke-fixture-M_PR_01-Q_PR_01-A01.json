@@ -1,0 +1,10 @@
+{
+  "text": "{\"ordinary_assessment\":{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_value\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_direction\",\"judgment\":\"met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"correct_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"用贝叶斯公式：P(下雨|地湿)=P(地湿\"]}}",
+  "status": "ok",
+  "finish_reason": "stop",
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null
+  },
+  "latency_ms": 0
+}

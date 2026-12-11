@@ -1,0 +1,122 @@
+{
+  "diagnostic_plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_8b82774fa0d2f3a127ee8e46af75cde1",
+    "target_description_snapshot": "认为一般过去时和现在完成时表示过去事件时可以无条件互换",
+    "question_id": "q_cab7391b9c0747b3",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_form",
+        "description": "选择现在完成时",
+        "side": "correct_understanding"
+      },
+      {
+        "indicator_id": "c_duration",
+        "description": "说明持续到现在",
+        "side": "correct_understanding"
+      },
+      {
+        "indicator_id": "c_contrast",
+        "description": "指出一般过去时不能表持续",
+        "side": "correct_understanding"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_interchange",
+        "description": "认为两种时态可无条件互换",
+        "side": "misconception"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_form",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_form"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_duration",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_duration"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_contrast",
+        "purpose": "supporting_correct_understanding",
+        "indicator_ids": [
+          "c_contrast"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_signature",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_interchange"
+        ],
+        "matching": "any"
+      }
+    ]
+  },
+  "question_id": "q_cab7391b9c0747b3",
+  "question_version": "1",
+  "concept_id": "concept_188bad6c3244",
+  "concept_label": "英语一般过去时与现在完成时",
+  "prompt": "选择最合适的时态并说明理由：\"I ___ (live) in Beijing for ten years, and I still do.\"",
+  "kind": "application",
+  "rubric_version": "c1-v1",
+  "rubric": [
+    {
+      "criterion_id": "c1",
+      "description": "选择 have lived",
+      "weight": 1
+    },
+    {
+      "criterion_id": "c2",
+      "description": "说明现在完成时表示持续到现在",
+      "weight": 2
+    },
+    {
+      "criterion_id": "c3",
+      "description": "指出一般过去时不能表达持续到现在",
+      "weight": 1
+    }
+  ],
+  "hints": [
+    "句尾的 and I still do 说明了什么？"
+  ],
+  "reference_answer": "have lived。现在完成时表示从过去持续到现在并仍在继续的状态，与 \"and I still do\" 一致。",
+  "knowledge": {
+    "kind": "model_knowledge",
+    "ground": "no_matching_source",
+    "bound_at": "2026-12-09T10:07:32.568Z",
+    "model": {
+      "provider_id": "fixture",
+      "model_id": "scripted-diagnostic",
+      "model_version": null,
+      "version_source": "unavailable"
+    }
+  },
+  "repair_target": {
+    "target_version": 1,
+    "misconception_id": "misc_v2_8b82774fa0d2f3a127ee8e46af75cde1",
+    "concept_id": "concept_188bad6c3244",
+    "course_id": "course_29ddce33",
+    "description": "认为一般过去时和现在完成时表示过去事件时可以无条件互换",
+    "profile_version": 6,
+    "confirmed_at": "2026-12-09T10:07:32.579Z",
+    "source": "learner_selected"
+  },
+  "generation": {
+    "request_id": "req_E_INSUFFICIENT",
+    "fingerprint": "92f6343e4dd59489951b0c049feca00e",
+    "course_id": "course_29ddce33"
+  }
+}

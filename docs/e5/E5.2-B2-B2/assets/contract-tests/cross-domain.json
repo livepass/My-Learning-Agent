@@ -1,0 +1,575 @@
+[
+  {
+    "domain": "python",
+    "verdict_expected": "correct_understanding",
+    "verdict_actual": "correct_understanding",
+    "pass": true,
+    "answer": "输出 [[1, 2, 5], [3, 4]]。外层是新的列表对象；内层是同一个列表，所以修改 b[0] 会影响 a。",
+    "observations": [
+      {
+        "indicator_id": "c_outer",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "外层是新的列表对象"
+      },
+      {
+        "indicator_id": "c_inner",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "内层是同一个列表"
+      },
+      {
+        "indicator_id": "m_recursive",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_no_effect",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_outer",
+        "c_inner"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "python",
+    "verdict_expected": "misconception_present",
+    "verdict_actual": "misconception_present",
+    "pass": true,
+    "answer": "输出 [[1, 2], [3, 4]]。浅拷贝会递归复制所有嵌套对象，内层也被复制，所以修改互不影响。",
+    "observations": [
+      {
+        "indicator_id": "c_outer",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_inner",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_recursive",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "浅拷贝会递归复制所有嵌套对象"
+      },
+      {
+        "indicator_id": "m_no_effect",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改互不影响"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [
+        "g_sig"
+      ],
+      "unsatisfied_required_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "python",
+    "verdict_expected": "partial_understanding",
+    "verdict_actual": "partial_understanding",
+    "pass": true,
+    "answer": "输出 [[1, 2, 5], [3, 4]]。外层是新的列表对象；内层我不确定，可能也被复制了。",
+    "observations": [
+      {
+        "indicator_id": "c_outer",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "外层是新的列表对象"
+      },
+      {
+        "indicator_id": "c_inner",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_recursive",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "内层我不确定，可能也被复制了"
+      },
+      {
+        "indicator_id": "m_no_effect",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer"
+      ],
+      "unsatisfied_required_groups": [
+        "g_inner"
+      ],
+      "positive_sources": [
+        "c_outer"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": true,
+      "incomplete_signature_groups": [
+        "g_sig"
+      ]
+    }
+  },
+  {
+    "domain": "python",
+    "verdict_expected": "insufficient_evidence",
+    "verdict_actual": "insufficient_evidence",
+    "pass": true,
+    "answer": "列表可以嵌套，也可以用 for 循环遍历。",
+    "observations": [
+      {
+        "indicator_id": "c_outer",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_inner",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_recursive",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_no_effect",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "probability",
+    "verdict_expected": "correct_understanding",
+    "verdict_actual": "correct_understanding",
+    "pass": true,
+    "answer": "用贝叶斯公式：P(下雨|地湿) = P(地湿|下雨)P(下雨)/P(地湿) = 0.9×0.3/0.5 = 0.54。已知的是 P(地湿|下雨)，方向不能反。",
+    "observations": [
+      {
+        "indicator_id": "c_direction",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "方向不能反"
+      },
+      {
+        "indicator_id": "c_value",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "0.9×0.3/0.5 = 0.54"
+      },
+      {
+        "indicator_id": "m_equal",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_swap",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_direction",
+        "g_value"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_direction",
+        "c_value"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "probability",
+    "verdict_expected": "misconception_present",
+    "verdict_actual": "misconception_present",
+    "pass": true,
+    "answer": "两个条件概率相等，所以 P(下雨|地湿) 就是 0.9。",
+    "observations": [
+      {
+        "indicator_id": "c_direction",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_value",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_equal",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "两个条件概率相等"
+      },
+      {
+        "indicator_id": "m_swap",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "就是 0.9"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [
+        "g_sig"
+      ],
+      "unsatisfied_required_groups": [
+        "g_direction",
+        "g_value"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "probability",
+    "verdict_expected": "partial_understanding",
+    "verdict_actual": "partial_understanding",
+    "pass": true,
+    "answer": "我知道要用贝叶斯公式，方向不能反；具体数值我算错了，可能是 0.6。",
+    "observations": [
+      {
+        "indicator_id": "c_direction",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "方向不能反"
+      },
+      {
+        "indicator_id": "c_value",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_equal",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_swap",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_direction"
+      ],
+      "unsatisfied_required_groups": [
+        "g_value"
+      ],
+      "positive_sources": [
+        "c_direction"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "probability",
+    "verdict_expected": "insufficient_evidence",
+    "verdict_actual": "insufficient_evidence",
+    "pass": true,
+    "answer": "概率是介于 0 和 1 之间的数。",
+    "observations": [
+      {
+        "indicator_id": "c_direction",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_value",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_equal",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_swap",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_direction",
+        "g_value"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "english",
+    "verdict_expected": "correct_understanding",
+    "verdict_actual": "correct_understanding",
+    "pass": true,
+    "answer": "have lived。现在完成时表示从过去持续到现在，和 and I still do 一致。",
+    "observations": [
+      {
+        "indicator_id": "c_form",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "have lived"
+      },
+      {
+        "indicator_id": "c_duration",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "从过去持续到现在"
+      },
+      {
+        "indicator_id": "m_interchange",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_past",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_form",
+        "g_duration"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_form",
+        "c_duration"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "english",
+    "verdict_expected": "misconception_present",
+    "verdict_actual": "misconception_present",
+    "pass": true,
+    "answer": "lived。两种时态可以无条件互换，意思一样。",
+    "observations": [
+      {
+        "indicator_id": "c_form",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_duration",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_interchange",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "两种时态可以无条件互换"
+      },
+      {
+        "indicator_id": "m_past",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "lived"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [
+        "g_sig"
+      ],
+      "unsatisfied_required_groups": [
+        "g_form",
+        "g_duration"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  },
+  {
+    "domain": "english",
+    "verdict_expected": "partial_understanding",
+    "verdict_actual": "partial_understanding",
+    "pass": true,
+    "answer": "have lived，因为表示持续。不过我觉得换成 lived 也差不多。",
+    "observations": [
+      {
+        "indicator_id": "c_form",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "have lived"
+      },
+      {
+        "indicator_id": "c_duration",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_interchange",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "换成 lived 也差不多"
+      },
+      {
+        "indicator_id": "m_past",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_form"
+      ],
+      "unsatisfied_required_groups": [
+        "g_duration"
+      ],
+      "positive_sources": [
+        "c_form"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": true,
+      "incomplete_signature_groups": [
+        "g_sig"
+      ]
+    }
+  },
+  {
+    "domain": "english",
+    "verdict_expected": "insufficient_evidence",
+    "verdict_actual": "insufficient_evidence",
+    "pass": true,
+    "answer": "英语动词有时态变化。",
+    "observations": [
+      {
+        "indicator_id": "c_form",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_duration",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_interchange",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_past",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_form",
+        "g_duration"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    }
+  }
+]

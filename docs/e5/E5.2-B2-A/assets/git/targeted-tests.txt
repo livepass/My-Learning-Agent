@@ -1,0 +1,22 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/contracts.test.ts [2m([22m[2m65 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/scoring.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/question-generator.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/evidence-adapter.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 1956[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/server.e52-b1-verification.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 24423[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE01/Q01/V02: a confirmed target becomes a formal verification question [33m 5935[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE02/V06: switching the confirmed target is detected, not silently applied [33m 420[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE03/Q07: a teaching turn cannot reach another course's concept [33m 302[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mE05/Q05: a target invalidated after the offer is refused before generation [33m 337[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mQ06: a target invalidated while the model generates is not frozen [33m 342[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mQ12/A06: a frozen target survives restart and later invalidation [33m 3846[2mms[22m[39m
+   [33m[2m✓[22m[39m E5.2-B1 real HTTP: offer → frozen question → answer[2m > [22mQ08/A07: an ordinary question carries no target and answers normally [33m 579[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m      Tests [22m [1m[32m151 passed[39m[22m[90m (151)[39m
+[2m   Start at [22m 20:44:10
+[2m   Duration [22m 26.29s[2m (transform 732ms, setup 3.98s, collect 1.82s, tests 26.45s, environment 1ms, prepare 3.97s)[22m
+

@@ -1,0 +1,23 @@
+# evidence chain symbols (git 4c21b7e)
+
+## heuristic confidence
+16:export const RUBRIC_EVALUATION_CONFIDENCE = 0.8;
+100:			evaluator_confidence: RUBRIC_EVALUATION_CONFIDENCE,
+
+## kind mapping
+60:	if (hints.answer_revealed || hints.hint_level === 3) {
+64:	} else if (hints.hint_level > 0) {
+67:		kind = question.kind;
+
+## omitted fields
+31: * 6. Omits delay_seconds, transfer_distance, learner_confidence, misconception_id without verified sources.
+
+## misconception linkage requires the id
+264:export function applyEvidenceToLinkedMisconception(
+269:	if (!evidence.misconception_id) return false;
+293:		target.status = "repairing";
+
+## attempt progress stages
+443:export type LearningAttemptProgress =
+447:	| { stage: "evaluated"; assessment: ValidatedLearningAssessment }
+448:	| { stage: "evidence_recorded"; assessment: ValidatedLearningAssessment; event: LearningEvent }

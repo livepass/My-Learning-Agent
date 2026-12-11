@@ -1,0 +1,22 @@
+# scoring chain symbols (git 4c21b7e)
+
+## buildScoringPrompt sections
+68:export function buildScoringPrompt(input: {
+86:		"<<<QUESTION",
+90:		"<<<RUBRIC",
+94:		"<<<REFERENCE_ANSWER",
+98:		"<<<STUDENT_ANSWER",
+
+## closed schema
+116:	const allowed = ["result", "feedback", "unknown_reason", "criteria"];
+118:		if (!allowed.includes(key)) fail(`模型输出包含不允许的字段: ${key}`);
+132:			if (!["criterion_id", "judgment", "explanation"].includes(key)) fail("评分标准判定条目包含不允许的字段");
+
+## server re-derivation of result and score
+118:	const result = ordered.some(item => item.judgment === "unknown") ? "unknown"
+124:	const totalWeight = rubric.reduce((sum, item) => sum + item.weight, 0);
+126:	const score = result === "unknown" ? undefined : rubric.reduce((sum, item, index) => {
+
+## scoring call limits in answer-service
+314:	const prompt = buildScoringPrompt({ question, answer: attempt.answer });
+315:	const completion = await deps.complete({ prompt, maxTokens: 2_000, timeoutMs: 60_000 });

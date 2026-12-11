@@ -1,0 +1,128 @@
+{
+  "cases": [
+    {
+      "id": "S01-null",
+      "ok": true,
+      "errors": [
+        "plan is null or undefined"
+      ],
+      "note": "null plan"
+    },
+    {
+      "id": "S02-undefined",
+      "ok": true,
+      "errors": [
+        "plan is null or undefined"
+      ],
+      "note": "undefined plan"
+    },
+    {
+      "id": "S03-array",
+      "ok": true,
+      "errors": [
+        "plan is an array, expected object"
+      ],
+      "note": "array instead of object"
+    },
+    {
+      "id": "S04-string",
+      "ok": true,
+      "errors": [
+        "plan is string, expected object"
+      ],
+      "note": "string instead of object"
+    },
+    {
+      "id": "S05-wrong-field-type",
+      "ok": true,
+      "errors": [
+        "misconception_id must be a non-empty string within limit"
+      ],
+      "note": "misconception_id is a number"
+    },
+    {
+      "id": "S06-unknown-field",
+      "ok": true,
+      "errors": [
+        "unknown plan keys: extra_field"
+      ],
+      "note": "unknown plan key"
+    },
+    {
+      "id": "S07-invalid-purpose",
+      "ok": true,
+      "errors": [
+        "group purpose invalid: g_x"
+      ],
+      "note": "unknown group purpose"
+    },
+    {
+      "id": "S08-invalid-matching",
+      "ok": true,
+      "errors": [
+        "group matching invalid: g_y",
+        "indicator in multiple groups: c_predict (g_predict, g_y)"
+      ],
+      "note": "matching is neither any nor all"
+    },
+    {
+      "id": "S09-overlong-description",
+      "ok": true,
+      "errors": [
+        "indicator description invalid: c_outer"
+      ],
+      "note": "description exceeds limit"
+    },
+    {
+      "id": "S10-duplicate-indicator",
+      "ok": true,
+      "errors": [
+        "indicator_id duplicated: c_outer"
+      ],
+      "note": "duplicate indicator id"
+    },
+    {
+      "id": "S11-cross-side-group",
+      "ok": true,
+      "errors": [
+        "group side mismatch: g_outer -> m_recursive",
+        "indicator in multiple groups: m_recursive (g_outer, g_signature)",
+        "correct indicator not in any group: c_outer"
+      ],
+      "note": "required correct group references a misconception indicator"
+    },
+    {
+      "id": "S12-no-signature-group",
+      "ok": true,
+      "errors": [
+        "no misconception_signature group"
+      ],
+      "note": "no misconception signature group"
+    },
+    {
+      "id": "S13-no-required-group",
+      "ok": true,
+      "errors": [
+        "no required_correct_understanding group"
+      ],
+      "note": "no required correct-understanding group: correct_understanding would be undefined"
+    },
+    {
+      "id": "S14-dangling-reference",
+      "ok": true,
+      "errors": [
+        "dangling indicator reference: g_outer -> c_ghost",
+        "correct indicator not in any group: c_outer"
+      ],
+      "note": "group references an indicator that does not exist"
+    },
+    {
+      "id": "S15-correct-indicator-ungrouped",
+      "ok": true,
+      "errors": [
+        "correct indicator not in any group: c_dead"
+      ],
+      "note": "a correct indicator outside every group never participates in the verdict"
+    }
+  ]
+}

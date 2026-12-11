@@ -1,0 +1,1 @@
+{"result":"correct","feedback":"正确。","criteria":[{"criterion_id":"c1","judgment":"met","explanation":"指出只复制最外层。"},{"criterion_id":"c2","judgment":"met","explanation":"指出内层是同一个列表。"},{"criterion_id":"c3","judgment":"met","explanation":"输出正确。"}]}

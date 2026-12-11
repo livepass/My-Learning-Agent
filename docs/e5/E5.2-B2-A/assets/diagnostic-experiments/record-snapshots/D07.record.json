@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "checkpoint": {
+    "schema_version": 1,
+    "session_id": "s1_D07_7.jsonl",
+    "revision": 8,
+    "status": "active",
+    "step": "feedback",
+    "exposure_sequence": 0,
+    "updated_at": "2026-12-08T12:42:44.443Z",
+    "question": {
+      "question_id": "q_ce5c46bc4f0c4e74",
+      "question_version": "1"
+    },
+    "last_completed_attempt_id": "att_D07"
+  },
+  "questions": [
+    {
+      "question_id": "q_ce5c46bc4f0c4e74",
+      "question_version": "1",
+      "concept_id": "concept_352e7e7feaf0",
+      "concept_label": "Python 浅拷贝",
+      "prompt": "阅读下面的代码：\n\na = [[1, 2], [3, 4]]\nb = a.copy()\nb[0].append(5)\nprint(a)\n\n请写出输出，并解释为什么。",
+      "kind": "application",
+      "rubric_version": "c1-v1",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "description": "指出 b 与 a 的最外层列表是两个独立对象",
+          "weight": 1
+        },
+        {
+          "criterion_id": "c2",
+          "description": "指出 b[0] 与 a[0] 指向同一个内层列表对象",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c3",
+          "description": "输出为 [[1, 2, 5], [3, 4]]",
+          "weight": 1
+        }
+      ],
+      "hints": [
+        "想想 a.copy() 复制到了哪一层"
+      ],
+      "reference_answer": "输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象，所以对 b[0] 的 append 也会反映在 a 中。",
+      "knowledge": {
+        "kind": "model_knowledge",
+        "ground": "no_matching_source",
+        "bound_at": "2026-12-08T12:42:44.361Z",
+        "model": {
+          "provider_id": "fixture",
+          "model_id": "scripted-assessment",
+          "model_version": null,
+          "version_source": "unavailable"
+        }
+      },
+      "repair_target": {
+        "target_version": 1,
+        "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+        "concept_id": "concept_352e7e7feaf0",
+        "course_id": "course_2c9efb9f",
+        "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+        "profile_version": 9,
+        "confirmed_at": "2026-12-08T12:42:44.364Z",
+        "source": "learner_selected"
+      },
+      "generation": {
+        "request_id": "req_D07",
+        "fingerprint": "1a9372d59523e97da2737eb328b97e27",
+        "course_id": "course_2c9efb9f"
+      }
+    }
+  ],
+  "exposures": [],
+  "attempts": [
+    {
+      "session_id": "s1_D07_7.jsonl",
+      "attempt_id": "att_D07",
+      "question_id": "q_ce5c46bc4f0c4e74",
+      "question_version": "1",
+      "answer": "输出是 [[1, 2], [3, 4]]。Python 的列表是值类型，赋值和拷贝都会复制内容。 [case:D07]",
+      "accepted_at": "2026-12-08T12:42:44.375Z",
+      "accepted_revision": 2,
+      "question": {
+        "question_id": "q_ce5c46bc4f0c4e74",
+        "question_version": "1",
+        "concept_id": "concept_352e7e7feaf0",
+        "concept_label": "Python 浅拷贝",
+        "prompt": "阅读下面的代码：\n\na = [[1, 2], [3, 4]]\nb = a.copy()\nb[0].append(5)\nprint(a)\n\n请写出输出，并解释为什么。",
+        "kind": "application",
+        "rubric_version": "c1-v1",
+        "rubric": [
+          {
+            "criterion_id": "c1",
+            "description": "指出 b 与 a 的最外层列表是两个独立对象",
+            "weight": 1
+          },
+          {
+            "criterion_id": "c2",
+            "description": "指出 b[0] 与 a[0] 指向同一个内层列表对象",
+            "weight": 2
+          },
+          {
+            "criterion_id": "c3",
+            "description": "输出为 [[1, 2, 5], [3, 4]]",
+            "weight": 1
+          }
+        ],
+        "hints": [
+          "想想 a.copy() 复制到了哪一层"
+        ],
+        "reference_answer": "输出 [[1, 2, 5], [3, 4]]。a.copy() 只创建新的最外层列表，b[0] 与 a[0] 指向同一个内层列表对象，所以对 b[0] 的 append 也会反映在 a 中。",
+        "knowledge": {
+          "kind": "model_knowledge",
+          "ground": "no_matching_source",
+          "bound_at": "2026-12-08T12:42:44.361Z",
+          "model": {
+            "provider_id": "fixture",
+            "model_id": "scripted-assessment",
+            "model_version": null,
+            "version_source": "unavailable"
+          }
+        },
+        "repair_target": {
+          "target_version": 1,
+          "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+          "concept_id": "concept_352e7e7feaf0",
+          "course_id": "course_2c9efb9f",
+          "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+          "profile_version": 9,
+          "confirmed_at": "2026-12-08T12:42:44.364Z",
+          "source": "learner_selected"
+        },
+        "generation": {
+          "request_id": "req_D07",
+          "fingerprint": "1a9372d59523e97da2737eb328b97e27",
+          "course_id": "course_2c9efb9f"
+        }
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "evaluation_attempts": 1,
+      "progress": {
+        "stage": "completed",
+        "assessment": {
+          "session_id": "s1_D07_7.jsonl",
+          "attempt_id": "att_D07",
+          "question_id": "q_ce5c46bc4f0c4e74",
+          "question_version": "1",
+          "rubric_version": "c1-v1",
+          "model": {
+            "provider_id": "fixture",
+            "model_id": "scripted-assessment",
+            "model_version": null,
+            "version_source": "unavailable"
+          },
+          "hints": {
+            "through_sequence": 0,
+            "exposure_ids": [],
+            "hint_level": 0,
+            "answer_revealed": false
+          },
+          "result": "incorrect",
+          "score": 0,
+          "feedback": "需要复习 Python 中变量与对象的关系。",
+          "criteria": [
+            {
+              "criterion_id": "c1",
+              "judgment": "not_met",
+              "explanation": "用值语义解释，未涉及对象引用。"
+            },
+            {
+              "criterion_id": "c2",
+              "judgment": "not_met",
+              "explanation": "未涉及内层对象身份。"
+            },
+            {
+              "criterion_id": "c3",
+              "judgment": "not_met",
+              "explanation": "输出错误。"
+            }
+          ],
+          "assessed_at": "2026-12-08T12:42:44.392Z"
+        },
+        "event": {
+          "event_id": "evt_2cebc77a",
+          "learner_id": "default",
+          "timestamp": "2026-12-08T12:42:44.414Z",
+          "event_type": "learning_evidence",
+          "context": {
+            "concept_ids": [
+              "concept_352e7e7feaf0"
+            ],
+            "session_id": "s1_D07_7.jsonl"
+          },
+          "payload": {
+            "concept": "concept_352e7e7feaf0",
+            "kind": "application",
+            "result": "incorrect",
+            "hint_level": 0
+          },
+          "schema_version": 2,
+          "evidence": {
+            "evidence_id": "evd_03bfc36d",
+            "event_id": "evt_2cebc77a",
+            "learner_id": "default",
+            "concept_id": "concept_352e7e7feaf0",
+            "concept_label": "Python 浅拷贝",
+            "occurred_at": "2026-12-08T12:42:44.414Z",
+            "kind": "application",
+            "result": "incorrect",
+            "score": 0,
+            "hint_level": 0,
+            "evaluator": "rubric",
+            "evaluator_confidence": 0.8,
+            "session_id": "s1_D07_7.jsonl",
+            "learning_attempt": {
+              "session_id": "s1_D07_7.jsonl",
+              "attempt_id": "att_D07",
+              "question_id": "q_ce5c46bc4f0c4e74",
+              "question_version": "1",
+              "rubric_version": "c1-v1",
+              "model": {
+                "provider_id": "fixture",
+                "model_id": "scripted-assessment",
+                "model_version": null,
+                "version_source": "unavailable"
+              },
+              "hints": {
+                "through_sequence": 0,
+                "exposure_ids": [],
+                "hint_level": 0,
+                "answer_revealed": false
+              }
+            },
+            "course_id": "course_2c9efb9f"
+          },
+          "seq": 8
+        },
+        "profile_version": 10,
+        "checkpoint_advanced": true
+      }
+    }
+  ],
+  "teaching_offer": {
+    "target_version": 1,
+    "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+    "concept_id": "concept_352e7e7feaf0",
+    "course_id": "course_2c9efb9f",
+    "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+    "profile_version": 9,
+    "confirmed_at": "2026-12-08T12:42:44.324Z",
+    "source": "learner_selected",
+    "offer_id": "rto_83c57b47563ca82fbc3bc7d4",
+    "teaching_execution_id": "exec_s1_D07_7.jsonl",
+    "teaching_session_id": "s1_D07_7.jsonl",
+    "teaching_completed_at": "2026-12-08T12:42:44.335Z"
+  },
+  "pending_repair_target": {
+    "target_version": 1,
+    "misconception_id": "misc_v2_f98e803ed90c71f912feedfcd351d40d",
+    "concept_id": "concept_352e7e7feaf0",
+    "course_id": "course_2c9efb9f",
+    "description": "认为 Python 浅拷贝会递归复制所有嵌套对象",
+    "profile_version": 9,
+    "confirmed_at": "2026-12-08T12:42:44.347Z",
+    "source": "learner_selected",
+    "offer_id": "rto_83c57b47563ca82fbc3bc7d4"
+  }
+}

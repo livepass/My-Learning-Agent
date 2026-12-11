@@ -1,0 +1,45 @@
+# search: is there any writer for record.exposures or checkpoint.exposure_sequence? (git 4c21b7e)
+
+## record-store.ts references
+388:	if (!Number.isSafeInteger(cp.exposure_sequence) || cp.exposure_sequence < 0) {
+389:		throw new LearningRecordError("RECORD_CORRUPT", "学习检查点 exposure_sequence 非法");
+398:	if (!Array.isArray(record.questions) || !Array.isArray(record.exposures) || !Array.isArray(record.attempts)) {
+399:		throw new LearningRecordError("RECORD_CORRUPT", "学习记录的 questions/exposures/attempts 必须是数组");
+630:					exposure_sequence: 0,
+634:				exposures: [],
+680:					exposure_sequence: 0,
+684:				exposures: [],
+736:					exposure_sequence: 0,
+740:				exposures: [],
+853:	 * one. `exposures`/`attempts` are untouched: C1 generates questions, it does
+
+## method list (no exposure writer present)
+488:	async get(sessionId: string): Promise<LearningSessionRecord | undefined> {
+508:	async publicView(sessionId: string): Promise<PublicLearningSessionRecord | undefined> {
+530:	async recoverState(
+608:	async create(sessionId: string, options?: { goalId?: string; sessionExists?: () => boolean }): Promise<LearningSessionRecord> {
+657:	async update(
+714:	async setPendingRepairTarget(
+764:	async beginTeachingTarget(
+791:	async completeTeachingTarget(
+817:	async abandonTeachingTarget(
+856:	async commitQuestion(
+1008:	async commitAttempt(
+1105:	async beginEvaluation(
+1139:	async completeEvaluation(
+1161:	async failEvaluation(
+1196:	async rollbackEvaluation(
+1223:	async recordEvidence(
+1251:	async recordProfileProjected(
+1283:	async completeAttempt(
+1413:	async pause(sessionId: string, expectedRevision: number): Promise<LearningSessionRecord> {
+1422:	async resume(sessionId: string, expectedRevision: number): Promise<LearningSessionRecord> {
+1466:	async refreshProjection(sessionId: string, record?: LearningSessionRecord): Promise<void> {
+1476:	async remove(sessionId: string): Promise<boolean> {
+1528:	async close(): Promise<void> {
+
+## readers outside the store
+48:	const exposures = Array.isArray(record.exposures) ? record.exposures : [];
+73:		|| exposures.length > 0
+
+## routes that mention hint or exposure

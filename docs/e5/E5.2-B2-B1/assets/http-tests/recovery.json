@@ -1,0 +1,80 @@
+[
+  {
+    "id": "R-PROVIDER",
+    "evaluate_status": 502,
+    "evaluate_error": "model_error",
+    "stage": "evaluation_failed",
+    "failure_code": "provider_error",
+    "diagnosis_written": false
+  },
+  {
+    "id": "R-TIMEOUT",
+    "evaluate_status": 503,
+    "evaluate_error": "model_timeout",
+    "stage": "evaluation_failed",
+    "failure_code": "timeout",
+    "diagnosis_written": false
+  },
+  {
+    "id": "R-INVALID-JSON",
+    "evaluate_status": 422,
+    "evaluate_error": "invalid_assessment",
+    "stage": "evaluation_failed",
+    "failure_code": "invalid_assessment",
+    "diagnosis_written": false
+  },
+  {
+    "id": "R-INVALID-ASSESSMENT",
+    "evaluate_status": 422,
+    "evaluate_error": "invalid_assessment",
+    "stage": "evaluation_failed",
+    "failure_code": "invalid_assessment",
+    "diagnosis_written": false
+  },
+  {
+    "id": "R-MISSING-OBS",
+    "evaluate_status": 422,
+    "evaluate_error": "invalid_assessment",
+    "stage": "evaluation_failed",
+    "failure_code": "invalid_assessment",
+    "diagnosis_written": false
+  },
+  {
+    "id": "R-RETRY",
+    "first_status": 502,
+    "first_error": "model_error",
+    "retry_status": 200,
+    "stage": "evaluated",
+    "diagnosis_present": true,
+    "plan_still_frozen": true,
+    "attempt_count": 1
+  },
+  {
+    "id": "R-DUPLICATE",
+    "save_status": 200,
+    "first_status": 200,
+    "second_status": 200,
+    "second_replayed": true,
+    "model_calls_first": 1,
+    "model_calls_second": 0,
+    "attempt_count": 1
+  },
+  {
+    "id": "R-PERSIST",
+    "save_status": 200,
+    "evaluate_ok": false,
+    "evaluate_error": "learning_read_only",
+    "stage": "evaluating",
+    "diagnosis_persisted": false
+  },
+  {
+    "id": "R-RESTART",
+    "evaluate_status": 200,
+    "public_diagnosis": {
+      "verdict": "correct_understanding",
+      "learner_summary": "本次回答提供了支持正确理解的证据。"
+    },
+    "plan_in_record": true,
+    "attempts_after_restart": 1
+  }
+]

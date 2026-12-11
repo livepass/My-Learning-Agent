@@ -1,7 +1,11 @@
+import { createHash } from "node:crypto";
+import { evaluateDiagnosis } from "./diagnostic-derive.js";
+import { validateDiagnosticPlan } from "./diagnostic-plan.js";
 import type {
 	LearningAttempt, LearningAttemptSubmission, LearningCheckpoint, LearningCriterionJudgment,
 	LearningExposure, LearningHintSnapshot, LearningModelIdentity, LearningQuestion,
-	LearningQuestionRef, LearningSessionRecord, PublicLearningQuestion, ValidatedLearningAssessment,
+	LearningQuestionRef, LearningSessionRecord, MisconceptionDiagnosis, PublicLearningQuestion,
+	ValidatedLearningAssessment,
 } from "../memory/learner/types.js";
 
 /** Pure boundary rules only. Persistence and model calls belong to later S2 work. */
@@ -95,6 +99,173 @@ export function prepareLearningAttempt(checkpoint: LearningCheckpoint, question:
 		answer: input.answer, accepted_at: now.toISOString(), accepted_revision: checkpoint.revision,
 		question: structuredClone(question), hints: captureHintSnapshot(question, history, checkpoint.exposure_sequence),
 		evaluation_attempts: 0, progress: { stage: "answer_saved" },
+	};
+}
+
+/**
+ * E5.2-B2-B1-R1 (F03) — the single rule for "this plan belongs to this question
+ * and verifies this target".
+ *
+ * It is used at every boundary that must hold the binding: the question commit
+ * (the service already cross-checks, this is the shared statement of the rule),
+ * the record read, and the attempt snapshot the scoring run reads. Keeping one
+ * function means the three boundaries cannot drift apart.
+ *
+ * Returns a reason instead of throwing so each caller can raise its own error
+ * type (`LearningRecordError` on read, `LearningContractError` elsewhere).
+ */
+export function validateQuestionDiagnosticBinding(
+	question: Pick<LearningQuestion, "question_id" | "question_version" | "kind"> & {
+		diagnostic_plan?: unknown;
+		repair_target?: { misconception_id?: unknown; description?: unknown };
+	},
+): { ok: true } | { ok: false; reason: string } {
+	if (question.diagnostic_plan === undefined) return { ok: true };
+	const validation = validateDiagnosticPlan(question.diagnostic_plan);
+	if (!validation.ok) return { ok: false, reason: `计划结构不合法：${validation.errors.join("; ")}` };
+	const plan = validation.plan;
+	if (!question.repair_target) return { ok: false, reason: "有诊断计划却没有验证目标" };
+	if (plan.misconception_id !== question.repair_target.misconception_id) {
+		return { ok: false, reason: "计划与验证目标的误区身份不一致" };
+	}
+	if (plan.target_description_snapshot !== question.repair_target.description) {
+		return { ok: false, reason: "计划的目标描述快照与验证目标不一致" };
+	}
+	if (plan.question_id !== question.question_id || plan.question_version !== question.question_version) {
+		return { ok: false, reason: "计划与题目身份不一致" };
+	}
+	if (plan.question_kind !== question.kind) {
+		return { ok: false, reason: "计划的题型与题目不一致" };
+	}
+	return { ok: true };
+}
+
+/**
+ * E5.2-B2-B1-R1 (F03) — a saved diagnosis must describe the attempt it is
+ * stored on, and the exact answer it was derived from.
+ *
+ * Never re-binds silently: a mismatch is a corrupt record, not a reason to
+ * substitute the current target.
+ */
+export function validateDiagnosisBinding(
+	attempt: Pick<LearningAttempt, "attempt_id" | "question_id" | "question_version" | "answer"> & {
+		question: Pick<LearningQuestion, "diagnostic_plan">;
+	},
+	diagnosis: {
+		diagnostic_version?: unknown;
+		misconception_id?: unknown;
+		question_id?: unknown;
+		question_version?: unknown;
+		attempt_id?: unknown;
+		answer_sha256?: unknown;
+	},
+): { ok: true } | { ok: false; reason: string } {
+	const plan = attempt.question.diagnostic_plan;
+	if (!plan) return { ok: false, reason: "题目没有冻结计划却保存了诊断" };
+	if (diagnosis.diagnostic_version !== plan.diagnostic_version) return { ok: false, reason: "诊断版本与计划不一致" };
+	if (diagnosis.misconception_id !== plan.misconception_id) return { ok: false, reason: "诊断的误区身份与计划不一致" };
+	if (diagnosis.question_id !== attempt.question_id || diagnosis.question_version !== attempt.question_version) {
+		return { ok: false, reason: "诊断与题目身份不一致" };
+	}
+	if (diagnosis.attempt_id !== attempt.attempt_id) return { ok: false, reason: "诊断与作答身份不一致" };
+	const expected = createHash("sha256").update(attempt.answer, "utf8").digest("hex");
+	if (diagnosis.answer_sha256 !== expected) return { ok: false, reason: "诊断的作答哈希与保存的作答不一致" };
+	return { ok: true };
+}
+
+/**
+ * E5.2-B2-B2 (S01) — the record keeps two copies of the same question: the one
+ * in `questions[]` and the one frozen on the attempt. Scoring must read **one**
+ * of them for both the provider prompt and the diagnosis, but a divergent pair
+ * would let the provider see plan A while the server derives from plan B.
+ *
+ * This compares the immutable fields only. Runtime metadata that is allowed to
+ * differ (a later projection, a re-read of the same object) is not included.
+ * Comparison is canonical JSON — key order and `undefined` members never make
+ * two equal snapshots look different.
+ */
+export function sameQuestionSnapshot(
+	a: LearningQuestion,
+	b: LearningQuestion,
+): { ok: true } | { ok: false; fields: string[] } {
+	const fields: string[] = [];
+	const differs = (field: string, left: unknown, right: unknown) => {
+		if (canonicalJson(left) !== canonicalJson(right)) fields.push(field);
+	};
+	differs("question_id", a.question_id, b.question_id);
+	differs("question_version", a.question_version, b.question_version);
+	differs("concept_id", a.concept_id, b.concept_id);
+	differs("goal_id", a.goal_id, b.goal_id);
+	differs("kind", a.kind, b.kind);
+	differs("prompt", a.prompt, b.prompt);
+	differs("reference_answer", a.reference_answer, b.reference_answer);
+	// Arrays are compared in order: a reordered rubric or evidence group is a
+	// real difference, not a cosmetic one.
+	differs("rubric", a.rubric, b.rubric);
+	differs("repair_target", a.repair_target, b.repair_target);
+	differs("diagnostic_plan", a.diagnostic_plan, b.diagnostic_plan);
+	return fields.length === 0 ? { ok: true } : { ok: false, fields };
+}
+
+/** Stable key order, `undefined` members dropped, so equal data compares equal. */
+function canonicalJson(value: unknown): string {
+	if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "undefined";
+	if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+	const entries = Object.entries(value as Record<string, unknown>)
+		.filter(([, item]) => item !== undefined)
+		.sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+	return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`).join(",")}}`;
+}
+
+/** Stable learner-facing wording for each verdict. Server-owned: the model never writes it. */
+export function diagnosisSummaryFor(verdict: MisconceptionDiagnosis["verdict"]): string {
+	switch (verdict) {
+		case "correct_understanding":
+			return "本次回答提供了支持正确理解的证据。";
+		case "misconception_present":
+			return "本次回答仍体现目标误区。";
+		case "partial_understanding":
+			return "本次回答体现部分正确理解，但还不足以确认完整理解。";
+		case "insufficient_evidence":
+			return "当前回答不足以判断该误区是否得到纠正。";
+		case "not_assessed":
+			return "本题没有专项诊断标准。";
+	}
+}
+
+/**
+ * E5.2-B2-B1 — derive the diagnosis of one attempt from its **frozen** plan.
+ *
+ * The plan and answer come from the saved attempt, never from the current
+ * session or the active misconception: a scoring run must use the exact
+ * question version that was answered. `answer_sha256` binds the result to the
+ * saved answer so a later reviewer can tell whether the text changed.
+ *
+ * `raw` is the model's `diagnostic_observations` array, still unqualified.
+ */
+export function validateDiagnosis(
+	attempt: LearningAttempt,
+	answerSha256: string,
+	raw: unknown,
+): MisconceptionDiagnosis {
+	const plan = attempt.question.diagnostic_plan;
+	if (!plan) throw new LearningContractError("invalid_assessment", "该题目没有冻结的专项诊断计划");
+	const evaluation = evaluateDiagnosis({ plan, answer: attempt.answer, raw });
+	if (!evaluation.ok) {
+		throw new LearningContractError("invalid_assessment", `专项诊断未通过校验（${evaluation.code}）：${evaluation.detail}`);
+	}
+	const { verdict, basis, judgments } = evaluation.outcome;
+	return {
+		diagnostic_version: plan.diagnostic_version,
+		misconception_id: plan.misconception_id,
+		question_id: attempt.question_id,
+		question_version: attempt.question_version,
+		attempt_id: attempt.attempt_id,
+		answer_sha256: answerSha256,
+		verdict,
+		judgments,
+		basis,
+		learner_summary: diagnosisSummaryFor(verdict),
 	};
 }
 

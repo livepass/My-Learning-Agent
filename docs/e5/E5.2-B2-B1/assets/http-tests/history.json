@@ -1,0 +1,33 @@
+[
+  {
+    "id": "H01-H02",
+    "plan_present": false,
+    "evaluate_status": 200,
+    "ordinary_result": "correct",
+    "diagnosis": null
+  },
+  {
+    "id": "H03",
+    "plan_present": true,
+    "evaluate_status": 200,
+    "diagnosis": {
+      "verdict": "correct_understanding",
+      "learner_summary": "本次回答提供了支持正确理解的证据。"
+    }
+  },
+  {
+    "id": "H05",
+    "public_diagnosis": {
+      "verdict": "correct_understanding",
+      "learner_summary": "本次回答提供了支持正确理解的证据。"
+    }
+  },
+  {
+    "id": "H06",
+    "read_result": "RECORD_CORRUPT"
+  },
+  {
+    "id": "H07",
+    "read_result": "RECORD_CORRUPT"
+  }
+]

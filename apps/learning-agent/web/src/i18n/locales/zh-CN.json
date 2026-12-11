@@ -1248,6 +1248,16 @@
       "unknownReason": "无法判定的原因：{{reason}}",
       "unknownReasonLabel": "无法判定的原因"
     },
+    "diagnosis": {
+      "title": "专项误区诊断",
+      "verdict": {
+        "correct_understanding": "支持正确理解",
+        "misconception_present": "仍体现目标误区",
+        "partial_understanding": "部分正确理解",
+        "insufficient_evidence": "证据不足",
+        "not_assessed": "未进行专项诊断"
+      }
+    },
     "evidence": {
       "inProgress": "练习中",
       "pending": "待记录",

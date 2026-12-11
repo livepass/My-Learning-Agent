@@ -1,0 +1,112 @@
+{
+  "plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_fixture_target",
+    "target_description_snapshot": "认为赋值会创建与原对象完全独立的副本",
+    "question_id": "q_f01",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_one",
+        "side": "correct_understanding",
+        "description": "说明赋值只是绑定名字"
+      },
+      {
+        "indicator_id": "c_two",
+        "side": "correct_understanding",
+        "description": "说明复制创建新对象"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_a",
+        "side": "misconception",
+        "description": "认为赋值创建独立副本"
+      },
+      {
+        "indicator_id": "m_b",
+        "side": "misconception",
+        "description": "认为修改互不影响"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_one",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_one"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_two",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_two"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_sig",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_a",
+          "m_b"
+        ],
+        "matching": "all"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "indicator_id": "c_one",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "quote": "赋值只是让另一个名字指向同一个对象"
+    },
+    {
+      "indicator_id": "c_two",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "quote": "复制会创建新的对象"
+    },
+    {
+      "indicator_id": "m_a",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "quote": "修改其中一个会影响另一个"
+    },
+    {
+      "indicator_id": "m_b",
+      "judgment": "not_observed",
+      "form": "not_observed"
+    }
+  ],
+  "answer": "赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。",
+  "evaluation": {
+    "verdict": "correct_understanding",
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_one",
+        "g_two"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_one",
+        "c_two"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足且无实质矛盾 -> correct_understanding"
+    ]
+  },
+  "question": "全部必要组满足、误区关键组部分合格支持：是否被当成 correct_understanding？"
+}

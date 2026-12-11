@@ -1,0 +1,298 @@
+{
+  "session_id": "s4_Q_MISCONCEPTION_8.jsonl",
+  "attempt_id": "att_Q_MISCONCEPTION",
+  "question_id": "q_c9da014f12434065",
+  "question_version": "1",
+  "answer": "两个条件概率相等，所以 P(B|A) 就是 P(A|B) = 0.9。 [case:Q_MISCONCEPTION]",
+  "accepted_at": "2026-12-09T10:07:30.746Z",
+  "accepted_revision": 2,
+  "question": {
+    "diagnostic_plan": {
+      "diagnostic_version": "d1",
+      "misconception_id": "misc_v2_c79c4c675aa4d9824d2eb3f0f07939e2",
+      "target_description_snapshot": "认为 P(A|B) 与 P(B|A) 总是相等",
+      "question_id": "q_c9da014f12434065",
+      "question_version": "1",
+      "question_kind": "application",
+      "correct_understanding_indicators": [
+        {
+          "indicator_id": "c_direction",
+          "description": "区分 P(A|B) 与 P(B|A)",
+          "side": "correct_understanding"
+        },
+        {
+          "indicator_id": "c_formula",
+          "description": "使用贝叶斯公式",
+          "side": "correct_understanding"
+        },
+        {
+          "indicator_id": "c_value",
+          "description": "结果为 0.54",
+          "side": "correct_understanding"
+        }
+      ],
+      "misconception_indicators": [
+        {
+          "indicator_id": "m_equal",
+          "description": "认为两个方向的条件概率相等",
+          "side": "misconception"
+        }
+      ],
+      "evidence_groups": [
+        {
+          "group_id": "g_direction",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_direction"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_formula",
+          "purpose": "required_correct_understanding",
+          "indicator_ids": [
+            "c_formula"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_value",
+          "purpose": "supporting_correct_understanding",
+          "indicator_ids": [
+            "c_value"
+          ],
+          "matching": "any"
+        },
+        {
+          "group_id": "g_signature",
+          "purpose": "misconception_signature",
+          "indicator_ids": [
+            "m_equal"
+          ],
+          "matching": "any"
+        }
+      ]
+    },
+    "question_id": "q_c9da014f12434065",
+    "question_version": "1",
+    "concept_id": "concept_a53f521904af",
+    "concept_label": "条件概率方向",
+    "prompt": "已知某地区下雨（B）的概率是 0.3，地面湿（A）的概率是 0.5，下雨时地面湿的概率是 0.9。请计算地面湿时下雨的概率，并说明你用的是哪一个条件概率。",
+    "kind": "application",
+    "rubric_version": "c1-v1",
+    "rubric": [
+      {
+        "criterion_id": "c1",
+        "description": "正确识别已知的是 P(A|B)",
+        "weight": 2
+      },
+      {
+        "criterion_id": "c2",
+        "description": "使用贝叶斯公式或等价推导",
+        "weight": 1
+      },
+      {
+        "criterion_id": "c3",
+        "description": "结果 0.54",
+        "weight": 1
+      }
+    ],
+    "hints": [
+      "题目给的是「下雨时地面湿」，这是哪一个条件概率？"
+    ],
+    "reference_answer": "P(B|A) = P(A|B)P(B)/P(A) = 0.9 × 0.3 / 0.5 = 0.54。这里用 P(A|B)（下雨时地面湿）而不是 P(B|A)。",
+    "knowledge": {
+      "kind": "model_knowledge",
+      "ground": "no_matching_source",
+      "bound_at": "2026-12-09T10:07:30.713Z",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      }
+    },
+    "repair_target": {
+      "target_version": 1,
+      "misconception_id": "misc_v2_c79c4c675aa4d9824d2eb3f0f07939e2",
+      "concept_id": "concept_a53f521904af",
+      "course_id": "course_8aaad71e",
+      "description": "认为 P(A|B) 与 P(B|A) 总是相等",
+      "profile_version": 4,
+      "confirmed_at": "2026-12-09T10:07:30.719Z",
+      "source": "learner_selected"
+    },
+    "generation": {
+      "request_id": "req_Q_MISCONCEPTION",
+      "fingerprint": "49568edae8be7382361675ef754bbf7c",
+      "course_id": "course_8aaad71e"
+    }
+  },
+  "hints": {
+    "through_sequence": 0,
+    "exposure_ids": [],
+    "hint_level": 0,
+    "answer_revealed": false
+  },
+  "evaluation_attempts": 1,
+  "progress": {
+    "stage": "completed",
+    "assessment": {
+      "session_id": "s4_Q_MISCONCEPTION_8.jsonl",
+      "attempt_id": "att_Q_MISCONCEPTION",
+      "question_id": "q_c9da014f12434065",
+      "question_version": "1",
+      "rubric_version": "c1-v1",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "scripted-diagnostic",
+        "model_version": null,
+        "version_source": "unavailable"
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      },
+      "result": "incorrect",
+      "score": 0,
+      "feedback": "需要区分 P(A|B) 与 P(B|A)。",
+      "criteria": [
+        {
+          "criterion_id": "c1",
+          "judgment": "not_met",
+          "explanation": "把两个方向当成相等。"
+        },
+        {
+          "criterion_id": "c2",
+          "judgment": "not_met",
+          "explanation": "没有使用公式。"
+        },
+        {
+          "criterion_id": "c3",
+          "judgment": "not_met",
+          "explanation": "结果错误。"
+        }
+      ],
+      "assessed_at": "2026-12-09T10:07:30.782Z",
+      "diagnosis": {
+        "diagnostic_version": "d1",
+        "misconception_id": "misc_v2_c79c4c675aa4d9824d2eb3f0f07939e2",
+        "question_id": "q_c9da014f12434065",
+        "question_version": "1",
+        "attempt_id": "att_Q_MISCONCEPTION",
+        "answer_sha256": "2d8b301ea6fd39f5c7ed567e485aa77870af5a483835a5041e97f22d4e35b4f8",
+        "verdict": "misconception_present",
+        "judgments": [
+          {
+            "indicator_id": "m_equal",
+            "side": "misconception",
+            "judgment": "supported",
+            "form": "verbatim_quote",
+            "provenance": "qualified",
+            "quote": "两个条件概率相等",
+            "qualification": "引文存在于当前作答"
+          },
+          {
+            "indicator_id": "c_direction",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "未观察到"
+          },
+          {
+            "indicator_id": "c_formula",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "未观察到"
+          },
+          {
+            "indicator_id": "c_value",
+            "side": "correct_understanding",
+            "judgment": "not_observed",
+            "form": "not_observed",
+            "provenance": "none",
+            "qualification": "未观察到"
+          }
+        ],
+        "basis": {
+          "signature_satisfied": true,
+          "all_required_satisfied": false,
+          "positive_progress": false,
+          "satisfied_groups": [
+            "g_signature"
+          ],
+          "unsatisfied_required_groups": [
+            "g_direction",
+            "g_formula"
+          ],
+          "positive_sources": [],
+          "conflict_groups": [],
+          "material_conflict": false
+        },
+        "learner_summary": "本次回答仍体现目标误区。"
+      }
+    },
+    "event": {
+      "event_id": "evt_33ac16b0",
+      "learner_id": "default",
+      "timestamp": "2026-12-09T10:07:30.820Z",
+      "event_type": "learning_evidence",
+      "context": {
+        "concept_ids": [
+          "concept_a53f521904af"
+        ],
+        "session_id": "s4_Q_MISCONCEPTION_8.jsonl"
+      },
+      "payload": {
+        "concept": "concept_a53f521904af",
+        "kind": "application",
+        "result": "incorrect",
+        "hint_level": 0
+      },
+      "schema_version": 2,
+      "evidence": {
+        "evidence_id": "evd_daba59bc",
+        "event_id": "evt_33ac16b0",
+        "learner_id": "default",
+        "concept_id": "concept_a53f521904af",
+        "concept_label": "条件概率方向",
+        "occurred_at": "2026-12-09T10:07:30.820Z",
+        "kind": "application",
+        "result": "incorrect",
+        "score": 0,
+        "hint_level": 0,
+        "evaluator": "rubric",
+        "evaluator_confidence": 0.8,
+        "session_id": "s4_Q_MISCONCEPTION_8.jsonl",
+        "learning_attempt": {
+          "session_id": "s4_Q_MISCONCEPTION_8.jsonl",
+          "attempt_id": "att_Q_MISCONCEPTION",
+          "question_id": "q_c9da014f12434065",
+          "question_version": "1",
+          "rubric_version": "c1-v1",
+          "model": {
+            "provider_id": "fixture",
+            "model_id": "scripted-diagnostic",
+            "model_version": null,
+            "version_source": "unavailable"
+          },
+          "hints": {
+            "through_sequence": 0,
+            "exposure_ids": [],
+            "hint_level": 0,
+            "answer_revealed": false
+          }
+        },
+        "course_id": "course_8aaad71e"
+      },
+      "seq": 3
+    },
+    "profile_version": 5,
+    "checkpoint_advanced": true
+  }
+}

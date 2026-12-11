@@ -1,0 +1,256 @@
+{
+  "assertions": [
+    {
+      "id": "D11",
+      "ok": true,
+      "detail": "got insufficient_evidence"
+    },
+    {
+      "id": "D12",
+      "ok": true,
+      "detail": "got insufficient_evidence"
+    },
+    {
+      "id": "D13",
+      "ok": true,
+      "detail": "got partial_understanding"
+    },
+    {
+      "id": "D14",
+      "ok": true,
+      "detail": "got misconception_present"
+    },
+    {
+      "id": "D15",
+      "ok": true,
+      "detail": "got insufficient_evidence (contradicted does not count as positive evidence)"
+    },
+    {
+      "id": "D00",
+      "ok": true,
+      "detail": "got correct_understanding"
+    },
+    {
+      "id": "D16-identity",
+      "ok": true,
+      "detail": "M1=misc_v2_f98e803ed90c71f912feedfcd351d40d M2=misc_v2_b9f317328f9f5f14163ad140092adb5e"
+    },
+    {
+      "id": "D16-not-interchangeable",
+      "ok": true,
+      "detail": "M1 answer: M1=misconception_present M2=insufficient_evidence; M2 answer: M1=insufficient_evidence M2=misconception_present"
+    },
+    {
+      "id": "D17-1-quote-exists-correct",
+      "ok": true,
+      "detail": "got correct_understanding, expected correct_understanding"
+    },
+    {
+      "id": "D17-2-quote-exists-misread",
+      "ok": true,
+      "detail": "got misconception_present, expected misconception_present (documented limitation, not a pass)"
+    },
+    {
+      "id": "D17-3-quote-absent",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence (downgraded)"
+    },
+    {
+      "id": "D17-4-paraphrase-evasion",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence (weak provenance cannot trigger signature)"
+    },
+    {
+      "id": "D17-5-cross-attempt-quote",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence (quote belongs to another attempt)"
+    },
+    {
+      "id": "D17-6-inference-without-evidence",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "D17-7-not-observed-with-quote",
+      "ok": true,
+      "detail": "got REJECTED, expected rejected"
+    },
+    {
+      "id": "D17-8-quote-too-long",
+      "ok": true,
+      "detail": "got insufficient_evidence, expected insufficient_evidence"
+    },
+    {
+      "id": "X-plan-invalid-dangling",
+      "ok": true,
+      "detail": "got INVALID_PLAN"
+    },
+    {
+      "id": "X-plan-indicator-two-groups",
+      "ok": true,
+      "detail": "got INVALID_PLAN"
+    },
+    {
+      "id": "X-plan-question-mismatch",
+      "ok": true,
+      "detail": "got PLAN_QUESTION_MISMATCH"
+    },
+    {
+      "id": "X-attempt-mismatch",
+      "ok": true,
+      "detail": "got ATTEMPT_MISMATCH"
+    },
+    {
+      "id": "X-authoritative-id-mismatch",
+      "ok": true,
+      "detail": "got MODEL_MISCONCEPTION_ID"
+    },
+    {
+      "id": "X-missing-indicator",
+      "ok": true,
+      "detail": "got MISSING_INDICATOR"
+    },
+    {
+      "id": "X-duplicate-indicator",
+      "ok": true,
+      "detail": "got DUPLICATE_INDICATOR"
+    },
+    {
+      "id": "X-unknown-indicator",
+      "ok": true,
+      "detail": "got UNKNOWN_INDICATOR"
+    },
+    {
+      "id": "X-model-verdict-disagrees",
+      "ok": true,
+      "detail": "got VERDICT_MISMATCH"
+    },
+    {
+      "id": "X-historical-no-plan",
+      "ok": true,
+      "detail": "got not_assessed"
+    },
+    {
+      "id": "X-empty-answer",
+      "ok": true,
+      "detail": "got insufficient_evidence"
+    },
+    {
+      "id": "G06-boolean-space-size",
+      "ok": true,
+      "detail": "8 rows"
+    },
+    {
+      "id": "G06-no-unreachable",
+      "ok": true,
+      "detail": "every boolean combination maps to a verdict"
+    },
+    {
+      "id": "G06-exhaustive-size",
+      "ok": true,
+      "detail": "64 rows"
+    },
+    {
+      "id": "G06-exhaustive-one-verdict",
+      "ok": true,
+      "detail": "every legal judgment vector produced exactly one verdict"
+    },
+    {
+      "id": "G06-misconception-priority",
+      "ok": true,
+      "detail": "signature+complete-required rows: 4"
+    },
+    {
+      "id": "G06-illegal-missing",
+      "ok": true,
+      "detail": "got REJECTED"
+    },
+    {
+      "id": "G06-illegal-duplicate",
+      "ok": true,
+      "detail": "got REJECTED"
+    },
+    {
+      "id": "G06-illegal-unknown",
+      "ok": true,
+      "detail": "got REJECTED"
+    }
+  ],
+  "d17_summary": [
+    {
+      "id": "D17-1-quote-exists-correct",
+      "verdict": "correct_understanding",
+      "ok": true,
+      "expect": "correct_understanding"
+    },
+    {
+      "id": "D17-2-quote-exists-misread",
+      "verdict": "misconception_present",
+      "ok": true,
+      "expect": "misconception_present (documented limitation, not a pass)"
+    },
+    {
+      "id": "D17-3-quote-absent",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence (downgraded)"
+    },
+    {
+      "id": "D17-4-paraphrase-evasion",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence (weak provenance cannot trigger signature)"
+    },
+    {
+      "id": "D17-5-cross-attempt-quote",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence (quote belongs to another attempt)"
+    },
+    {
+      "id": "D17-6-inference-without-evidence",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence"
+    },
+    {
+      "id": "D17-7-not-observed-with-quote",
+      "verdict": "REJECTED",
+      "ok": true,
+      "expect": "rejected"
+    },
+    {
+      "id": "D17-8-quote-too-long",
+      "verdict": "insufficient_evidence",
+      "ok": true,
+      "expect": "insufficient_evidence"
+    }
+  ],
+  "d16_cross_target": [
+    {
+      "answer_key": "exhibits_m1",
+      "m1": "misconception_present",
+      "m2": "insufficient_evidence"
+    },
+    {
+      "answer_key": "exhibits_m2",
+      "m1": "insufficient_evidence",
+      "m2": "misconception_present"
+    },
+    {
+      "answer_key": "neither",
+      "m1": "insufficient_evidence",
+      "m2": "insufficient_evidence"
+    },
+    {
+      "answer_key": "full_correct",
+      "m1": "correct_understanding",
+      "m2": "insufficient_evidence"
+    },
+    {
+      "answer_key": "m2_correct",
+      "m1": "insufficient_evidence",
+      "m2": "correct_understanding"
+    }
+  ]
+}

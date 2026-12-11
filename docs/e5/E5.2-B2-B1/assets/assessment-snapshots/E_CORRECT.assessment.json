@@ -1,0 +1,26 @@
+{
+  "result": "correct",
+  "score": 1,
+  "feedback": "正确。",
+  "criteria": [
+    {
+      "criterion_id": "c1",
+      "judgment": "met",
+      "explanation": "选择正确。"
+    },
+    {
+      "criterion_id": "c2",
+      "judgment": "met",
+      "explanation": "说明持续到现在。"
+    },
+    {
+      "criterion_id": "c3",
+      "judgment": "met",
+      "explanation": "指出一般过去时的限制。"
+    }
+  ],
+  "diagnosis": {
+    "verdict": "correct_understanding",
+    "learner_summary": "本次回答提供了支持正确理解的证据。"
+  }
+}

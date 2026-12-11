@@ -1,0 +1,97 @@
+{
+  "session_id": "s1.jsonl",
+  "attempt_id": "att_correct_insufficient_evidence",
+  "question_id": "q_2ea3d90658504831",
+  "question_version": "1",
+  "rubric_version": "c1-v1",
+  "model": {
+    "provider_id": "fixture",
+    "model_id": "dummy",
+    "model_version": null,
+    "version_source": "unavailable"
+  },
+  "hints": {
+    "through_sequence": 0,
+    "exposure_ids": [],
+    "hint_level": 0,
+    "answer_revealed": false
+  },
+  "result": "correct",
+  "score": 1,
+  "feedback": "反馈。",
+  "criteria": [
+    {
+      "criterion_id": "c_output",
+      "judgment": "met",
+      "explanation": "说明"
+    }
+  ],
+  "assessed_at": "2026-11-02T00:00:00.000Z",
+  "diagnosis": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_assign_ref",
+    "question_id": "q_2ea3d90658504831",
+    "question_version": "1",
+    "attempt_id": "att_correct_insufficient_evidence",
+    "answer_sha256": "9712e37944fb09706016aa5fec2195ba4b3e17d097f4bb221bab20ef79276b65",
+    "verdict": "insufficient_evidence",
+    "judgments": [
+      {
+        "indicator_id": "c_alias",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "c_effect",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "learner_summary": "当前回答不足以判断该误区是否得到纠正。"
+  }
+}

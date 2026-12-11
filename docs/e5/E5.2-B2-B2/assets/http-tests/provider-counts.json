@@ -1,0 +1,13 @@
+[
+  {
+    "id": "normal",
+    "generation": 1,
+    "scoring": 1,
+    "total": 2
+  },
+  {
+    "id": "replay",
+    "replayed": true,
+    "scoring_calls": 0
+  }
+]

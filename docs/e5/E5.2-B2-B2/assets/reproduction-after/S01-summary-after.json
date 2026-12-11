@@ -1,0 +1,98 @@
+[
+  {
+    "id": "S01-01",
+    "expected": "consistent",
+    "read": "accepted",
+    "evaluate": "ok",
+    "verdict": "misconception_present",
+    "provider_calls": 1,
+    "persisted": "evaluated"
+  },
+  {
+    "id": "S01-02",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-03",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-04",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-05",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-06",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-07",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-08",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-09",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-10",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-11",
+    "expected": "divergent",
+    "read": "accepted",
+    "evaluate": "409 learning_state_invalid",
+    "provider_calls": 0,
+    "persisted": "answer_saved"
+  },
+  {
+    "id": "S01-12",
+    "expected": "consistent",
+    "read": "accepted",
+    "evaluate": "ok",
+    "verdict": null
+  }
+]

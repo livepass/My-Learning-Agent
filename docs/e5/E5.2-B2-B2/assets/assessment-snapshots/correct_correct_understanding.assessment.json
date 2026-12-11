@@ -1,0 +1,105 @@
+{
+  "session_id": "s1.jsonl",
+  "attempt_id": "att_correct_correct_understanding",
+  "question_id": "q_5c39a6f924db4b4e",
+  "question_version": "1",
+  "rubric_version": "c1-v1",
+  "model": {
+    "provider_id": "fixture",
+    "model_id": "dummy",
+    "model_version": null,
+    "version_source": "unavailable"
+  },
+  "hints": {
+    "through_sequence": 0,
+    "exposure_ids": [],
+    "hint_level": 0,
+    "answer_revealed": false
+  },
+  "result": "correct",
+  "score": 1,
+  "feedback": "反馈。",
+  "criteria": [
+    {
+      "criterion_id": "c1",
+      "judgment": "met",
+      "explanation": "说明"
+    }
+  ],
+  "assessed_at": "2026-11-02T00:00:00.000Z",
+  "diagnosis": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_b2b2",
+    "question_id": "q_5c39a6f924db4b4e",
+    "question_version": "1",
+    "attempt_id": "att_correct_correct_understanding",
+    "answer_sha256": "9ad31184b514b4e72f27031d7e26bb018c2860370fa084119b01653687c4d456",
+    "verdict": "correct_understanding",
+    "judgments": [
+      {
+        "indicator_id": "c_alias",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "c_effect",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "修改其中一个会影响另一个",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "复制会创建新的对象",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_alias",
+        "g_effect",
+        "g_copy"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_alias",
+        "c_effect",
+        "c_copy"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "learner_summary": "本次回答提供了支持正确理解的证据。"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "result": "incorrect",
+  "score": 0,
+  "feedback": "需要区分两种时态的时间含义。",
+  "criteria": [
+    {
+      "criterion_id": "c1",
+      "judgment": "not_met",
+      "explanation": "时态选择错误。"
+    },
+    {
+      "criterion_id": "c2",
+      "judgment": "not_met",
+      "explanation": "没有说明持续。"
+    },
+    {
+      "criterion_id": "c3",
+      "judgment": "not_met",
+      "explanation": "声称两者可互换。"
+    }
+  ],
+  "diagnosis": {
+    "verdict": "misconception_present",
+    "learner_summary": "本次回答仍体现目标误区。"
+  }
+}

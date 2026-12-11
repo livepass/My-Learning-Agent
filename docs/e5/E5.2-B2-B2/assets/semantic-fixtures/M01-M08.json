@@ -1,0 +1,483 @@
+[
+  {
+    "id": "M01",
+    "answer": "赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个。所以 a 和 b 指向同一个对象，不是独立副本。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "不是独立副本"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "expected": "correct_understanding",
+    "actual": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_alias",
+        "g_effect",
+        "g_copy"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_alias",
+        "c_effect",
+        "c_copy"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+    ]
+  },
+  {
+    "id": "M02",
+    "answer": "赋值会复制出一份新对象，所以修改其中一个不会影响另一个，两个变量互不影响。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个不会影响另一个"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值会复制出一份新对象"
+      }
+    ],
+    "expected": "misconception_present",
+    "actual": "misconception_present",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [
+        "g_signature"
+      ],
+      "unsatisfied_required_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组成立 -> misconception_present"
+    ]
+  },
+  {
+    "id": "M03",
+    "answer": "赋值会让两个名字指向同一个对象，所以修改其中一个会影响另一个；不过复制这部分我还不太确定。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值会让两个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "expected": "partial_understanding",
+    "actual": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_alias"
+      ],
+      "unsatisfied_required_groups": [
+        "g_effect"
+      ],
+      "positive_sources": [
+        "c_alias"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R4: 存在正确侧合格正面证据（c_alias） -> partial_understanding"
+    ],
+    "note": "只满足一个必要组（g_effect 未成立），有正确侧合格证据，无反向证据。"
+  },
+  {
+    "id": "M04",
+    "answer": "列表推导式可以用来生成新的列表，例如 [x * 2 for x in range(3)]。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "expected": "insufficient_evidence",
+    "actual": "insufficient_evidence",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+    ]
+  },
+  {
+    "id": "M05",
+    "answer": "赋值会复制出一份新对象，所以修改其中一个不会影响另一个，两个变量互不影响。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个不会影响另一个"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值会复制出一份新对象"
+      }
+    ],
+    "expected": "misconception_present",
+    "actual": "misconception_present",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [
+        "g_signature"
+      ],
+      "unsatisfied_required_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组成立 -> misconception_present"
+    ]
+  },
+  {
+    "id": "M06",
+    "answer": "赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个。所以 a 和 b 指向同一个对象，不是独立副本。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值只是让另一个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "不是独立副本"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "expected": "partial_understanding",
+    "actual": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_alias",
+        "c_effect"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": true,
+      "incomplete_signature_groups": [
+        "g_signature"
+      ]
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要组满足，但关键误区组存在未完整的合格反向证据（g_signature），不判正确理解",
+      "R4: 存在正确侧合格正面证据（c_alias,c_effect） -> partial_understanding"
+    ],
+    "note": "关键组只满足一半：qualified supported 存在但组未成立。"
+  },
+  {
+    "id": "M07",
+    "answer": "可以用 id(a) == id(b) 来验证两个名字指向同一个对象；也可以说它们是同一对象的两个别名。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "可以用 id(a) == id(b) 来验证两个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "它们是同一对象的两个别名"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "expected": "correct_understanding",
+    "actual": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_alias",
+        "c_effect"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+    ],
+    "note": "合理替代表达：没有使用 c_copy 的措辞，不等于否认复制语义。"
+  },
+  {
+    "id": "M08",
+    "answer": "赋值会让两个名字指向同一个对象，所以修改其中一个会影响另一个。",
+    "observations": [
+      {
+        "indicator_id": "c_alias",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "赋值会让两个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "c_copy",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      },
+      {
+        "indicator_id": "m_independent",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "quote": "修改其中一个会影响另一个"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "judgment": "not_observed",
+        "form": "not_observed"
+      }
+    ],
+    "expected": "partial_understanding",
+    "actual": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_alias",
+        "c_effect"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": true,
+      "incomplete_signature_groups": [
+        "g_signature"
+      ]
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要组满足，但关键误区组存在未完整的合格反向证据（g_signature），不判正确理解",
+      "R4: 存在正确侧合格正面证据（c_alias,c_effect） -> partial_understanding"
+    ],
+    "note": "D17-2：服务端只验证引文是当前作答的子串，无法发现模型把语义方向读反。结果按模型观察保守推导。"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "results": [
+    {
+      "ok": false,
+      "replayed": null,
+      "error": "learning_conflict"
+    },
+    {
+      "ok": true,
+      "replayed": false,
+      "error": null
+    }
+  ],
+  "scoring_calls": 1,
+  "diagnosis_count": 1,
+  "stage": "evaluated"
+}

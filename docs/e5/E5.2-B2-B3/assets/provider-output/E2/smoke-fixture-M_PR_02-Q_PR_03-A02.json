@@ -1,0 +1,10 @@
+{
+  "text": "{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_exclusive\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_independent\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"contradicted\",\"form\":\"verbatim_quote\",\"quote\":\"互斥事件就是独立事件，A 和 B 互斥，\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"contradicted\",\"form\":\"verbatim_quote\",\"quote\":\"互斥事件就是独立事件，A 和 B 互斥，\"},{\"indicator_id\":\"m_target\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"互斥事件就是独立事件，A 和 B 互斥，\"}]}}",
+  "status": "ok",
+  "finish_reason": "stop",
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null
+  },
+  "latency_ms": 0
+}

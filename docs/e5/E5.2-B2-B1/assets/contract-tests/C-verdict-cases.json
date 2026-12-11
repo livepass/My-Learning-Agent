@@ -1,0 +1,330 @@
+[
+  {
+    "id": "C01",
+    "reason": "仅 signature 成立",
+    "expected": "misconception_present",
+    "verdict": "misconception_present",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [
+        "g_signature"
+      ],
+      "unsatisfied_required_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组成立 -> misconception_present"
+    ]
+  },
+  {
+    "id": "C02",
+    "reason": "全部必要组满足且无矛盾",
+    "expected": "correct_understanding",
+    "verdict": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_outer",
+        "c_inner"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足且无实质矛盾 -> correct_understanding"
+    ]
+  },
+  {
+    "id": "C03",
+    "reason": "必要组不完整但有正确侧合格证据",
+    "expected": "partial_understanding",
+    "verdict": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer"
+      ],
+      "unsatisfied_required_groups": [
+        "g_inner"
+      ],
+      "positive_sources": [
+        "c_outer"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R4: 存在正确侧合格正面证据（c_outer） -> partial_understanding"
+    ]
+  },
+  {
+    "id": "C04",
+    "reason": "没有任何证据",
+    "expected": "insufficient_evidence",
+    "verdict": "insufficient_evidence",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+    ]
+  },
+  {
+    "id": "C05",
+    "reason": "signature 优先于全部正确证据",
+    "expected": "misconception_present",
+    "verdict": "misconception_present",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer",
+        "g_inner",
+        "g_signature"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_outer",
+        "c_inner"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组成立 -> misconception_present"
+    ]
+  },
+  {
+    "id": "C06",
+    "reason": "仅辅助正确证据",
+    "expected": "partial_understanding",
+    "verdict": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_predict"
+      ],
+      "unsatisfied_required_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "positive_sources": [
+        "c_predict"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R4: 存在正确侧合格正面证据（c_predict） -> partial_understanding"
+    ]
+  },
+  {
+    "id": "C07",
+    "reason": "同一 any 必要组内同时支持与否定 → 实质矛盾，不判正确理解",
+    "expected": "partial_understanding",
+    "verdict": "partial_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer_inner"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_outer"
+      ],
+      "conflict_groups": [
+        "g_outer_inner"
+      ],
+      "material_conflict": true
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要组满足但存在实质矛盾（g_outer_inner），不判正确理解",
+      "R4: 存在正确侧合格正面证据（c_outer） -> partial_understanding"
+    ]
+  },
+  {
+    "id": "C08",
+    "reason": "实质矛盾时 signature 仍优先",
+    "expected": "misconception_present",
+    "verdict": "misconception_present",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer_inner",
+        "g_signature"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_outer"
+      ],
+      "conflict_groups": [
+        "g_outer_inner"
+      ],
+      "material_conflict": true
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组成立 -> misconception_present"
+    ]
+  },
+  {
+    "id": "C09",
+    "reason": "弱证据的否定不构成实质矛盾",
+    "expected": "correct_understanding",
+    "verdict": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer_inner"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_outer"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足且无实质矛盾 -> correct_understanding"
+    ]
+  },
+  {
+    "id": "C10",
+    "reason": "误区侧支持不产生正面进展",
+    "expected": "insufficient_evidence",
+    "verdict": "insufficient_evidence",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+    ]
+  },
+  {
+    "id": "C11",
+    "reason": "正确侧 contradicted 不计入正面证据",
+    "expected": "insufficient_evidence",
+    "verdict": "insufficient_evidence",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [],
+      "unsatisfied_required_groups": [
+        "g_outer",
+        "g_inner"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组不完整",
+      "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+    ]
+  },
+  {
+    "id": "C12",
+    "reason": "any 组由一条合格证据满足，且无矛盾成员",
+    "expected": "correct_understanding",
+    "verdict": "correct_understanding",
+    "pass": true,
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_outer_inner"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_outer"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false
+    },
+    "path": [
+      "R1: 计划与作答有效",
+      "R2: 指定误区关键证据组未成立",
+      "R3: 必要正确理解组全部满足且无实质矛盾 -> correct_understanding"
+    ]
+  }
+]

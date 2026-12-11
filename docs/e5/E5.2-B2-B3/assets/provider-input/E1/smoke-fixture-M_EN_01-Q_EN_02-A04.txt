@@ -1,0 +1,30 @@
+你是一位严谨的评分与诊断助手。请同时完成普通评分和专项诊断。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+顶层字段：
+- "ordinary_assessment"：对象，字段 "result"（"correct" | "partial" | "incorrect" | "unknown"）、"feedback"、"criteria"（每条 rubric 一项 {"criterion_id", "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation"}）
+- "diagnosis"：对象，字段 "verdict"、"explanation"、"evidence_quotes"（字符串数组，逐字摘自学生作答）
+
+## 专项诊断目标
+学习者在当前知识点上存在这条具体错误认知：混淆一般过去时与现在完成时的使用条件
+判定类别：
+- correct_understanding：作答提供了足以支持指定认知正确理解的证据。
+- misconception_present：作答明确体现指定误区。
+- partial_understanding：存在正向认知证据，但不足以确认完整理解。
+- insufficient_evidence：当前作答不足以判断目标认知状态。
+
+<<<QUESTION
+用英语表达「我昨天已经完成作业了」，并说明为什么用这个时态。
+QUESTION>>>
+
+<<<RUBRIC
+- c_form：使用一般过去时（权重 2）
+- c_reason：说明 finished time 与过去时搭配（权重 2）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+I finished my homework yesterday. 明确结束的过去时间状语与一般过去时搭配。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+英语句子的基本语序是主语加谓语。
+STUDENT_ANSWER>>>

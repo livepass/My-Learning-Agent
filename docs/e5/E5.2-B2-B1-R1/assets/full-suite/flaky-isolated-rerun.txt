@@ -1,0 +1,32 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/evidence-recovery.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 7972[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow A: nothing recorded yet — writes one event, projects it, advances [33m 799[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow A2: the ledger holds the event but the projection never covered it — replay repairs the cursor [33m 941[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow B/C: L1 already holds the event but B2 is still evaluated — dedupes, never double-writes [33m 549[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow D: B2 at evidence_recorded with a lagging L1 cursor is repaired by the L1 owner [33m 765[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow E: B2 at profile_projected with the checkpoint not yet advanced — completes it [33m 478[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22mwindow F: a completed attempt replays without another L1 write [33m 523[2mms[22m[39m
+   [33m[2m✓[22m[39m crash windows across B2 and L1[2m > [22ma process that died mid-evidence recovers on restart without duplicating mastery [33m 1097[2mms[22m[39m
+   [33m[2m✓[22m[39m concurrent finalize and deletion[2m > [22mtwo concurrent finalizes produce exactly one evidence event and one mastery delta [33m 604[2mms[22m[39m
+   [33m[2m✓[22m[39m concurrent finalize and deletion[2m > [22mlosing the race to a session delete never resurrects the learning record [33m 490[2mms[22m[39m
+   [33m[2m✓[22m[39m P4 checkpoint boundary[2m > [22mrefuses to mark an attempt completed when the checkpoint cannot advance [33m 443[2mms[22m[39m
+   [33m[2m✓[22m[39m non-atomic cross-store policy[2m > [22ma failure after the L1 append leaves B2 at evaluated, and recovery is re-execution [33m 689[2mms[22m[39m
+   [33m[2m✓[22m[39m non-atomic cross-store policy[2m > [22ma failure after the B2 evidence write is repaired by the projection check [33m 562[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 8494[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mrecords a timeout as a retryable failure without scoring [33m 336[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mrecords an invalid model reply as an invalid assessment [33m 409[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluate answer[2m > [22mre-evaluates a dead process's running evaluation [33m 397[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-2 explicit re-scoring[2m > [22mre-scores on an explicit retry without changing the answer or creating a new attempt [33m 423[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-3 not-ready does not consume the retry budget[2m > [22mkeeps retry attempts unchanged when pre-check is ready but actual model returns not_ready [33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-3 not-ready does not consume the retry budget[2m > [22mkeeps retry attempts unchanged when an explicit re-score encounters not_ready race [33m 372[2mms[22m[39m
+   [33m[2m✓[22m[39m P1-4 pause during evaluation does not strand the attempt[2m > [22mcompletes a score that finished while the checkpoint was paused [33m 348[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mconverts evaluated attempt into formal L1 evidence and completes checkpoint (Windows A, B, C) [33m 369[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mrecovers at Window D (already evidence_recorded) [33m 313[2mms[22m[39m
+   [33m[2m✓[22m[39m finalizeAttempt[2m > [22mrecovers at Window E (already profile_projected) [33m 315[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 10:48:03
+[2m   Duration [22m 14.16s[2m (transform 1.67s, setup 972ms, collect 7.00s, tests 16.47s, environment 2ms, prepare 1.36s)[22m

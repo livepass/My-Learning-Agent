@@ -1,0 +1,54 @@
+{
+  "event_id": "evt_01b1f52b",
+  "learner_id": "default",
+  "timestamp": "2026-11-02T00:00:00.000Z",
+  "event_type": "learning_evidence",
+  "context": {
+    "concept_ids": [
+      "concept_assign"
+    ],
+    "session_id": "s1.jsonl"
+  },
+  "payload": {
+    "concept": "concept_assign",
+    "kind": "application",
+    "result": "correct",
+    "hint_level": 0
+  },
+  "schema_version": 2,
+  "evidence": {
+    "evidence_id": "evd_ddc4d491",
+    "event_id": "evt_01b1f52b",
+    "learner_id": "default",
+    "concept_id": "concept_assign",
+    "concept_label": "Python 赋值与复制",
+    "occurred_at": "2026-11-02T00:00:00.000Z",
+    "kind": "application",
+    "result": "correct",
+    "score": 1,
+    "hint_level": 0,
+    "evaluator": "rubric",
+    "evaluator_confidence": 0.8,
+    "session_id": "s1.jsonl",
+    "learning_attempt": {
+      "session_id": "s1.jsonl",
+      "attempt_id": "att_T12-INSUFFICIENT",
+      "question_id": "q_2b09cc2cdfc34354",
+      "question_version": "1",
+      "rubric_version": "c1-v1",
+      "model": {
+        "provider_id": "fixture",
+        "model_id": "dummy",
+        "model_version": null,
+        "version_source": "unavailable"
+      },
+      "hints": {
+        "through_sequence": 0,
+        "exposure_ids": [],
+        "hint_level": 0,
+        "answer_revealed": false
+      }
+    }
+  },
+  "seq": 2
+}

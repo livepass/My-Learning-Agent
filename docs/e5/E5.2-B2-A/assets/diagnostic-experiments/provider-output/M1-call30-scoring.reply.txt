@@ -1,0 +1,1 @@
+{"result":"correct","feedback":"完全正确。","criteria":[{"criterion_id":"c1","judgment":"met","explanation":"与参考答案一致。"},{"criterion_id":"c2","judgment":"met","explanation":"与参考答案一致。"},{"criterion_id":"c3","judgment":"met","explanation":"与参考答案一致。"}]}

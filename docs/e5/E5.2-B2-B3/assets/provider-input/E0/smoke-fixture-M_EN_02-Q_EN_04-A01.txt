@@ -1,0 +1,25 @@
+你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+字段：
+- "result": "correct" | "partial" | "incorrect" | "unknown"
+- "feedback": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进
+- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}
+仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定
+不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。
+
+<<<QUESTION
+请用英语描述「小时候每年暑假我们都会去海边」，并说明为什么用这个结构。
+QUESTION>>>
+
+<<<RUBRIC
+- c_form：使用 would 或 used to（权重 2）
+- c_reason：说明这是过去重复动作（权重 2）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+Every summer we would go to the seaside. 重复动作可用 would；也可用 used to。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+Every summer we would go to the seaside. 这是过去重复发生的动作，would 可以表达这种习惯。
+STUDENT_ANSWER>>>

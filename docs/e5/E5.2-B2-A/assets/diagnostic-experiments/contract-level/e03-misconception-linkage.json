@@ -1,0 +1,16 @@
+{
+  "adapter_emits_misconception_id": false,
+  "without_misconception_id": {
+    "changed": false,
+    "status": "active"
+  },
+  "with_misconception_id": {
+    "changed": true,
+    "status": "repairing"
+  },
+  "thresholds_unchanged": {
+    "evaluator_confidence": 0.8,
+    "hint_level": 0,
+    "kind": "application"
+  }
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "correct_correct_understanding",
+    "ordinary_expected": "correct",
+    "ordinary_actual": "correct",
+    "verdict_expected": "correct_understanding",
+    "verdict_actual": "correct_understanding",
+    "pass": true,
+    "provider_calls": 2,
+    "score": 1
+  },
+  {
+    "id": "correct_misconception_present",
+    "ordinary_expected": "correct",
+    "ordinary_actual": "correct",
+    "verdict_expected": "misconception_present",
+    "verdict_actual": "misconception_present",
+    "pass": true,
+    "provider_calls": 2,
+    "score": 1
+  },
+  {
+    "id": "correct_insufficient_evidence",
+    "ordinary_expected": "correct",
+    "ordinary_actual": "correct",
+    "verdict_expected": "insufficient_evidence",
+    "verdict_actual": "insufficient_evidence",
+    "pass": true,
+    "provider_calls": 2,
+    "score": 1
+  },
+  {
+    "id": "partial_correct_understanding",
+    "ordinary_expected": "partial",
+    "ordinary_actual": "partial",
+    "verdict_expected": "correct_understanding",
+    "verdict_actual": "correct_understanding",
+    "pass": true,
+    "provider_calls": 2,
+    "score": 0.5
+  },
+  {
+    "id": "partial_partial_understanding",
+    "ordinary_expected": "partial",
+    "ordinary_actual": "partial",
+    "verdict_expected": "partial_understanding",
+    "verdict_actual": "partial_understanding",
+    "pass": true,
+    "provider_calls": 2,
+    "score": 0.5
+  },
+  {
+    "id": "incorrect_misconception_present",
+    "ordinary_expected": "incorrect",
+    "ordinary_actual": "incorrect",
+    "verdict_expected": "misconception_present",
+    "verdict_actual": "misconception_present",
+    "pass": true,
+    "provider_calls": 2,
+    "score": 0
+  },
+  {
+    "id": "incorrect_insufficient_evidence",
+    "ordinary_expected": "incorrect",
+    "ordinary_actual": "incorrect",
+    "verdict_expected": "insufficient_evidence",
+    "verdict_actual": "insufficient_evidence",
+    "pass": true,
+    "provider_calls": 2,
+    "score": 0
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "index": 1,
+    "kind": "generation",
+    "prompt_chars": 703,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 2,
+    "kind": "scoring",
+    "prompt_chars": 794,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 3,
+    "kind": "generation",
+    "prompt_chars": 703,
+    "maxTokens": 4096,
+    "timeoutMs": 60000
+  },
+  {
+    "index": 4,
+    "kind": "scoring",
+    "prompt_chars": 809,
+    "maxTokens": 2000,
+    "timeoutMs": 60000
+  }
+]

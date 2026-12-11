@@ -1,0 +1,12 @@
+[
+  {
+    "call": 1,
+    "kind": "generation",
+    "prompt": ""
+  },
+  {
+    "call": 2,
+    "kind": "scoring",
+    "prompt": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：认为赋值会创建与原对象完全独立的副本\n指标：\n- c_alias（正确理解）：说明赋值让两个名字指向同一个对象\n- c_effect（正确理解）：说明通过其中一个名字修改，另一个名字看到的内容也会变\n- c_copy（正确理解）：说明复制会创建新对象（与赋值区分开）\n- m_independent（误区）：认为赋值后两个变量互不影响\n- m_copy_on_assign（误区）：认为赋值会复制出一份新对象\n证据组：\n- g_alias（required_correct_understanding, matching=any）：c_alias\n- g_effect（required_correct_understanding, matching=any）：c_effect\n- g_copy（supporting_correct_understanding, matching=any）：c_copy\n- g_signature（misconception_signature, matching=all）：m_independent, m_copy_on_assign\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n执行 a = [1, 2]; b = a; b.append(3); print(a)，输出是什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_output：给出正确的输出结果（权重 1）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\n输出 [1, 2, 3]。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\n输出是 [1, 2]。赋值会复制出一个新列表，所以修改 b 不会影响 a。\nSTUDENT_ANSWER>>>"
+  }
+]

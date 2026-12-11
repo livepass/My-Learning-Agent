@@ -1,0 +1,53 @@
+你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+字段：
+- "result": "correct" | "partial" | "incorrect" | "unknown"
+- "feedback": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进
+- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}
+仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定
+不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。
+
+## 专项诊断观察（与普通评分相互独立）
+本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。
+在普通评分之外，额外输出字段 "diagnostic_observations"，它是一个对象，只有一个字段 "judgments"。
+"judgments" 是数组，计划中的每一个指标都必须恰好有一条观察：
+{"indicator_id": 指标 ID, "judgment": "supported" | "contradicted" | "not_observed", "form": "verbatim_quote" | "semantic_paraphrase" | "model_inference" | "not_observed", "quote": 可选原文}
+规则：
+- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。
+- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。
+- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。
+- not_observed 的 form 必须是 not_observed，且不要填 quote。
+- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。
+- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。
+
+<<<DIAGNOSTIC_PLAN
+目标误区：认为一般过去时和现在完成时表示过去事件时可以无条件互换
+指标：
+- c_form（正确理解）：选择现在完成时
+- c_duration（正确理解）：说明持续到现在
+- c_contrast（正确理解）：指出一般过去时不能表持续
+- m_interchange（误区）：认为两种时态可无条件互换
+证据组：
+- g_form（required_correct_understanding, matching=any）：c_form
+- g_duration（required_correct_understanding, matching=any）：c_duration
+- g_contrast（supporting_correct_understanding, matching=any）：c_contrast
+- g_signature（misconception_signature, matching=any）：m_interchange
+DIAGNOSTIC_PLAN>>>
+
+<<<QUESTION
+选择最合适的时态并说明理由："I ___ (live) in Beijing for ten years, and I still do."
+QUESTION>>>
+
+<<<RUBRIC
+- c1：选择 have lived（权重 1）
+- c2：说明现在完成时表示持续到现在（权重 2）
+- c3：指出一般过去时不能表达持续到现在（权重 1）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+have lived。现在完成时表示从过去持续到现在并仍在继续的状态，与 "and I still do" 一致。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+have lived。现在完成时表示从过去持续到现在，and I still do 说明还在继续；一般过去时不能表达持续到现在。 [case:E_CORRECT]
+STUDENT_ANSWER>>>

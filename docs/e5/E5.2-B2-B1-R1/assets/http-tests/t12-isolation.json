@@ -1,0 +1,34 @@
+[
+  {
+    "id": "T12-CORRECT",
+    "verdict": "correct_understanding",
+    "finalized": true,
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "diagnosis_misconception_id": "misc_v2_fixture_target"
+  },
+  {
+    "id": "T12-PARTIAL",
+    "verdict": "partial_understanding",
+    "finalized": true,
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "diagnosis_misconception_id": "misc_v2_fixture_target"
+  },
+  {
+    "id": "T12-MISCONCEPTION",
+    "verdict": "misconception_present",
+    "finalized": true,
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "diagnosis_misconception_id": "misc_v2_fixture_target"
+  },
+  {
+    "id": "T12-INSUFFICIENT",
+    "verdict": "insufficient_evidence",
+    "finalized": true,
+    "evidence_has_misconception_id": false,
+    "evidence_kind": "application",
+    "diagnosis_misconception_id": "misc_v2_fixture_target"
+  }
+]

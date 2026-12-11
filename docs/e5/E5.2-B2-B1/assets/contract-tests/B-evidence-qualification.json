@@ -1,0 +1,417 @@
+{
+  "answer": "外层是新的列表对象；内层是同一个列表；修改 b[0] 会影响 a；我认为内层也被复制；所以修改互不影响。",
+  "cases": [
+    {
+      "id": "B01",
+      "reason": "引文确实出现在作答中",
+      "expected_ok": true,
+      "ok": true,
+      "pass": true,
+      "rejection": null,
+      "detail": null,
+      "qualification_notes": [],
+      "qualified": [
+        {
+          "indicator_id": "c_outer",
+          "judgment": "supported",
+          "provenance": "qualified",
+          "qualification": "引文存在于当前作答"
+        },
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B02",
+      "reason": "引文不在作答中 → 降级 not_observed",
+      "expected_ok": true,
+      "ok": true,
+      "pass": true,
+      "rejection": null,
+      "detail": null,
+      "qualification_notes": [
+        "quote_mismatch: c_outer"
+      ],
+      "qualified": [
+        {
+          "indicator_id": "c_outer",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "引文不在当前作答中"
+        },
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B03",
+      "reason": "引文超长 → 降级 not_observed",
+      "expected_ok": true,
+      "ok": true,
+      "pass": true,
+      "rejection": null,
+      "detail": null,
+      "qualification_notes": [
+        "quote_too_long: c_outer"
+      ],
+      "qualified": [
+        {
+          "indicator_id": "c_outer",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "引文超长（201 > 200）"
+        },
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B04",
+      "reason": "语义概括 → weak",
+      "expected_ok": true,
+      "ok": true,
+      "pass": true,
+      "rejection": null,
+      "detail": null,
+      "qualification_notes": [],
+      "qualified": [
+        {
+          "indicator_id": "c_outer",
+          "judgment": "supported",
+          "provenance": "weak",
+          "qualification": "语义概括：不能单独支撑确定诊断"
+        },
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B05",
+      "reason": "模型推断 → weak",
+      "expected_ok": true,
+      "ok": true,
+      "pass": true,
+      "rejection": null,
+      "detail": null,
+      "qualification_notes": [],
+      "qualified": [
+        {
+          "indicator_id": "c_outer",
+          "judgment": "supported",
+          "provenance": "weak",
+          "qualification": "模型推断：不是学习者证据"
+        },
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B06",
+      "reason": "模型不得声明 provenance",
+      "expected_ok": false,
+      "ok": false,
+      "pass": true,
+      "rejection": "MALFORMED_OUTPUT",
+      "detail": "模型不得声明 provenance: c_outer; 缺少指标判定: c_outer",
+      "qualification_notes": [
+        "模型不得声明 provenance: c_outer",
+        "缺少指标判定: c_outer"
+      ],
+      "qualified": [
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B07",
+      "reason": "模型不得声明 verdict",
+      "expected_ok": false,
+      "ok": false,
+      "pass": true,
+      "rejection": "VERDICT_MISMATCH",
+      "detail": "模型不得自行声明诊断结论; 缺少指标判定: c_outer",
+      "qualification_notes": [
+        "模型不得自行声明诊断结论",
+        "缺少指标判定: c_outer"
+      ],
+      "qualified": [
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B08",
+      "reason": "未知指标",
+      "expected_ok": false,
+      "ok": false,
+      "pass": true,
+      "rejection": "UNKNOWN_INDICATOR",
+      "detail": "未知指标: c_ghost",
+      "qualification_notes": [
+        "未知指标: c_ghost"
+      ],
+      "qualified": [
+        {
+          "indicator_id": "c_outer",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B09",
+      "reason": "缺少指标判定",
+      "expected_ok": false,
+      "ok": false,
+      "pass": true,
+      "rejection": "MISSING_INDICATOR",
+      "detail": "缺少指标判定: m_aux",
+      "qualification_notes": [
+        "缺少指标判定: m_aux"
+      ],
+      "qualified": [
+        {
+          "indicator_id": "c_outer",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    },
+    {
+      "id": "B10",
+      "reason": "not_observed 携带引文",
+      "expected_ok": false,
+      "ok": false,
+      "pass": true,
+      "rejection": "NOT_OBSERVED_WITH_QUOTE",
+      "detail": "not_observed 携带了证据: c_outer",
+      "qualification_notes": [
+        "not_observed 携带了证据: c_outer"
+      ],
+      "qualified": [
+        {
+          "indicator_id": "c_inner",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "c_predict",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_recursive",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        },
+        {
+          "indicator_id": "m_aux",
+          "judgment": "not_observed",
+          "provenance": "none",
+          "qualification": "未观察到"
+        }
+      ]
+    }
+  ]
+}

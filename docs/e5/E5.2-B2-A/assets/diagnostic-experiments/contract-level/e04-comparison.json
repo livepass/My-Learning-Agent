@@ -1,0 +1,29 @@
+{
+  "ordinary_vs_verification": {
+    "generation_prompts_differ": true,
+    "verification_generation_contains_target": true,
+    "ordinary_generation_contains_target": false,
+    "scoring_prompts_identical": true,
+    "scoring_prompt_contains_target": false,
+    "scoring_prompt_lengths": [
+      928,
+      928
+    ]
+  },
+  "m1_vs_m2": {
+    "scoring_prompts_identical": true,
+    "m1_scoring_contains_m1": false,
+    "m1_scoring_contains_m2": false,
+    "m2_scoring_contains_m2": false,
+    "m2_scoring_contains_m1": false,
+    "generation_prompt_m1_contains_m1": true
+  },
+  "scoring_prompt_sections": {
+    "question": true,
+    "rubric": true,
+    "reference_answer": true,
+    "student_answer": true,
+    "target_section": false,
+    "hint_section": false
+  }
+}

@@ -1,0 +1,14 @@
+# E5.2-B2-A1-R1 git 基准（生成于本轮开始时）
+
+origin/main        4c21b7e4777951f46935b4df03ce8595f17102de   ← 规范指定的 main 基线
+origin/main tree   0bf68209cc318d9f5b18ad104b09e68bd5b3e386
+local main         19e16e41ddc067efccd96885e3355b4be66ecd4f   ← 本地 ref 落后于 origin/main，未用于判定
+local main tree    811e824f33b8894e3f72e36217ebd786fbf27177
+
+A1 HEAD            2ab059eb5152d92b63274317f70f6bc663b99586   ← 本轮起点
+A1 HEAD tree       96febd97efab92ba3b4ce67f26c811daed570458
+branch             research/e52-b2-diagnostic-assessment-design
+
+祖先关系：
+  4c21b7e is ancestor of 2ab059e : yes
+  2ab059e is ancestor of 本轮提交 : yes

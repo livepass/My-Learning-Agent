@@ -1,0 +1,24 @@
+[
+  {
+    "id": "S02-02",
+    "ok": false,
+    "status": 422,
+    "error": "invalid_assessment",
+    "message": "模型输出未通过评分校验，请重试。",
+    "provider_calls": 1,
+    "persisted_stage": "evaluation_failed",
+    "answer_preserved": true,
+    "diagnosis_persisted": false
+  },
+  {
+    "id": "S02-04",
+    "ok": false,
+    "status": 422,
+    "error": "invalid_assessment",
+    "message": "模型输出未通过评分校验，请重试。",
+    "provider_calls": 1,
+    "persisted_stage": "evaluation_failed",
+    "answer_preserved": true,
+    "diagnosis_persisted": false
+  }
+]

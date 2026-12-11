@@ -1,0 +1,10 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/evidence-recovery.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1909[2mms[22m[39m
+ [32m✓[39m [30m[43m node [49m[39m apps/learning-agent/src/learning/answer-service.test.ts [2m([22m[2m34 tests[22m[2m)[22m[33m 2293[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m46 passed[39m[22m[90m (46)[39m
+[2m   Start at [22m 19:33:39
+[2m   Duration [22m 3.76s[2m (transform 376ms, setup 310ms, collect 1.59s, tests 4.20s, environment 0ms, prepare 334ms)[22m

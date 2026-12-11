@@ -1,0 +1,31 @@
+[
+  {
+    "id": "R-INJECTED",
+    "ok": false,
+    "status": 422,
+    "error": "invalid_assessment",
+    "answer_preserved": true,
+    "stage": "evaluation_failed",
+    "assessment_written": false,
+    "attempt_rows": 1
+  },
+  {
+    "id": "R-RETRY",
+    "ok": true,
+    "verdict": "correct_understanding",
+    "stage": "evaluated",
+    "attempt_rows": 1,
+    "evaluation_attempts": 2
+  },
+  {
+    "id": "R-DUPLICATE",
+    "replayed": true,
+    "model_calls_second": 0,
+    "diagnosis_rows": 1
+  },
+  {
+    "id": "R-RESTART",
+    "stage": "evaluated",
+    "verdict": "correct_understanding"
+  }
+]

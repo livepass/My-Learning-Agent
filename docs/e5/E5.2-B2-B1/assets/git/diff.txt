@@ -1,0 +1,52 @@
+=== git diff --check
+EXIT=0
+
+=== git diff --stat
+ apps/learning-agent/src/e52-b1f-repro.test.ts      |  10 +-
+ .../learning-agent/src/e52-b1f-specialized.test.ts |   4 +
+ apps/learning-agent/src/learning/answer-service.ts |  24 ++-
+ apps/learning-agent/src/learning/contracts.ts      |  56 ++++++-
+ .../src/learning/question-generator.ts             | 168 +++++++++++++++++++--
+ .../src/learning/question-service.ts               |  24 +++
+ apps/learning-agent/src/learning/record-store.ts   |  31 ++++
+ apps/learning-agent/src/learning/scoring.ts        |  75 ++++++++-
+ apps/learning-agent/src/memory/learner/types.ts    | 146 ++++++++++++++++++
+ .../src/server.e52-b1-verification.test.ts         |  46 +++---
+ .../src/server.g11-commit-boundary.test.ts         |  22 ++-
+ apps/learning-agent/src/server/routes/sessions.ts  |   8 +
+ apps/learning-agent/web/src/api/learning.ts        |  23 +++
+ apps/learning-agent/web/src/i18n/locales/en.json   |  10 ++
+ .../learning-agent/web/src/i18n/locales/zh-CN.json |  10 ++
+ .../web/src/react/pages/PracticePage.tsx           |  12 +-
+ apps/learning-agent/web/src/react/shell/shell.css  |  36 +++++
+ .../web/src/stores/learning-store.ts               |  24 +++
+ 18 files changed, 691 insertions(+), 38 deletions(-)
+
+=== git status --short
+ M apps/learning-agent/src/e52-b1f-repro.test.ts
+ M apps/learning-agent/src/e52-b1f-specialized.test.ts
+ M apps/learning-agent/src/learning/answer-service.ts
+ M apps/learning-agent/src/learning/contracts.ts
+ M apps/learning-agent/src/learning/question-generator.ts
+ M apps/learning-agent/src/learning/question-service.ts
+ M apps/learning-agent/src/learning/record-store.ts
+ M apps/learning-agent/src/learning/scoring.ts
+ M apps/learning-agent/src/memory/learner/types.ts
+ M apps/learning-agent/src/server.e52-b1-verification.test.ts
+ M apps/learning-agent/src/server.g11-commit-boundary.test.ts
+ M apps/learning-agent/src/server/routes/sessions.ts
+ M apps/learning-agent/web/src/api/learning.ts
+ M apps/learning-agent/web/src/i18n/locales/en.json
+ M apps/learning-agent/web/src/i18n/locales/zh-CN.json
+ M apps/learning-agent/web/src/react/pages/PracticePage.tsx
+ M apps/learning-agent/web/src/react/shell/shell.css
+ M apps/learning-agent/web/src/stores/learning-store.ts
+?? apps/learning-agent/src/learning/diagnostic-assessment.test.ts
+?? apps/learning-agent/src/learning/diagnostic-derive.test.ts
+?? apps/learning-agent/src/learning/diagnostic-derive.ts
+?? apps/learning-agent/src/learning/diagnostic-fixture.ts
+?? apps/learning-agent/src/learning/diagnostic-plan.test.ts
+?? apps/learning-agent/src/learning/diagnostic-plan.ts
+?? apps/learning-agent/web/src/react/pages/practice/PracticeDiagnosis.tsx
+?? docs/e5/E5.2-B2-B1/
+?? scripts/e52-b2b1-diagnostic-experiments.mts

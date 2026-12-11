@@ -19,6 +19,7 @@ import { useLearningActionContext } from "../learning/use-learning-action-contex
 import { PracticeAnswerPanel } from "./practice/PracticeAnswerPanel.js";
 import { PracticeActionPrep } from "./practice/PracticeActionPrep.js";
 import { PracticeFeedback } from "./practice/PracticeFeedback.js";
+import { PracticeDiagnosis } from "./practice/PracticeDiagnosis.js";
 import { PracticeGeneratorForm } from "./practice/PracticeGeneratorForm.js";
 import { PracticeQuestionCard } from "./practice/PracticeQuestionCard.js";
 import { acceptTeachingOffer } from "../../api/learning.js";
@@ -88,6 +89,7 @@ export function PracticePage() {
 		isFinalizing: learningStore.isFinalizing,
 		finalizeError: learningStore.finalizeError,
 		assessment: learningStore.assessment,
+		diagnosis: learningStore.diagnosis,
 		currentAttempt: learningStore.currentAttempt,
 		error: learningStore.error,
 	}));
@@ -1054,6 +1056,9 @@ export function PracticePage() {
 	// Prefer the persisted assessment from the attempt view; fall back to the
 	// response-scoped assessment while a re-read is still in flight.
 	const shownAssessment = isCurrentSession ? (currentAttempt?.assessment ?? learning.assessment) : null;
+	// E5.2-B2-B1: the diagnosis follows the same binding rule as its assessment —
+	// the durable attempt copy first, then the response-scoped one.
+	const shownDiagnosis = isCurrentSession ? (currentAttempt?.diagnosis ?? learning.diagnosis) : null;
 	// Only the recommendation for *this* question's concept, and only after the
 	// evidence was recorded: a pending or failed finalize must not look like a
 	// refreshed long-term state.
@@ -1543,7 +1548,12 @@ export function PracticePage() {
 								onRecord={finalize}
 								onViewProfile={() => navigate("profile", { history: "push" })}
 								onBackToToday={() => navigate("today", { history: "push" })}
-								feedback={<PracticeFeedback assessment={shownAssessment} />}
+								feedback={(
+									<>
+										<PracticeFeedback assessment={shownAssessment} />
+										<PracticeDiagnosis diagnosis={shownDiagnosis} />
+									</>
+								)}
 							/>
 						</PracticeQuestionCard>
 						{/*
