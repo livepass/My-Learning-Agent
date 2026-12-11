@@ -1,0 +1,105 @@
+{
+  "concept_id": "concept_assign",
+  "seeded": {
+    "m1": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "m2": "misc_v2_d25c468441278bf807395484fecbfdf4"
+  },
+  "chains": [
+    {
+      "session_id": "2026-12-11T03-18-04-100Z_01a2631b-9e44-7644-900d-643d2b5d7932.jsonl",
+      "target_description": "认为赋值会自动复制对象",
+      "identity": {
+        "profile_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "teaching_offer_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "pending_repair_target_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "repair_target_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "diagnostic_plan_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "diagnosis_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb"
+      },
+      "question": {
+        "question_id": "q_77a353fa1fe54fd8",
+        "question_version": "1",
+        "verification": {
+          "description": "认为赋值会自动复制对象"
+        }
+      },
+      "verdict": "correct_understanding",
+      "diagnosis_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "stage": "completed",
+      "evidence_has_misconception_id": false,
+      "profile_status_before": "active",
+      "profile_status_after": "active"
+    },
+    {
+      "session_id": "2026-12-11T03-18-05-299Z_01a2631b-a2f3-7644-900d-644155e09465.jsonl",
+      "target_description": "认为浅拷贝会递归复制所有嵌套对象",
+      "identity": {
+        "profile_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "teaching_offer_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "pending_repair_target_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "repair_target_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "diagnostic_plan_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+        "diagnosis_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4"
+      },
+      "question": {
+        "question_id": "q_022253a5d1f64843",
+        "question_version": "1",
+        "verification": {
+          "description": "认为浅拷贝会递归复制所有嵌套对象"
+        }
+      },
+      "verdict": "misconception_present",
+      "diagnosis_misconception_id": "misc_v2_d25c468441278bf807395484fecbfdf4",
+      "stage": "completed",
+      "evidence_has_misconception_id": false,
+      "profile_status_before": "active",
+      "profile_status_after": "active"
+    }
+  ],
+  "four_verdicts": [
+    {
+      "verdict": "correct_understanding",
+      "diagnosis_verdict": "correct_understanding",
+      "diagnosis_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "profile_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "status_before": "active",
+      "status_after": "active",
+      "evidence_has_misconception_id": false,
+      "evidence_kind": "application",
+      "stage": "completed"
+    },
+    {
+      "verdict": "partial_understanding",
+      "diagnosis_verdict": "partial_understanding",
+      "diagnosis_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "profile_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "status_before": "active",
+      "status_after": "active",
+      "evidence_has_misconception_id": false,
+      "evidence_kind": "application",
+      "stage": "completed"
+    },
+    {
+      "verdict": "misconception_present",
+      "diagnosis_verdict": "misconception_present",
+      "diagnosis_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "profile_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "status_before": "active",
+      "status_after": "active",
+      "evidence_has_misconception_id": false,
+      "evidence_kind": "application",
+      "stage": "completed"
+    },
+    {
+      "verdict": "insufficient_evidence",
+      "diagnosis_verdict": "insufficient_evidence",
+      "diagnosis_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "profile_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+      "status_before": "active",
+      "status_after": "active",
+      "evidence_has_misconception_id": false,
+      "evidence_kind": "application",
+      "stage": "completed"
+    }
+  ]
+}

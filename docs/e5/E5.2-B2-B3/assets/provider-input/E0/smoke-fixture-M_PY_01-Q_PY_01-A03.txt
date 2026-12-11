@@ -1,0 +1,25 @@
+你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+字段：
+- "result": "correct" | "partial" | "incorrect" | "unknown"
+- "feedback": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进
+- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}
+仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定
+不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。
+
+<<<QUESTION
+执行 a = [1, 2]; b = a; b.append(3); print(a) 输出什么？为什么？
+QUESTION>>>
+
+<<<RUBRIC
+- c_output：给出正确的输出结果（权重 2）
+- c_reason：解释输出变化的原因（两个名字指向同一对象）（权重 2）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+输出 [1, 2, 3]：b 与 a 指向同一个列表，修改 b 会影响 a。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+输出 [1, 2, 3]。b 和 a 应该有关联，但我不确定是同一个列表还是复制了一份。
+STUDENT_ANSWER>>>

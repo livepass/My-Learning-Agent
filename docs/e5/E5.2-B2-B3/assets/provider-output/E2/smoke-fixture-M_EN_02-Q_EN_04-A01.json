@@ -1,0 +1,10 @@
+{
+  "text": "{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"Every summer we woul\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"Every summer we woul\"},{\"indicator_id\":\"m_target\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}",
+  "status": "ok",
+  "finish_reason": "stop",
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null
+  },
+  "latency_ms": 0
+}

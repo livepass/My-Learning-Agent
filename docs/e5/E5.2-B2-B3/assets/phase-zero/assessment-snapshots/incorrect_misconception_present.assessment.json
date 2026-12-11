@@ -1,0 +1,101 @@
+{
+  "session_id": "s1.jsonl",
+  "attempt_id": "att_incorrect_misconception_present",
+  "question_id": "q_3cea54cc5edd4345",
+  "question_version": "1",
+  "rubric_version": "c1-v1",
+  "model": {
+    "provider_id": "fixture",
+    "model_id": "dummy",
+    "model_version": null,
+    "version_source": "unavailable"
+  },
+  "hints": {
+    "through_sequence": 0,
+    "exposure_ids": [],
+    "hint_level": 0,
+    "answer_revealed": false
+  },
+  "result": "incorrect",
+  "score": 0,
+  "feedback": "反馈。",
+  "criteria": [
+    {
+      "criterion_id": "c_output",
+      "judgment": "not_met",
+      "explanation": "说明"
+    }
+  ],
+  "assessed_at": "2026-11-02T00:00:00.000Z",
+  "diagnosis": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_assign_ref",
+    "question_id": "q_3cea54cc5edd4345",
+    "question_version": "1",
+    "attempt_id": "att_incorrect_misconception_present",
+    "answer_sha256": "1ccc904af09a349ac803f3d015f2c126f8d85d892cc059801c729d3524ca87a3",
+    "verdict": "misconception_present",
+    "judgments": [
+      {
+        "indicator_id": "c_alias",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "c_effect",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "修改 b 不会影响 a",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "side": "misconception",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "赋值会复制出一个新列表",
+        "qualification": "引文存在于当前作答"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": false,
+      "satisfied_groups": [
+        "g_signature"
+      ],
+      "unsatisfied_required_groups": [
+        "g_alias",
+        "g_effect"
+      ],
+      "positive_sources": [],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "learner_summary": "本次回答仍体现目标误区。"
+  }
+}

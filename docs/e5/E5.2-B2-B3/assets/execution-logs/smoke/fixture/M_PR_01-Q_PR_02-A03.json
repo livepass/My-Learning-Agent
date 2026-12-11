@@ -1,0 +1,89 @@
+{
+  "case_id": "M_PR_01-Q_PR_02-A03",
+  "case_attributes": [
+    "ambiguous_answer"
+  ],
+  "gold": "partial_understanding",
+  "gold_ordinary": "partial",
+  "prompts": {
+    "E0": {
+      "sha256": "dbc1d0011dcf80d70641d8b26313adf8ca1275dd34d03c10d31faae95d552822",
+      "text": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n某疾病患病率 1%，检测灵敏度 90%，假阳性率 5%。检测阳性时真正患病的概率大约是多少？请解释你的计算。\nQUESTION>>>\n\n<<<RUBRIC\n- c_formula：使用贝叶斯公式（权重 2）\n- c_value：结果约 15%（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\n约 15%：0.9×0.01 / (0.9×0.01 + 0.05×0.99) ≈ 0.154。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\n要用贝叶斯公式计算，不能直接用灵敏度；具体结果我不确定。\nSTUDENT_ANSWER>>>"
+    },
+    "E1": {
+      "sha256": "717e9037adacbff7ea03ec76e5707634ca3455440426df1eaf99f512e2143b85",
+      "text": "你是一位严谨的评分与诊断助手。请同时完成普通评分和专项诊断。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n顶层字段：\n- \"ordinary_assessment\"：对象，字段 \"result\"（\"correct\" | \"partial\" | \"incorrect\" | \"unknown\"）、\"feedback\"、\"criteria\"（每条 rubric 一项 {\"criterion_id\", \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\"}）\n- \"diagnosis\"：对象，字段 \"verdict\"、\"explanation\"、\"evidence_quotes\"（字符串数组，逐字摘自学生作答）\n\n## 专项诊断目标\n学习者在当前知识点上存在这条具体错误认知：认为 P(A|B) 与 P(B|A) 总是相等\n判定类别：\n- correct_understanding：作答提供了足以支持指定认知正确理解的证据。\n- misconception_present：作答明确体现指定误区。\n- partial_understanding：存在正向认知证据，但不足以确认完整理解。\n- insufficient_evidence：当前作答不足以判断目标认知状态。\n\n<<<QUESTION\n某疾病患病率 1%，检测灵敏度 90%，假阳性率 5%。检测阳性时真正患病的概率大约是多少？请解释你的计算。\nQUESTION>>>\n\n<<<RUBRIC\n- c_formula：使用贝叶斯公式（权重 2）\n- c_value：结果约 15%（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\n约 15%：0.9×0.01 / (0.9×0.01 + 0.05×0.99) ≈ 0.154。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\n要用贝叶斯公式计算，不能直接用灵敏度；具体结果我不确定。\nSTUDENT_ANSWER>>>"
+    },
+    "E2": {
+      "sha256": "00dcca6680d5af0ab1ff06a9a078eee25a20648f8b40825e14ee9514a588773b",
+      "text": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：认为 P(A|B) 与 P(B|A) 总是相等\n指标：\n- c_main（正确理解）：给出与参考答案一致的核心判断或结果\n- c_reason（正确理解）：说明支撑该判断的机制或规则\n- m_target（误区）：认为 P(A|B) 与 P(B|A) 总是相等\n证据组：\n- g_main（required_correct_understanding, matching=any）：c_main\n- g_reason（required_correct_understanding, matching=any）：c_reason\n- g_sig（misconception_signature, matching=any）：m_target\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n某疾病患病率 1%，检测灵敏度 90%，假阳性率 5%。检测阳性时真正患病的概率大约是多少？请解释你的计算。\nQUESTION>>>\n\n<<<RUBRIC\n- c_formula：使用贝叶斯公式（权重 2）\n- c_value：结果约 15%（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\n约 15%：0.9×0.01 / (0.9×0.01 + 0.05×0.99) ≈ 0.154。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\n要用贝叶斯公式计算，不能直接用灵敏度；具体结果我不确定。\nSTUDENT_ANSWER>>>"
+    }
+  },
+  "replies": {
+    "E0": {
+      "text": "{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_formula\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_value\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}]}",
+      "status": "ok",
+      "finish_reason": "stop",
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null
+      },
+      "latency_ms": 0
+    },
+    "E1": {
+      "text": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_formula\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_value\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"partial_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"要用贝叶斯公式计算，不能直接用灵敏度；具\"]}}",
+      "status": "ok",
+      "finish_reason": "stop",
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null
+      },
+      "latency_ms": 0
+    },
+    "E2": {
+      "text": "{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_formula\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_value\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"要用贝叶斯公式计算，不能直接用灵敏度；具\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"m_target\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}",
+      "status": "ok",
+      "finish_reason": "stop",
+      "usage": {
+        "input_tokens": null,
+        "output_tokens": null
+      },
+      "latency_ms": 0
+    }
+  },
+  "results": {
+    "E0": {
+      "ordinary_result": "partial",
+      "ordinary_score": 0.5,
+      "verdict": null,
+      "error": null,
+      "quotes": []
+    },
+    "E1": {
+      "ordinary_result": "partial",
+      "ordinary_score": null,
+      "verdict": "partial_understanding",
+      "error": null,
+      "quotes": [
+        {
+          "quote": "要用贝叶斯公式计算，不能直接用灵敏度；具",
+          "in_answer": true
+        }
+      ],
+      "explanation": "fixture"
+    },
+    "E2": {
+      "ordinary_result": "partial",
+      "ordinary_score": 0.5,
+      "verdict": "partial_understanding",
+      "error": null,
+      "quotes": [
+        {
+          "indicator_id": "c_main",
+          "quote": "要用贝叶斯公式计算，不能直接用灵敏度；具",
+          "in_answer": true
+        }
+      ]
+    }
+  }
+}

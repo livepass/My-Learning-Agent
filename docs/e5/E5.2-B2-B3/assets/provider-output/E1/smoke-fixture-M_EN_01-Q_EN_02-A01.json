@@ -1,0 +1,10 @@
+{
+  "text": "{\"ordinary_assessment\":{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"correct_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"I finished my homewo\"]}}",
+  "status": "ok",
+  "finish_reason": "stop",
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null
+  },
+  "latency_ms": 0
+}

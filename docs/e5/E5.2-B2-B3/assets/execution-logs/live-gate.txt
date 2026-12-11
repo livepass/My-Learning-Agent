@@ -1,0 +1,9 @@
+command: node_modules/.bin/tsx scripts/e52-b2b3-experiment.mts --provider live --stage main
+exit: 1
+
+D:\wo\code\My-Learning-Agent\scripts\e52-b2b3-experiment.mts:575
+			throw new Error(`live run refused: ${pending.length} samples are not human-confirmed`);
+			      ^
+
+Error: live run refused: 48 samples are not human-confirmed
+    at main (D:\wo\code\My-Learning-Agent\scripts\e52-b2b3-experiment.mts:575:10)

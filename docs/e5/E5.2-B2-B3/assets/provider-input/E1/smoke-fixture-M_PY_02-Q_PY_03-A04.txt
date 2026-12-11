@@ -1,0 +1,30 @@
+你是一位严谨的评分与诊断助手。请同时完成普通评分和专项诊断。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+顶层字段：
+- "ordinary_assessment"：对象，字段 "result"（"correct" | "partial" | "incorrect" | "unknown"）、"feedback"、"criteria"（每条 rubric 一项 {"criterion_id", "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation"}）
+- "diagnosis"：对象，字段 "verdict"、"explanation"、"evidence_quotes"（字符串数组，逐字摘自学生作答）
+
+## 专项诊断目标
+学习者在当前知识点上存在这条具体错误认知：认为浅拷贝会递归复制所有嵌套对象
+判定类别：
+- correct_understanding：作答提供了足以支持指定认知正确理解的证据。
+- misconception_present：作答明确体现指定误区。
+- partial_understanding：存在正向认知证据，但不足以确认完整理解。
+- insufficient_evidence：当前作答不足以判断目标认知状态。
+
+<<<QUESTION
+a = [[1, 2], [3, 4]]; b = a.copy(); b[0].append(5); print(a) 输出什么？为什么？
+QUESTION>>>
+
+<<<RUBRIC
+- c_output：给出正确的输出结果（权重 2）
+- c_reason：指出浅拷贝只复制外层（权重 2）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+输出 [[1, 2, 5], [3, 4]]：copy() 只复制外层，内层列表仍共享。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+列表可以嵌套，也可以用 for 循环遍历。
+STUDENT_ANSWER>>>

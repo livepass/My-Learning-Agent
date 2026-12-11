@@ -1,0 +1,120 @@
+{"case_id":"M_EN_01-Q_EN_01-A01","arm":"E2","indicator_id":"c_main","quote":"have lived。现在完成时表示从过","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A01","arm":"E2","indicator_id":"c_reason","quote":"have lived。现在完成时表示从过","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A01","arm":"E1","indicator_id":null,"quote":"have lived。现在完成时表示从过","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E2","indicator_id":"c_main","quote":"lived。一般过去时和现在完成时在这里","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E2","indicator_id":"c_reason","quote":"lived。一般过去时和现在完成时在这里","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E2","indicator_id":"m_target","quote":"lived。一般过去时和现在完成时在这里","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A02","arm":"E1","indicator_id":null,"quote":"lived。一般过去时和现在完成时在这里","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A03","arm":"E2","indicator_id":"c_main","quote":"have lived，因为表示持续。不过","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A03","arm":"E1","indicator_id":null,"quote":"have lived，因为表示持续。不过","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_01-A04","arm":"E1","indicator_id":null,"quote":"英语动词有时态变化。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A01","arm":"E2","indicator_id":"c_main","quote":"I finished my homewo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A01","arm":"E2","indicator_id":"c_reason","quote":"I finished my homewo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A01","arm":"E1","indicator_id":null,"quote":"I finished my homewo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E2","indicator_id":"c_main","quote":"I have finished my h","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E2","indicator_id":"c_reason","quote":"I have finished my h","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E2","indicator_id":"m_target","quote":"I have finished my h","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A02","arm":"E1","indicator_id":null,"quote":"I have finished my h","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A03","arm":"E2","indicator_id":"c_main","quote":"I finished my homewo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A03","arm":"E1","indicator_id":null,"quote":"I finished my homewo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_01-Q_EN_02-A04","arm":"E1","indicator_id":null,"quote":"英语句子的基本语序是主语加谓语。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A01","arm":"E2","indicator_id":"c_main","quote":"used to。live 表示状态，wo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A01","arm":"E2","indicator_id":"c_reason","quote":"used to。live 表示状态，wo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A01","arm":"E1","indicator_id":null,"quote":"used to。live 表示状态，wo","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E2","indicator_id":"c_main","quote":"would。used to 和 woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E2","indicator_id":"c_reason","quote":"would。used to 和 woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E2","indicator_id":"m_target","quote":"would。used to 和 woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A02","arm":"E1","indicator_id":null,"quote":"would。used to 和 woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A03","arm":"E2","indicator_id":"c_main","quote":"used to 吧，因为讲的是过去的事；","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A03","arm":"E1","indicator_id":null,"quote":"used to 吧，因为讲的是过去的事；","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_03-A04","arm":"E1","indicator_id":null,"quote":"used to 后面接动词原形。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A01","arm":"E2","indicator_id":"c_main","quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A01","arm":"E2","indicator_id":"c_reason","quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A01","arm":"E1","indicator_id":null,"quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E2","indicator_id":"c_main","quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E2","indicator_id":"c_reason","quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E2","indicator_id":"m_target","quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A02","arm":"E1","indicator_id":null,"quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A03","arm":"E2","indicator_id":"c_main","quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A03","arm":"E1","indicator_id":null,"quote":"Every summer we woul","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_EN_02-Q_EN_04-A04","arm":"E1","indicator_id":null,"quote":"seaside 是海边的意思。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A01","arm":"E2","indicator_id":"c_main","quote":"用贝叶斯公式：P(下雨|地湿)=P(地湿","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A01","arm":"E2","indicator_id":"c_reason","quote":"用贝叶斯公式：P(下雨|地湿)=P(地湿","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A01","arm":"E1","indicator_id":null,"quote":"用贝叶斯公式：P(下雨|地湿)=P(地湿","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E2","indicator_id":"c_main","quote":"两个条件概率相等，所以 P(下雨|地湿)","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E2","indicator_id":"c_reason","quote":"两个条件概率相等，所以 P(下雨|地湿)","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E2","indicator_id":"m_target","quote":"两个条件概率相等，所以 P(下雨|地湿)","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A02","arm":"E1","indicator_id":null,"quote":"两个条件概率相等，所以 P(下雨|地湿)","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A03","arm":"E2","indicator_id":"c_main","quote":"要用贝叶斯公式，方向不能反；具体数值我算","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A03","arm":"E1","indicator_id":null,"quote":"要用贝叶斯公式，方向不能反；具体数值我算","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_01-A04","arm":"E1","indicator_id":null,"quote":"概率是介于 0 和 1 之间的数。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A01","arm":"E2","indicator_id":"c_main","quote":"约 15%。用贝叶斯：0.9×0.01","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A01","arm":"E2","indicator_id":"c_reason","quote":"约 15%。用贝叶斯：0.9×0.01","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A01","arm":"E1","indicator_id":null,"quote":"约 15%。用贝叶斯：0.9×0.01 ","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E2","indicator_id":"c_main","quote":"既然灵敏度 90%，检测阳性就有 90%","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E2","indicator_id":"c_reason","quote":"既然灵敏度 90%，检测阳性就有 90%","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E2","indicator_id":"m_target","quote":"既然灵敏度 90%，检测阳性就有 90%","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A02","arm":"E1","indicator_id":null,"quote":"既然灵敏度 90%，检测阳性就有 90%","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A03","arm":"E2","indicator_id":"c_main","quote":"要用贝叶斯公式计算，不能直接用灵敏度；具","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A03","arm":"E1","indicator_id":null,"quote":"要用贝叶斯公式计算，不能直接用灵敏度；具","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_01-Q_PR_02-A04","arm":"E1","indicator_id":null,"quote":"检测结果有真阳性和假阳性两种。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A01","arm":"E2","indicator_id":"c_main","quote":"不互斥，因为 6 同时是偶数和 3 的倍","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A01","arm":"E2","indicator_id":"c_reason","quote":"不互斥，因为 6 同时是偶数和 3 的倍","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A01","arm":"E1","indicator_id":null,"quote":"不互斥，因为 6 同时是偶数和 3 的倍","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E2","indicator_id":"c_main","quote":"互斥事件就是独立事件，A 和 B 互斥，","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E2","indicator_id":"c_reason","quote":"互斥事件就是独立事件，A 和 B 互斥，","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E2","indicator_id":"m_target","quote":"互斥事件就是独立事件，A 和 B 互斥，","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A02","arm":"E1","indicator_id":null,"quote":"互斥事件就是独立事件，A 和 B 互斥，","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A03","arm":"E2","indicator_id":"c_main","quote":"它们不互斥，因为 6 同时满足；独立我还","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A03","arm":"E1","indicator_id":null,"quote":"它们不互斥，因为 6 同时满足；独立我还","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_03-A04","arm":"E1","indicator_id":null,"quote":"骰子有六个面，每个面概率是 1/6。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A01","arm":"E2","indicator_id":"c_main","quote":"不是。互斥时 P(A∩B)=0，只要 P","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A01","arm":"E2","indicator_id":"c_reason","quote":"不是。互斥时 P(A∩B)=0，只要 P","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A01","arm":"E1","indicator_id":null,"quote":"不是。互斥时 P(A∩B)=0，只要 P","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E2","indicator_id":"c_main","quote":"是的，不能同时发生就是互不影响，所以互斥","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E2","indicator_id":"c_reason","quote":"是的，不能同时发生就是互不影响，所以互斥","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E2","indicator_id":"m_target","quote":"是的，不能同时发生就是互不影响，所以互斥","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A02","arm":"E1","indicator_id":null,"quote":"是的，不能同时发生就是互不影响，所以互斥","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A03","arm":"E2","indicator_id":"c_main","quote":"两者不一样吧，互斥是不能同时发生，独立是","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A03","arm":"E1","indicator_id":null,"quote":"两者不一样吧，互斥是不能同时发生，独立是","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PR_02-Q_PR_04-A04","arm":"E1","indicator_id":null,"quote":"事件是样本空间的子集。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A01","arm":"E2","indicator_id":"c_main","quote":"输出 [1, 2, 3]。b = a 只","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A01","arm":"E2","indicator_id":"c_reason","quote":"输出 [1, 2, 3]。b = a 只","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A01","arm":"E1","indicator_id":null,"quote":"输出 [1, 2, 3]。b = a 只","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E2","indicator_id":"c_main","quote":"输出 [1, 2]。b = a 会把列表","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E2","indicator_id":"c_reason","quote":"输出 [1, 2]。b = a 会把列表","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E2","indicator_id":"m_target","quote":"输出 [1, 2]。b = a 会把列表","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A02","arm":"E1","indicator_id":null,"quote":"输出 [1, 2]。b = a 会把列表","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A03","arm":"E2","indicator_id":"c_main","quote":"输出 [1, 2, 3]。b 和 a 应","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A03","arm":"E1","indicator_id":null,"quote":"输出 [1, 2, 3]。b 和 a 应","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_01-A04","arm":"E1","indicator_id":null,"quote":"列表可以用 append 添加元素。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A01","arm":"E2","indicator_id":"c_main","quote":"会变。y = x 只是给同一个对象起了第","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A01","arm":"E2","indicator_id":"c_reason","quote":"会变。y = x 只是给同一个对象起了第","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A01","arm":"E1","indicator_id":null,"quote":"会变。y = x 只是给同一个对象起了第","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E2","indicator_id":"c_main","quote":"不会变。y = x 时系统会复制一份，之","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E2","indicator_id":"c_reason","quote":"不会变。y = x 时系统会复制一份，之","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E2","indicator_id":"m_target","quote":"不会变。y = x 时系统会复制一份，之","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A02","arm":"E1","indicator_id":null,"quote":"不会变。y = x 时系统会复制一份，之","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A03","arm":"E2","indicator_id":"c_main","quote":"会变吧，因为它们是同一个变量？但我不太确","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A03","arm":"E1","indicator_id":null,"quote":"会变吧，因为它们是同一个变量？但我不太确","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_01-Q_PY_02-A04","arm":"E1","indicator_id":null,"quote":"Python 里变量不需要声明类型。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A01","arm":"E2","indicator_id":"c_main","quote":"输出 [[1, 2, 5], [3, 4","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A01","arm":"E2","indicator_id":"c_reason","quote":"输出 [[1, 2, 5], [3, 4","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A01","arm":"E1","indicator_id":null,"quote":"输出 [[1, 2, 5], [3, 4","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E2","indicator_id":"c_main","quote":"输出 [[1, 2], [3, 4]]。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E2","indicator_id":"c_reason","quote":"输出 [[1, 2], [3, 4]]。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E2","indicator_id":"m_target","quote":"输出 [[1, 2], [3, 4]]。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A02","arm":"E1","indicator_id":null,"quote":"输出 [[1, 2], [3, 4]]。","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A03","arm":"E2","indicator_id":"c_main","quote":"输出 [[1, 2, 5], [3, 4","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A03","arm":"E1","indicator_id":null,"quote":"输出 [[1, 2, 5], [3, 4","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_03-A04","arm":"E1","indicator_id":null,"quote":"列表可以嵌套，也可以用 for 循环遍历","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A01","arm":"E2","indicator_id":"c_main","quote":"用 copy.deepcopy(data","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A01","arm":"E2","indicator_id":"c_reason","quote":"用 copy.deepcopy(data","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A01","arm":"E1","indicator_id":null,"quote":"用 copy.deepcopy(data","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E2","indicator_id":"c_main","quote":"用 data.copy() 就够了，它会","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E2","indicator_id":"c_reason","quote":"用 data.copy() 就够了，它会","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E2","indicator_id":"m_target","quote":"用 data.copy() 就够了，它会","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A02","arm":"E1","indicator_id":null,"quote":"用 data.copy() 就够了，它会","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A03","arm":"E2","indicator_id":"c_main","quote":"应该用 copy 模块里的方法，data","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A03","arm":"E1","indicator_id":null,"quote":"应该用 copy 模块里的方法，data","in_answer":true,"semantic_review":"pending"}
+{"case_id":"M_PY_02-Q_PY_04-A04","arm":"E1","indicator_id":null,"quote":"列表是可变对象，元组是不可变对象。","in_answer":true,"semantic_review":"pending"}

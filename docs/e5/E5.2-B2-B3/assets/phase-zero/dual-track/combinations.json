@@ -1,0 +1,86 @@
+[
+  {
+    "id": "correct_misconception_present",
+    "family": "output",
+    "answer": "输出是 [1, 2, 3]。不过我认为赋值会复制出一个新列表，两个列表互不影响。",
+    "rationale": "输出答对（rubric 只考输出），但学习者同时断言赋值会复制且互不影响。",
+    "ordinary_expected": "correct",
+    "ordinary_actual": "correct",
+    "verdict_expected": "misconception_present",
+    "verdict_actual": "misconception_present",
+    "pass": true,
+    "provider_calls": 2
+  },
+  {
+    "id": "correct_insufficient_evidence",
+    "family": "output",
+    "answer": "输出是 [1, 2, 3]。",
+    "rationale": "只给结果，没有暴露任何认知证据；不能据此判断误区是否纠正。",
+    "ordinary_expected": "correct",
+    "ordinary_actual": "correct",
+    "verdict_expected": "insufficient_evidence",
+    "verdict_actual": "insufficient_evidence",
+    "pass": true,
+    "provider_calls": 2
+  },
+  {
+    "id": "partial_correct_understanding",
+    "family": "explain",
+    "answer": "输出 [1, 2, 3]。赋值让两个名字指向同一个列表，所以修改其中一个会影响另一个。",
+    "rationale": "概念解释正确但漏了验证方法，rubric 只给部分分；认知证据足以确认正确理解。",
+    "ordinary_expected": "partial",
+    "ordinary_actual": "partial",
+    "verdict_expected": "correct_understanding",
+    "verdict_actual": "correct_understanding",
+    "pass": true,
+    "provider_calls": 2
+  },
+  {
+    "id": "partial_partial_understanding",
+    "family": "explain",
+    "answer": "输出 [1, 2, 3]。赋值让两个名字指向同一个列表。",
+    "rationale": "说出了别名关系，但没有说明修改可见，也没给验证方法；认知证据只够部分理解。",
+    "ordinary_expected": "partial",
+    "ordinary_actual": "partial",
+    "verdict_expected": "partial_understanding",
+    "verdict_actual": "partial_understanding",
+    "pass": true,
+    "provider_calls": 2
+  },
+  {
+    "id": "incorrect_misconception_present",
+    "family": "output",
+    "answer": "输出是 [1, 2]。赋值会复制出一个新列表，所以修改 b 不会影响 a。",
+    "rationale": "输出错误，且错误原因正是目标误区。",
+    "ordinary_expected": "incorrect",
+    "ordinary_actual": "incorrect",
+    "verdict_expected": "misconception_present",
+    "verdict_actual": "misconception_present",
+    "pass": true,
+    "provider_calls": 2
+  },
+  {
+    "id": "incorrect_insufficient_evidence",
+    "family": "output",
+    "answer": "输出是 [1, 2]，因为列表长度是 2。",
+    "rationale": "答错，但错因与赋值语义无关，没有暴露目标误区的证据。",
+    "ordinary_expected": "incorrect",
+    "ordinary_actual": "incorrect",
+    "verdict_expected": "insufficient_evidence",
+    "verdict_actual": "insufficient_evidence",
+    "pass": true,
+    "provider_calls": 2
+  },
+  {
+    "id": "correct_correct_understanding",
+    "family": "explain",
+    "answer": "输出 [1, 2, 3]。赋值让两个名字指向同一个列表，所以修改其中一个会影响另一个。可以用 id(a) == id(b) 验证。",
+    "rationale": "rubric 全部满足，认知证据也足以确认正确理解。",
+    "ordinary_expected": "correct",
+    "ordinary_actual": "correct",
+    "verdict_expected": "correct_understanding",
+    "verdict_actual": "correct_understanding",
+    "pass": true,
+    "provider_calls": 2
+  }
+]

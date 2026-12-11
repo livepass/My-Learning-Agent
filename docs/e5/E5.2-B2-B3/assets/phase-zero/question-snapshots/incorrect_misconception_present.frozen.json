@@ -1,0 +1,117 @@
+{
+  "diagnostic_plan": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_assign_ref",
+    "target_description_snapshot": "认为赋值会创建与原对象完全独立的副本",
+    "question_id": "q_3cea54cc5edd4345",
+    "question_version": "1",
+    "question_kind": "application",
+    "correct_understanding_indicators": [
+      {
+        "indicator_id": "c_alias",
+        "side": "correct_understanding",
+        "description": "说明赋值让两个名字指向同一个对象"
+      },
+      {
+        "indicator_id": "c_effect",
+        "side": "correct_understanding",
+        "description": "说明通过其中一个名字修改，另一个名字看到的内容也会变"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "description": "说明复制会创建新对象（与赋值区分开）"
+      }
+    ],
+    "misconception_indicators": [
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "description": "认为赋值后两个变量互不影响"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "side": "misconception",
+        "description": "认为赋值会复制出一份新对象"
+      }
+    ],
+    "evidence_groups": [
+      {
+        "group_id": "g_alias",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_alias"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_effect",
+        "purpose": "required_correct_understanding",
+        "indicator_ids": [
+          "c_effect"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_copy",
+        "purpose": "supporting_correct_understanding",
+        "indicator_ids": [
+          "c_copy"
+        ],
+        "matching": "any"
+      },
+      {
+        "group_id": "g_signature",
+        "purpose": "misconception_signature",
+        "indicator_ids": [
+          "m_independent",
+          "m_copy_on_assign"
+        ],
+        "matching": "all"
+      }
+    ]
+  },
+  "question_id": "q_3cea54cc5edd4345",
+  "question_version": "1",
+  "concept_id": "concept_assign",
+  "concept_label": "Python 对象引用",
+  "prompt": "执行 a = [1, 2]; b = a; b.append(3); print(a)，输出是什么？",
+  "kind": "application",
+  "rubric_version": "c1-v1",
+  "rubric": [
+    {
+      "criterion_id": "c_output",
+      "description": "给出正确的输出结果",
+      "weight": 1
+    }
+  ],
+  "hints": [
+    "想想 b = a 之后 b 和 a 是不是同一个列表"
+  ],
+  "reference_answer": "输出 [1, 2, 3]。",
+  "knowledge": {
+    "kind": "model_knowledge",
+    "ground": "no_matching_source",
+    "bound_at": "2026-11-02T00:00:00.000Z",
+    "model": {
+      "provider_id": "fixture",
+      "model_id": "dummy",
+      "model_version": null,
+      "version_source": "unavailable"
+    }
+  },
+  "repair_target": {
+    "target_version": 1,
+    "misconception_id": "misc_assign_ref",
+    "concept_id": "concept_assign",
+    "course_id": "course_python",
+    "description": "认为赋值会创建与原对象完全独立的副本",
+    "profile_version": 3,
+    "confirmed_at": "2026-11-02T00:00:00.000Z",
+    "source": "learner_selected"
+  },
+  "generation": {
+    "request_id": "req_incorrect_misconception_present",
+    "fingerprint": "8a7c8bcbd94e738e5a6a8ad0af236120"
+  }
+}

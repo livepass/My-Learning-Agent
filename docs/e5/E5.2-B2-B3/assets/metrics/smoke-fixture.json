@@ -1,0 +1,111 @@
+{
+  "stage": "smoke",
+  "provider": "fixture",
+  "samples": 48,
+  "E0": {
+    "ordinary_accuracy": 1,
+    "coverage": 1
+  },
+  "E1": {
+    "matrix": {
+      "correct_understanding": {
+        "correct_understanding": 12,
+        "misconception_present": 0,
+        "partial_understanding": 0,
+        "insufficient_evidence": 0
+      },
+      "misconception_present": {
+        "correct_understanding": 0,
+        "misconception_present": 12,
+        "partial_understanding": 0,
+        "insufficient_evidence": 0
+      },
+      "partial_understanding": {
+        "correct_understanding": 0,
+        "misconception_present": 0,
+        "partial_understanding": 12,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "correct_understanding": 0,
+        "misconception_present": 0,
+        "partial_understanding": 0,
+        "insufficient_evidence": 12
+      }
+    },
+    "accuracy": 1,
+    "macro_f1": 1,
+    "coverage": 1,
+    "risk": {
+      "false_correct": {
+        "numerator": 0,
+        "denominator": 36,
+        "cases": []
+      },
+      "misconception_missed": {
+        "numerator": 0,
+        "denominator": 12,
+        "cases": []
+      },
+      "insufficient_as_correct": {
+        "numerator": 0,
+        "denominator": 12,
+        "cases": []
+      }
+    }
+  },
+  "E2": {
+    "matrix": {
+      "correct_understanding": {
+        "correct_understanding": 12,
+        "misconception_present": 0,
+        "partial_understanding": 0,
+        "insufficient_evidence": 0
+      },
+      "misconception_present": {
+        "correct_understanding": 0,
+        "misconception_present": 12,
+        "partial_understanding": 0,
+        "insufficient_evidence": 0
+      },
+      "partial_understanding": {
+        "correct_understanding": 0,
+        "misconception_present": 0,
+        "partial_understanding": 12,
+        "insufficient_evidence": 0
+      },
+      "insufficient_evidence": {
+        "correct_understanding": 0,
+        "misconception_present": 0,
+        "partial_understanding": 0,
+        "insufficient_evidence": 12
+      }
+    },
+    "accuracy": 1,
+    "macro_f1": 1,
+    "coverage": 1,
+    "risk": {
+      "false_correct": {
+        "numerator": 0,
+        "denominator": 36,
+        "cases": []
+      },
+      "misconception_missed": {
+        "numerator": 0,
+        "denominator": 12,
+        "cases": []
+      },
+      "insufficient_as_correct": {
+        "numerator": 0,
+        "denominator": 12,
+        "cases": []
+      }
+    }
+  },
+  "paired": {
+    "both_correct": 48,
+    "e1_only": 0,
+    "e2_only": 0,
+    "both_wrong": 0
+  }
+}

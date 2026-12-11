@@ -1,0 +1,368 @@
+{
+  "identity": {
+    "profile_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "teaching_offer_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "pending_repair_target_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "repair_target_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "diagnostic_plan_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "diagnosis_misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb"
+  },
+  "offer": {
+    "offer_id": "rto_f8cded1704903755b62f5689",
+    "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "concept_id": "concept_assign",
+    "course_id": "course_3dd47918",
+    "description": "认为赋值会自动复制对象",
+    "confirmed_at": "2026-12-11T03:18:04.394Z",
+    "teaching_completed_at": "2026-12-11T03:18:04.737Z"
+  },
+  "question": {
+    "question_id": "q_77a353fa1fe54fd8",
+    "question_version": "1",
+    "concept_id": "concept_assign",
+    "prompt": "请解释 Python 中 a = [1, 2]; b = a 之后修改 b 会发生什么，并说明赋值与复制的区别。",
+    "kind": "application",
+    "verification": {
+      "description": "认为赋值会自动复制对象"
+    }
+  },
+  "attempt": {
+    "session_id": "2026-12-11T03-18-04-100Z_01a2631b-9e44-7644-900d-643d2b5d7932.jsonl",
+    "attempt_id": "att_m1",
+    "question_id": "q_77a353fa1fe54fd8",
+    "question_version": "1",
+    "answer": "赋值只是让另一个名字指向同一个对象，修改其中一个会影响另一个；复制会创建新的对象。",
+    "accepted_at": "2026-12-11T03:18:05.183Z",
+    "accepted_revision": 2,
+    "question": {
+      "diagnostic_plan": {
+        "diagnostic_version": "d1",
+        "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "target_description_snapshot": "认为赋值会自动复制对象",
+        "question_id": "q_77a353fa1fe54fd8",
+        "question_version": "1",
+        "question_kind": "application",
+        "correct_understanding_indicators": [
+          {
+            "indicator_id": "c_assign",
+            "side": "correct_understanding",
+            "description": "说明赋值只是把名字绑定到同一个对象"
+          },
+          {
+            "indicator_id": "c_copy",
+            "side": "correct_understanding",
+            "description": "说明复制会创建新的对象"
+          }
+        ],
+        "misconception_indicators": [
+          {
+            "indicator_id": "m_independent",
+            "side": "misconception",
+            "description": "认为赋值后两个变量互不影响"
+          },
+          {
+            "indicator_id": "m_copy_on_assign",
+            "side": "misconception",
+            "description": "认为赋值会复制出一份新对象"
+          }
+        ],
+        "evidence_groups": [
+          {
+            "group_id": "g_assign",
+            "purpose": "required_correct_understanding",
+            "indicator_ids": [
+              "c_assign"
+            ],
+            "matching": "any"
+          },
+          {
+            "group_id": "g_copy",
+            "purpose": "required_correct_understanding",
+            "indicator_ids": [
+              "c_copy"
+            ],
+            "matching": "any"
+          },
+          {
+            "group_id": "g_signature",
+            "purpose": "misconception_signature",
+            "indicator_ids": [
+              "m_independent",
+              "m_copy_on_assign"
+            ],
+            "matching": "all"
+          }
+        ]
+      },
+      "question_id": "q_77a353fa1fe54fd8",
+      "question_version": "1",
+      "concept_id": "concept_assign",
+      "concept_label": "Python 对象引用",
+      "prompt": "请解释 Python 中 a = [1, 2]; b = a 之后修改 b 会发生什么，并说明赋值与复制的区别。",
+      "kind": "application",
+      "rubric_version": "c1-v1",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "description": "指出赋值不复制对象",
+          "weight": 1
+        }
+      ],
+      "hints": [
+        "想想两个名字指向什么"
+      ],
+      "reference_answer": "赋值让 b 与 a 指向同一个列表，修改 b 会影响 a；复制才会创建新列表。",
+      "knowledge": {
+        "kind": "model_knowledge",
+        "ground": "no_matching_source",
+        "bound_at": "2026-12-11T03:18:05.157Z",
+        "model": {
+          "provider_id": "fixture",
+          "model_id": "dummy",
+          "model_version": null,
+          "version_source": "unavailable"
+        }
+      },
+      "repair_target": {
+        "target_version": 1,
+        "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+        "concept_id": "concept_assign",
+        "course_id": "course_3dd47918",
+        "description": "认为赋值会自动复制对象",
+        "profile_version": 4,
+        "confirmed_at": "2026-12-11T03:18:05.163Z",
+        "source": "learner_selected"
+      },
+      "generation": {
+        "request_id": "req_q_m1",
+        "fingerprint": "e603afe3436f3c0c7536373a0313613d",
+        "course_id": "course_3dd47918"
+      }
+    },
+    "hints": {
+      "through_sequence": 0,
+      "exposure_ids": [],
+      "hint_level": 0,
+      "answer_revealed": false
+    },
+    "evaluation_attempts": 1,
+    "progress": {
+      "stage": "completed",
+      "assessment": {
+        "session_id": "2026-12-11T03-18-04-100Z_01a2631b-9e44-7644-900d-643d2b5d7932.jsonl",
+        "attempt_id": "att_m1",
+        "question_id": "q_77a353fa1fe54fd8",
+        "question_version": "1",
+        "rubric_version": "c1-v1",
+        "model": {
+          "provider_id": "fixture",
+          "model_id": "dummy",
+          "model_version": null,
+          "version_source": "unavailable"
+        },
+        "hints": {
+          "through_sequence": 0,
+          "exposure_ids": [],
+          "hint_level": 0,
+          "answer_revealed": false
+        },
+        "result": "correct",
+        "score": 1,
+        "feedback": "反馈。",
+        "criteria": [
+          {
+            "criterion_id": "c1",
+            "judgment": "met",
+            "explanation": "说明"
+          }
+        ],
+        "assessed_at": "2026-12-11T03:18:05.217Z",
+        "diagnosis": {
+          "diagnostic_version": "d1",
+          "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+          "question_id": "q_77a353fa1fe54fd8",
+          "question_version": "1",
+          "attempt_id": "att_m1",
+          "answer_sha256": "9ad31184b514b4e72f27031d7e26bb018c2860370fa084119b01653687c4d456",
+          "verdict": "correct_understanding",
+          "judgments": [
+            {
+              "indicator_id": "c_assign",
+              "side": "correct_understanding",
+              "judgment": "supported",
+              "form": "verbatim_quote",
+              "provenance": "qualified",
+              "quote": "赋值只是让另一个名字指向同一个对象",
+              "qualification": "引文存在于当前作答"
+            },
+            {
+              "indicator_id": "c_copy",
+              "side": "correct_understanding",
+              "judgment": "supported",
+              "form": "verbatim_quote",
+              "provenance": "qualified",
+              "quote": "复制会创建新的对象",
+              "qualification": "引文存在于当前作答"
+            },
+            {
+              "indicator_id": "m_independent",
+              "side": "misconception",
+              "judgment": "not_observed",
+              "form": "not_observed",
+              "provenance": "none",
+              "qualification": "未观察到"
+            },
+            {
+              "indicator_id": "m_copy_on_assign",
+              "side": "misconception",
+              "judgment": "not_observed",
+              "form": "not_observed",
+              "provenance": "none",
+              "qualification": "未观察到"
+            }
+          ],
+          "basis": {
+            "signature_satisfied": false,
+            "all_required_satisfied": true,
+            "positive_progress": true,
+            "satisfied_groups": [
+              "g_assign",
+              "g_copy"
+            ],
+            "unsatisfied_required_groups": [],
+            "positive_sources": [
+              "c_assign",
+              "c_copy"
+            ],
+            "conflict_groups": [],
+            "material_conflict": false,
+            "incomplete_signature_support": false,
+            "incomplete_signature_groups": []
+          },
+          "learner_summary": "本次回答提供了支持正确理解的证据。"
+        }
+      },
+      "event": {
+        "event_id": "evt_356f7600",
+        "learner_id": "default",
+        "timestamp": "2026-12-11T03:18:05.238Z",
+        "event_type": "learning_evidence",
+        "context": {
+          "concept_ids": [
+            "concept_assign"
+          ],
+          "session_id": "2026-12-11T03-18-04-100Z_01a2631b-9e44-7644-900d-643d2b5d7932.jsonl"
+        },
+        "payload": {
+          "concept": "concept_assign",
+          "kind": "application",
+          "result": "correct",
+          "hint_level": 0
+        },
+        "schema_version": 2,
+        "evidence": {
+          "evidence_id": "evd_3c5133bb",
+          "event_id": "evt_356f7600",
+          "learner_id": "default",
+          "concept_id": "concept_assign",
+          "concept_label": "Python 对象引用",
+          "occurred_at": "2026-12-11T03:18:05.238Z",
+          "kind": "application",
+          "result": "correct",
+          "score": 1,
+          "hint_level": 0,
+          "evaluator": "rubric",
+          "evaluator_confidence": 0.8,
+          "session_id": "2026-12-11T03-18-04-100Z_01a2631b-9e44-7644-900d-643d2b5d7932.jsonl",
+          "learning_attempt": {
+            "session_id": "2026-12-11T03-18-04-100Z_01a2631b-9e44-7644-900d-643d2b5d7932.jsonl",
+            "attempt_id": "att_m1",
+            "question_id": "q_77a353fa1fe54fd8",
+            "question_version": "1",
+            "rubric_version": "c1-v1",
+            "model": {
+              "provider_id": "fixture",
+              "model_id": "dummy",
+              "model_version": null,
+              "version_source": "unavailable"
+            },
+            "hints": {
+              "through_sequence": 0,
+              "exposure_ids": [],
+              "hint_level": 0,
+              "answer_revealed": false
+            }
+          },
+          "course_id": "course_3dd47918"
+        },
+        "seq": 3
+      },
+      "profile_version": 5,
+      "checkpoint_advanced": true
+    }
+  },
+  "diagnosis": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_v2_78d46e8d24abc7a8f4d1fd5a04650cbb",
+    "question_id": "q_77a353fa1fe54fd8",
+    "question_version": "1",
+    "attempt_id": "att_m1",
+    "answer_sha256": "9ad31184b514b4e72f27031d7e26bb018c2860370fa084119b01653687c4d456",
+    "verdict": "correct_understanding",
+    "judgments": [
+      {
+        "indicator_id": "c_assign",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "赋值只是让另一个名字指向同一个对象",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "复制会创建新的对象",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_assign",
+        "g_copy"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "c_assign",
+        "c_copy"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "learner_summary": "本次回答提供了支持正确理解的证据。"
+  }
+}

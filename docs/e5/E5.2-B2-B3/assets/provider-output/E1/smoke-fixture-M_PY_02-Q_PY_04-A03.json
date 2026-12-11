@@ -1,0 +1,10 @@
+{
+  "text": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_method\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"partial_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"应该用 copy 模块里的方法，data\"]}}",
+  "status": "ok",
+  "finish_reason": "stop",
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null
+  },
+  "latency_ms": 0
+}

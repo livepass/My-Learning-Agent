@@ -1,0 +1,10 @@
+{
+  "text": "{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_value\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_direction\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]}",
+  "status": "ok",
+  "finish_reason": "stop",
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null
+  },
+  "latency_ms": 0
+}

@@ -1,0 +1,17 @@
+branch: feat/e52-b2-diagnostic-assessment
+parent_commit: a4bcca556fec2ef31d5d0ba138efa79b78f93dbb
+parent_tree: eca1cb36a8b87c62a35c4cb2439b1a026b014718
+b2b2_tested_source: abc5249f0b8d90e76e5ff78629958fe66cecee58
+b2b2_tested_tree: dd1da56515a37c5ee31465f0eb01224d6c9a6892
+research_contract: deab34e47c9562058413dd8be03d76f2324b4507
+remote_main: 4c21b7e4777951f46935b4df03ce8595f17102de
+
+=== production files changed this round (must be empty)
+
+=== all changed/untracked
+?? docs/e5/E5.2-B2-B3/
+?? scripts/e52-b2b3-dataset.mts
+?? scripts/e52-b2b3-experiment.mts
+?? scripts/e52-b2b3-metrics.mts
+?? scripts/e52-b2b3-phase-zero-http.mts
+?? scripts/e52-b2b3-phase-zero.mts

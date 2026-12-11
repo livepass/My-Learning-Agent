@@ -1,0 +1,27 @@
+
+ RUN  v3.2.4 D:/wo/code/My-Learning-Agent
+
+ ✓  node  apps/learning-agent/src/learning/diagnostic-derive.test.ts (51 tests) 22ms
+ ✓  node  apps/learning-agent/src/learning/scoring.test.ts (10 tests) 10ms
+ ✓  node  apps/learning-agent/src/learning/diagnostic-snapshot.test.ts (11 tests) 2057ms
+   ✓ S01 — scoring reads one frozen snapshot > S01-09/10: a differing rubric weight or reference answer is refused  302ms
+   ✓ S01 — scoring reads one frozen snapshot > S01-07/08: a plan on only one copy is refused  829ms
+(node:24568) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓  node  apps/learning-agent/src/learning/answer-service.test.ts (34 tests) 3944ms
+ ✓  node  apps/learning-agent/src/learning/record-store.test.ts (59 tests) 4590ms
+   ✓ LearningRecordStore > refuses to write while another process owns the data directory  618ms
+ ✓  node  apps/learning-agent/src/learning/diagnostic-recovery.test.ts (16 tests) 4685ms
+   ✓ diagnostic recovery R05–R10 > R09: an unknown indicator id is refused  384ms
+   ✓ diagnostic recovery R05–R10 > R10: a forbidden quote field is refused  767ms
+   ✓ diagnostic recovery R11–R18 > R11: a divergent frozen snapshot is refused before any provider call  319ms
+   ✓ diagnostic recovery R11–R18 > R13: a repeated answer submission reuses the attempt  324ms
+   ✓ diagnostic recovery R11–R18 > R15: a repeated finalize replays and does not duplicate evidence  304ms
+ ✓  node  apps/learning-agent/src/learning/question-service.test.ts (41 tests) 4446ms
+
+ Test Files  7 passed (7)
+      Tests  222 passed (222)
+   Start at  11:18:37
+   Duration  8.49s (transform 1.49s, setup 7.61s, collect 6.69s, tests 19.75s, environment 2ms, prepare 5.73s)
+
+EXIT=0

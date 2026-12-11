@@ -1,0 +1,25 @@
+你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。
+只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。
+字段：
+- "result": "correct" | "partial" | "incorrect" | "unknown"
+- "feedback": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进
+- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}
+仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定
+不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。
+
+<<<QUESTION
+需要一份与 data = [[1], [2]] 完全独立、修改互不影响的副本，应该用什么？请说明 data.copy() 为什么不够。
+QUESTION>>>
+
+<<<RUBRIC
+- c_method：给出 deepcopy（权重 2）
+- c_reason：说明 copy() 只复制外层（权重 2）
+RUBRIC>>>
+
+<<<REFERENCE_ANSWER
+用 copy.deepcopy(data)。data.copy() 只复制外层，内层列表仍与原件共享。
+REFERENCE_ANSWER>>>
+
+<<<STUDENT_ANSWER
+用 data.copy() 就够了，它会递归复制所有嵌套列表，得到完全独立的副本。
+STUDENT_ANSWER>>>

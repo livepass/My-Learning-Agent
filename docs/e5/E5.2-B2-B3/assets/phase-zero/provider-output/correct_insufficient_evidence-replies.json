@@ -1,0 +1,10 @@
+[
+  {
+    "call": 1,
+    "text": "{\"prompt\":\"执行 a = [1, 2]; b = a; b.append(3); print(a)，输出是什么？\",\"kind\":\"application\",\"reference_answer\":\"输出 [1, 2, 3]。\",\"rubric\":[{\"criterion_id\":\"c_output\",\"description\":\"给出正确的输出结果\",\"weight\":1}],\"hints\":[\"想想 b = a 之后 b 和 a 是不是同一个列表\"],\"diagnostic_plan_proposal\":{\"correct_understanding_indicators\":[{\"indicator_id\":\"c_alias\",\"side\":\"correct_understanding\",\"description\":\"说明赋值让两个名字指向同一个对象\"},{\"indicator_id\":\"c_effect\",\"side\":\"correct_understanding\",\"description\":\"说明通过其中一个名字修改，另一个名字看到的内容也会变\"},{\"indicator_id\":\"c_copy\",\"side\":\"correct_understanding\",\"description\":\"说明复制会创建新对象（与赋值区分开）\"}],\"misconception_indicators\":[{\"indicator_id\":\"m_independent\",\"side\":\"misconception\",\"description\":\"认为赋值后两个变量互不影响\"},{\"indicator_id\":\"m_copy_on_assign\",\"side\":\"misconception\",\"description\":\"认为赋值会复制出一份新对象\"}],\"evidence_groups\":[{\"group_id\":\"g_alias\",\"purpose\":\"required_correct_understanding\",\"indicator_ids\":[\"c_alias\"],\"matching\":\"any\"},{\"group_id\":\"g_effect\",\"purpose\":\"required_correct_understanding\",\"indicator_ids\":[\"c_effect\"],\"matching\":\"any\"},{\"group_id\":\"g_copy\",\"purpose\":\"supporting_correct_understanding\",\"indicator_ids\":[\"c_copy\"],\"matching\":\"any\"},{\"group_id\":\"g_signature\",\"purpose\":\"misconception_signature\",\"indicator_ids\":[\"m_independent\",\"m_copy_on_assign\"],\"matching\":\"all\"}]}}"
+  },
+  {
+    "call": 2,
+    "text": "{\"result\":\"correct\",\"feedback\":\"反馈。\",\"criteria\":[{\"criterion_id\":\"c_output\",\"judgment\":\"met\",\"explanation\":\"说明\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_alias\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"c_effect\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"c_copy\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"m_independent\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"},{\"indicator_id\":\"m_copy_on_assign\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}"
+  }
+]

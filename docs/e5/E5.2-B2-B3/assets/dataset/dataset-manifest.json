@@ -1,0 +1,75 @@
+{
+  "dataset_version": "candidate-1",
+  "created_at": "2026-12-11T03:15:01.854Z",
+  "status": "CANDIDATE",
+  "annotation_status": "DATASET_ANNOTATION_PENDING",
+  "authorization": "REAL_MODEL_EXECUTION_NOT_AUTHORIZED",
+  "sample_count": 48,
+  "question_count": 12,
+  "target_count": 6,
+  "distribution": {
+    "correct_understanding": 12,
+    "misconception_present": 12,
+    "partial_understanding": 12,
+    "insufficient_evidence": 12
+  },
+  "domains": [
+    "python",
+    "probability",
+    "english"
+  ],
+  "label_source": "research-side candidate labels; human review required before freezing",
+  "dataset_sha256": "7afb952a19b6f5636076a1ed49d52bbda8393f68356195717fcacfa609bcac52",
+  "questions": [
+    "Q_PY_01",
+    "Q_PY_02",
+    "Q_PY_03",
+    "Q_PY_04",
+    "Q_PR_01",
+    "Q_PR_02",
+    "Q_PR_03",
+    "Q_PR_04",
+    "Q_EN_01",
+    "Q_EN_02",
+    "Q_EN_03",
+    "Q_EN_04"
+  ],
+  "targets": [
+    {
+      "target_id": "M_PY_01",
+      "domain": "python",
+      "concept": "Python 对象引用",
+      "description": "认为赋值会自动复制对象"
+    },
+    {
+      "target_id": "M_PY_02",
+      "domain": "python",
+      "concept": "Python 浅拷贝",
+      "description": "认为浅拷贝会递归复制所有嵌套对象"
+    },
+    {
+      "target_id": "M_PR_01",
+      "domain": "probability",
+      "concept": "条件概率方向",
+      "description": "认为 P(A|B) 与 P(B|A) 总是相等"
+    },
+    {
+      "target_id": "M_PR_02",
+      "domain": "probability",
+      "concept": "互斥与独立",
+      "description": "认为互斥事件与独立事件等价"
+    },
+    {
+      "target_id": "M_EN_01",
+      "domain": "english",
+      "concept": "一般过去时与现在完成时",
+      "description": "混淆一般过去时与现在完成时的使用条件"
+    },
+    {
+      "target_id": "M_EN_02",
+      "domain": "english",
+      "concept": "used to 与 would",
+      "description": "认为 used to 与 would 表达过去习惯时总是可以互换（忽略状态动词限制）"
+    }
+  ]
+}

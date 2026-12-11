@@ -1,0 +1,111 @@
+{
+  "session_id": "s1.jsonl",
+  "attempt_id": "att_partial_partial_understanding",
+  "question_id": "q_462df4559d094365",
+  "question_version": "1",
+  "rubric_version": "c1-v1",
+  "model": {
+    "provider_id": "fixture",
+    "model_id": "dummy",
+    "model_version": null,
+    "version_source": "unavailable"
+  },
+  "hints": {
+    "through_sequence": 0,
+    "exposure_ids": [],
+    "hint_level": 0,
+    "answer_revealed": false
+  },
+  "result": "partial",
+  "score": 0.4,
+  "feedback": "反馈。",
+  "criteria": [
+    {
+      "criterion_id": "c_output",
+      "judgment": "met",
+      "explanation": "说明"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "说明"
+    },
+    {
+      "criterion_id": "c_check",
+      "judgment": "not_met",
+      "explanation": "说明"
+    }
+  ],
+  "assessed_at": "2026-11-02T00:00:00.000Z",
+  "diagnosis": {
+    "diagnostic_version": "d1",
+    "misconception_id": "misc_assign_ref",
+    "question_id": "q_462df4559d094365",
+    "question_version": "1",
+    "attempt_id": "att_partial_partial_understanding",
+    "answer_sha256": "efb61e856aa6b817a220ca5c01eea0b979ace3be84aa161896e2b8c3909342d6",
+    "verdict": "partial_understanding",
+    "judgments": [
+      {
+        "indicator_id": "c_alias",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "form": "verbatim_quote",
+        "provenance": "qualified",
+        "quote": "赋值让两个名字指向同一个列表",
+        "qualification": "引文存在于当前作答"
+      },
+      {
+        "indicator_id": "c_effect",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "c_copy",
+        "side": "correct_understanding",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "m_independent",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      },
+      {
+        "indicator_id": "m_copy_on_assign",
+        "side": "misconception",
+        "judgment": "not_observed",
+        "form": "not_observed",
+        "provenance": "none",
+        "qualification": "未观察到"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_alias"
+      ],
+      "unsatisfied_required_groups": [
+        "g_effect"
+      ],
+      "positive_sources": [
+        "c_alias"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "learner_summary": "本次回答体现部分正确理解，但还不足以确认完整理解。"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "status": "NOT_SELECTED",
+  "note": "The 12-case subset must be fixed before the formal results are observed. It is not selected yet because the main experiment has not run.",
+  "requirements": {
+    "size": 12,
+    "coverage": ["3 domains", "4 diagnostic states", "more than one target", "contradictory and partial answers"],
+    "selection_rule": "first two cases per verdict per domain after the dataset is frozen, in case_id order"
+  }
+}

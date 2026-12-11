@@ -1,0 +1,26 @@
+{
+  "correct_understanding": {
+    "correct_understanding": 12,
+    "misconception_present": 0,
+    "partial_understanding": 0,
+    "insufficient_evidence": 0
+  },
+  "misconception_present": {
+    "correct_understanding": 0,
+    "misconception_present": 12,
+    "partial_understanding": 0,
+    "insufficient_evidence": 0
+  },
+  "partial_understanding": {
+    "correct_understanding": 0,
+    "misconception_present": 0,
+    "partial_understanding": 12,
+    "insufficient_evidence": 0
+  },
+  "insufficient_evidence": {
+    "correct_understanding": 0,
+    "misconception_present": 0,
+    "partial_understanding": 0,
+    "insufficient_evidence": 12
+  }
+}
