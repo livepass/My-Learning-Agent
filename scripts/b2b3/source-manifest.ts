@@ -53,7 +53,6 @@ export const SOURCE_MANIFEST_FILES = [
 	"scripts/b2b3/source-manifest.ts",
 	"scripts/b2b3/stages.ts",
 	"scripts/b2b3/tasks.ts",
-	"scripts/b2b3/stages.ts",
 	"scripts/b2b3/runner.ts",
 ] as const;
 

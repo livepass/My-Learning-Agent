@@ -143,6 +143,13 @@ describe("S02: task state machine", () => {
 });
 
 describe("S03: source manifest", () => {
+	it("lists every file once, so the manifest has no hidden duplicate", () => {
+		// A duplicate entry does not change the hash of the listed content in a
+		// way anyone would notice, but it makes "N files" claims wrong and hides
+		// a missing file behind a repeated one.
+		expect(new Set(SOURCE_MANIFEST_FILES).size).toBe(SOURCE_MANIFEST_FILES.length);
+	});
+
 	it("covers the production modules and experiment scripts, not just the entry file", async () => {
 		const { manifest } = await computeSourceManifest(resolve(process.cwd()));
 		expect(SOURCE_MANIFEST_FILES.length).toBeGreaterThan(20);
