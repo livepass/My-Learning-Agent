@@ -117,6 +117,7 @@ interface FixtureOptions {
 	sourceOverride?: string;
 	costLimit?: number | null;
 	costEnforcement?: string | null;
+	timeoutMs?: number;
 }
 
 async function writeFixture(options: FixtureOptions): Promise<{ authPath: string; configPath: string }> {
@@ -131,7 +132,7 @@ async function writeFixture(options: FixtureOptions): Promise<{ authPath: string
 		temperature: null,
 		top_p: null,
 		max_tokens: 2000,
-		timeout_ms: 5000,
+		timeout_ms: options.timeoutMs ?? 5000,
 		seed: null,
 	}), "utf-8");
 	const configRaw = await readFile(configPath, "utf-8");
@@ -146,7 +147,7 @@ async function writeFixture(options: FixtureOptions): Promise<{ authPath: string
 		authorization_status: options.authorizationStatus ?? "approved",
 		approved_by: "integration-test",
 		approved_at: "2026-12-11T00:00:00.000Z",
-		approved_stages: ["pilot", "main"],
+		approved_stages: ["test", "pilot", "main"],
 		run_id: options.runId,
 		canonical_run_directory: canonical(runDir),
 		canonical_ledger_directory: canonical(ledgerDir),
@@ -186,6 +187,8 @@ async function confirmedAnnotations(dataset: string, name = "annotations"): Prom
 			final_ordinary_result: row.gold_ordinary_result,
 			status: "confirmed",
 			reviewer_type: "human",
+			reviewer_id: "integration-test-reviewer",
+			label_source: "human_review",
 		});
 	});
 	const path = join(dir, `${name}.jsonl`);
@@ -198,7 +201,7 @@ interface RunArgs {
 	env: Record<string, string>;
 }
 
-async function liveArgs(dataset: string, annotations: string, runId: string, overrides: Partial<FixtureOptions> = {}, stage = "pilot"): Promise<RunArgs> {
+async function liveArgs(dataset: string, annotations: string, runId: string, overrides: Partial<FixtureOptions> = {}, stage = "test"): Promise<RunArgs> {
 	const { authPath, configPath } = await writeFixture({ dataset, annotations, runId, maxCalls: 156, ...overrides });
 	return {
 		args: [
@@ -225,8 +228,9 @@ async function runnerOptions(dataset: string, annotations: string, runId: string
 		root: ROOT,
 		provider: "live",
 		// Small subsets cannot satisfy the main stage's 48/12 coverage, so they
-		// run as `pilot` — the same runner, gate and ledger, a different stage.
-		stage: "pilot",
+		// run as `test` — the same runner, gate and ledger, a different stage.
+		// `pilot` is reserved for the real 3-sample run and refuses larger sets.
+		stage: "test",
 		runId,
 		runDir: join(dir, "runs", runId),
 		ledgerDir: join(dir, "ledger", runId),
@@ -410,7 +414,7 @@ describe("integration: budget, interruption and recovery", () => {
 		expect(resumed.calls).toBe(156);
 	}, 300_000);
 
-	it("I07: a request issued but unanswered is charged and not retried", async () => {
+	it("I07: a request the provider answered but the run never saved is charged and not retried", async () => {
 		provider = await startMockProvider();
 		const dataset = await subset(4, 2);
 		const annotations = await confirmedAnnotations(dataset);
@@ -420,6 +424,9 @@ describe("integration: budget, interruption and recovery", () => {
 			...options,
 			hooks: {
 				onPoint: (point) => {
+					// P0-01: this hook fires after the HTTP request completed, so the
+					// mock provider really saw the call — the interruption window is a
+					// real one, not a ledger-only reservation.
 					if (point === "after_request_issued" && !crashed) {
 						crashed = true;
 						throw new Error("simulated crash");
@@ -428,13 +435,17 @@ describe("integration: budget, interruption and recovery", () => {
 			},
 		})).rejects.toThrow("simulated crash");
 		const afterCrash = provider.requests.length;
-		// The crash happened before the HTTP call was made, so the provider saw
-		// nothing; the ledger still holds a reserved call.
-		expect(afterCrash).toBe(0);
+		expect(afterCrash).toBe(1);
+		expect(provider.requests[0]!.kind).toBe("plan");
+		const crashedPrompt = provider.requests[0]!.prompt_sha256;
 		await runExperiment(options);
-		// The plan whose request was reserved-but-never-sent is frozen as unknown,
-		// so the resumed run does not ask for it again; the provider count equals
-		// the calls it actually receives.
+		// The plan request that was issued and never saved is frozen as unknown, so
+		// the resumed run does not ask for it again: the provider never sees the
+		// same plan prompt twice. The *other* question is planned normally, which is
+		// why the plan count is 2, not 1.
+		expect(provider.requests.filter((item) => item.prompt_sha256 === crashedPrompt).length).toBe(1);
+		const plans = await readFile(join(dir, "runs", "i07", "plans", "Q_PY_01.json"), "utf-8");
+		expect(plans).toContain("request_outcome_unknown");
 		const ledgerRows = (await readFile(join(dir, "ledger", "i07", "ledger.jsonl"), "utf-8"))
 			.trim().split("\n").map((line) => JSON.parse(line) as { call_id: string });
 		const unique = new Set(ledgerRows.map((row) => row.call_id)).size;

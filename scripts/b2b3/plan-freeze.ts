@@ -35,6 +35,25 @@ export interface FrozenPlanRecord {
 	model_identity: { provider_id: string; model_id: string } | null;
 	/** Why the plan is unusable, when it is. */
 	reason: string | null;
+	/**
+	 * P0-02: hash of the record itself (every field above except this one), so a
+	 * resume can tell that the frozen plan file was edited after it was written.
+	 * Absent on R1/R2 records; those are checked through `frozen_plan_sha256`.
+	 */
+	record_sha256?: string;
+}
+
+/** Seal a plan record: compute `record_sha256` over the record without it. */
+export function sealPlanRecord(record: FrozenPlanRecord): FrozenPlanRecord {
+	const { record_sha256: _ignored, ...rest } = record;
+	return { ...rest, record_sha256: sha256(canonicalJson(rest)) };
+}
+
+/** Recompute a sealed record's hash and compare. `undefined` when it is unsealed. */
+export function verifyPlanRecord(record: FrozenPlanRecord): boolean | undefined {
+	if (!record.record_sha256) return undefined;
+	const { record_sha256: _ignored, ...rest } = record;
+	return sha256(canonicalJson(rest)) === record.record_sha256;
 }
 
 /** Fields that must agree across every sample that shares a question. */
@@ -172,7 +191,8 @@ export class PlanStore {
 
 	/**
 	 * Persist one outcome. A record that already exists is never overwritten:
-	 * the first formal outcome is the frozen one. Returns whether it wrote.
+	 * the first formal outcome is the frozen one. The stored record is sealed
+	 * with its own hash, so a later edit is detectable. Returns whether it wrote.
 	 */
 	async save(record: FrozenPlanRecord): Promise<boolean> {
 		await mkdir(this.dir, { recursive: true });
@@ -183,7 +203,7 @@ export class PlanStore {
 		} catch (err) {
 			if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
 		}
-		await writeFile(path, JSON.stringify(record, null, 2) + "\n", "utf-8");
+		await writeFile(path, JSON.stringify(sealPlanRecord(record), null, 2) + "\n", "utf-8");
 		return true;
 	}
 }

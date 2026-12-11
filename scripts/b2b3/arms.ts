@@ -31,6 +31,10 @@ export interface ProviderReply {
 	finish_reason: string | null;
 	usage: { input_tokens: number | null; output_tokens: number | null };
 	latency_ms: number;
+	/** Transport facts, when there were any. Never inferred. */
+	http_status?: number | null;
+	returned_model_id?: string | null;
+	error_type?: string | null;
 }
 
 /** The only field the arms read from a sample. */

@@ -94,6 +94,25 @@ async function readArm(runDir: string, caseId: string, arm: string): Promise<{ s
 	}
 }
 
+async function readTasks(dir: string): Promise<Array<{
+	kind: string; case_id: string | null; arm: string | null; repeat_index: number;
+	state: string; result_sha256: string | null;
+}>> {
+	try {
+		const names = (await readdir(dir)).filter((name) => name.endsWith(".json"));
+		const out: Array<{ kind: string; case_id: string | null; arm: string | null; repeat_index: number; state: string; result_sha256: string | null }> = [];
+		for (const name of names) {
+			out.push(JSON.parse(await readFile(join(dir, name), "utf-8")) as {
+				kind: string; case_id: string | null; arm: string | null; repeat_index: number;
+				state: string; result_sha256: string | null;
+			});
+		}
+		return out;
+	} catch {
+		return [];
+	}
+}
+
 async function readLedger(dir: string): Promise<LedgerEntry[]> {
 	try {
 		const text = await readFile(join(dir, "ledger.jsonl"), "utf-8");
@@ -136,6 +155,25 @@ async function main(): Promise<void> {
 		if (state.binding.run_id !== RUN_ID) bindingIssues.push("run id does not match the run directory");
 	}
 
+	// §4.4: the metrics entry must not treat a tampered result as formally valid.
+	// Each committed task records its result hash; a file that no longer matches
+	// is reported and its arm marked `result_tampered` instead of being scored.
+	const taskRecords = await readTasks(join(RUN_DIR, "tasks"));
+	const tampered = new Set<string>();
+	for (const task of taskRecords) {
+		if (task.kind !== "scoring" || task.state !== "result_committed" || !task.case_id || !task.arm || !task.result_sha256) continue;
+		const path = join(RUN_DIR, "results", `${sanitize(task.case_id)}.${task.arm}.r${task.repeat_index}.json`);
+		try {
+			const text = await readFile(path, "utf-8");
+			if (sha256(text) !== task.result_sha256) {
+				bindingIssues.push(`${task.case_id}:${task.arm} result was modified after it was committed`);
+				tampered.add(`${task.case_id}:${task.arm}`);
+			}
+		} catch {
+			bindingIssues.push(`${task.case_id}:${task.arm} committed result file is missing`);
+		}
+	}
+
 	const expected = samples.map((item) => ({ case_id: item.case_id, gold: item.gold_diagnosis as Prediction["gold"] }));
 	const attributes = new Map(samples.map((item) => [item.case_id, item.case_attributes]));
 
@@ -156,6 +194,18 @@ async function main(): Promise<void> {
 		for (const arm of ["E0", "E1", "E2"] as const) {
 			const { stored, problem } = await readArm(RUN_DIR, sample.case_id, arm);
 			if (problem) arms[arm].problems.push(`${sample.case_id}: ${problem}`);
+			if (tampered.has(`${sample.case_id}:${arm}`)) {
+				arms[arm].problems.push(`${sample.case_id}: result_tampered`);
+				arms[arm].predictions.push({
+					case_id: sample.case_id,
+					gold: sample.gold_diagnosis as Prediction["gold"],
+					predicted: null,
+					error: "result_tampered",
+					outcome: "executed_invalid",
+				});
+				arms[arm].ordinary.push({ case_id: sample.case_id, gold: sample.gold_ordinary_result, result: null, error: "result_tampered" });
+				continue;
+			}
 			const isCompleted = completed.has(`${sample.case_id}\u0000${arm}\u00000`);
 			const verdict = stored?.verdict && LABEL_SET.has(stored.verdict) ? stored.verdict as Prediction["predicted"] : null;
 			let outcome: Prediction["outcome"];

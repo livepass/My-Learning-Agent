@@ -1,4 +1,4 @@
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir, readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
 
 import { atomicWrite } from "./tasks.js";
@@ -151,6 +151,24 @@ export class RunStateStore {
 			if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
 			throw err;
 		}
+	}
+
+	/** Every result file on disk, parsed from its name (`<case>.<arm>.r<n>.json`). */
+	async listResults(): Promise<Array<{ caseId: string; arm: string; repeatIndex: number }>> {
+		let names: string[];
+		try {
+			names = await readdir(this.resultsDir);
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+			throw err;
+		}
+		const out: Array<{ caseId: string; arm: string; repeatIndex: number }> = [];
+		for (const name of names) {
+			const match = /^(.*)\.(E[012])\.r(\d+)\.json$/u.exec(name);
+			if (!match) continue;
+			out.push({ caseId: match[1]!, arm: match[2]!, repeatIndex: Number(match[3]) });
+		}
+		return out;
 	}
 }
 

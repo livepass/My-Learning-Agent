@@ -1,4 +1,4 @@
-import { readFile, realpath } from "node:fs/promises";
+import { readFile, realpath, rm } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 
 import { assembleDiagnosticPlan, validateDiagnosticPlan } from "../../apps/learning-agent/src/learning/diagnostic-plan.js";
@@ -10,16 +10,28 @@ import type {
 	MisconceptionRepairTarget,
 } from "../../apps/learning-agent/src/memory/learner/types.js";
 
+import { accountTasks, withBudget } from "./accounting.js";
 import { emptyArm, parseJson, runE0, runE1, runE2, type ArmResult, type ProviderReply } from "./arms.js";
 import { checkCoverage, parseRunRequest, type RunRequest } from "./args.js";
-import { checkExecutionGate, loadAuthorization, type ExecutionAuthorization, type GateInput } from "./authorization.js";
+import {
+	checkExecutionGate,
+	loadAuthorization,
+	type ExecutionAuthorization,
+	type GateInput,
+} from "./authorization.js";
 import { sha256, sha256File } from "./hash.js";
+import { assertIntegrity, verifyEvidence } from "./integrity.js";
 import { CallLedger, FailureStreak, summarizeBudget, type LedgerEntry } from "./ledger.js";
 import { LockHeldError, RunLock } from "./lock.js";
 import { buildPlanPrompt, frozenPlanHash, PlanStore, promptHash, uniqueQuestions, type FrozenPlanRecord } from "./plan-freeze.js";
+import {
+	buildResponseRecord,
+	isFatalConfigurationStatus,
+	type ProviderResponseRecord,
+} from "./response.js";
 import { RunStateStore, type RunBinding } from "./run-state.js";
 import { computeSourceManifest, dirtyManifestFiles, isLoopbackUrl, resolveSourceIdentity } from "./source-manifest.js";
-import { TaskStore } from "./tasks.js";
+import { atomicWrite, TaskStore } from "./tasks.js";
 
 export type Verdict = "correct_understanding" | "misconception_present" | "partial_understanding" | "insufficient_evidence";
 
@@ -73,6 +85,15 @@ export interface RunOptions {
 	testSourceIdentity?: boolean;
 	/** Integration-test crash injection; absent in every real run. */
 	hooks?: RunHooks;
+	/**
+	 * §5.4: a persisted stop is never cleared automatically. This flag is the
+	 * recorded user decision that resumes a stopped run.
+	 */
+	resumeAfterStop?: boolean;
+	/** §5.1: the pilot uses research-side reference labels, registered as such. */
+	pilotReferenceLabels?: boolean;
+	/** §5.6: the cost limit's enforcement was checked by a human. */
+	costLimitVerified?: boolean;
 }
 
 export interface RunSummary {
@@ -85,6 +106,8 @@ export interface RunSummary {
 	budget: ReturnType<typeof summarizeBudget>;
 	plans: Array<{ question_id: string; status: string }>;
 	stopped: string | null;
+	/** §3.2: what a resume would still have to pay for, and what it can finish offline. */
+	accounting: ReturnType<typeof withBudget>;
 }
 
 export class RunRefusedError extends Error {
@@ -105,6 +128,12 @@ export class StopConditionError extends Error {
  * Integration tests simulate an interrupted process at a named point. The
  * default is a no-op; the hook never changes what the runner does unless a test
  * explicitly asks for a crash.
+ */
+/**
+ * `after_request_issued` now fires *after the provider answered the HTTP
+ * request and before anything was saved* — a crash there means the provider
+ * really did receive the request. R2 fired it before `caller.call()`, so the
+ * "interrupted request" case never reached the provider and proved nothing.
  */
 export type CrashPoint = "after_request_issued" | "after_raw_saved" | "after_result_committed";
 export interface RunHooks {
@@ -206,11 +235,28 @@ function fixturePlanReply(sample: Sample): ProviderReply {
 	};
 }
 
+/** The request parameters actually sent, for the response record. Never the credential. */
+export function requestParameters(config: LiveConfig): Record<string, unknown> {
+	return {
+		model: config.model_id,
+		max_tokens: config.max_tokens,
+		timeout_ms: config.timeout_ms,
+		temperature: config.temperature,
+		top_p: config.top_p,
+		seed: config.seed,
+		stream: false,
+	};
+}
+
 async function liveReply(prompt: string, config: LiveConfig): Promise<ProviderReply> {
 	const started = Date.now();
 	const apiKey = process.env[config.api_key_env];
 	if (!apiKey) {
-		return { text: "", status: "error", finish_reason: "missing_credentials", usage: { input_tokens: null, output_tokens: null }, latency_ms: 0 };
+		return {
+			text: "", status: "error", finish_reason: "missing_credentials",
+			usage: { input_tokens: null, output_tokens: null }, latency_ms: 0,
+			error_type: "credential_invalid", http_status: null,
+		};
 	}
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), config.timeout_ms);
@@ -229,9 +275,22 @@ async function liveReply(prompt: string, config: LiveConfig): Promise<ProviderRe
 			signal: controller.signal,
 		});
 		if (!response.ok) {
-			return { text: "", status: "error", finish_reason: `http_${response.status}`, usage: { input_tokens: null, output_tokens: null }, latency_ms: Date.now() - started };
+			// Keep the body when it is safe text; it is diagnostic, never a credential.
+			const body = await response.text().catch(() => "");
+			return {
+				text: body.slice(0, 2000),
+				status: "error",
+				finish_reason: `http_${response.status}`,
+				usage: { input_tokens: null, output_tokens: null },
+				latency_ms: Date.now() - started,
+				http_status: response.status,
+				error_type: response.status === 401 || response.status === 403
+					? "credential_invalid"
+					: response.status === 404 ? "model_not_found" : "http_error",
+			};
 		}
 		const body = await response.json() as {
+			model?: string;
 			choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
 			usage?: { prompt_tokens?: number; completion_tokens?: number };
 		};
@@ -242,6 +301,8 @@ async function liveReply(prompt: string, config: LiveConfig): Promise<ProviderRe
 			finish_reason: choice?.finish_reason ?? null,
 			usage: { input_tokens: body.usage?.prompt_tokens ?? null, output_tokens: body.usage?.completion_tokens ?? null },
 			latency_ms: Date.now() - started,
+			http_status: response.status,
+			returned_model_id: typeof body.model === "string" ? body.model : null,
 		};
 	} catch (err) {
 		const timedOut = err instanceof Error && err.name === "AbortError";
@@ -251,6 +312,7 @@ async function liveReply(prompt: string, config: LiveConfig): Promise<ProviderRe
 			finish_reason: timedOut ? "timeout" : "fetch_error",
 			usage: { input_tokens: null, output_tokens: null },
 			latency_ms: Date.now() - started,
+			error_type: timedOut ? "timeout" : "network_error",
 		};
 	} finally {
 		clearTimeout(timer);
@@ -369,17 +431,40 @@ class ProviderCaller {
 	private readonly streak = new FailureStreak(5);
 	stopRequested = false;
 	stopReason: string | null = null;
+	stopFatal = false;
 
 	constructor(
 		private readonly ledger: CallLedger,
 		private readonly provider: string,
 		private readonly model: LearningModelIdentity,
 		private readonly liveConfig: LiveConfig | null,
+		private readonly taskStore: TaskStore,
+		private readonly stage: string,
+		/** Called after the provider answered and before the reply is saved. */
+		private readonly afterHttp?: (taskId: string) => void,
+		/**
+		 * §5.3: re-confirm the authorization before *every* new request. Returns
+		 * a reason when the run must not continue; the caller stops and persists.
+		 */
+		private readonly guard?: () => Promise<string | null>,
 	) {}
 
-	async call(prompt: string, meta: CallMeta): Promise<{ reply: ProviderReply; callId: string }> {
-		const reserved = await this.ledger.reserve({
-			stage: "main",
+	/**
+	 * §3.3, first half: the durable ledger row with its call id. Nothing is sent
+	 * until the caller has bound this id to the logical task.
+	 */
+	async reserve(prompt: string, meta: CallMeta): Promise<LedgerEntry> {
+		if (this.guard) {
+			const reason = await this.guard();
+			if (reason !== null) {
+				this.stopRequested = true;
+				this.stopFatal = true;
+				this.stopReason = reason;
+				throw new StopConditionError(`run stopped before the next request: ${reason}`);
+			}
+		}
+		return this.ledger.reserve({
+			stage: this.stage,
 			case_id: meta.case_id,
 			question_id: meta.question_id,
 			target_id: meta.sample?.target_id ?? null,
@@ -396,9 +481,16 @@ class ProviderCaller {
 			output_tokens: null,
 			latency_ms: null,
 		});
+	}
+
+	/** §3.3, second half: issue the request the reservation was made for. */
+	async issue(prompt: string, meta: CallMeta, taskId: string, reserved: LedgerEntry): Promise<{ reply: ProviderReply; callId: string; response: ProviderResponseRecord }> {
 		const reply = this.provider === "fixture"
 			? (meta.arm === "plan" ? fixturePlanReply(meta.sample!) : fixtureReply(meta.arm as "E0" | "E1" | "E2", meta.sample!, meta.plan ?? null))
 			: await liveReply(prompt, this.liveConfig!);
+		// The provider has answered (or the request failed at the transport). A
+		// test may crash here to prove the request really reached the endpoint.
+		this.afterHttp?.(taskId);
 		await this.ledger.complete(reserved.call_id, {
 			status: reply.status,
 			finish_reason: reply.finish_reason,
@@ -406,30 +498,75 @@ class ProviderCaller {
 			output_tokens: reply.usage.output_tokens,
 			latency_ms: reply.latency_ms,
 		});
+		const response = buildResponseRecord({
+			callId: reserved.call_id,
+			taskId,
+			requestedModelId: this.model.model_id,
+			reply,
+			requestParameters: this.provider === "fixture" ? { provider: "fixture" } : requestParameters(this.liveConfig!),
+		});
+		// §4.1: the complete response is durable before it is parsed.
+		await this.taskStore.saveResponse(taskId, response);
 		this.streak.record(reply.status);
+		// §5.4: a clear configuration error stops at once — repeating it five
+		// times only spends budget on the same failure.
+		if (isFatalConfigurationStatus(response) && !this.stopRequested) {
+			this.stopRequested = true;
+			this.stopFatal = true;
+			this.stopReason = `fatal provider configuration error (${response.error_type ?? response.http_status})`;
+		}
 		// §4.5: the caller must persist the failing reply before the run stops, so
 		// the stop is a flag here and a throw after the record is written.
 		if (this.streak.tripped && !this.stopRequested) {
 			this.stopRequested = true;
 			this.stopReason = "five consecutive provider failures";
 		}
-		return { reply, callId: reserved.call_id };
+		return { reply, callId: reserved.call_id, response };
 	}
 }
 
-/** Tasks the run still has to execute, for the budget gate. */
-export function remainingCalls(samples: readonly Sample[], plansByQuestion: ReadonlyMap<string, MisconceptionDiagnosticPlan | null>, executedScoring: ReadonlySet<string> = new Set()): number {
-	const questions = new Set(samples.map((item) => item.question_id));
-	let calls = 0;
-	for (const questionId of questions) {
-		if (!plansByQuestion.has(questionId)) calls += 1;
+/** Reserve → bind the call id to the task → mark the request issued → send. */
+async function callBound(
+	caller: ProviderCaller,
+	tasks: TaskStore,
+	taskId: string,
+	prompt: string,
+	meta: CallMeta,
+): Promise<{ reply: ProviderReply; callId: string }> {
+	const reserved = await caller.reserve(prompt, meta);
+	await tasks.transition(taskId, "request_issued", { call_id: reserved.call_id });
+	const { reply, callId } = await caller.issue(prompt, meta, taskId, reserved);
+	return { reply, callId };
+}
+
+/** A stop that survives the process: §5.4 requires an explicit resume decision. */
+export interface StopRecord {
+	run_id: string;
+	reason: string;
+	fatal: boolean;
+	at: string;
+	call_id: string | null;
+}
+
+export class StopStateStore {
+	constructor(private readonly dir: string) {}
+
+	private get path(): string {
+		return join(this.dir, "stopped.json");
 	}
-	for (const sample of samples) {
-		for (const arm of ["E0", "E1", "E2"] as const) {
-			if (!executedScoring.has(`${sample.case_id}:${arm}`)) calls += 1;
+
+	async load(): Promise<StopRecord | undefined> {
+		try {
+			return JSON.parse(await readFile(this.path, "utf-8")) as StopRecord;
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+			throw err;
 		}
 	}
-	return calls;
+
+	async save(record: StopRecord): Promise<void> {
+		await atomicWrite(this.path, JSON.stringify(record, null, 2) + "\n");
+	}
 }
 
 export async function runExperiment(options: RunOptions): Promise<RunSummary> {
@@ -448,7 +585,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 
 	const annotationsRaw = await readFile(options.annotationsPath, "utf-8");
 	const annotations = annotationsRaw.trim().split("\n").filter(Boolean)
-		.map((line) => JSON.parse(line) as { case_id: string; final_label: string | null; final_ordinary_result?: string | null; status: string; reviewer_type?: string });
+		.map((line) => JSON.parse(line) as { case_id: string; final_label: string | null; final_ordinary_result?: string | null; status: string; reviewer_type?: string; reviewer_id?: string | null; label_source?: string | null });
 
 	let liveConfig: LiveConfig | null = null;
 	let authorization: ExecutionAuthorization | null = null;
@@ -483,19 +620,28 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 	// dataset/config/source is refused before the first provider call.
 	const plans = new PlanStore(join(runDir, "plans"));
 	const existingPlans = await plans.all();
+	const plannedQuestions = new Set(existingPlans.map((record) => record.question_id));
 	const plansByQuestion = new Map<string, MisconceptionDiagnosticPlan | null>();
 	for (const record of existingPlans) {
 		plansByQuestion.set(record.question_id, record.status === "valid" && record.frozen_plan
 			? record.frozen_plan as MisconceptionDiagnosticPlan
 			: null);
 	}
-	// What is *left*: a resumed run asks the gate for its remaining tasks only,
-	// so 50 spent + 106 left fits a 156 approval (§3.5).
-	const existingTasks = await new TaskStore(runDir).all();
-	const executedScoring = new Set(existingTasks
-		.filter((task) => task.kind === "scoring" && task.state === "result_committed")
-		.map((task) => `${task.case_id}:${task.arm}`));
-	const plannedCalls = remainingCalls(samples, plansByQuestion, executedScoring);
+	// §3.2: what is *left* is the external-call count, not "tasks without a
+	// result". A saved reply is finished offline for free; an issued request is
+	// charged and frozen; an E2 task whose plan failed is never called at all.
+	const taskStore = new TaskStore(runDir);
+	const existingTasks = await taskStore.all();
+	const usablePlans = new Map<string, unknown>([...plansByQuestion.entries()]
+		.filter(([, plan]) => plan !== null)
+		.map(([questionId, plan]) => [questionId, plan]));
+	const accounting = accountTasks({
+		samples: samples.map((sample) => ({ case_id: sample.case_id, question_id: sample.question_id })),
+		plannedQuestions,
+		usablePlans,
+		tasks: existingTasks,
+	});
+	const plannedCalls = accounting.pending_external_calls;
 
 	const gate: GateInput = {
 		request: { provider: request.provider, stage: request.stage, ...(options.limit === undefined ? {} : { limit: options.limit }) },
@@ -532,6 +678,8 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 		credentials_ready: Boolean(liveConfig && process.env[liveConfig.api_key_env]),
 		planned_calls: plannedCalls,
 		test_source_identity: options.testSourceIdentity === true,
+		pilot_reference_labels: options.pilotReferenceLabels === true,
+		cost_limit_verified: options.costLimitVerified === true,
 	};
 	if (request.provider === "live") {
 		const result = checkExecutionGate(gate);
@@ -542,7 +690,30 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 	const lock = await RunLock.acquire(join(runDir, "run.lock"), options.runId, authorization?.authorization_id ?? "fixture");
 	try {
 		await runs.open(binding);
-		const tasks = new TaskStore(runDir);
+		const tasks = taskStore;
+		// §4.3: every committed artifact is verified before a single new request.
+		// A live run additionally refuses an orphan result file, which could only
+		// be an artifact copied in without task and ledger evidence.
+		const resultKeys = new Set((await runs.listResults()).map((item) => `${item.caseId}:${item.arm}`));
+		const problems = await verifyEvidence({
+			runDir,
+			tasks,
+			plans,
+			taskRecords: existingTasks,
+			requireEvidenceForOrphans: request.provider === "live",
+			existingResultKeys: resultKeys,
+		});
+		assertIntegrity(problems);
+
+		// §5.4: a persisted stop is not cleared by restarting the process.
+		const stops = new StopStateStore(runDir);
+		const previousStop = await stops.load();
+		if (previousStop && options.resumeAfterStop !== true) {
+			throw new StopConditionError(
+				`run is stopped (${previousStop.reason}); a resume needs an explicit decision (resumeAfterStop)`,
+			);
+		}
+
 		const ledger = await CallLedger.open({
 			dir: ledgerDir,
 			runId: options.runId,
@@ -551,7 +722,30 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 		const model: LearningModelIdentity = request.provider === "fixture"
 			? MODEL_FIXTURE
 			: { provider_id: liveConfig!.provider_id, model_id: liveConfig!.model_id, model_version: null, version_source: "unavailable" };
-		const caller = new ProviderCaller(ledger, request.provider, model, liveConfig);
+		// §5.3: before every new request, re-read the authorization and the ledger.
+		// A revoked approval or an exhausted budget stops the run *before* the
+		// request, not after it was paid for.
+		const authorizationGuard = request.provider === "live"
+			? async (): Promise<string | null> => {
+				const current = await loadAuthorization(options.authorizationPath);
+				if (!current || current.authorization_status !== "approved") {
+					return "authorization is no longer approved";
+				}
+				if (current.authorization_id !== authorization?.authorization_id) {
+					return "authorization_id changed";
+				}
+				if (!current.approved_stages.includes(request.stage)) {
+					return "stage is no longer approved";
+				}
+				if (current.approved_max_calls === null || (await ledger.used()) >= current.approved_max_calls) {
+					return "call budget exhausted";
+				}
+				return null;
+			}
+			: undefined;
+		const caller = new ProviderCaller(ledger, request.provider, model, liveConfig, tasks, request.stage, (taskId) => {
+			options.hooks?.onPoint?.("after_request_issued", taskId);
+		}, authorizationGuard);
 
 		// --- plans -------------------------------------------------------------
 		const { questions, conflicts } = uniqueQuestions(samples);
@@ -562,18 +756,19 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			const taskId = `plan:${question.question_id}`;
 			const task = await tasks.load(taskId);
 			const frozen = await plans.load(question.question_id);
-			// A raw plan reply was saved but never turned into a plan record (the
-			// process died between the two): parse it offline, never re-request.
+			// A reply was saved but never turned into a plan record (the process
+			// died between the two): parse it offline, never re-request. The reply
+			// keeps the status it was saved with — a failed plan does not become a
+			// successful one by being recovered.
 			if (!frozen && task?.state === "raw_response_saved") {
-				const raw = await tasks.readRaw(taskId);
-				if (raw !== undefined) {
-					const recovered: ProviderReply = { text: raw, status: "ok", finish_reason: "recovered", usage: { input_tokens: null, output_tokens: null }, latency_ms: 0 };
+				const recovered = await tasks.recoveredReply(taskId);
+				if (recovered) {
 					const record = planRecord(question, buildPlanPrompt({
 						target_description: question.target_description,
 						question: question.question,
 						reference_answer: question.reference_answer,
 						ordinary_rubric: question.ordinary_rubric,
-					}), recovered, task.call_id ?? "", model);
+					}), recovered.reply, task.call_id ?? "", model);
 					await plans.save(record);
 					await tasks.transition(taskId, "result_committed", {
 						result_sha256: record.frozen_plan_sha256 ?? sha256(JSON.stringify(record)),
@@ -615,6 +810,10 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 				planSummary.push({ question_id: question.question_id, status: unknown.status });
 				continue;
 			}
+			if (task?.state === "failed") {
+				planSummary.push({ question_id: question.question_id, status: "provider_failure" });
+				continue;
+			}
 
 			const prompt = buildPlanPrompt({
 				target_description: question.target_description,
@@ -623,10 +822,11 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 				ordinary_rubric: question.ordinary_rubric,
 			});
 			const representative = samples.find((item) => item.question_id === question.question_id)!;
+			// §3.3: task registered → ledger row with a call id → task bound to that
+			// call id → HTTP request. A crash between the last two is a charged,
+			// unknown request, not a free one.
 			await tasks.transition(taskId, "reserved", { kind: "plan_generation", question_id: question.question_id, prompt_sha256: promptHash(prompt) });
-			await tasks.transition(taskId, "request_issued", {});
-			options.hooks?.onPoint?.("after_request_issued", taskId);
-			const { reply, callId } = await caller.call(prompt, {
+			const { reply, callId } = await callBound(caller, tasks, taskId, prompt, {
 				arm: "plan",
 				case_id: null,
 				question_id: question.question_id,
@@ -634,7 +834,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 				sample: representative,
 			});
 			const rawSha = await tasks.saveRaw(taskId, reply.text);
-			await tasks.transition(taskId, "raw_response_saved", { call_id: callId, raw_response_sha256: rawSha });
+			await tasks.transition(taskId, "raw_response_saved", { raw_response_sha256: rawSha });
 			options.hooks?.onPoint?.("after_raw_saved", taskId);
 
 			const record = planRecord(question, prompt, reply, callId, model);
@@ -681,6 +881,9 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 					}
 					// R1 directories have a result file and a completion mark but no
 					// task record: adopt them instead of paying for the same answer.
+					// §4.3: a live run refuses this — an unowned result file is not
+					// evidence that the model produced it (the integrity pass above has
+					// already rejected it, so this branch is for fixture runs only).
 					if (!task && await runs.readResult(sample.case_id, arm, 0)) {
 						const cached = (await runs.readResult(sample.case_id, arm, 0)) as ArmResult;
 						await tasks.transition(taskId, "result_committed", {
@@ -693,18 +896,12 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 						results[arm] = cached;
 						continue;
 					}
-					// A reply was saved but the result never committed: parse offline.
+					// A reply was saved but the result never committed: parse offline
+					// from the recorded response, keeping its original status.
 					if (task?.state === "raw_response_saved") {
-						const raw = await tasks.readRaw(taskId);
-						if (raw !== undefined) {
-							const reply: ProviderReply = {
-								text: raw,
-								status: "ok",
-								finish_reason: "recovered",
-								usage: { input_tokens: null, output_tokens: null },
-								latency_ms: 0,
-							};
-							const result = parseArm(arm, sample, question, plan, reply, model);
+						const recovered = await tasks.recoveredReply(taskId);
+						if (recovered) {
+							const result = parseArm(arm, sample, question, plan, recovered.reply, model);
 							await runs.writeResult(sample.case_id, arm, 0, result);
 							await runs.markCompleted(sample.case_id, arm, 0);
 							await tasks.transition(taskId, "result_committed", { result_sha256: sha256(JSON.stringify(result)) }, "parsed from saved reply");
@@ -731,9 +928,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 						repeat_index: 0,
 						prompt_sha256: sha256(prompt),
 					});
-					await tasks.transition(taskId, "request_issued", {});
-					options.hooks?.onPoint?.("after_request_issued", taskId);
-					const { reply, callId } = await caller.call(prompt, {
+					const { reply } = await callBound(caller, tasks, taskId, prompt, {
 						arm,
 						case_id: sample.case_id,
 						question_id: sample.question_id,
@@ -743,7 +938,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 						plan_sha256: plan ? frozenPlanHash(plan) : null,
 					});
 					const rawSha = await tasks.saveRaw(taskId, reply.text);
-					await tasks.transition(taskId, "raw_response_saved", { call_id: callId, raw_response_sha256: rawSha });
+					await tasks.transition(taskId, "raw_response_saved", { raw_response_sha256: rawSha });
 					options.hooks?.onPoint?.("after_raw_saved", taskId);
 					const result = parseArm(arm, sample, question, plan, reply, model);
 					const written = await runs.writeResult(sample.case_id, arm, 0, result);
@@ -759,7 +954,36 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 		}
 
 		const summary = await ledger.summary();
-		const budget = summarizeBudget(await ledger.read(), authorization?.approved_max_calls ?? 10_000);
+		const approvedMaxCalls = authorization?.approved_max_calls ?? 10_000;
+		const budget = summarizeBudget(await ledger.read(), approvedMaxCalls);
+		// §3.2: report what a *further* resume would need, computed from the final
+		// task records rather than from the loop's local state.
+		const finalTasks = await tasks.all();
+		const finalPlans = await plans.all();
+		const finalUsable = new Map<string, unknown>(finalPlans
+			.filter((record) => record.status === "valid" && record.frozen_plan)
+			.map((record) => [record.question_id, record.frozen_plan]));
+		const finalAccounting = withBudget(accountTasks({
+			samples: samples.map((sample) => ({ case_id: sample.case_id, question_id: sample.question_id })),
+			plannedQuestions: new Set(finalPlans.map((record) => record.question_id)),
+			usablePlans: finalUsable,
+			tasks: finalTasks,
+		}), summary.calls, approvedMaxCalls);
+
+		// §5.4: a stop is persisted so the next process does not silently continue.
+		if (caller.stopRequested) {
+			await stops.save({
+				run_id: options.runId,
+				reason: caller.stopReason ?? "stopped",
+				fatal: caller.stopFatal,
+				at: new Date().toISOString(),
+				call_id: null,
+			});
+		} else if (previousStop) {
+			// An explicit resume that completed clears the stop it resumed from.
+			await rm(join(runDir, "stopped.json"), { force: true });
+		}
+
 		return {
 			run: options.runId,
 			stage: request.stage,
@@ -770,6 +994,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			budget,
 			plans: planSummary,
 			stopped: caller.stopReason,
+			accounting: finalAccounting,
 		};
 	} finally {
 		await lock.release();

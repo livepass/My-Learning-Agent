@@ -28,6 +28,12 @@ export interface MockProviderOptions {
 	garbageAt?: Set<number>;
 	/** Truncate the reply at this ordinal (finish_reason "length"). */
 	truncateAt?: Set<number>;
+	/** Hold the reply past the client's timeout at this ordinal (no response). */
+	timeoutAt?: Set<number>;
+	/** Answer with this HTTP status (e.g. 401 for a bad credential). */
+	statusAt?: Map<number, number>;
+	/** Model id to report in the response body; the config asks for another. */
+	reportModel?: string;
 }
 
 export interface MockProvider {
@@ -143,6 +149,16 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 				kind,
 				at: new Date().toISOString(),
 			});
+			if (options.timeoutAt?.has(ordinal)) {
+				// Hold the connection open; the client's AbortController fires.
+				return;
+			}
+			const forced = options.statusAt?.get(ordinal);
+			if (forced !== undefined) {
+				res.writeHead(forced, { "Content-Type": "application/json" });
+				res.end(JSON.stringify({ error: { message: `mock status ${forced}`, type: "mock_error" } }));
+				return;
+			}
 			if (options.failAt?.has(ordinal)) {
 				res.writeHead(500, { "Content-Type": "application/json" });
 				res.end(JSON.stringify({ error: "mock failure" }));
@@ -154,6 +170,7 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 			if (truncated) content = content.slice(0, Math.max(1, Math.floor(content.length / 2)));
 			res.writeHead(200, { "Content-Type": "application/json" });
 			res.end(JSON.stringify({
+				model: options.reportModel ?? "mock-model",
 				choices: [{ message: { content }, finish_reason: truncated ? "length" : "stop" }],
 				usage: { prompt_tokens: prompt.length, completion_tokens: content.length },
 			}));

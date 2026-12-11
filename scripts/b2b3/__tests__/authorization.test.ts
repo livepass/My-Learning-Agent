@@ -22,13 +22,13 @@ import { sha256 } from "../hash.js";
  */
 
 const SAMPLES: SampleRecord[] = [
-	{ case_id: "C01", target_id: "M1", question_id: "Q1", gold_diagnosis: "correct_understanding", annotation_status: "confirmed" },
-	{ case_id: "C02", target_id: "M1", question_id: "Q1", gold_diagnosis: "misconception_present", annotation_status: "confirmed" },
+	{ case_id: "C01", target_id: "M1", question_id: "Q1", gold_diagnosis: "correct_understanding", gold_ordinary_result: "correct", annotation_status: "confirmed" },
+	{ case_id: "C02", target_id: "M1", question_id: "Q1", gold_diagnosis: "misconception_present", gold_ordinary_result: "incorrect", annotation_status: "confirmed" },
 ];
 
 const ANNOTATIONS: AnnotationRecord[] = [
-	{ case_id: "C01", final_label: "correct_understanding", status: "confirmed" },
-	{ case_id: "C02", final_label: "misconception_present", status: "confirmed" },
+	{ case_id: "C01", final_label: "correct_understanding", final_ordinary_result: "correct", status: "confirmed", reviewer_type: "human", reviewer_id: "reviewer-1", label_source: "human_review" },
+	{ case_id: "C02", final_label: "misconception_present", final_ordinary_result: "incorrect", status: "confirmed", reviewer_type: "human", reviewer_id: "reviewer-1", label_source: "human_review" },
 ];
 
 function approved(overrides: Partial<ExecutionAuthorization> = {}): ExecutionAuthorization {
@@ -59,6 +59,7 @@ function approved(overrides: Partial<ExecutionAuthorization> = {}): ExecutionAut
 	};
 }
 
+
 function input(overrides: Partial<GateInput> = {}): GateInput {
 	return {
 		request: { provider: "live", stage: "pilot" },
@@ -83,6 +84,7 @@ function input(overrides: Partial<GateInput> = {}): GateInput {
 		calls_used: 0,
 		credentials_ready: true,
 		planned_calls: 2,
+		cost_limit_verified: true,
 		...overrides,
 	};
 }

@@ -23,7 +23,7 @@ import { canonicalJson, sha256 } from "./hash.js";
 export const PROVIDERS = ["fixture", "live"] as const;
 export type ProviderMode = (typeof PROVIDERS)[number];
 
-export const STAGES = ["smoke", "pilot", "main", "repeatability", "generation", "production-chain"] as const;
+export const STAGES = ["smoke", "test", "pilot", "main", "repeatability", "generation", "production-chain"] as const;
 export type Stage = (typeof STAGES)[number];
 
 /** Conditions the task book lists by name; every live run must satisfy all of them. */
@@ -86,7 +86,17 @@ export interface AnnotationRecord {
 	status: string;
 	/** `human` only; AI-assisted review must never be registered as the human confirmation. */
 	reviewer_type?: string;
+	/** Non-empty for a formal main run; the reviewer is a named person, not a role. */
+	reviewer_id?: string | null;
+	/**
+	 * `PILOT_REFERENCE_LABEL` marks research-side reference labels for the pilot.
+	 * The pilot may use them; a formal main run may not.
+	 */
+	label_source?: string | null;
 }
+
+/** The only label source a pilot may use; a formal main run never accepts it. */
+export const PILOT_REFERENCE_LABEL = "PILOT_REFERENCE_LABEL";
 
 export interface GateInput {
 	/** What the caller asked for. */
@@ -126,10 +136,20 @@ export interface GateInput {
 	 * whole experiment. A resumed run only asks for what is left, so 50 calls
 	 * spent out of 156 with 106 tasks left is allowed, while re-planning the
 	 * whole 156 is not.
+	 *
+	 * Pilot only: tasks whose reply is already saved are recovered offline and
+	 * are not part of this number.
 	 */
 	planned_calls: number;
 	/** Integration-test mode: allows a dirty tree, only with a loopback base URL. */
 	test_source_identity?: boolean;
+	/**
+	 * Pilot runs may use research-side reference labels (`PILOT_REFERENCE_LABEL`).
+	 * A main run must never set this: its labels must be human-confirmed.
+	 */
+	pilot_reference_labels?: boolean;
+	/** Whether the cost limit is backed by an enforcement that can be checked. */
+	cost_limit_verified?: boolean;
 }
 
 export type GateResult =
@@ -236,9 +256,32 @@ export function checkExecutionGate(input: GateInput): GateResult {
 		&& !(ORDINARY_RESULTS as readonly string[]).includes(item.final_ordinary_result)
 	));
 	if (illegal.length > 0) fail("HUMAN_ANNOTATION_CONFIRMED", `${illegal.length} annotation records use an illegal label`);
-	const notHuman = input.annotations.filter((item) => item.reviewer_type !== undefined && item.reviewer_type !== "human");
-	if (notHuman.length > 0) {
-		fail("HUMAN_ANNOTATION_CONFIRMED", `${notHuman.length} annotation records are not human-sourced`);
+	// A formal main run requires a named human reviewer on every record. A pilot
+	// may instead use research-side reference labels, registered as such; the two
+	// qualifications are independent and never interchangeable.
+	const pilotLabels = input.pilot_reference_labels === true;
+	if (pilotLabels) {
+		const reference = input.annotations.filter((item) => item.label_source === PILOT_REFERENCE_LABEL);
+		if (reference.length !== input.annotations.length) {
+			fail("HUMAN_ANNOTATION_CONFIRMED", `${input.annotations.length - reference.length} pilot records are not registered as ${PILOT_REFERENCE_LABEL}`);
+		}
+	} else {
+		const notHuman = input.annotations.filter((item) => item.reviewer_type !== "human");
+		if (notHuman.length > 0) {
+			fail("HUMAN_ANNOTATION_CONFIRMED", `${notHuman.length} annotation records are not human-sourced`);
+		}
+		const noReviewer = input.annotations.filter((item) => typeof item.reviewer_id !== "string" || item.reviewer_id.trim().length === 0);
+		if (noReviewer.length > 0) {
+			fail("HUMAN_ANNOTATION_CONFIRMED", `${noReviewer.length} annotation records have no reviewer_id`);
+		}
+		const referenceLabels = input.annotations.filter((item) => item.label_source === PILOT_REFERENCE_LABEL);
+		if (referenceLabels.length > 0) {
+			fail("HUMAN_ANNOTATION_CONFIRMED", `${referenceLabels.length} main-run records use ${PILOT_REFERENCE_LABEL}`);
+		}
+		const missingOrdinary = input.annotations.filter((item) => typeof item.final_ordinary_result !== "string" || item.final_ordinary_result.length === 0);
+		if (missingOrdinary.length > 0) {
+			fail("HUMAN_ANNOTATION_CONFIRMED", `${missingOrdinary.length} annotation records have no final_ordinary_result`);
+		}
 	}
 	const ordinaryMismatch = input.samples.filter((item) => {
 		const record = byCase.get(item.case_id);
@@ -297,9 +340,23 @@ export function checkExecutionGate(input: GateInput): GateResult {
 		fail("CALL_BUDGET_APPROVED", `budget exhausted: ${input.calls_used} used + ${input.planned_calls} remaining > ${auth.approved_max_calls}`);
 	}
 	// A cost limit that exists but cannot be enforced is worse than none: the
-	// field would look like a protection nobody applies.
+	// field would look like a protection nobody applies. §5.6 goes further: a
+	// real pilot must state an enforcement that can be checked, otherwise the
+	// cost limit is COST_LIMIT_NOT_VERIFIED and the run is blocked.
 	if (auth.approved_cost_limit !== null && auth.approved_cost_limit !== undefined && !auth.cost_limit_enforcement) {
 		fail("CALL_BUDGET_APPROVED", "approved_cost_limit has no stated enforcement");
+	}
+	if (input.request.stage === "test" && input.request.provider === "live" && !loopback) {
+		fail("STAGE_AUTHORIZED", "stage \"test\" is loopback-only");
+	}
+	// The cost check does not depend on the tree state: it is about the approval
+	// itself, so the test-only dirty-tree relaxation cannot bypass it.
+	if (input.request.provider === "live" && input.request.stage === "pilot") {
+		if (auth.approved_cost_limit === null || auth.approved_cost_limit === undefined) {
+			fail("CALL_BUDGET_APPROVED", "COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit");
+		} else if (input.cost_limit_verified !== true) {
+			fail("CALL_BUDGET_APPROVED", "COST_LIMIT_NOT_VERIFIED: the stated cost enforcement cannot be checked");
+		}
 	}
 
 	if (failed.size === 0) {

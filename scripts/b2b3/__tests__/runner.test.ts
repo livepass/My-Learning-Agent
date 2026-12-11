@@ -10,9 +10,10 @@ import { RunLock } from "../lock.js";
 import { TaskStore, TaskTransitionError } from "../tasks.js";
 import { computeTrackValidity, computeMetrics } from "../metrics.js";
 import { summarizeQuotes } from "../quotes.js";
-import { armOrder, remainingCalls, type Sample } from "../runner.js";
+import { armOrder } from "../runner.js";
 import { assertStageImplemented } from "../stages.js";
 import { summarizeBudget, type LedgerEntry } from "../ledger.js";
+import { accountTasks } from "../accounting.js";
 import { sha256 } from "../hash.js";
 
 /**
@@ -295,13 +296,22 @@ describe("S06: order and remaining tasks", () => {
 		expect(armOrder(3)).toEqual(["E0", "E1", "E2"]);
 	});
 
-	it("remaining calls exclude plans already frozen and arms already committed", () => {
-		const samples = [
-			{ case_id: "C1", question_id: "Q1" },
-			{ case_id: "C2", question_id: "Q2" },
-		] as Sample[];
-		const plans = new Map([["Q1", null]]);
-		expect(remainingCalls(samples, plans)).toBe(1 + 6);
-		expect(remainingCalls(samples, plans, new Set(["C1:E0", "C1:E1", "C1:E2"]))).toBe(1 + 3);
+	it("remaining external calls exclude committed arms and offline-recoverable replies", () => {
+		// §3.2: the old `remainingCalls` counted every task without a committed
+		// result, including replies that were already saved (free to finish) and
+		// requests that were already issued (charged, must not repeat). The
+		// accounting module is what the gate now uses.
+		const accounting = accountTasks({
+			samples: [{ case_id: "C1", question_id: "Q1" }, { case_id: "C2", question_id: "Q2" }],
+			plannedQuestions: new Set(["Q1"]),
+			usablePlans: new Map([["Q1", {}]]),
+			tasks: [
+				{ task_id: "score:C1:E0:0", kind: "scoring", question_id: "Q1", case_id: "C1", arm: "E0", repeat_index: 0, state: "result_committed", call_id: "c1", prompt_sha256: null, raw_response_sha256: null, result_sha256: "r", updated_at: "", history: [] },
+				{ task_id: "score:C1:E1:0", kind: "scoring", question_id: "Q1", case_id: "C1", arm: "E1", repeat_index: 0, state: "raw_response_saved", call_id: "c2", prompt_sha256: null, raw_response_sha256: "h", result_sha256: null, updated_at: "", history: [] },
+			],
+		});
+		// Q2 plan + C1:E2 + C2:E0 + C2:E1 + C2:E2 = 5 external calls.
+		expect(accounting.pending_external_calls).toBe(5);
+		expect(accounting.pending_offline_recovery).toBe(1);
 	});
 });

@@ -14,6 +14,7 @@
  *     --authorization <path> --config <path>
  */
 
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { ArgumentError } from "./b2b3/args.js";
@@ -31,16 +32,28 @@ const argValue = (name: string): string | undefined => {
 	const index = args.indexOf(name);
 	return index >= 0 ? args[index + 1] : undefined;
 };
+const hasFlag = (name: string): boolean => args.includes(name);
 
 const PROVIDER = argValue("--provider") ?? "fixture";
 const STAGE = argValue("--stage") ?? "smoke";
 const LIMIT = argValue("--limit") ? Number(argValue("--limit")) : undefined;
 const RUN_ID = argValue("--run-id") ?? `${STAGE}-${PROVIDER}`;
+const CONFIG_PATH = argValue("--config") ?? join(B3, "configurations", "experiment.json");
+
+/** The endpoint the stage router needs for its loopback-only rule; unreadable config means "not loopback". */
+const configuredBaseUrl = (): string | null => {
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-var-requires
+		return (JSON.parse(readFileSync(CONFIG_PATH, "utf-8")) as { base_url?: string }).base_url ?? null;
+	} catch {
+		return null;
+	}
+};
 
 // §5.5: a stage without an implementation is refused before the dataset is
 // read, so renaming `--stage` cannot run the ordinary main loop.
 try {
-	assertStageImplemented({ provider: PROVIDER, stage: STAGE });
+	assertStageImplemented({ provider: PROVIDER, stage: STAGE, base_url: configuredBaseUrl() });
 } catch (err) {
 	console.error(err instanceof Error ? err.message : String(err));
 	process.exit(2);
@@ -55,13 +68,19 @@ const options: RunOptions = {
 	ledgerDir: argValue("--ledger-dir") ?? join(R2, "call-ledger", RUN_ID),
 	datasetPath: argValue("--dataset") ?? join(R2, "dataset", "candidate-3.jsonl"),
 	annotationsPath: argValue("--annotations") ?? join(R2, "annotations", "annotation-records.jsonl"),
-	configPath: argValue("--config") ?? join(B3, "configurations", "experiment.json"),
+	configPath: CONFIG_PATH,
 	authorizationPath: argValue("--authorization") ?? join(R2, "authorization", "execution-authorization.json"),
 	phaseZeroPath: join(R1, "semantic-isolation", "isolation.json"),
 	...(LIMIT === undefined ? {} : { limit: LIMIT }),
 	// Only the integration tests set this; the gate honours it for a loopback
 	// endpoint alone, so a real endpoint can never run from a dirty tree.
 	testSourceIdentity: process.env.B2B3_TEST_SOURCE_IDENTITY === "1",
+	// §5.4: resuming a stopped run is a recorded decision, never a default.
+	resumeAfterStop: hasFlag("--resume-after-stop"),
+	// §5.1/§5.6: the pilot's label source and its checked cost limit are
+	// explicit flags so a real run cannot claim them by accident.
+	pilotReferenceLabels: hasFlag("--pilot-reference-labels"),
+	costLimitVerified: hasFlag("--cost-limit-verified"),
 };
 
 try {

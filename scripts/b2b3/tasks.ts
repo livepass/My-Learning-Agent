@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { sha256 } from "./hash.js";
+import { replyFromRecord, responseHash, type ProviderResponseRecord } from "./response.js";
 
 /**
  * E5.2-B2-B3-R2 — one durable record per *logical* task.
@@ -176,6 +177,49 @@ export class TaskStore {
 			if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
 			throw err;
 		}
+	}
+
+	/** Where the complete response record for one task lives. */
+	responsePathFor(taskId: string): string {
+		return join(this.rawDir, `${sanitize(taskId)}.response.json`);
+	}
+
+	/**
+	 * Persist the complete provider response. Written once; an existing record is
+	 * never replaced, so a resume cannot rewrite what the provider said.
+	 */
+	async saveResponse(taskId: string, record: ProviderResponseRecord): Promise<{ hash: string; written: boolean }> {
+		await mkdir(this.rawDir, { recursive: true });
+		const path = this.responsePathFor(taskId);
+		const hash = responseHash(record);
+		try {
+			await readFile(path);
+			return { hash, written: false };
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+		}
+		await atomicWrite(path, JSON.stringify(record, null, 2) + "\n");
+		return { hash, written: true };
+	}
+
+	async readResponse(taskId: string): Promise<ProviderResponseRecord | undefined> {
+		try {
+			return JSON.parse(await readFile(this.responsePathFor(taskId), "utf-8")) as ProviderResponseRecord;
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+			throw err;
+		}
+	}
+
+	/**
+	 * The reply a saved task should be re-parsed from, with its original
+	 * classification. R2 rebuilt every saved reply as `ok`, which turned a
+	 * timeout into a success; a record is used as recorded.
+	 */
+	async recoveredReply(taskId: string): Promise<{ reply: ReturnType<typeof replyFromRecord>; record: ProviderResponseRecord } | undefined> {
+		const record = await this.readResponse(taskId);
+		if (!record) return undefined;
+		return { reply: replyFromRecord(record), record };
 	}
 
 	private async write(record: TaskRecord): Promise<void> {
