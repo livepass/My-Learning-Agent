@@ -1,0 +1,53 @@
+{
+  "generated_at": "2026-12-13T13:16:03.011Z",
+  "execution_config_sha256": "eb17cf07a61a9f0abd6c05cfadebb24b2657776bbba7148722e111ecf5393302",
+  "currency": "USD",
+  "conservative_max_cost": 0.02,
+  "approved_stage": "pilot",
+  "approved_calls": 12,
+  "pricing_source": "https://www.alibabacloud.com/help/en/model-studio/billing-for-model-studio (retrieved 2026-12-13)",
+  "pricing_note": "采用最高区域档（Singapore International / USD 0.15 输入、0.47 输出）作为保守上限；thinking 按普通输出 token 计费。",
+  "pilot": {
+    "stage": "pilot",
+    "calls": {
+      "plan_generation": 3,
+      "e0": 3,
+      "e1": 3,
+      "e2": 3,
+      "total": 12
+    },
+    "input_tokens_upper_bound": 22813,
+    "output_tokens_upper_bound": 24000,
+    "output_bound_basis": "max_tokens 2000 × 12 calls",
+    "token_method": "UTF-8 byte length as an upper bound (not a measurement)",
+    "pricing": {
+      "currency": "USD",
+      "input_per_1m": 0.15,
+      "output_per_1m": 0.47
+    },
+    "conservative_max_cost": 0.02,
+    "not_a_bill": true
+  },
+  "main": {
+    "stage": "main",
+    "calls": {
+      "plan_generation": 12,
+      "e0": 48,
+      "e1": 48,
+      "e2": 48,
+      "total": 156
+    },
+    "input_tokens_upper_bound": 337584,
+    "output_tokens_upper_bound": 312000,
+    "conservative_max_cost": 0.2,
+    "preliminary": true,
+    "note": "初步估算；获得 Pilot 实测 Token 后仍需更新，不得当作实际账单"
+  },
+  "main_pending_note": null,
+  "overall_pilot_plus_main_conservative_max": 0.22,
+  "limits": [
+    "这是上限估计，不是账单；真实费用取决于实际 Token 与 Provider 计价。",
+    "未假定免费额度可用。",
+    "未自动追加预算。"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-13T13:06:00.782Z",
+  "dataset_version": "gold-v1",
+  "dataset_sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
+  "ok": true,
+  "errors": [],
+  "warnings": [],
+  "sample_count": 48,
+  "question_count": 12,
+  "target_count": 6,
+  "label_counts": {
+    "correct_understanding": 15,
+    "misconception_present": 16,
+    "partial_understanding": 5,
+    "insufficient_evidence": 12
+  },
+  "attribute_counts": {
+    "other_knowledge_error": 7,
+    "correct_result_wrong_reason": 5,
+    "wrong_result_correct_reason": 4,
+    "alternative_expression": 4,
+    "contradictory_answer": 5,
+    "self_correction": 3,
+    "hint_assisted": 3,
+    "irrelevant_answer": 12,
+    "ambiguous_answer": 5
+  }
+}

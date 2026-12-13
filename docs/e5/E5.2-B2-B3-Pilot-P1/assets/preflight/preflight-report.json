@@ -1,0 +1,110 @@
+{
+  "generated_at": "2026-12-13T13:16:03.669Z",
+  "sends_requests": false,
+  "source": {
+    "commit": "ceea6659b2db6523bb73b2b49e073babf4dfa337",
+    "tree": "c91b931fafb47641637b4ebf7c28b60488654aef",
+    "manifest_sha256": "d53faab1d4b6b4a8333117bea37dd4273cc06075a1d7837fe3f2479c91109d68",
+    "dirty_files": [
+      "scripts/b2b3/arms.ts",
+      "scripts/b2b3/authorization.ts",
+      "scripts/b2b3/integrity.ts",
+      "scripts/b2b3/response.ts",
+      "scripts/b2b3/runner.ts",
+      "scripts/b2b3/source-manifest.ts",
+      "scripts/b2b3/tasks.ts",
+      "scripts/e52-b2b3-experiment.mts",
+      "scripts/e52-b2b3-gold-freeze.mts",
+      "scripts/e52-b2b3-pilot-preflight.mts"
+    ]
+  },
+  "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+  "annotations_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",
+  "config_sha256": "eb17cf07a61a9f0abd6c05cfadebb24b2657776bbba7148722e111ecf5393302",
+  "authorization_sha256": "ec121f93142ee3584259cc3a3934f89be1f889c5ad2234727c9d330da94a9372",
+  "cost_verification_sha256": "e86010268ca9b97c9bf78c8b9bc17f50e10df59fd1e583bc95ac14472e9e2ce1",
+  "checks": [
+    {
+      "condition": "EXPERIMENT_SOURCE_CLEAN",
+      "ok": false,
+      "detail": "dirty: scripts/b2b3/arms.ts, scripts/b2b3/authorization.ts, scripts/b2b3/integrity.ts, scripts/b2b3/response.ts, scripts/b2b3/runner.ts, scripts/b2b3/source-manifest.ts, scripts/b2b3/tasks.ts, scripts/e52-b2b3-experiment.mts, scripts/e52-b2b3-gold-freeze.mts, scripts/e52-b2b3-pilot-preflight.mts"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_MANIFEST",
+      "ok": true,
+      "detail": "d53faab1d4b6b4a8333117bea37dd4273cc06075a1d7837fe3f2479c91109d68 over all files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_COMMIT",
+      "ok": true,
+      "detail": "ceea6659b2db6523bb73b2b49e073babf4dfa337 / c91b931fafb47641637b4ebf7c28b60488654aef"
+    },
+    {
+      "condition": "PILOT_DATASET_PRESENT",
+      "ok": true,
+      "detail": "3 samples / 3 questions / sha256 1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2"
+    },
+    {
+      "condition": "PILOT_DATASET_VALID",
+      "ok": true,
+      "detail": "no errors"
+    },
+    {
+      "condition": "PILOT_REFERENCE_LABELS_REVIEWED",
+      "ok": true,
+      "detail": "3/3 records registered as PILOT_REFERENCE_LABEL"
+    },
+    {
+      "condition": "PROVIDER_CONFIGURATION_READY",
+      "ok": true,
+      "detail": "bailian / qwen3.8-flash / max_tokens 2000"
+    },
+    {
+      "condition": "PROVIDER_CREDENTIAL_PRESENT",
+      "ok": false,
+      "detail": "env B2B3_MODEL_API_KEY absent"
+    },
+    {
+      "condition": "PILOT_COST_VERIFICATION_PRESENT",
+      "ok": true,
+      "detail": "sha256 e86010268ca9b97c9bf78c8b9bc17f50e10df59fd1e583bc95ac14472e9e2ce1 ceiling 0.02"
+    },
+    {
+      "condition": "PILOT_EXECUTION_AUTHORIZED",
+      "ok": false,
+      "detail": "authorization_status=pending"
+    },
+    {
+      "condition": "PILOT_COST_LIMIT_VERIFIED",
+      "ok": false,
+      "detail": "approved_cost_limit=null enforcement=none bound=no"
+    },
+    {
+      "condition": "PILOT_GATE",
+      "ok": false,
+      "detail": "STAGE_AUTHORIZED: authorization_status is \"pending\" | STAGE_AUTHORIZED: approved_by/approved_at missing | STAGE_AUTHORIZED: authorization_id missing | STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none) | STAGE_AUTHORIZED: run directory does not match the authorization | STAGE_AUTHORIZED: ledger directory does not match the authorization | PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization | DATASET_FROZEN: dataset hash does not match the authorization | HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization | EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/arms.ts, scripts/b2b3/authorization.ts, scripts/b2b3/integrity.ts, scripts/b2b3/response.ts, scripts/b2b3/runner.ts, scripts/b2b3/source-manifest.ts, scripts/b2b3/tasks.ts, scripts/e52-b2b3-experiment.mts, scripts/e52-b2b3-gold-freeze.mts, scripts/e52-b2b3-pilot-preflight.mts | PROVIDER_CONFIG_READY: no credential in the environment | PROVIDER_CONFIG_READY: provider does not match the authorization | PROVIDER_CONFIG_READY: model does not match the authorization | STAGE_AUTHORIZED: stage \"pilot\" is not approved | CALL_BUDGET_APPROVED: approved_max_calls missing | CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
+    }
+  ],
+  "gate_reasons": [
+    "STAGE_AUTHORIZED: authorization_status is \"pending\"",
+    "STAGE_AUTHORIZED: approved_by/approved_at missing",
+    "STAGE_AUTHORIZED: authorization_id missing",
+    "STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none)",
+    "STAGE_AUTHORIZED: run directory does not match the authorization",
+    "STAGE_AUTHORIZED: ledger directory does not match the authorization",
+    "PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization",
+    "DATASET_FROZEN: dataset hash does not match the authorization",
+    "HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization",
+    "EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/arms.ts, scripts/b2b3/authorization.ts, scripts/b2b3/integrity.ts, scripts/b2b3/response.ts, scripts/b2b3/runner.ts, scripts/b2b3/source-manifest.ts, scripts/b2b3/tasks.ts, scripts/e52-b2b3-experiment.mts, scripts/e52-b2b3-gold-freeze.mts, scripts/e52-b2b3-pilot-preflight.mts",
+    "PROVIDER_CONFIG_READY: no credential in the environment",
+    "PROVIDER_CONFIG_READY: provider does not match the authorization",
+    "PROVIDER_CONFIG_READY: model does not match the authorization",
+    "STAGE_AUTHORIZED: stage \"pilot\" is not approved",
+    "CALL_BUDGET_APPROVED: approved_max_calls missing",
+    "CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
+  ],
+  "ready_for_real_calls": false
+}

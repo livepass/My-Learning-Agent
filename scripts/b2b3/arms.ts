@@ -37,9 +37,17 @@ export interface ProviderReply {
 	error_type?: string | null;
 }
 
-/** The only field the arms read from a sample. */
+/**
+ * The fields the arms read from a sample.
+ *
+ * `hint_context` is the legitimate hint the learner saw, when there was one
+ * (§9). It is carried so the synthetic attempt reflects the real hint state and
+ * so all three arms receive the same visible context; it never contains a gold
+ * label or a review reason.
+ */
 export interface ArmSample {
 	student_answer: string;
+	hint_context?: string | null;
 }
 
 export interface ArmResult {
@@ -67,7 +75,17 @@ export function emptyArm(): ArmResult {
 	return { ordinary_result: null, ordinary_score: null, ordinary_error: null, verdict: null, error: null, quotes: [], raw_quotes: [] };
 }
 
-export function fakeAttempt(question: LearningQuestion, answer: string): LearningAttempt {
+/**
+ * The synthetic attempt for one answer.
+ *
+ * §9: R2 hard-coded `hint_level: 0`, so a hint-assisted sample was scored as if
+ * the learner had received no hint at all. The level now follows the sample's
+ * recorded `hint_context` — 1 when a hint was visible, 0 when none was. The
+ * exposure id list stays empty because the experiment has no exposure ids; the
+ * level is what the evidence attribution reads.
+ */
+export function fakeAttempt(question: LearningQuestion, answer: string, hintContext: string | null = null): LearningAttempt {
+	const hinted = typeof hintContext === "string" && hintContext.trim().length > 0;
 	return {
 		session_id: "session_b2b3",
 		attempt_id: `att_${question.question_id}`,
@@ -77,7 +95,7 @@ export function fakeAttempt(question: LearningQuestion, answer: string): Learnin
 		accepted_at: "2026-12-11T00:00:00.000Z",
 		accepted_revision: 1,
 		question,
-		hints: { through_sequence: 0, exposure_ids: [], hint_level: 0, answer_revealed: false },
+		hints: { through_sequence: hinted ? 1 : 0, exposure_ids: [], hint_level: hinted ? 1 : 0, answer_revealed: false },
 		evaluation_attempts: 1,
 		progress: { stage: "answer_saved" },
 	};
@@ -90,7 +108,7 @@ export function validateOrdinary(
 	candidate: { result: string; feedback: string; unknown_reason?: string; criteria: Array<{ criterion_id: string; judgment: string; explanation: string }> },
 	model: LearningModelIdentity,
 ) {
-	const attempt = fakeAttempt(question, sample.student_answer);
+	const attempt = fakeAttempt(question, sample.student_answer, sample.hint_context ?? null);
 	return validateAssessmentCandidate({
 		question_id: attempt.question_id,
 		question_version: attempt.question_version,

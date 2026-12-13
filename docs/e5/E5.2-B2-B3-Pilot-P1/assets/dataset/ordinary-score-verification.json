@@ -1,0 +1,93 @@
+{
+  "generated_at": "2026-12-13T13:06:07.296Z",
+  "dataset_sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
+  "rule": "apps/learning-agent/src/learning/contracts.ts validateAssessmentCandidate",
+  "checks": [
+    {
+      "case_id": "M_PY_01-Q_PY_01-A03",
+      "judgments": {
+        "c_output": "not_met",
+        "c_reason": "met"
+      },
+      "expected_result": "partial",
+      "derived_result": "partial",
+      "expected_score": 0.5,
+      "derived_score": 0.5,
+      "gold_ordinary_result": "partial",
+      "score_matches": true,
+      "label_matches": true
+    },
+    {
+      "case_id": "M_PR_01-Q_PR_02-A03",
+      "judgments": {
+        "c_formula": "partially_met",
+        "c_value": "not_met"
+      },
+      "expected_result": "partial",
+      "derived_result": "partial",
+      "expected_score": 0.25,
+      "derived_score": 0.25,
+      "gold_ordinary_result": "partial",
+      "score_matches": true,
+      "label_matches": true
+    },
+    {
+      "case_id": "M_PR_02-Q_PR_03-A02",
+      "judgments": {
+        "c_exclusive": "not_met",
+        "c_independent": "met"
+      },
+      "expected_result": "partial",
+      "derived_result": "partial",
+      "expected_score": 0.5,
+      "derived_score": 0.5,
+      "gold_ordinary_result": "partial",
+      "score_matches": true,
+      "label_matches": true
+    },
+    {
+      "case_id": "M_EN_01-Q_EN_01-A03",
+      "judgments": {
+        "c_form": "met",
+        "c_reason": "partially_met"
+      },
+      "expected_result": "partial",
+      "derived_result": "partial",
+      "expected_score": 0.6666666666666666,
+      "derived_score": 0.6666666666666666,
+      "gold_ordinary_result": "partial",
+      "score_matches": true,
+      "label_matches": true
+    },
+    {
+      "case_id": "M_EN_01-Q_EN_02-A03",
+      "judgments": {
+        "c_form": "not_met",
+        "c_reason": "met"
+      },
+      "expected_result": "partial",
+      "derived_result": "partial",
+      "expected_score": 0.5,
+      "derived_score": 0.5,
+      "gold_ordinary_result": "partial",
+      "score_matches": true,
+      "label_matches": true
+    },
+    {
+      "case_id": "M_EN_02-Q_EN_03-A03",
+      "judgments": {
+        "c_form": "met",
+        "c_reason": "partially_met"
+      },
+      "expected_result": "partial",
+      "derived_result": "partial",
+      "expected_score": 0.75,
+      "derived_score": 0.75,
+      "gold_ordinary_result": "partial",
+      "score_matches": true,
+      "label_matches": true
+    }
+  ],
+  "conflicts": [],
+  "ok": true
+}

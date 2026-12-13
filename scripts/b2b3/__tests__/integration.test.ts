@@ -120,22 +120,29 @@ interface FixtureOptions {
 	timeoutMs?: number;
 }
 
-async function writeFixture(options: FixtureOptions): Promise<{ authPath: string; configPath: string }> {
+async function writeFixture(options: FixtureOptions): Promise<{ authPath: string; configPath: string; costPath: string }> {
 	const datasetRaw = await readFile(options.dataset, "utf-8");
 	const annotationsRaw = await readFile(options.annotations, "utf-8");
 	const configPath = join(dir, "experiment.json");
 	await writeFile(configPath, JSON.stringify({
+		config_version: "p1-test",
+		experiment_id: "E52-B2B3-R2-TEST",
 		provider_id: "mock",
 		model_id: "mock-model",
 		base_url: provider!.url,
 		api_key_env: "B2B3_TEST_KEY",
 		temperature: null,
 		top_p: null,
+		seed: null,
 		max_tokens: 2000,
 		timeout_ms: options.timeoutMs ?? 5000,
-		seed: null,
+		stream: false,
+		parameter_status: { temperature: "not_sent", top_p: "not_sent", seed: "not_sent" },
 	}), "utf-8");
 	const configRaw = await readFile(configPath, "utf-8");
+	const costPath = join(dir, "cost.json");
+	await writeFile(costPath, JSON.stringify({ conservative_max_cost: 5, currency: "USD" }), "utf-8");
+	const costRaw = await readFile(costPath, "utf-8");
 	const manifest = await computeSourceManifest(ROOT);
 	const runDir = join(dir, "runs", options.runId);
 	const ledgerDir = join(dir, "ledger", options.runId);
@@ -163,8 +170,9 @@ async function writeFixture(options: FixtureOptions): Promise<{ authPath: string
 		approved_max_calls: options.maxCalls,
 		approved_cost_limit: options.costLimit === undefined ? null : options.costLimit,
 		cost_limit_enforcement: options.costEnforcement === undefined ? null : options.costEnforcement,
+		...(options.costLimit === undefined ? {} : { cost_verification_sha256: sha256(costRaw) }),
 	}), "utf-8");
-	return { authPath, configPath };
+	return { authPath, configPath, costPath };
 }
 
 async function git(args: string[]): Promise<string> {
@@ -202,7 +210,7 @@ interface RunArgs {
 }
 
 async function liveArgs(dataset: string, annotations: string, runId: string, overrides: Partial<FixtureOptions> = {}, stage = "test"): Promise<RunArgs> {
-	const { authPath, configPath } = await writeFixture({ dataset, annotations, runId, maxCalls: 156, ...overrides });
+	const { authPath, configPath, costPath } = await writeFixture({ dataset, annotations, runId, maxCalls: 156, ...overrides });
 	return {
 		args: [
 			"--provider", "live", "--stage", stage,
@@ -210,6 +218,7 @@ async function liveArgs(dataset: string, annotations: string, runId: string, ove
 			"--annotations", annotations,
 			"--authorization", authPath,
 			"--config", configPath,
+			"--cost-verification", costPath,
 			"--run-id", runId,
 			"--run-dir", join(dir, "runs", runId),
 			"--ledger-dir", join(dir, "ledger", runId),
@@ -223,7 +232,7 @@ async function runnerOptions(dataset: string, annotations: string, runId: string
 	// The live branch reads the credential from the environment; the mock
 	// provider accepts any value.
 	process.env.B2B3_TEST_KEY = "test";
-	const { authPath, configPath } = await writeFixture({ dataset, annotations, runId, maxCalls: 156, ...overrides });
+	const { authPath, configPath, costPath } = await writeFixture({ dataset, annotations, runId, maxCalls: 156, ...overrides });
 	return {
 		root: ROOT,
 		provider: "live",
@@ -238,6 +247,7 @@ async function runnerOptions(dataset: string, annotations: string, runId: string
 		annotationsPath: annotations,
 		configPath,
 		authorizationPath: authPath,
+		costVerificationPath: costPath,
 		phaseZeroPath: join(ROOT, "docs", "e5", "E5.2-B2-B3-R1", "assets", "semantic-isolation", "isolation.json"),
 		testSourceIdentity: true,
 	};

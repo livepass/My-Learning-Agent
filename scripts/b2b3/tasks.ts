@@ -42,6 +42,12 @@ export interface TaskRecord {
 	call_id: string | null;
 	prompt_sha256: string | null;
 	raw_response_sha256: string | null;
+	/**
+	 * P1 (§13): hash of the complete `ProviderResponseRecord`. The text hash
+	 * alone cannot see a changed status, token count or model identity, so the
+	 * record is pinned separately. `null` on records written before P1.
+	 */
+	response_sha256?: string | null;
 	result_sha256: string | null;
 	updated_at: string;
 	history: Array<{ state: TaskState; at: string; note?: string }>;
@@ -136,6 +142,7 @@ export class TaskStore {
 				call_id: patch.call_id ?? null,
 				prompt_sha256: patch.prompt_sha256 ?? null,
 				raw_response_sha256: patch.raw_response_sha256 ?? null,
+				response_sha256: patch.response_sha256 ?? null,
 				result_sha256: patch.result_sha256 ?? null,
 				updated_at: now,
 				history: [{ state: next, at: now, ...(note ? { note } : {}) }],
@@ -187,6 +194,9 @@ export class TaskStore {
 	/**
 	 * Persist the complete provider response. Written once; an existing record is
 	 * never replaced, so a resume cannot rewrite what the provider said.
+	 *
+	 * The record's own hash is returned so the task can pin it (§13): the raw
+	 * text hash cannot see a changed status, token count or model identity.
 	 */
 	async saveResponse(taskId: string, record: ProviderResponseRecord): Promise<{ hash: string; written: boolean }> {
 		await mkdir(this.rawDir, { recursive: true });
@@ -200,6 +210,16 @@ export class TaskStore {
 		}
 		await atomicWrite(path, JSON.stringify(record, null, 2) + "\n");
 		return { hash, written: true };
+	}
+
+	/**
+	 * The response hash on disk right now, computed over the parsed record. Used
+	 * by the integrity pass: the file is pretty-printed, so it must be parsed
+	 * before hashing, exactly as `saveResponse` hashed the in-memory value.
+	 */
+	async responseHashOnDisk(taskId: string): Promise<string | undefined> {
+		const record = await this.readResponse(taskId);
+		return record === undefined ? undefined : responseHash(record);
 	}
 
 	async readResponse(taskId: string): Promise<ProviderResponseRecord | undefined> {

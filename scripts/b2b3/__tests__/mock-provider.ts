@@ -39,6 +39,8 @@ export interface MockProviderOptions {
 export interface MockProvider {
 	url: string;
 	requests: MockRequest[];
+	/** The exact prompt text for each request hash, so a test can inspect it. */
+	promptsByHash: Map<string, string>;
 	close: () => Promise<void>;
 }
 
@@ -128,6 +130,7 @@ function scoringReply(prompt: string, kind: "e0" | "e1" | "e2"): string {
 
 export async function startMockProvider(options: MockProviderOptions = {}): Promise<MockProvider> {
 	const requests: MockRequest[] = [];
+	const promptsByHash = new Map<string, string>();
 	let ordinal = 0;
 	const server: Server = createServer((req, res) => {
 		let body = "";
@@ -142,10 +145,12 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 				prompt = body;
 			}
 			const kind = classify(prompt);
+			const hash = sha256Hex(prompt);
+			promptsByHash.set(hash, prompt);
 			requests.push({
 				index: ordinal,
 				path: req.url ?? "/",
-				prompt_sha256: sha256Hex(prompt),
+				prompt_sha256: hash,
 				kind,
 				at: new Date().toISOString(),
 			});
@@ -181,6 +186,7 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 	return {
 		url: `http://127.0.0.1:${port}/v1`,
 		requests,
+		promptsByHash,
 		close: async () => {
 			server.closeAllConnections();
 			await new Promise<void>((resolve) => server.close(() => resolve()));

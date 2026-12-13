@@ -55,6 +55,7 @@ function approved(overrides: Partial<ExecutionAuthorization> = {}): ExecutionAut
 		approved_max_calls: 12,
 		approved_cost_limit: 5,
 		cost_limit_enforcement: "per-call token ceiling plus a pre-call estimate",
+		cost_verification_sha256: sha256("cost-verification"),
 		...overrides,
 	};
 }
@@ -69,6 +70,8 @@ function input(overrides: Partial<GateInput> = {}): GateInput {
 			annotation_records_sha256: sha256("annotations"),
 			experiment_config_sha256: sha256("config"),
 			phase_zero_evidence_sha256: sha256("phase-zero"),
+			cost_verification_sha256: sha256("cost-verification"),
+			cost_verification_max_cost: 5,
 			source_commit: "abc123",
 			source_tree: "tree456",
 			source_manifest_sha256: sha256("manifest"),

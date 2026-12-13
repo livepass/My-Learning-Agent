@@ -68,6 +68,12 @@ export interface ExecutionAuthorization {
 	approved_cost_limit: number | null;
 	/** How the cost limit is enforced; `null` with a non-null limit is refused. */
 	cost_limit_enforcement: string | null;
+	/**
+	 * P1 (§14): hash of the cost-verification document the limit was derived
+	 * from. A boolean flag cannot prove the limit; the approval is bound to the
+	 * pricing evidence, and the gate re-checks that hash against the file.
+	 */
+	cost_verification_sha256?: string | null;
 }
 
 export interface SampleRecord {
@@ -98,6 +104,12 @@ export interface AnnotationRecord {
 /** The only label source a pilot may use; a formal main run never accepts it. */
 export const PILOT_REFERENCE_LABEL = "PILOT_REFERENCE_LABEL";
 
+/** §17.1: 3 plan generations + 3×3 scoring = 12. A pilot never exceeds this. */
+export const PILOT_MAX_CALLS = 12;
+
+/** §17.2: 12 plan generations + 3 × 48 scoring = 156, authorised separately. */
+export const MAIN_MAX_CALLS = 156;
+
 export interface GateInput {
 	/** What the caller asked for. */
 	request: { provider: ProviderMode | string; stage: Stage | string; limit?: number };
@@ -109,6 +121,10 @@ export interface GateInput {
 		experiment_config_sha256: string | undefined;
 		/** Hash of the phase-zero evidence file(s); the approval is bound to it. */
 		phase_zero_evidence_sha256: string | undefined;
+		/** P1 (§14): hash of the cost-verification document, when one is required. */
+		cost_verification_sha256?: string | undefined;
+		/** P1 (§14): the conservative cost the verification computed. */
+		cost_verification_max_cost?: number | undefined;
 		source_commit: string;
 		source_tree: string;
 		/** Hash over the exact source files the experiment depends on. */
@@ -259,8 +275,13 @@ export function checkExecutionGate(input: GateInput): GateResult {
 	// A formal main run requires a named human reviewer on every record. A pilot
 	// may instead use research-side reference labels, registered as such; the two
 	// qualifications are independent and never interchangeable.
+	// §12: only the pilot may use research-side reference labels. A main run that
+	// sets the flag — via the CLI or a copied option — is refused outright rather
+	// than being allowed to skip the human-annotation gate.
 	const pilotLabels = input.pilot_reference_labels === true;
-	if (pilotLabels) {
+	if (pilotLabels && input.request.stage !== "pilot") {
+		fail("HUMAN_ANNOTATION_CONFIRMED", `${PILOT_REFERENCE_LABEL} is only valid for the pilot stage, not "${input.request.stage}"`);
+	} else if (pilotLabels) {
 		const reference = input.annotations.filter((item) => item.label_source === PILOT_REFERENCE_LABEL);
 		if (reference.length !== input.annotations.length) {
 			fail("HUMAN_ANNOTATION_CONFIRMED", `${input.annotations.length - reference.length} pilot records are not registered as ${PILOT_REFERENCE_LABEL}`);
@@ -339,6 +360,15 @@ export function checkExecutionGate(input: GateInput): GateResult {
 		// a resumed run with 50 spent and 106 left fits a 156 approval.
 		fail("CALL_BUDGET_APPROVED", `budget exhausted: ${input.calls_used} used + ${input.planned_calls} remaining > ${auth.approved_max_calls}`);
 	}
+	// §12/§17: each stage has its own ceiling. The pilot is 12; the formal main
+	// run is 156. An approval that exceeds its stage's ceiling is refused, so a
+	// copied or widened approval cannot turn one stage into a larger run.
+	if (input.request.stage === "pilot" && typeof auth.approved_max_calls === "number" && auth.approved_max_calls > PILOT_MAX_CALLS) {
+		fail("CALL_BUDGET_APPROVED", `pilot approval exceeds ${PILOT_MAX_CALLS} calls: ${auth.approved_max_calls}`);
+	}
+	if (input.request.stage === "main" && typeof auth.approved_max_calls === "number" && auth.approved_max_calls > MAIN_MAX_CALLS) {
+		fail("CALL_BUDGET_APPROVED", `main approval exceeds ${MAIN_MAX_CALLS} calls: ${auth.approved_max_calls}`);
+	}
 	// A cost limit that exists but cannot be enforced is worse than none: the
 	// field would look like a protection nobody applies. §5.6 goes further: a
 	// real pilot must state an enforcement that can be checked, otherwise the
@@ -356,6 +386,25 @@ export function checkExecutionGate(input: GateInput): GateResult {
 			fail("CALL_BUDGET_APPROVED", "COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit");
 		} else if (input.cost_limit_verified !== true) {
 			fail("CALL_BUDGET_APPROVED", "COST_LIMIT_NOT_VERIFIED: the stated cost enforcement cannot be checked");
+		}
+	}
+	// P1 (§14): the boolean flag is an operator statement; the *evidence* is the
+	// cost-verification document. A live run must bind the approval to that
+	// document's hash and show the verified ceiling does not exceed the approved
+	// limit. Editing either file after approval breaks the binding.
+	if (input.request.provider === "live") {
+		const required = auth.approved_cost_limit !== null && auth.approved_cost_limit !== undefined;
+		if (required) {
+			if (!auth.cost_verification_sha256) {
+				fail("CALL_BUDGET_APPROVED", "COST_LIMIT_NOT_VERIFIED: approval is not bound to a cost-verification document");
+			} else if (input.actual.cost_verification_sha256 !== auth.cost_verification_sha256) {
+				fail("CALL_BUDGET_APPROVED", "COST_LIMIT_NOT_VERIFIED: cost-verification hash does not match the approval");
+			}
+			if (input.actual.cost_verification_max_cost === undefined) {
+				fail("CALL_BUDGET_APPROVED", "COST_LIMIT_NOT_VERIFIED: cost verification reports no conservative ceiling");
+			} else if (input.actual.cost_verification_max_cost > auth.approved_cost_limit!) {
+				fail("CALL_BUDGET_APPROVED", `COST_LIMIT_NOT_VERIFIED: verified ceiling ${input.actual.cost_verification_max_cost} exceeds approved limit ${auth.approved_cost_limit}`);
+			}
 		}
 	}
 
@@ -389,5 +438,6 @@ export function authorizationBinding(auth: ExecutionAuthorization): string {
 		experiment_source_manifest_sha256: auth.experiment_source_manifest_sha256,
 		provider_id: auth.provider_id,
 		model_id: auth.model_id,
+		cost_verification_sha256: auth.cost_verification_sha256 ?? null,
 	}));
 }

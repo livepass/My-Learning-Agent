@@ -1,9 +1,16 @@
 /**
- * E5.2-B2-B3-Pilot — §11.1 preflight.
+ * E5.2-B2-B3-Pilot-P1 §11.1 preflight.
  *
  * Reads the facts a real pilot would run on and writes a report of which
  * conditions hold *right now*. It sends no request and writes nothing outside
  * its output path, so it is safe to run before any approval exists.
+ *
+ * P1 change: the provider configuration is read from the *one* flat execution
+ * config (`pilot-execution-config.json`), the same file the runner loads and
+ * the authorization hashes. R2 read a `proposed` block here while the runner
+ * read the top level, so a preflight could bless config A while the run used B.
+ * The cost ceiling now also comes from the cost-verification document rather
+ * than a boolean.
  *
  * Run: node_modules/.bin/tsx scripts/e52-b2b3-pilot-preflight.mts
  */
@@ -11,7 +18,8 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
-import { loadAuthorization, checkExecutionGate, type GateInput } from "./b2b3/authorization.js";
+import { checkExecutionGate, loadAuthorization, type GateInput } from "./b2b3/authorization.js";
+import { loadExecutionConfig, type ExecutionConfig } from "./b2b3/config.js";
 import { sha256, sha256File } from "./b2b3/hash.js";
 import { CallLedger } from "./b2b3/ledger.js";
 import { canonicalDir } from "./b2b3/runner.js";
@@ -19,22 +27,36 @@ import { computeSourceManifest, resolveSourceIdentity } from "./b2b3/source-mani
 import { validateDataset, type DatasetSample } from "./b2b3/dataset-validation.js";
 
 const ROOT = resolve(process.cwd());
+const P1 = join(ROOT, "docs", "e5", "E5.2-B2-B3-Pilot-P1", "assets");
 const PILOT = join(ROOT, "docs", "e5", "E5.2-B2-B3-Pilot", "assets");
 const R1 = join(ROOT, "docs", "e5", "E5.2-B2-B3-R1", "assets");
-const OUT = join(PILOT, "preflight", "preflight-report.json");
+const OUT = join(P1, "preflight", "preflight-report.json");
 
 const DATASET = join(R1, "pilot-dataset", "pilot.jsonl");
 const ANNOTATIONS = join(PILOT, "annotations", "pilot-annotations.jsonl");
-const CONFIG = join(PILOT, "configurations", "provider-configuration-proposal.json");
-const AUTHORIZATION = join(PILOT, "authorization", "pilot-authorization.pending.json");
+const CONFIG = join(P1, "configurations", "pilot-execution-config.json");
+const AUTHORIZATION = join(P1, "authorization", "pilot-authorization.pending.json");
+const COST_VERIFICATION = join(P1, "authorization", "pilot-cost-verification.json");
 const PHASE_ZERO = join(R1, "semantic-isolation", "isolation.json");
-const RUN_DIR = join(PILOT, "runs", "pilot-real");
-const LEDGER_DIR = join(PILOT, "call-ledger", "pilot-real");
+const RUN_DIR = join(P1, "runs", "pilot-real");
+const LEDGER_DIR = join(P1, "call-ledger", "pilot-real");
 
 interface Check {
 	condition: string;
 	ok: boolean;
 	detail: string;
+}
+
+async function readCostVerification(): Promise<{ sha256: string | undefined; maxCost: number | undefined }> {
+	const raw = await readFile(COST_VERIFICATION, "utf-8").catch(() => undefined);
+	if (raw === undefined) return { sha256: undefined, maxCost: undefined };
+	try {
+		const parsed = JSON.parse(raw) as { conservative_max_cost?: unknown };
+		const maxCost = typeof parsed.conservative_max_cost === "number" ? parsed.conservative_max_cost : undefined;
+		return { sha256: sha256(raw), maxCost };
+	} catch {
+		return { sha256: sha256(raw), maxCost: undefined };
+	}
 }
 
 async function main(): Promise<void> {
@@ -74,34 +96,35 @@ async function main(): Promise<void> {
 		add("PILOT_REFERENCE_LABELS_REVIEWED", false, "pilot annotation file missing");
 	}
 
-	// --- config ---------------------------------------------------------------
-	let config: Record<string, unknown> | null = null;
+	// --- config (the one flat execution config) --------------------------------
+	let config: ExecutionConfig | null = null;
 	let configRaw = "";
-	try {
-		configRaw = await readFile(CONFIG, "utf-8");
-		const proposal = JSON.parse(configRaw) as { status?: string; proposed?: Record<string, unknown> };
-		// The proposal is read from its `proposed` block, and it only counts as
-		// ready once the user has confirmed it — a filled-in suggestion is not an
-		// approval.
-		config = proposal.proposed ?? null;
-		const placeholder = (value: unknown) => typeof value !== "string" || value.length === 0 || value.startsWith("REPLACE_WITH");
-		const confirmed = proposal.status === "CONFIRMED";
-		const filled = Boolean(config) && !placeholder(config!.provider_id) && !placeholder(config!.model_id) && !placeholder(config!.base_url);
-		add("PROVIDER_CONFIGURATION_READY", confirmed && filled,
-			!config ? "proposal has no `proposed` block" : confirmed ? `${String(config.provider_id)} / ${String(config.model_id)}` : `status=${proposal.status ?? "unknown"}; fields filled=${String(filled)}`);
-		add("PROVIDER_CREDENTIAL_PRESENT", Boolean(config && typeof config.api_key_env === "string" && process.env[String(config.api_key_env)]),
-			config && typeof config.api_key_env === "string" ? `env ${String(config.api_key_env)} ${process.env[String(config.api_key_env)] ? "present" : "absent"}` : "api_key_env missing");
-	} catch {
-		add("PROVIDER_CONFIGURATION_READY", false, "configuration proposal missing");
+	const loaded = await loadExecutionConfig(CONFIG);
+	configRaw = loaded.raw;
+	if (loaded.ok) {
+		config = loaded.config;
+		add("PROVIDER_CONFIGURATION_READY", true, `${config.provider_id} / ${config.model_id} / max_tokens ${config.max_tokens}`);
+		add("PROVIDER_CREDENTIAL_PRESENT", Boolean(process.env[config.api_key_env]),
+			`env ${config.api_key_env} ${process.env[config.api_key_env] ? "present" : "absent"}`);
+	} else {
+		add("PROVIDER_CONFIGURATION_READY", false, loaded.problems.map((item) => `${item.field}: ${item.message}`).join("; "));
+		add("PROVIDER_CREDENTIAL_PRESENT", false, "config invalid");
 	}
+
+	// --- cost verification -----------------------------------------------------
+	const cost = await readCostVerification();
+	add("PILOT_COST_VERIFICATION_PRESENT", cost.sha256 !== undefined && cost.maxCost !== undefined,
+		cost.sha256 === undefined ? "cost verification missing" : `sha256 ${cost.sha256} ceiling ${String(cost.maxCost)}`);
 
 	// --- authorization ---------------------------------------------------------
 	const authorization = await loadAuthorization(AUTHORIZATION);
 	const authorizationSha = await sha256File(AUTHORIZATION);
 	add("PILOT_EXECUTION_AUTHORIZED", authorization?.authorization_status === "approved",
 		authorization ? `authorization_status=${authorization.authorization_status}` : "authorization file missing");
-	add("PILOT_COST_LIMIT_VERIFIED", Boolean(authorization?.approved_cost_limit && authorization?.cost_limit_enforcement),
-		authorization ? `approved_cost_limit=${String(authorization.approved_cost_limit)} enforcement=${authorization.cost_limit_enforcement ? "stated" : "none"}` : "no authorization");
+	add("PILOT_COST_LIMIT_VERIFIED", Boolean(authorization?.approved_cost_limit && authorization?.cost_limit_enforcement && authorization?.cost_verification_sha256),
+		authorization
+			? `approved_cost_limit=${String(authorization.approved_cost_limit)} enforcement=${authorization.cost_limit_enforcement ? "stated" : "none"} bound=${authorization.cost_verification_sha256 ? "yes" : "no"}`
+			: "no authorization");
 
 	// --- gate, evaluated with the facts above ---------------------------------
 	let gateReasons: string[] = [];
@@ -115,6 +138,8 @@ async function main(): Promise<void> {
 				annotation_records_sha256: sha256(annotationsRaw),
 				experiment_config_sha256: sha256(configRaw),
 				phase_zero_evidence_sha256: await sha256File(PHASE_ZERO),
+				cost_verification_sha256: cost.sha256,
+				cost_verification_max_cost: cost.maxCost,
 				source_commit: identity.commit,
 				source_tree: identity.tree,
 				source_manifest_sha256: identity.manifest_sha256,
@@ -134,15 +159,15 @@ async function main(): Promise<void> {
 			annotations: annotationsRaw.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as never),
 			expected_sample_count: datasetRaw.trim().split("\n").length,
 			configured: {
-				provider_id: (config.provider_id as string) ?? null,
-				model_id: (config.model_id as string) ?? null,
-				base_url: (config.base_url as string) ?? null,
+				provider_id: config.provider_id,
+				model_id: config.model_id,
+				base_url: config.base_url,
 			},
 			calls_used: await ledger.used(),
-			credentials_ready: Boolean(config.api_key_env && process.env[String(config.api_key_env)]),
+			credentials_ready: Boolean(process.env[config.api_key_env]),
 			planned_calls: 12,
 			pilot_reference_labels: true,
-			cost_limit_verified: Boolean(authorization?.approved_cost_limit && authorization?.cost_limit_enforcement),
+			cost_limit_verified: Boolean(authorization?.approved_cost_limit && authorization?.cost_limit_enforcement && authorization?.cost_verification_sha256),
 		};
 		const result = checkExecutionGate(input);
 		gateReasons = result.ok ? [] : result.reasons;
@@ -162,6 +187,7 @@ async function main(): Promise<void> {
 		annotations_sha256: annotationsRaw ? sha256(annotationsRaw) : null,
 		config_sha256: configRaw ? sha256(configRaw) : null,
 		authorization_sha256: authorizationSha ?? null,
+		cost_verification_sha256: cost.sha256 ?? null,
 		checks,
 		gate_reasons: gateReasons,
 		ready_for_real_calls: gateReasons.length === 0 && checks.every((check) => check.ok),

@@ -1,5 +1,5 @@
 import type { ProviderReply, ReplyStatus } from "./arms.js";
-import { sha256 } from "./hash.js";
+import { sha256, sha256Json } from "./hash.js";
 
 /**
  * E5.2-B2-B3-Pilot — the complete provider response, saved before parsing.
@@ -79,9 +79,41 @@ export function replyFromRecord(record: ProviderResponseRecord): ProviderReply {
 	};
 }
 
+/**
+ * P1 (§13): the hash covers the *whole* record, not just the reply text.
+ *
+ * R2/P0 stored a hash of `raw_response_text` only, so a record whose `status`
+ * was changed from `timeout` to `ok` — or whose token counts, returned model
+ * or finish_reason were edited — still passed. Canonical JSON keeps key order
+ * and pretty-printing out of the comparison while any field value or presence
+ * changes the hash.
+ */
 export function responseHash(record: ProviderResponseRecord): string {
-	return sha256(JSON.stringify(record));
+	return sha256Json(record);
 }
+
+/**
+ * The fields the hash is expected to protect. Kept as a list so a future field
+ * added to the record without being included here is visible in review; the
+ * hash itself is computed over the whole object.
+ */
+export const RESPONSE_RECORD_FIELDS = [
+	"call_id",
+	"logical_task_id",
+	"requested_model_id",
+	"returned_model_id",
+	"model_version",
+	"status",
+	"finish_reason",
+	"http_status",
+	"error_type",
+	"raw_response_text",
+	"input_tokens",
+	"output_tokens",
+	"latency_ms",
+	"request_parameters",
+	"saved_at",
+] as const;
 
 /** The text hash R2 stored on the task, kept for the text file's own check. */
 export function rawTextHash(record: ProviderResponseRecord): string {

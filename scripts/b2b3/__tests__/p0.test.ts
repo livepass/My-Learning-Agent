@@ -97,24 +97,32 @@ async function humanAnnotations(source: string): Promise<string> {
 	return path;
 }
 
-async function writeFixture(options: FixtureOptions): Promise<{ authPath: string; configPath: string; datasetPath: string; annotationsPath: string; runDir: string; ledgerDir: string }> {
+async function writeFixture(options: FixtureOptions): Promise<{ authPath: string; configPath: string; costPath: string; datasetPath: string; annotationsPath: string; runDir: string; ledgerDir: string }> {
 	const datasetPath = options.dataset ?? DATASET;
 	const annotationsPath = options.annotations ?? await pilotAnnotations();
 	const datasetRaw = await readFile(datasetPath, "utf-8");
 	const annotationsRaw = await readFile(annotationsPath, "utf-8");
 	const configPath = join(dir, "experiment.json");
 	await writeFile(configPath, JSON.stringify({
+		config_version: "p1-test",
+		experiment_id: "E52-B2B3-PILOT-TEST",
 		provider_id: "mock",
 		model_id: "mock-model",
 		base_url: provider!.url,
 		api_key_env: "B2B3_TEST_KEY",
 		temperature: null,
 		top_p: null,
+		seed: null,
 		max_tokens: 2000,
 		timeout_ms: options.timeoutMs ?? 5000,
-		seed: null,
+		stream: false,
+		parameter_status: { temperature: "not_sent", top_p: "not_sent", seed: "not_sent" },
 	}), "utf-8");
 	const configRaw = await readFile(configPath, "utf-8");
+	// §14: the approval is bound to a cost-verification document.
+	const costPath = join(dir, "cost.json");
+	await writeFile(costPath, JSON.stringify({ conservative_max_cost: 5, currency: "USD" }), "utf-8");
+	const costRaw = await readFile(costPath, "utf-8");
 	const manifest = await computeSourceManifest(ROOT);
 	const runDir = join(dir, "runs", options.runId);
 	const ledgerDir = join(dir, "ledger", options.runId);
@@ -142,8 +150,9 @@ async function writeFixture(options: FixtureOptions): Promise<{ authPath: string
 		approved_max_calls: options.maxCalls ?? 12,
 		approved_cost_limit: options.costLimit === undefined ? 5 : options.costLimit,
 		cost_limit_enforcement: options.costEnforcement === undefined ? "12 calls x max_tokens 2000, checked before each request" : options.costEnforcement,
+		cost_verification_sha256: sha256(costRaw),
 	}), "utf-8");
-	return { authPath, configPath, datasetPath, annotationsPath, runDir, ledgerDir };
+	return { authPath, configPath, costPath, datasetPath, annotationsPath, runDir, ledgerDir };
 }
 
 async function git(args: string[]): Promise<string> {
@@ -169,6 +178,7 @@ async function optionsFor(fixture: FixtureOptions, extra: Partial<RunOptions> = 
 		annotationsPath: files.annotationsPath,
 		configPath: files.configPath,
 		authorizationPath: files.authPath,
+		costVerificationPath: files.costPath,
 		phaseZeroPath: join(ROOT, "docs", "e5", "E5.2-B2-B3-R1", "assets", "semantic-isolation", "isolation.json"),
 		testSourceIdentity: true,
 		pilotReferenceLabels: fixture.pilotReferenceLabels ?? true,

@@ -1,0 +1,63 @@
+{
+  "dataset_version": "gold-v1",
+  "candidate": {
+    "path": "docs/e5/E5.2-B2-B3-R2/assets/dataset/candidate-3.jsonl",
+    "dataset_sha256": "9b3586e333a2d683d27a70288662cd11b9800e2dc1ba0f5d6989e6ab508bc11d"
+  },
+  "formal_dataset_sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
+  "annotation_records_sha256": "b23f3d8e651f4ce6258af3925f92f78d8ff64a61a8d4a9f11d5c694b1a41fc5b",
+  "rubric_revisions_sha256": "906b8f2bd4549b764b2bf52b794b828688e2c45c9d2c20d208ebdf131efa55e6",
+  "sample_count": 48,
+  "question_count": 12,
+  "target_count": 6,
+  "domain_count": 3,
+  "domains": [
+    "python",
+    "probability",
+    "english"
+  ],
+  "diagnosis_distribution": {
+    "correct_understanding": 15,
+    "misconception_present": 16,
+    "partial_understanding": 5,
+    "insufficient_evidence": 12
+  },
+  "ordinary_distribution": {
+    "correct": 13,
+    "partial": 13,
+    "incorrect": 22
+  },
+  "label_changes": {
+    "ordinary": 5,
+    "diagnosis": 2,
+    "cases": [
+      "M_PY_01-Q_PY_01-A03",
+      "M_PR_01-Q_PR_02-A03",
+      "M_PR_02-Q_PR_03-A02",
+      "M_EN_01-Q_EN_01-A03",
+      "M_EN_01-Q_EN_02-A03"
+    ]
+  },
+  "annotation_method": "AI_ASSISTED_HUMAN_CONFIRMED",
+  "annotation_limitation": "single_annotator",
+  "reviewer_ids": [
+    "project_owner"
+  ],
+  "hint_assisted_count": 3,
+  "rubric_revision_count": 1,
+  "validation_errors": [],
+  "validation_warnings": [],
+  "attribute_counts": {
+    "other_knowledge_error": 7,
+    "correct_result_wrong_reason": 5,
+    "wrong_result_correct_reason": 4,
+    "alternative_expression": 4,
+    "contradictory_answer": 5,
+    "self_correction": 3,
+    "hint_assisted": 3,
+    "irrelevant_answer": 12,
+    "ambiguous_answer": 5
+  },
+  "freeze_timestamp": "2026-12-13T13:06:00.780Z",
+  "status": "FORMAL_DATASET_FROZEN"
+}

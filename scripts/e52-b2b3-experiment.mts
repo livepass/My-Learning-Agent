@@ -71,6 +71,7 @@ const options: RunOptions = {
 	configPath: CONFIG_PATH,
 	authorizationPath: argValue("--authorization") ?? join(R2, "authorization", "execution-authorization.json"),
 	phaseZeroPath: join(R1, "semantic-isolation", "isolation.json"),
+	...(argValue("--cost-verification") ? { costVerificationPath: argValue("--cost-verification")! } : {}),
 	...(LIMIT === undefined ? {} : { limit: LIMIT }),
 	// Only the integration tests set this; the gate honours it for a loopback
 	// endpoint alone, so a real endpoint can never run from a dirty tree.
@@ -80,6 +81,9 @@ const options: RunOptions = {
 	// §5.1/§5.6: the pilot's label source and its checked cost limit are
 	// explicit flags so a real run cannot claim them by accident.
 	pilotReferenceLabels: hasFlag("--pilot-reference-labels"),
+	// §14: the boolean is an operator statement only. The gate additionally
+	// requires the approval to be bound to a cost-verification document whose
+	// ceiling it can check, so this flag alone cannot unlock a live run.
 	costLimitVerified: hasFlag("--cost-limit-verified"),
 };
 

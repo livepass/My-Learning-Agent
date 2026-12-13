@@ -55,6 +55,17 @@ export function checkResponse(task: TaskRecord, record: ProviderResponseRecord):
 	if (task.raw_response_sha256 && rawTextHash(record) !== task.raw_response_sha256) {
 		problems.push({ task_id: task.task_id, kind: "response", message: "saved response text does not match the task's raw_response_sha256" });
 	}
+	// P1 (§13): the text hash alone misses a changed status, token count, model
+	// identity or finish reason. The task pins the whole record's hash; a record
+	// that no longer hashes to it was edited after it was saved.
+	if (task.response_sha256 && responseHash(record) !== task.response_sha256) {
+		problems.push({ task_id: task.task_id, kind: "response", message: "complete response record does not match the task's response_sha256" });
+	}
+	// §13 also requires the logical identity to agree: a response saved under one
+	// task must not name another.
+	if (record.logical_task_id !== task.task_id) {
+		problems.push({ task_id: task.task_id, kind: "response", message: `response names logical task ${record.logical_task_id}` });
+	}
 	return problems;
 }
 

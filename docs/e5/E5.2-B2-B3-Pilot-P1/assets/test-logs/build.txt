@@ -1,0 +1,5 @@
+$ npm run build
+> my-learning-agent@0.7.0 build
+> npm --workspace my-learning-agent run build && npm --workspace my-learning-agent-web run build
+... (vite output truncated in this log; exit code 0)
+✓ built in 40.63s
