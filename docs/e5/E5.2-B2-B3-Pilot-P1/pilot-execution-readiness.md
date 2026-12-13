@@ -38,24 +38,24 @@ cost_verification_sha256: null
 
 `assets/preflight/preflight-report.json`（`sends_requests: false`）：
 
+在**已提交**的实验源码上重跑（commit `cf2331f071ff75e08363381e98dc7199189301c4`，tree `e1deb7d9b9046b2f5a76d98b91f89ec1501970f3`，清单 `d53faab1d4b6b4a8333117bea37dd4273cc06075a1d7837fe3f2479c91109d68`）：
+
 | 条件 | 结果 | 说明 |
 |---|---|---|
-| EXPERIMENT_SOURCE_CLEAN | false | 本轮改动尚未提交，工作树有未提交文件 |
-| EXPERIMENT_SOURCE_MANIFEST | true | 清单覆盖全部文件 |
-| EXPERIMENT_SOURCE_COMMIT | true | 提交后回填 |
+| EXPERIMENT_SOURCE_CLEAN | true | 工作树无未提交的清单文件 |
+| EXPERIMENT_SOURCE_MANIFEST | true | 清单覆盖全部 37 个文件，无缺失 |
+| EXPERIMENT_SOURCE_COMMIT | true | `cf2331f…` / `e1deb7d…` |
 | PILOT_DATASET_PRESENT | true | 3 samples / 3 questions |
 | PILOT_DATASET_VALID | true | no errors |
 | PILOT_REFERENCE_LABELS_REVIEWED | true | 3/3 登记为 PILOT_REFERENCE_LABEL |
 | PROVIDER_CONFIGURATION_READY | true | bailian / qwen3.8-flash / max_tokens 2000 |
-| PROVIDER_CREDENTIAL_PRESENT | false | 环境变量 `B2B3_MODEL_API_KEY` 未设置 |
+| PROVIDER_CREDENTIAL_PRESENT | **false** | 环境变量 `B2B3_MODEL_API_KEY` 未设置 |
 | PILOT_COST_VERIFICATION_PRESENT | true | ceiling 0.02 USD |
-| PILOT_EXECUTION_AUTHORIZED | false | authorization_status=pending |
-| PILOT_COST_LIMIT_VERIFIED | false | 授权未绑定费用核验 |
-| PILOT_GATE | false | 见 gate_reasons |
+| PILOT_EXECUTION_AUTHORIZED | **false** | authorization_status=pending |
+| PILOT_COST_LIMIT_VERIFIED | **false** | 授权未绑定费用核验 |
+| PILOT_GATE | **false** | 仅因上述三项外部条件 |
 
-`ready_for_real_calls: false`。
-
-提交本轮改动后重跑预检，`EXPERIMENT_SOURCE_CLEAN` 将变为 true；其余三项（凭证、授权、费用绑定）需要用户操作。
+`ready_for_real_calls: false`。剩余失败项全部是外部条件（凭证、授权、费用绑定），代码与材料侧无失败项。
 
 ## 4. 已就绪 / 待确认
 
