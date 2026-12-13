@@ -17,3 +17,7 @@ phase_zero_evidence_sha256: afcac82780a026e1b57b64d8bc441c3f90681d0acdff95d87c3e
 remote_main: f68f29ad3d186f9cacd6b820baf9c07631f5bfcb
 production_files_changed: 0
 real_model_calls: 0
+material_delivery_commit: cf2331f071ff75e08363381e98dc7199189301c4
+final_registration_commit: <this commit, recorded on the branch tip>
+preflight_regenerated_at: 766ef38a94a6f65087d57535806ef2668b5bffef
+preflight_note: preflight-report.json 的 generated_at 每次重跑都会变；其 source.commit 记录的是生成时的 HEAD，源码身份以 experiment_source_manifest_sha256 为准（三次重跑均相同）。

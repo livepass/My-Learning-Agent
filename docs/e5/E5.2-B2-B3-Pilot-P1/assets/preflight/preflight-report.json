@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-13T13:21:03.609Z",
+  "generated_at": "2026-12-13T13:21:33.150Z",
   "sends_requests": false,
   "source": {
-    "commit": "cf2331f071ff75e08363381e98dc7199189301c4",
-    "tree": "e1deb7d9b9046b2f5a76d98b91f89ec1501970f3",
+    "commit": "766ef38a94a6f65087d57535806ef2668b5bffef",
+    "tree": "a1934ab578823631bf1765f0e064a4e177683143",
     "manifest_sha256": "d53faab1d4b6b4a8333117bea37dd4273cc06075a1d7837fe3f2479c91109d68",
     "dirty_files": []
   },
@@ -26,7 +26,7 @@
     {
       "condition": "EXPERIMENT_SOURCE_COMMIT",
       "ok": true,
-      "detail": "cf2331f071ff75e08363381e98dc7199189301c4 / e1deb7d9b9046b2f5a76d98b91f89ec1501970f3"
+      "detail": "766ef38a94a6f65087d57535806ef2668b5bffef / a1934ab578823631bf1765f0e064a4e177683143"
     },
     {
       "condition": "PILOT_DATASET_PRESENT",
