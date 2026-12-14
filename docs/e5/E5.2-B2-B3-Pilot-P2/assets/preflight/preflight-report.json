@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T02:48:39.101Z",
+  "generated_at": "2026-12-14T02:49:31.136Z",
   "sends_requests": false,
   "paths": {
     "dataset": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\pilot-dataset\\pilot.jsonl",
@@ -13,8 +13,8 @@
     "run_id": "pilot-real"
   },
   "source": {
-    "commit": "3e6aaf3d73f6e8c04e43207c70061726b197b751",
-    "tree": "1b5ac184ace2d286fd822dfccc32e69a1bdab2cd",
+    "commit": "a517f7956296896cee8881a9870251089273c4b3",
+    "tree": "2a7db650a06706ff996452eef1331a62816d8565",
     "manifest_sha256": "d274f149456f4cdbe1722fb507abf7caa42a2a94cfe014e15e794200b5bc94b7",
     "dirty_files": []
   },
@@ -37,7 +37,7 @@
     {
       "condition": "EXPERIMENT_SOURCE_COMMIT",
       "ok": true,
-      "detail": "3e6aaf3d73f6e8c04e43207c70061726b197b751 / 1b5ac184ace2d286fd822dfccc32e69a1bdab2cd"
+      "detail": "a517f7956296896cee8881a9870251089273c4b3 / 2a7db650a06706ff996452eef1331a62816d8565"
     },
     {
       "condition": "PILOT_DATASET_PRESENT",

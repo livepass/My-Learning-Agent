@@ -31,7 +31,9 @@
 
 ## 3. 执行身份
 
-源码身份为本轮修复提交，不使用 P1 的历史身份（`cf2331f` / `e1deb7d` / `d53faab…`）。
+本轮修复的代码提交为 `3e6aaf3`（tree `1b5ac18`），源码清单 `d274f149…`（38 文件）。不使用 P1 的历史身份（`cf2331f` / `e1deb7d` / `d53faab…`）。
+
+**commit/tree 必须在批准时从当时的 checkout 读取**：清单只覆盖代码文件，批准后再提交任何文档都会改变 HEAD 而不改变清单。门禁比较的是实际 HEAD，因此授权文件不能用生成文档时的历史 commit 回填。清单哈希在代码不变时恒定，可作为跨提交的绑定依据。
 
 | 项 | 值 |
 |---|---|
@@ -65,8 +67,8 @@
   "canonical_run_directory": "d:/wo/code/my-learning-agent/docs/e5/e5.2-b2-b3-pilot-p2/assets/runs/pilot-real",
   "canonical_ledger_directory": "d:/wo/code/my-learning-agent/docs/e5/e5.2-b2-b3-pilot-p2/assets/call-ledger/pilot-real",
   "phase_zero_evidence_sha256": "afcac82780a026e1b57b64d8bc441c3f90681d0acdff95d87c3e59121f1f9101",
-  "experiment_source_commit": "3e6aaf3d73f6e8c04e43207c70061726b197b751",
-  "experiment_source_tree": "1b5ac184ace2d286fd822dfccc32e69a1bdab2cd",
+  "experiment_source_commit": "<批准时 checkout 的实际 HEAD；见下方说明>",
+  "experiment_source_tree": "<同一 HEAD 的 tree>",
   "experiment_source_manifest_sha256": "d274f149456f4cdbe1722fb507abf7caa42a2a94cfe014e15e794200b5bc94b7",
   "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
   "annotation_records_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",

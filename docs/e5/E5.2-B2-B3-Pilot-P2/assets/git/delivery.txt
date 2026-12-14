@@ -18,3 +18,5 @@ remote_main: f68f29ad3d186f9cacd6b820baf9c07631f5bfcb
 production_files_changed: 0
 real_model_calls: 0
 authorization_status: pending
+preflight_report_generated_at_commit: a517f7956296896cee8881a9870251089273c4b3
+preflight_note: 提交预检报告会改变 HEAD；清单只覆盖代码，故 manifest 在代码不变时恒定。批准时必须用当时 HEAD 重新生成预检，并以该 HEAD 的 commit/tree 填写授权；不得回填历史 commit。
