@@ -108,6 +108,12 @@ export interface LedgerOptions {
 	 * reservation above it. `null` means the run has no cost ceiling (fixture).
 	 */
 	maxCost?: number | null;
+	/**
+	 * P3: the approved *token* ceiling (the free-tier reservation). Checked the
+	 * same way and at the same moment as `maxCost`; `null` means no token
+	 * ceiling. A run may carry both.
+	 */
+	maxTokens?: number | null;
 }
 
 /**
@@ -177,6 +183,29 @@ export class CallLedger {
 		return total;
 	}
 
+	/**
+	 * P3: the sum of conservative *token* reservations, one per unique call.
+	 *
+	 * The free tier is measured in tokens, not currency, so the ceiling that
+	 * protects it is a token ceiling. It uses the same rows as `reservedCost`,
+	 * which is why there is no separate quota ledger.
+	 */
+	async reservedTokens(): Promise<number> {
+		const rows = await this.read();
+		const byCall = new Map<string, LedgerEntry>();
+		for (const row of rows) {
+			const existing = byCall.get(row.call_id);
+			if (!existing || row.status !== "started") byCall.set(row.call_id, row);
+		}
+		let total = 0;
+		for (const entry of byCall.values()) {
+			const input = typeof entry.reserved_input_tokens === "number" ? entry.reserved_input_tokens : 0;
+			const output = typeof entry.reserved_output_tokens === "number" ? entry.reserved_output_tokens : 0;
+			total += input + output;
+		}
+		return total;
+	}
+
 	/** Issued / remaining / unknown, for reporting and for the pre-run gate. */
 	async budget(): Promise<BudgetSummary> {
 		return summarizeBudget(await this.read(), this.options.maxCalls);
@@ -214,6 +243,19 @@ export class CallLedger {
 				throw new CostLimitExceededError(
 					`cost budget exhausted: reserved ${reserved.toFixed(6)} + next ${next.toFixed(6)} > approved ${maxCost}`,
 					{ reserved, next, approved: maxCost },
+				);
+			}
+		}
+		// P3: the free tier is a token ceiling. Checked before the row is written,
+		// exactly like the cost ceiling, and never released on failure.
+		const maxTokens = this.options.maxTokens;
+		if (typeof maxTokens === "number") {
+			const reservedTokens = await this.reservedTokens();
+			const nextTokens = (entry.reserved_input_tokens ?? 0) + (entry.reserved_output_tokens ?? 0);
+			if (reservedTokens + nextTokens > maxTokens) {
+				throw new CostLimitExceededError(
+					`free-quota token budget exhausted: reserved ${reservedTokens} + next ${nextTokens} > approved ${maxTokens}`,
+					{ reserved_tokens: reservedTokens, next_tokens: nextTokens, approved_tokens: maxTokens },
 				);
 			}
 		}

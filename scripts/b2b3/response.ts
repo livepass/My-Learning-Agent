@@ -148,3 +148,16 @@ export function isFatalConfigurationStatus(record: ProviderResponseRecord): bool
 		|| record.error_type === "model_not_found"
 		|| record.error_type === "protocol_incompatible";
 }
+
+/** The provider's code for "free tier exhausted and stop-when-used-up is on". */
+export const FREE_TIER_EXHAUSTED_CODE = "AllocationQuota.FreeTierOnly";
+
+/**
+ * P3: whether a reply is the free-tier exhaustion signal (HTTP 403 with
+ * `AllocationQuota.FreeTierOnly`). The error body is kept on the record, so the
+ * code is read from there rather than inferred from the status alone.
+ */
+export function isFreeTierExhausted(record: ProviderResponseRecord): boolean {
+	if (record.http_status !== 403) return false;
+	return record.raw_response_text.includes(FREE_TIER_EXHAUSTED_CODE);
+}

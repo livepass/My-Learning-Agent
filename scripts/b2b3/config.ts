@@ -15,9 +15,12 @@
  *    wrapper allowance are part of the frozen config, so the runner and the
  *    cost verification compute the same ceiling from the same bytes.
  *
- * Thinking mode is *not* configured here: neither `enable_thinking` nor
- * `thinking_budget` is sent. That keeps the three arms on the provider's
- * default behaviour and is recorded as `not_sent` rather than assumed.
+ * P3 adds one optional parameter: `thinking_budget`. qwen4-max is a thinking
+ * model whose default budget is 131,072 tokens — far above a 3,000-token
+ * output ceiling, so the chain of thought would consume the whole budget and
+ * leave an empty answer. A config may now pin `thinking_budget` explicitly;
+ * `null` still means "do not send". `reasoning_effort` is refused alongside it
+ * because the provider errors when both are set.
  */
 
 import { readFile } from "node:fs/promises";
@@ -48,6 +51,12 @@ export interface ExecutionConfig {
 	seed: number | null;
 	/** Output limit including the chain of thought; the only output limit sent. */
 	max_completion_tokens: number;
+	/**
+	 * Maximum tokens for the thinking process, sent at the top level of the
+	 * body. `null` = do not send (the model default applies). Must be smaller
+	 * than `max_completion_tokens`, otherwise the answer can never be emitted.
+	 */
+	thinking_budget: number | null;
 	/** Documented deviation added to every output bound. */
 	output_limit_tolerance: number;
 	timeout_ms: number;
@@ -102,6 +111,20 @@ export function validateExecutionConfig(value: unknown): { ok: true; config: Exe
 	if (!positiveInteger(record.max_completion_tokens)) {
 		problems.push({ field: "max_completion_tokens", message: "必须是正整数" });
 	}
+	// Thinking budget: optional, but must leave room for an answer inside the
+	// output ceiling, and may not be combined with reasoning_effort (the
+	// provider rejects both together).
+	if ("reasoning_effort" in record) {
+		problems.push({ field: "reasoning_effort", message: "不与 thinking_budget 同时使用；本轮不发送" });
+	}
+	const thinkingBudget = record.thinking_budget;
+	if (thinkingBudget !== undefined && thinkingBudget !== null) {
+		if (!positiveInteger(thinkingBudget)) {
+			problems.push({ field: "thinking_budget", message: "必须是正整数或 null（null 表示不发送）" });
+		} else if (positiveInteger(record.max_completion_tokens) && thinkingBudget >= (record.max_completion_tokens as number)) {
+			problems.push({ field: "thinking_budget", message: "必须小于 max_completion_tokens，否则回答无法输出" });
+		}
+	}
 	if (!positiveInteger(record.output_limit_tolerance)) {
 		problems.push({ field: "output_limit_tolerance", message: "必须是正整数（官方文档记录 10）" });
 	}
@@ -121,7 +144,7 @@ export function validateExecutionConfig(value: unknown): { ok: true; config: Exe
 		if (typeof status !== "object" || status === null || Array.isArray(status)) {
 			problems.push({ field: "parameter_status", message: "必须是对象" });
 		} else {
-			for (const field of ["temperature", "top_p", "seed"] as const) {
+			for (const field of ["temperature", "top_p", "seed", "thinking_budget"] as const) {
 				if (record[field] === null && (status as Record<string, unknown>)[field] !== "not_sent") {
 					problems.push({ field: `parameter_status.${field}`, message: "null 参数必须登记为 not_sent" });
 				}
@@ -168,6 +191,9 @@ export function buildRequestBody(config: ExecutionConfig, prompt: string): Recor
 		model: config.model_id,
 		messages: [{ role: "user", content: prompt }],
 		max_completion_tokens: config.max_completion_tokens,
+		...(config.thinking_budget === null || config.thinking_budget === undefined
+			? {}
+			: { thinking_budget: config.thinking_budget }),
 		...(config.temperature === null ? {} : { temperature: config.temperature }),
 		...(config.top_p === null ? {} : { top_p: config.top_p }),
 		...(config.seed === null ? {} : { seed: config.seed }),
@@ -180,6 +206,7 @@ export function sentParameters(config: ExecutionConfig): Record<string, unknown>
 	return {
 		model: config.model_id,
 		max_completion_tokens: config.max_completion_tokens,
+		thinking_budget: config.thinking_budget ?? null,
 		timeout_ms: config.timeout_ms,
 		temperature: config.temperature,
 		top_p: config.top_p,

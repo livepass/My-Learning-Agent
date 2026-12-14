@@ -19,7 +19,7 @@ export interface TestConfigOverrides {
 }
 
 export function testConfig(overrides: TestConfigOverrides = {}): Record<string, unknown> {
-	return {
+	const base: Record<string, unknown> = {
 		config_version: "p2-test",
 		experiment_id: "E52-B2B3-P2-TEST",
 		provider_id: overrides.provider_id ?? "mock",
@@ -39,7 +39,6 @@ export function testConfig(overrides: TestConfigOverrides = {}): Record<string, 
 			top_p: "not_sent",
 			seed: "not_sent",
 			enable_thinking: "not_sent",
-			thinking_budget: "not_sent",
 			reasoning_effort: "not_sent",
 		},
 		pricing: {
@@ -50,6 +49,10 @@ export function testConfig(overrides: TestConfigOverrides = {}): Record<string, 
 			source_url: "https://example.invalid/pricing",
 			retrieved_at: "2026-12-14",
 		},
-		...(overrides.extra ?? {}),
 	};
+	// `parameter_status` is merged rather than replaced: a test that adds one
+	// parameter's status should not silently drop the others.
+	const extra = overrides.extra ?? {};
+	const status = { ...(base.parameter_status as Record<string, unknown>), ...((extra.parameter_status as Record<string, unknown> | undefined) ?? {}) };
+	return { ...base, ...extra, parameter_status: status };
 }

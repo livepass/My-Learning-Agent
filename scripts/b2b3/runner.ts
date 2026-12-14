@@ -34,7 +34,9 @@ import { LockHeldError, RunLock } from "./lock.js";
 import { buildPlanPrompt, frozenPlanHash, PlanStore, promptHash, uniqueQuestions, type FrozenPlanRecord } from "./plan-freeze.js";
 import {
 	buildResponseRecord,
+	FREE_TIER_EXHAUSTED_CODE,
 	isFatalConfigurationStatus,
+	isFreeTierExhausted,
 	type ProviderResponseRecord,
 } from "./response.js";
 import { RunStateStore, type RunBinding } from "./run-state.js";
@@ -671,6 +673,15 @@ class ProviderCaller {
 				this.stopReason = `provider returned model "${returned}", approved "${this.liveConfig!.model_id}"`;
 			}
 		}
+		// P3: the free tier is exhausted. The provider refused the request, so no
+		// charge occurred, but the run must stop rather than fall back to paid
+		// usage or another model. This is checked before the generic 403 branch so
+		// the persisted reason names the quota, not "credential".
+		if (isFreeTierExhausted(response) && !this.stopRequested) {
+			this.stopRequested = true;
+			this.stopFatal = true;
+			this.stopReason = `free tier exhausted (${FREE_TIER_EXHAUSTED_CODE}); not switching models or continuing`;
+		}
 		// §5.4: a clear configuration error stops at once — repeating it five
 		// times only spends budget on the same failure.
 		if (isFatalConfigurationStatus(response) && !this.stopRequested) {
@@ -824,6 +835,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			phase_zero_evidence_sha256: await sha256File(options.phaseZeroPath),
 			cost_verification_sha256: costVerification.sha256,
 			cost_verification_max_cost: costVerification.maxCost,
+			cost_verification_max_tokens: costVerification.maxTokens,
 			source_commit: source.commit,
 			source_tree: source.tree,
 			source_manifest_sha256: source.manifest_sha256,
@@ -894,6 +906,8 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			// §B03: a live run's ledger enforces the approved cost ceiling on every
 			// reservation; a fixture run has no cost ceiling.
 			maxCost: request.provider === "live" ? (authorization?.approved_cost_limit ?? null) : null,
+			// P3: the free-tier token ceiling from the same verification document.
+			maxTokens: request.provider === "live" ? (costVerification.maxTokens ?? null) : null,
 		});
 		const model: LearningModelIdentity = request.provider === "fixture"
 			? MODEL_FIXTURE
@@ -936,6 +950,15 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 					const reserved = await ledger.reservedCost();
 					if (reserved > current.approved_cost_limit + 1e-12) {
 						return "reserved cost exceeds the approved limit";
+					}
+				}
+				// P3: the free-tier token reservation is re-read each time, so a
+				// changed verification document cannot widen it mid-run.
+				const tokensNow = await loadCostVerification(options.costVerificationPath);
+				if (typeof tokensNow.maxTokens === "number") {
+					const reservedTokens = await ledger.reservedTokens();
+					if (reservedTokens > tokensNow.maxTokens) {
+						return "reserved tokens exceed the approved free-quota limit";
 					}
 				}
 				return null;
@@ -1204,20 +1227,24 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
  * ceiling in the same currency as the approval; a missing or unparseable
  * document yields no hash and no ceiling, which the gate refuses.
  */
-async function loadCostVerification(path: string | undefined): Promise<{ sha256: string | undefined; maxCost: number | undefined }> {
-	if (!path) return { sha256: undefined, maxCost: undefined };
+async function loadCostVerification(path: string | undefined): Promise<{ sha256: string | undefined; maxCost: number | undefined; maxTokens: number | undefined }> {
+	if (!path) return { sha256: undefined, maxCost: undefined, maxTokens: undefined };
 	const raw = await readFile(path, "utf-8").catch(() => undefined);
-	if (raw === undefined) return { sha256: undefined, maxCost: undefined };
-	let parsed: { conservative_max_cost?: unknown; currency?: unknown } = {};
+	if (raw === undefined) return { sha256: undefined, maxCost: undefined, maxTokens: undefined };
+	let parsed: { conservative_max_cost?: unknown; conservative_max_tokens?: unknown; currency?: unknown } = {};
 	try {
 		parsed = JSON.parse(raw) as typeof parsed;
 	} catch {
-		return { sha256: sha256(raw), maxCost: undefined };
+		return { sha256: sha256(raw), maxCost: undefined, maxTokens: undefined };
 	}
 	const maxCost = typeof parsed.conservative_max_cost === "number" && Number.isFinite(parsed.conservative_max_cost)
 		? parsed.conservative_max_cost
 		: undefined;
-	return { sha256: sha256(raw), maxCost };
+	// P3: the free-tier ceiling is stated in tokens; the same document carries it.
+	const maxTokens = typeof parsed.conservative_max_tokens === "number" && Number.isFinite(parsed.conservative_max_tokens)
+		? parsed.conservative_max_tokens
+		: undefined;
+	return { sha256: sha256(raw), maxCost, maxTokens };
 }
 
 function planRecord(

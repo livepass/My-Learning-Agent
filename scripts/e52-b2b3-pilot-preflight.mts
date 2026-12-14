@@ -55,15 +55,16 @@ interface Check {
 	detail: string;
 }
 
-async function readCostVerification(): Promise<{ sha256: string | undefined; maxCost: number | undefined }> {
+async function readCostVerification(): Promise<{ sha256: string | undefined; maxCost: number | undefined; maxTokens: number | undefined }> {
 	const raw = await readFile(COST_VERIFICATION, "utf-8").catch(() => undefined);
-	if (raw === undefined) return { sha256: undefined, maxCost: undefined };
+	if (raw === undefined) return { sha256: undefined, maxCost: undefined, maxTokens: undefined };
 	try {
-		const parsed = JSON.parse(raw) as { conservative_max_cost?: unknown };
+		const parsed = JSON.parse(raw) as { conservative_max_cost?: unknown; conservative_max_tokens?: unknown };
 		const maxCost = typeof parsed.conservative_max_cost === "number" ? parsed.conservative_max_cost : undefined;
-		return { sha256: sha256(raw), maxCost };
+		const maxTokens = typeof parsed.conservative_max_tokens === "number" ? parsed.conservative_max_tokens : undefined;
+		return { sha256: sha256(raw), maxCost, maxTokens };
 	} catch {
-		return { sha256: sha256(raw), maxCost: undefined };
+		return { sha256: sha256(raw), maxCost: undefined, maxTokens: undefined };
 	}
 }
 
@@ -121,8 +122,8 @@ async function main(): Promise<void> {
 
 	// --- cost verification -----------------------------------------------------
 	const cost = await readCostVerification();
-	add("PILOT_COST_VERIFICATION_PRESENT", cost.sha256 !== undefined && cost.maxCost !== undefined,
-		cost.sha256 === undefined ? "cost verification missing" : `sha256 ${cost.sha256} ceiling ${String(cost.maxCost)}`);
+	add("PILOT_COST_VERIFICATION_PRESENT", cost.sha256 !== undefined && cost.maxCost !== undefined && cost.maxTokens !== undefined,
+		cost.sha256 === undefined ? "cost verification missing" : `sha256 ${cost.sha256} cost ceiling ${String(cost.maxCost)} token ceiling ${String(cost.maxTokens)}`);
 
 	// --- authorization ---------------------------------------------------------
 	const authorization = await loadAuthorization(AUTHORIZATION);
@@ -148,6 +149,7 @@ async function main(): Promise<void> {
 				phase_zero_evidence_sha256: await sha256File(PHASE_ZERO),
 				cost_verification_sha256: cost.sha256,
 				cost_verification_max_cost: cost.maxCost,
+				cost_verification_max_tokens: cost.maxTokens,
 				source_commit: identity.commit,
 				source_tree: identity.tree,
 				source_manifest_sha256: identity.manifest_sha256,

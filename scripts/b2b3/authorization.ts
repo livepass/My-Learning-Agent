@@ -74,6 +74,12 @@ export interface ExecutionAuthorization {
 	 * pricing evidence, and the gate re-checks that hash against the file.
 	 */
 	cost_verification_sha256?: string | null;
+	/**
+	 * P3: the approved free-tier token ceiling. When present, the verified token
+	 * reservation must not exceed it; it is checked beside the cost limit so a
+	 * paid-usage ceiling cannot stand in for the free-quota ceiling.
+	 */
+	approved_max_tokens?: number | null;
 }
 
 export interface SampleRecord {
@@ -125,6 +131,8 @@ export interface GateInput {
 		cost_verification_sha256?: string | undefined;
 		/** P1 (§14): the conservative cost the verification computed. */
 		cost_verification_max_cost?: number | undefined;
+		/** P3: the conservative token reservation the verification computed. */
+		cost_verification_max_tokens?: number | undefined;
 		source_commit: string;
 		source_tree: string;
 		/** Hash over the exact source files the experiment depends on. */
@@ -406,6 +414,15 @@ export function checkExecutionGate(input: GateInput): GateResult {
 				fail("CALL_BUDGET_APPROVED", `COST_LIMIT_NOT_VERIFIED: verified ceiling ${input.actual.cost_verification_max_cost} exceeds approved limit ${auth.approved_cost_limit}`);
 			}
 		}
+		// P3: the free-quota ceiling, when the approval carries one. The same
+		// document supplies both numbers; only the token one protects the quota.
+		if (typeof auth.approved_max_tokens === "number") {
+			if (input.actual.cost_verification_max_tokens === undefined) {
+				fail("CALL_BUDGET_APPROVED", "FREE_QUOTA_NOT_VERIFIED: cost verification reports no token reservation");
+			} else if (input.actual.cost_verification_max_tokens > auth.approved_max_tokens) {
+				fail("CALL_BUDGET_APPROVED", `FREE_QUOTA_NOT_VERIFIED: verified token reservation ${input.actual.cost_verification_max_tokens} exceeds approved ${auth.approved_max_tokens}`);
+			}
+		}
 	}
 
 	if (failed.size === 0) {
@@ -439,6 +456,7 @@ export const AUTHORIZATION_BINDING_FIELDS = [
 	"approved_cost_limit",
 	"cost_limit_enforcement",
 	"cost_verification_sha256",
+	"approved_max_tokens",
 	"run_id",
 	"canonical_run_directory",
 	"canonical_ledger_directory",

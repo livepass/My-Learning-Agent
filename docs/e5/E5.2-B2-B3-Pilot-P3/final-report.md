@@ -1,0 +1,52 @@
+# E5.2-B2-B3-Pilot-P3 最终报告
+
+## 1. 基线
+
+| 项 | 值 |
+|---|---|
+| 起始 HEAD | `dc6beb35b89d5014f6cc265394b58061a70b5ccc`（tree `649c70b…`） |
+| 远程 main | `f68f29ad3d186f9cacd6b820baf9c07631f5bfcb`（未修改） |
+| 本轮源码 | 见 `assets/git/delivery.txt` |
+| 真实模型调用 | 0 |
+
+## 2. 本轮完成
+
+1. 核实 qwen4-max 的官方参数：`max_completion_tokens` 含思维链，`thinking_budget` 默认 131072 且与 `reasoning_effort` 互斥。
+2. 配置支持显式 `thinking_budget = 1024`，并校验其小于输出上限、拒绝 `reasoning_effort`。
+3. 免费额度以 Token 计：账本新增累计 Token 上限，与费用上限并列。
+4. 403 `AllocationQuota.FreeTierOnly` 停止，不切换模型。
+5. 重算费用：Pilot 59,701 tokens / 1.32 CNY；Main 819,453 tokens / 17.59 CNY；合计 879,154，低于 90 万预算。
+6. 生成 P3 授权申请与预检。
+
+## 3. 测试
+
+| 项 | 结果 |
+|---|---|
+| 实验测试 | 15 文件 / 233 用例通过 |
+| 类型检查 | 退出码 0 |
+| 构建 | 成功 |
+| 生产目录差异 | 0 行 |
+| 真实模型调用 | 0 |
+
+## 4. 状态
+
+```
+PILOT_EXECUTION_PREPARATION_PASS
+PILOT_EXECUTION_APPROVAL_PENDING
+EXTERNAL_REAL_MODEL_CALLS_ZERO
+MAIN_NOT_STARTED
+B3_NOT_STARTED
+PRODUCTION_MECHANISM_UNCHANGED
+```
+
+适用情况 E（未获授权）。
+
+## 5. 研究结论
+
+```
+INSUFFICIENT_EVIDENCE
+```
+
+## 6. 下一步
+
+用户确认 `pilot-authorization-request.md` 的七项，设置 `B2B3_MODEL_API_KEY`，批准 12 次免费额度调用后执行 Pilot。

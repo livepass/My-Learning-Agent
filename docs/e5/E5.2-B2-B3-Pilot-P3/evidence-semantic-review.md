@@ -1,0 +1,11 @@
+# E2 证据语义审核（P3）
+
+## 状态
+
+```
+NOT_EXECUTED
+```
+
+无真实逐指标观察可审。审核层次沿用 P2：引文真实性、语义相关性、方向正确性、上下文完整性、证据资格、推导一致性。
+
+错误定位：`PLAN_SEMANTIC_ERROR` / `OBSERVATION_SEMANTIC_ERROR` / `EVIDENCE_QUALIFICATION_ERROR` / `DETERMINISTIC_DERIVATION_ERROR` / `ORDINARY_SCORING_ERROR` / `PROVIDER_OUTPUT_ERROR`。

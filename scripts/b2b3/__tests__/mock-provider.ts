@@ -34,6 +34,8 @@ export interface MockProviderOptions {
 	timeoutAt?: Set<number>;
 	/** Answer with this HTTP status (e.g. 401 for a bad credential). */
 	statusAt?: Map<number, number>;
+	/** The exact error body for a forced status, e.g. a provider error code. */
+	errorBodyAt?: Map<number, string>;
 	/** Model id to report in the response body; the config asks for another. */
 	reportModel?: string;
 }
@@ -166,7 +168,7 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 			const forced = options.statusAt?.get(ordinal);
 			if (forced !== undefined) {
 				res.writeHead(forced, { "Content-Type": "application/json" });
-				res.end(JSON.stringify({ error: { message: `mock status ${forced}`, type: "mock_error" } }));
+				res.end(options.errorBodyAt?.get(ordinal) ?? JSON.stringify({ error: { message: `mock status ${forced}`, type: "mock_error" } }));
 				return;
 			}
 			if (options.failAt?.has(ordinal)) {

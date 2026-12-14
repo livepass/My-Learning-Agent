@@ -12,5 +12,11 @@ export default defineConfig({
 		include: ["scripts/b2b3/__tests__/**/*.test.ts"],
 		environment: "node",
 		setupFiles: ["./vitest.setup.ts"],
+		// These tests drive the real runner over a mock HTTP provider: a 12-call
+		// run is ~1s alone, and several such runs in parallel on Windows exceed
+		// the 5s default, which showed up as spurious timeouts. The work is local
+		// and bounded, so a longer budget does not hide a hang.
+		testTimeout: 30_000,
+		hookTimeout: 30_000,
 	},
 });

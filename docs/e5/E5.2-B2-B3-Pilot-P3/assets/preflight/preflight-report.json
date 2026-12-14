@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-14T03:15:56.716Z",
+  "sends_requests": false,
+  "paths": {
+    "dataset": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\pilot-dataset\\pilot.jsonl",
+    "annotations": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot\\assets\\annotations\\pilot-annotations.jsonl",
+    "config": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\configurations\\pilot-execution-config.json",
+    "authorization": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\authorization\\pilot-authorization.pending.json",
+    "cost_verification": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\authorization\\pilot-cost-verification.json",
+    "phase_zero": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\semantic-isolation\\isolation.json",
+    "run_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\runs\\pilot-real",
+    "ledger_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\call-ledger\\pilot-real",
+    "run_id": "pilot-real"
+  },
+  "source": {
+    "commit": "dc6beb35b89d5014f6cc265394b58061a70b5ccc",
+    "tree": "649c70bd474bbd2ea5f110e2ec67204560d6e4b6",
+    "manifest_sha256": "8e569be5b61eb6f975f9b5c4c9f2a7a184909ebc2ab0dd91ff796a1a33df91e1",
+    "dirty_files": [
+      "scripts/b2b3/authorization.ts",
+      "scripts/b2b3/config.ts",
+      "scripts/b2b3/ledger.ts",
+      "scripts/b2b3/response.ts",
+      "scripts/b2b3/runner.ts",
+      "scripts/b2b3/source-manifest.ts",
+      "scripts/e52-b2b3-pilot-preflight.mts"
+    ]
+  },
+  "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+  "annotations_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",
+  "config_sha256": "3f2ffe8a828291498693d83544a60585ea0773a807a1fbdd394525a301bc2139",
+  "authorization_sha256": "30c809391889a4b098d541e25e7a7128ef9fffbd97ce5ee4c9a9b18141397474",
+  "cost_verification_sha256": "6021cc743ae3d99f1b750ecfba25e6827f7626a9b9ce8385d6239acc95fd2687",
+  "checks": [
+    {
+      "condition": "EXPERIMENT_SOURCE_CLEAN",
+      "ok": false,
+      "detail": "dirty: scripts/b2b3/authorization.ts, scripts/b2b3/config.ts, scripts/b2b3/ledger.ts, scripts/b2b3/response.ts, scripts/b2b3/runner.ts, scripts/b2b3/source-manifest.ts, scripts/e52-b2b3-pilot-preflight.mts"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_MANIFEST",
+      "ok": true,
+      "detail": "8e569be5b61eb6f975f9b5c4c9f2a7a184909ebc2ab0dd91ff796a1a33df91e1 over all files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_COMMIT",
+      "ok": true,
+      "detail": "dc6beb35b89d5014f6cc265394b58061a70b5ccc / 649c70bd474bbd2ea5f110e2ec67204560d6e4b6"
+    },
+    {
+      "condition": "PILOT_DATASET_PRESENT",
+      "ok": true,
+      "detail": "3 samples / 3 questions / sha256 1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2"
+    },
+    {
+      "condition": "PILOT_DATASET_VALID",
+      "ok": true,
+      "detail": "no errors"
+    },
+    {
+      "condition": "PILOT_REFERENCE_LABELS_REVIEWED",
+      "ok": true,
+      "detail": "3/3 records registered as PILOT_REFERENCE_LABEL"
+    },
+    {
+      "condition": "PROVIDER_CONFIGURATION_READY",
+      "ok": true,
+      "detail": "bailian / qwen4-max / max_completion_tokens 3000"
+    },
+    {
+      "condition": "PROVIDER_CREDENTIAL_PRESENT",
+      "ok": false,
+      "detail": "env B2B3_MODEL_API_KEY absent"
+    },
+    {
+      "condition": "PILOT_COST_VERIFICATION_PRESENT",
+      "ok": true,
+      "detail": "sha256 6021cc743ae3d99f1b750ecfba25e6827f7626a9b9ce8385d6239acc95fd2687 cost ceiling 1.32 token ceiling 59701"
+    },
+    {
+      "condition": "PILOT_EXECUTION_AUTHORIZED",
+      "ok": false,
+      "detail": "authorization_status=pending"
+    },
+    {
+      "condition": "PILOT_COST_LIMIT_VERIFIED",
+      "ok": false,
+      "detail": "approved_cost_limit=null enforcement=none bound=no"
+    },
+    {
+      "condition": "PILOT_GATE",
+      "ok": false,
+      "detail": "STAGE_AUTHORIZED: authorization_status is \"pending\" | STAGE_AUTHORIZED: approved_by/approved_at missing | STAGE_AUTHORIZED: authorization_id missing | STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none) | STAGE_AUTHORIZED: run directory does not match the authorization | STAGE_AUTHORIZED: ledger directory does not match the authorization | PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization | DATASET_FROZEN: dataset hash does not match the authorization | HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization | EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/authorization.ts, scripts/b2b3/config.ts, scripts/b2b3/ledger.ts, scripts/b2b3/response.ts, scripts/b2b3/runner.ts, scripts/b2b3/source-manifest.ts, scripts/e52-b2b3-pilot-preflight.mts | PROVIDER_CONFIG_READY: no credential in the environment | PROVIDER_CONFIG_READY: provider does not match the authorization | PROVIDER_CONFIG_READY: model does not match the authorization | STAGE_AUTHORIZED: stage \"pilot\" is not approved | CALL_BUDGET_APPROVED: approved_max_calls missing | CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
+    }
+  ],
+  "gate_reasons": [
+    "STAGE_AUTHORIZED: authorization_status is \"pending\"",
+    "STAGE_AUTHORIZED: approved_by/approved_at missing",
+    "STAGE_AUTHORIZED: authorization_id missing",
+    "STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none)",
+    "STAGE_AUTHORIZED: run directory does not match the authorization",
+    "STAGE_AUTHORIZED: ledger directory does not match the authorization",
+    "PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization",
+    "DATASET_FROZEN: dataset hash does not match the authorization",
+    "HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization",
+    "EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: working tree has uncommitted changes: scripts/b2b3/authorization.ts, scripts/b2b3/config.ts, scripts/b2b3/ledger.ts, scripts/b2b3/response.ts, scripts/b2b3/runner.ts, scripts/b2b3/source-manifest.ts, scripts/e52-b2b3-pilot-preflight.mts",
+    "PROVIDER_CONFIG_READY: no credential in the environment",
+    "PROVIDER_CONFIG_READY: provider does not match the authorization",
+    "PROVIDER_CONFIG_READY: model does not match the authorization",
+    "STAGE_AUTHORIZED: stage \"pilot\" is not approved",
+    "CALL_BUDGET_APPROVED: approved_max_calls missing",
+    "CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
+  ],
+  "ready_for_real_calls": false
+}
