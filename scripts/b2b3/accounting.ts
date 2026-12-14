@@ -67,6 +67,10 @@ function dispositionOf(task: TaskRecord | undefined): Disposition {
 		case "request_issued":
 		case "outcome_unknown": return "unknown_outcome";
 		case "failed": return "terminal_failed";
+		// A refused reservation never reached the provider and was never charged,
+		// so the task is still owed a call — the same as one never attempted.
+		case "not_issued":
+		case "not_started":
 		default: return "pending_external";
 	}
 }

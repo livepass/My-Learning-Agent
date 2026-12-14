@@ -296,11 +296,27 @@ describe("F04: the free-quota token ceiling is enforced in the ledger", () => {
 		expect(await ledger.reservedTokens()).toBe(2000);
 	});
 
-	it("stops a pilot run whose token ceiling is below one call", async () => {
+	it("stops a pilot run whose token ceiling is below one call, and persists the stop", async () => {
 		provider = await startMockProvider();
 		const fixture = await liveFixture({ runId: "p3-f04", maxTokens: 100 });
+		// The refusal still throws (existing contract), but the stop is saved
+		// first and the task is marked `not_issued` rather than `reserved`.
 		await expect(runExperiment(fixture.options)).rejects.toThrow(/free-quota token budget/u);
 		expect(provider.requests.length).toBe(0);
+		const stop = JSON.parse(await readFile(join(fixture.options.runDir, "stopped.json"), "utf-8")) as {
+			reason: string;
+			task_id?: string | null;
+		};
+		expect(stop.reason).toMatch(/free-quota token budget/u);
+		expect(stop.task_id).toBe("plan:P_Q_PY_01");
+		const task = JSON.parse(await readFile(join(fixture.options.runDir, "tasks", "plan_P_Q_PY_01.json"), "utf-8")) as {
+			state: string;
+			call_id: string | null;
+		};
+		// Not issued, not charged: distinct from `outcome_unknown`.
+		expect(task.state).toBe("not_issued");
+		expect(task.call_id).toBeNull();
+		expect((await readFile(join(fixture.options.ledgerDir, "ledger.jsonl"), "utf-8").catch(() => "")).trim()).toBe("");
 	});
 
 	it("refuses a run whose verified token reservation exceeds the approval", async () => {

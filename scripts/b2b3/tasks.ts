@@ -14,6 +14,8 @@ import { replyFromRecord, responseHash, type ProviderResponseRecord } from "./re
  *
  * The states are ordered. The important ones for recovery:
  *
+ *   not_issued         the reservation was refused before a ledger row existed;
+ *                      no request reached the provider, nothing was charged
  *   request_issued     the request may have reached the provider; a crash here
  *                      is charged and must not be retried silently
  *   raw_response_saved the provider answered; parsing can be redone offline
@@ -23,6 +25,13 @@ import { replyFromRecord, responseHash, type ProviderResponseRecord } from "./re
 export type TaskState =
 	| "not_started"
 	| "reserved"
+	/**
+	 * P3-R1 follow-up: the task was registered but its reservation was refused
+	 * (call or token ceiling) *before* a ledger row existed, so no request ever
+	 * reached the provider. It is resumable and never charged. It is deliberately
+	 * distinct from `outcome_unknown`, which means a request may have been sent.
+	 */
+	| "not_issued"
 	| "request_issued"
 	| "raw_response_saved"
 	| "result_committed"
@@ -62,8 +71,10 @@ export function scoreTaskId(caseId: string, arm: string, repeatIndex = 0): strin
 }
 
 const FORWARD: Record<TaskState, TaskState[]> = {
-	not_started: ["reserved", "failed"],
-	reserved: ["request_issued", "failed", "outcome_unknown"],
+	not_started: ["reserved", "not_issued", "failed"],
+	// A refused reservation leaves the task unissued; a resume may reserve again.
+	reserved: ["request_issued", "not_issued", "failed", "outcome_unknown"],
+	not_issued: ["reserved"],
 	request_issued: ["raw_response_saved", "failed", "outcome_unknown"],
 	raw_response_saved: ["result_committed", "failed", "outcome_unknown"],
 	result_committed: [],

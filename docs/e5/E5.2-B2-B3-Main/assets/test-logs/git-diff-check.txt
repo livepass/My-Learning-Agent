@@ -1,0 +1,32 @@
+ M scripts/b2b3/__tests__/p3.test.ts
+ M scripts/b2b3/accounting.ts
+ M scripts/b2b3/authorization.ts
+ M scripts/b2b3/runner.ts
+ M scripts/b2b3/source-manifest.ts
+ M scripts/b2b3/tasks.ts
+ M scripts/b2b3/tsconfig.json
+ M scripts/e52-b2b3-metrics.mts
+ M scripts/e52-b2b3-p3r1-cost.mts
+?? docs/e5/E5.2-B2-B3-Main/
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/authorization/pilot-cost-recompute.json
+?? scripts/b2b3/__tests__/main-readiness.test.ts
+?? scripts/b2b3/budget-estimate.ts
+?? scripts/e52-b2b3-main-cost.mts
+---
+warning: in the working copy of 'scripts/b2b3/__tests__/p3.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/accounting.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/authorization.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/runner.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/source-manifest.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/tsconfig.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/e52-b2b3-metrics.mts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/e52-b2b3-p3r1-cost.mts', LF will be replaced by CRLF the next time Git touches it
+scripts/b2b3/__tests__/p3.test.ts
+scripts/b2b3/accounting.ts
+scripts/b2b3/authorization.ts
+scripts/b2b3/runner.ts
+scripts/b2b3/source-manifest.ts
+scripts/b2b3/tasks.ts
+scripts/b2b3/tsconfig.json
+scripts/e52-b2b3-metrics.mts
+scripts/e52-b2b3-p3r1-cost.mts

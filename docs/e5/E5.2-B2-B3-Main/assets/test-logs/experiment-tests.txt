@@ -1,0 +1,107 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+(node:31520) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:23828) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:29804) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:8664) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ [32m✓[39m scripts/b2b3/__tests__/main-readiness.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 1515[2mms[22m[39m
+   [33m[2m✓[22m[39m G03: metrics distinguish plan_unavailable from not_executed[2m > [22mcounts an E2 case with no usable plan as plan_unavailable, not not_executed [33m 763[2mms[22m[39m
+   [33m[2m✓[22m[39m G03: metrics distinguish plan_unavailable from not_executed[2m > [22mcounts an E2 case the budget refused as not_executed [33m 692[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/ledger.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 253[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/plan-freeze.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 242[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/p3r1.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 140[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/recovery.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/authorization.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/p3.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 6610[2mms[22m[39m
+   [33m[2m✓[22m[39m F01: thinking_budget is sent as a top-level parameter[2m > [22msends thinking_budget alongside max_completion_tokens [33m 2494[2mms[22m[39m
+   [33m[2m✓[22m[39m F02: one parameter set across plan, E0, E1 and E2[2m > [22msends the same thinking_budget everywhere [33m 2074[2mms[22m[39m
+   [33m[2m✓[22m[39m F03: AllocationQuota.FreeTierOnly stops the run[2m > [22mstops after the first 403 free-tier reply and sends no more requests [33m 692[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the free-quota token ceiling is enforced in the ledger[2m > [22mstops a pilot run whose token ceiling is below one call, and persists the stop [33m 608[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the free-quota token ceiling is enforced in the ledger[2m > [22mrefuses a run whose verified token reservation exceeds the approval [33m 675[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/arms.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/metrics.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/quotes.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/dataset-validation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/args.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/p1.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 12421[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the freeze refuses every hard failure[2m > [22mrefuses when an annotation record is missing [33m 615[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the freeze refuses every hard failure[2m > [22mrefuses an illegal ordinary result [33m 634[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the freeze refuses every hard failure[2m > [22mrefuses an illegal diagnosis label [33m 597[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the freeze refuses every hard failure[2m > [22mrefuses evidence that is not in the answer [33m 536[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the freeze refuses every hard failure[2m > [22mrefuses a rubric revision that does not cover every sample of the question [33m 533[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: the freeze refuses every hard failure[2m > [22mrefuses to overwrite an existing frozen dataset [33m 1442[2mms[22m[39m
+   [33m[2m✓[22m[39m F05: the three arms receive the same legitimate hint[2m > [22madds the hint to E0, E1 and E2 for hint-assisted samples and to none for the rest [33m 2367[2mms[22m[39m
+   [33m[2m✓[22m[39m F05: the three arms receive the same legitimate hint[2m > [22mkeeps the learner answer and gold labels out of the plan prompt [33m 1939[2mms[22m[39m
+   [33m[2m✓[22m[39m F06: preflight, authorization and runner bind one config[2m > [22mrefuses a runner config that differs from the authorized hash [33m 581[2mms[22m[39m
+   [33m[2m✓[22m[39m F07: stage qualification cannot be bypassed[2m > [22mrefuses a main run that tries to use pilot reference labels [33m 458[2mms[22m[39m
+   [33m[2m✓[22m[39m F08: the complete response record is protected[2m > [22mstops the run and sends no new request when a response record was edited [33m 945[2mms[22m[39m
+   [33m[2m✓[22m[39m F09: the cost gate refuses without evidence or with a broken binding[2m > [22mrefuses a live run whose approval is not bound to a cost verification [33m 538[2mms[22m[39m
+   [33m[2m✓[22m[39m F09: the cost gate refuses without evidence or with a broken binding[2m > [22mrefuses when the cost verification file changed after approval [33m 476[2mms[22m[39m
+   [33m[2m✓[22m[39m F09: the cost gate refuses without evidence or with a broken binding[2m > [22mrefuses when the verified ceiling exceeds the approved limit [33m 459[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/p2.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 17406[2mms[22m[39m
+   [33m[2m✓[22m[39m F01: max_completion_tokens is the only output limit sent[2m > [22msends max_completion_tokens and never max_tokens [33m 2465[2mms[22m[39m
+   [33m[2m✓[22m[39m F02: plan generation and all three arms use one parameter set[2m > [22msends identical parameters for plan, E0, E1 and E2 [33m 2174[2mms[22m[39m
+   [33m[2m✓[22m[39m F03: the output bound covers reasoning and is not double counted[2m > [22mrecords reasoning tokens from the provider usage without adding them to output_tokens [33m 3000[2mms[22m[39m
+   [33m[2m✓[22m[39m F04: a changed cost limit stops the next request[2m > [22mrefuses after approved_cost_limit is raised mid-run [33m 767[2mms[22m[39m
+   [33m[2m✓[22m[39m F05: a changed cost-verification file stops the next request[2m > [22mrefuses after the verification document is edited [33m 626[2mms[22m[39m
+   [33m[2m✓[22m[39m F06: a changed binding field refuses the run[2m > [22mrefuses after the model id is changed mid-run [33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m F08: the run stops before a request that would exceed the cost ceiling[2m > [22mstops within the pilot call count when the ceiling is tight [33m 490[2mms[22m[39m
+   [33m[2m✓[22m[39m F09: reservations survive a timeout or unknown outcome[2m > [22mkeeps the reserved cost for a timed-out call and does not re-request it [33m 2252[2mms[22m[39m
+   [33m[2m✓[22m[39m F10: the raw exchange and both hashes are recorded[2m > [22mkeeps the request body, raw response body, request id and usage [33m 1468[2mms[22m[39m
+   [33m[2m✓[22m[39m F10: the raw exchange and both hashes are recorded[2m > [22mkeeps the provider's own error body for a non-200 response [33m 1574[2mms[22m[39m
+   [33m[2m✓[22m[39m F10: the raw exchange and both hashes are recorded[2m > [22mstops the run when the provider names a different model [33m 582[2mms[22m[39m
+   [33m[2m✓[22m[39m F11: missing credential or approval sends zero requests[2m > [22msends nothing without a credential [33m 547[2mms[22m[39m
+   [33m[2m✓[22m[39m F11: missing credential or approval sends zero requests[2m > [22msends nothing when the authorization is pending [33m 548[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/runner.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 18676[2mms[22m[39m
+   [33m[2m✓[22m[39m S01: run lock[2m > [22mS01-03b: two real processes race for one authorization and only one runs [33m 18267[2mms[22m[39m
+(node:19676) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ [32m✓[39m scripts/b2b3/__tests__/p0.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 25219[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP01: a normal pilot run makes exactly 12 calls [33m 2456[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP02: a run stopped after some tasks resumes without exceeding 12 calls [33m 2257[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP03: a request the provider answered but nothing saved is not repeated [33m 2702[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP04: a saved reply is recovered offline under the strict budget [33m 2115[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP05: an invalid first plan is not regenerated and its E2 tasks are skipped [33m 1807[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP06: a completed run makes zero new requests [33m 1956[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mkeeps the original failure status when a saved timeout reply is recovered [33m 2059[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mrefuses to resume when a saved raw reply was modified [33m 1066[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mrefuses to resume when a committed result was modified [33m 1750[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mrefuses further calls when a frozen plan was modified [33m 1269[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mthe metrics entry refuses to score a tampered result [33m 1276[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mdoes not pay again when a committed result file is deleted [33m 1023[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP07: a main run refuses annotation records without a human source [33m 303[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP09: a pilot may use reference labels only when they are registered as such [33m 805[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP11: revoking the authorization mid-run stops further requests [33m 338[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP12: a stopped run does not continue after a restart without an explicit resume [33m 956[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP13b: an invalid credential stops at the first failure, not the fifth [33m 344[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/integration.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 34354[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI01: an unauthorized run sends zero HTTP requests [33m 1380[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI02: a dataset hash mismatch sends zero HTTP requests [33m 1037[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI02b: a config hash mismatch sends zero HTTP requests [33m 1167[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI03: an empty annotation file sends zero HTTP requests [33m 1366[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI11: a different run id is refused, so a copied authorization cannot buy a fresh budget [33m 1619[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI12: a changed source manifest is refused before any call [33m 1112[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI15: a revoked authorization sends zero HTTP requests [33m 1331[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI16: an unimplemented stage sends zero HTTP requests [33m 667[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22ma cost limit without a stated enforcement is refused [33m 1174[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: normal runs[2m > [22mI04: a pilot run sends 3 plan and 9 scoring requests [33m 2019[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: normal runs[2m > [22mI05: a full 48-case main run sends 12 plan and 144 scoring requests, and the ledger agrees [33m 9767[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: normal runs[2m > [22mI14: a completed run makes zero new requests [33m 1082[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI06: 50 calls spent, then resume completes within the 156 budget [33m 6220[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI07: a request the provider answered but the run never saved is charged and not retried [33m 708[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI08: a reply saved but not committed is recovered offline with no new request [33m 811[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI09: an invalid first plan is frozen and its four E2 answers report plan_unavailable [33m 639[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI10: two concurrent runs over one authorization make at most one execute [33m 906[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI13: five consecutive failures stop the run after the failing reply is saved [33m 393[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI18: missing results still count as false negatives and the run is INCOMPLETE [33m 953[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m      Tests [22m [1m[32m263 passed[39m[22m[90m (263)[39m
+[2m   Start at [22m 21:33:45
+[2m   Duration [22m 35.47s[2m (transform 1.07s, setup 2.36s, collect 3.55s, tests 117.18s, environment 5ms, prepare 3.93s)[22m
+

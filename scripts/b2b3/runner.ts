@@ -29,7 +29,7 @@ import {
 } from "./authorization.js";
 import { sha256, sha256File } from "./hash.js";
 import { assertIntegrity, verifyEvidence } from "./integrity.js";
-import { CallLedger, FailureStreak, summarizeBudget, type LedgerEntry } from "./ledger.js";
+import { BudgetExhaustedError, CallLedger, CostLimitExceededError, FailureStreak, summarizeBudget, type LedgerEntry } from "./ledger.js";
 import { LockHeldError, RunLock } from "./lock.js";
 import { buildPlanPrompt, frozenPlanHash, PlanStore, promptHash, uniqueQuestions, type FrozenPlanRecord } from "./plan-freeze.js";
 import {
@@ -428,6 +428,20 @@ async function liveReply(prompt: string, config: LiveConfig): Promise<{ reply: P
 	}
 }
 
+/**
+ * The exact prompt each arm sends. Exported so the offline cost estimate builds
+ * the same strings the runner sends — the P3-R1 pilot under-reserved E2 by
+ * assuming "E0 + 3000" instead of rendering the frozen plan, and the run ran out
+ * of token budget two calls short. One builder, one string, no estimate drift.
+ */
+export function armPrompt(arm: "E0" | "E1" | "E2", sample: Sample, plan: MisconceptionDiagnosticPlan | null): string | null {
+	const question = ordinaryQuestion(sample);
+	if (arm === "E0") return withHint(buildScoringPrompt({ question, answer: sample.student_answer }), sample);
+	if (arm === "E1") return withHint(e1Prompt(sample), sample);
+	if (!plan) return null;
+	return withHint(buildScoringPrompt({ question: withPlan(question, plan, sample), answer: sample.student_answer }), sample);
+}
+
 function ordinaryQuestion(sample: Sample): LearningQuestion {
 	return {
 		question_id: sample.question_id,
@@ -568,6 +582,8 @@ class ProviderCaller {
 	stopRequested = false;
 	stopReason: string | null = null;
 	stopFatal = false;
+	/** The task whose reservation was refused, so the stop record names it. */
+	stopTaskId: string | null = null;
 
 	constructor(
 		private readonly ledger: CallLedger,
@@ -699,7 +715,17 @@ class ProviderCaller {
 	}
 }
 
-/** Reserve → bind the call id to the task → mark the request issued → send. */
+/**
+ * Reserve → bind the call id to the task → mark the request issued → send.
+ *
+ * P3-R1 follow-up: a refused reservation (call ceiling, cost ceiling, free-quota
+ * token ceiling) or a guard refusal happens *before* a ledger row exists, so no
+ * request reached the provider. The P3-R1 pilot left the task at `reserved`,
+ * which the accounting reads as "outcome unknown" — charged and never retried —
+ * although nothing was sent. The task is now moved to `not_issued` and the stop
+ * is recorded on the caller, so `runExperiment` persists `stopped.json` before
+ * it rethrows.
+ */
 async function callBound(
 	caller: ProviderCaller,
 	tasks: TaskStore,
@@ -707,7 +733,20 @@ async function callBound(
 	prompt: string,
 	meta: CallMeta,
 ): Promise<{ reply: ProviderReply; callId: string }> {
-	const reserved = await caller.reserve(prompt, meta);
+	let reserved: LedgerEntry;
+	try {
+		reserved = await caller.reserve(prompt, meta);
+	} catch (err) {
+		if (err instanceof BudgetExhaustedError || err instanceof CostLimitExceededError || err instanceof StopConditionError) {
+			await tasks.transition(taskId, "not_issued", {}, `not issued: ${(err as Error).message}`);
+			caller.stopRequested = true;
+			caller.stopFatal = true;
+			// The guard already recorded its own reason; keep that one.
+			caller.stopReason ??= (err as Error).message;
+			caller.stopTaskId = taskId;
+		}
+		throw err;
+	}
 	await tasks.transition(taskId, "request_issued", { call_id: reserved.call_id });
 	const { reply, callId } = await caller.issue(prompt, meta, taskId, reserved);
 	return { reply, callId };
@@ -720,6 +759,11 @@ export interface StopRecord {
 	fatal: boolean;
 	at: string;
 	call_id: string | null;
+	/**
+	 * P3-R1 follow-up: the task whose reservation was refused, when the stop came
+	 * from a budget ceiling. Absent on stops caused by a provider reply.
+	 */
+	task_id?: string | null;
 }
 
 export class StopStateStore {
@@ -873,6 +917,11 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 
 	// --- exclusive lock, before any provider request --------------------------
 	const lock = await RunLock.acquire(join(runDir, "run.lock"), options.runId, authorization?.authorization_id ?? "fixture");
+	// P3-R1 follow-up: a guard or ledger refusal stops the run by throwing, which
+	// used to skip the `stops.save` at the end and leave no `stopped.json`. These
+	// two references let the catch below persist the stop before rethrowing.
+	let stopStore: StopStateStore | null = null;
+	let activeCaller: ProviderCaller | null = null;
 	try {
 		await runs.open(binding);
 		const tasks = taskStore;
@@ -892,6 +941,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 
 		// §5.4: a persisted stop is not cleared by restarting the process.
 		const stops = new StopStateStore(runDir);
+		stopStore = stops;
 		const previousStop = await stops.load();
 		if (previousStop && options.resumeAfterStop !== true) {
 			throw new StopConditionError(
@@ -967,6 +1017,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 		const caller = new ProviderCaller(ledger, request.provider, model, liveConfig, tasks, request.stage, (taskId) => {
 			options.hooks?.onPoint?.("after_request_issued", taskId);
 		}, authorizationGuard);
+		activeCaller = caller;
 
 		// --- plans -------------------------------------------------------------
 		const { questions, conflicts } = uniqueQuestions(samples);
@@ -1082,9 +1133,9 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 				const question = ordinaryQuestion(sample);
 				const plan = plansByQuestion.get(sample.question_id) ?? null;
 				const prompts: Record<"E0" | "E1" | "E2", string | null> = {
-					E0: withHint(buildScoringPrompt({ question, answer: sample.student_answer }), sample),
-					E1: withHint(e1Prompt(sample), sample),
-					E2: plan ? withHint(buildScoringPrompt({ question: withPlan(question, plan, sample), answer: sample.student_answer }), sample) : null,
+					E0: armPrompt("E0", sample, plan),
+					E1: armPrompt("E1", sample, plan),
+					E2: armPrompt("E2", sample, plan),
 				};
 				const results: Partial<Record<"E0" | "E1" | "E2", ArmResult>> = {};
 
@@ -1192,6 +1243,8 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 		}), summary.calls, approvedMaxCalls);
 
 		// §5.4: a stop is persisted so the next process does not silently continue.
+		// P3-R1 follow-up: a refused reservation now reaches here (it used to throw
+		// past the save), so a token/call/cost stop also writes `stopped.json`.
 		if (caller.stopRequested) {
 			await stops.save({
 				run_id: options.runId,
@@ -1199,6 +1252,7 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 				fatal: caller.stopFatal,
 				at: new Date().toISOString(),
 				call_id: null,
+				...(caller.stopTaskId ? { task_id: caller.stopTaskId } : {}),
 			});
 		} else if (previousStop) {
 			// An explicit resume that completed clears the stop it resumed from.
@@ -1217,6 +1271,21 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			stopped: caller.stopReason,
 			accounting: finalAccounting,
 		};
+	} catch (err) {
+		// P3-R1 follow-up: a refused reservation or a guard refusal throws before
+		// the normal stop save. Persist it here so a restart cannot silently
+		// continue, then rethrow — the caller still sees the refusal.
+		if (activeCaller?.stopRequested && stopStore) {
+			await stopStore.save({
+				run_id: options.runId,
+				reason: activeCaller.stopReason ?? (err instanceof Error ? err.message : String(err)),
+				fatal: activeCaller.stopFatal,
+				at: new Date().toISOString(),
+				call_id: null,
+				task_id: activeCaller.stopTaskId,
+			});
+		}
+		throw err;
 	} finally {
 		await lock.release();
 	}

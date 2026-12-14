@@ -116,9 +116,22 @@ export const PILOT_MAX_CALLS = 12;
 /** §17.2: 12 plan generations + 3 × 48 scoring = 156, authorised separately. */
 export const MAIN_MAX_CALLS = 156;
 
+/**
+ * `approved_at` must be an ISO-8601 instant, and no later than the run it
+ * authorizes. Two minutes of clock skew is allowed; anything beyond that means
+ * the recorded approval did not exist when the run started.
+ */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/u;
+export const APPROVAL_CLOCK_SKEW_MS = 2 * 60_000;
+
 export interface GateInput {
 	/** What the caller asked for. */
 	request: { provider: ProviderMode | string; stage: Stage | string; limit?: number };
+	/**
+	 * The execution clock, as an ISO instant. Absent means "now". Tests pass a
+	 * fixed instant so an approval's timestamp can be checked deterministically.
+	 */
+	now?: string;
 	authorization: ExecutionAuthorization | null;
 	/** File hashes the caller measured right now. */
 	actual: {
@@ -212,6 +225,18 @@ export function checkExecutionGate(input: GateInput): GateResult {
 		fail("STAGE_AUTHORIZED", `authorization_status is "${auth.authorization_status}"`);
 	}
 	if (!auth.approved_by || !auth.approved_at) fail("STAGE_AUTHORIZED", "approved_by/approved_at missing");
+	// The approval must be a real, already-past timestamp. The P3-R1 approval was
+	// written with `approved_at` 15 minutes after the run it authorized had
+	// started, which no reader could tell from the file alone. A future-dated
+	// approval is refused here rather than being trusted as evidence.
+	if (auth.approved_at) {
+		const approvedMs = Date.parse(auth.approved_at);
+		if (!Number.isFinite(approvedMs) || !ISO_INSTANT.test(auth.approved_at)) {
+			fail("STAGE_AUTHORIZED", `approved_at is not an ISO-8601 instant: ${auth.approved_at}`);
+		} else if (approvedMs > (input.now ? Date.parse(input.now) : Date.now()) + APPROVAL_CLOCK_SKEW_MS) {
+			fail("STAGE_AUTHORIZED", `approved_at ${auth.approved_at} is later than the execution time (clock skew allowance ${APPROVAL_CLOCK_SKEW_MS / 60_000} min)`);
+		}
+	}
 
 	// --- authorization identity ----------------------------------------------
 	// A copied authorization file must not buy a fresh budget: the run id and

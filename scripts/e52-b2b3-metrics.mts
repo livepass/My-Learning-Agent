@@ -113,6 +113,29 @@ async function readTasks(dir: string): Promise<Array<{
 	}
 }
 
+/**
+ * The frozen plan record for each question, so an E2 task that never ran can be
+ * told apart from one whose plan made it impossible.
+ *
+ * The runner never creates an E2 task when its question has no usable plan
+ * (`arm === "E2" && !plan`), so such a case has no result and no task. Without
+ * this map it is reported as `not_executed` — "the run stopped before it" —
+ * which is wrong: the run had reached that case and the plan was the obstacle.
+ */
+async function readPlanStatus(dir: string): Promise<Map<string, string>> {
+	const statuses = new Map<string, string>();
+	try {
+		const names = (await readdir(join(dir, "plans"))).filter((name) => name.endsWith(".json"));
+		for (const name of names) {
+			const record = JSON.parse(await readFile(join(dir, "plans", name), "utf-8")) as { question_id: string; status: string };
+			statuses.set(record.question_id, record.status);
+		}
+	} catch {
+		// No plans directory: every question is simply unplanned.
+	}
+	return statuses;
+}
+
 async function readLedger(dir: string): Promise<LedgerEntry[]> {
 	try {
 		const text = await readFile(join(dir, "ledger.jsonl"), "utf-8");
@@ -159,6 +182,8 @@ async function main(): Promise<void> {
 	// Each committed task records its result hash; a file that no longer matches
 	// is reported and its arm marked `result_tampered` instead of being scored.
 	const taskRecords = await readTasks(join(RUN_DIR, "tasks"));
+	const planStatuses = await readPlanStatus(RUN_DIR);
+	const planUsable = (questionId: string) => planStatuses.get(questionId) === "valid";
 	const tampered = new Set<string>();
 	for (const task of taskRecords) {
 		if (task.kind !== "scoring" || task.state !== "result_committed" || !task.case_id || !task.arm || !task.result_sha256) continue;
@@ -211,9 +236,15 @@ async function main(): Promise<void> {
 			const isCompleted = completed.has(`${sample.case_id}\u0000${arm}\u00000`);
 			const verdict = stored?.verdict && LABEL_SET.has(stored.verdict) ? stored.verdict as Prediction["predicted"] : null;
 			let outcome: Prediction["outcome"];
-			if (!stored) outcome = isCompleted ? "result_missing" : "not_executed";
+			// A frozen plan that is not usable makes the E2 task impossible: the
+			// runner never creates it. That is `plan_unavailable`, not "the run
+			// stopped before reaching it".
+			const planBlocked = arm === "E2" && !planUsable(sample.question_id);
+			if (!stored && planBlocked) outcome = "plan_unavailable";
+			else if (!stored) outcome = isCompleted ? "result_missing" : "not_executed";
 			else if (stored.error === "plan_unavailable") outcome = "plan_unavailable";
 			else if (stored.error === "outcome_unknown") outcome = "outcome_unknown";
+			else if (stored.error === "not_issued") outcome = "not_executed";
 			else if (verdict) outcome = "executed_valid";
 			else outcome = "executed_invalid";
 			arms[arm].predictions.push({

@@ -1,0 +1,175 @@
+{
+  "generated_at": "2026-12-14T13:29:05.056Z",
+  "execution_config_sha256": "0ff23c9f0d834a60c69c5a7e1ed8170c87b8d072a975af94777504961347f304",
+  "currency": "CNY",
+  "model_id": "qwen4-max",
+  "region": "cn-beijing",
+  "supersedes": {
+    "path": "docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/authorization/pilot-cost-verification.json",
+    "sha256": "c14c70db0e55722bb06ef641277de1bdc14dc6c6a1dadb2fa223eee67fc0499a",
+    "why": "该文件的 E2 输入上界按「E0 + 3000 常量」估算，实际 E2 Prompt 渲染冻结计划后是 E0 的 4.3–5.2 倍；本文件用真实 Prompt 构建函数重算。旧文件是已执行授权的绑定证据，保持原样，不覆盖。"
+  },
+  "estimator": {
+    "source": "scripts/b2b3/budget-estimate.ts",
+    "prompts_built_by": [
+      "scripts/b2b3/plan-freeze.ts buildPlanPrompt",
+      "scripts/b2b3/runner.ts armPrompt"
+    ],
+    "note": "估算与发送共用同一构建函数；不含任何按题追加的常量。"
+  },
+  "pilot_before_plan": {
+    "precision": "before_plan",
+    "calls": {
+      "plan_generation": 3,
+      "e0": 3,
+      "e1": 3,
+      "e2": 3,
+      "total": 12
+    },
+    "input_tokens": 94312,
+    "output_tokens": 36120,
+    "reserved_tokens": 130432,
+    "conservative_max_cost": 2.03,
+    "by_arm": {
+      "plan": {
+        "calls": 3,
+        "input_tokens": 10184
+      },
+      "e0": {
+        "calls": 3,
+        "input_tokens": 3665
+      },
+      "e1": {
+        "calls": 3,
+        "input_tokens": 5107
+      },
+      "e2": {
+        "calls": 3,
+        "input_tokens": 75356
+      }
+    },
+    "note": "计划尚未生成时的保守上界；E2 按 E1 + 3000 计，仅用于事前申请，不得当作精确值。"
+  },
+  "pilot_after_plan": {
+    "precision": "after_plan",
+    "calls": {
+      "plan_generation": 3,
+      "e0": 3,
+      "e1": 3,
+      "e2": 3,
+      "total": 12
+    },
+    "input_tokens": 36469,
+    "output_tokens": 36120,
+    "reserved_tokens": 72589,
+    "conservative_max_cost": 1.45,
+    "by_arm": {
+      "plan": {
+        "calls": 3,
+        "input_tokens": 10184
+      },
+      "e0": {
+        "calls": 3,
+        "input_tokens": 3665
+      },
+      "e1": {
+        "calls": 3,
+        "input_tokens": 5107
+      },
+      "e2": {
+        "calls": 3,
+        "input_tokens": 17513
+      }
+    },
+    "note": "用 P3-R1 实际冻结计划渲染后的精确本地预留；应与账本逐条一致。"
+  },
+  "replay": {
+    "ledger": "docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/call-ledger/pilot-real-r1/ledger.jsonl",
+    "all_match": true,
+    "compared_calls": 10,
+    "per_call": [
+      {
+        "key": "plan:P_Q_PY_01",
+        "estimated_input_tokens": 3395,
+        "recorded_reserved_input_tokens": 3395,
+        "matches": true
+      },
+      {
+        "key": "plan:P_Q_PR_01",
+        "estimated_input_tokens": 3334,
+        "recorded_reserved_input_tokens": 3334,
+        "matches": true
+      },
+      {
+        "key": "plan:P_Q_EN_01",
+        "estimated_input_tokens": 3455,
+        "recorded_reserved_input_tokens": 3455,
+        "matches": true
+      },
+      {
+        "key": "E0:P_PY_01",
+        "estimated_input_tokens": 1249,
+        "recorded_reserved_input_tokens": 1249,
+        "matches": true
+      },
+      {
+        "key": "E1:P_PY_01",
+        "estimated_input_tokens": 1722,
+        "recorded_reserved_input_tokens": 1722,
+        "matches": true
+      },
+      {
+        "key": "E2:P_PY_01",
+        "estimated_input_tokens": 5405,
+        "recorded_reserved_input_tokens": 5405,
+        "matches": true
+      },
+      {
+        "key": "E0:P_PR_01",
+        "estimated_input_tokens": 1149,
+        "recorded_reserved_input_tokens": 1149,
+        "matches": true
+      },
+      {
+        "key": "E1:P_PR_01",
+        "estimated_input_tokens": 1620,
+        "recorded_reserved_input_tokens": 1620,
+        "matches": true
+      },
+      {
+        "key": "E2:P_PR_01",
+        "estimated_input_tokens": 5953,
+        "recorded_reserved_input_tokens": 5953,
+        "matches": true
+      },
+      {
+        "key": "E2:P_EN_01",
+        "estimated_input_tokens": 6155,
+        "recorded_reserved_input_tokens": 6155,
+        "matches": true
+      }
+    ],
+    "note": "用 estimateCallBounds 重算每条已发出请求的输入上界，与账本记录的 reserved_input_tokens 逐条比较。全部相等才算估算与发送一致。"
+  },
+  "free_quota": {
+    "total_tokens": 1000000,
+    "reserved_budget_tokens": 900000,
+    "safety_margin_tokens": 100000,
+    "historical_reserved_tokens": 103379,
+    "historical_detail": {
+      "p3_reserved_tokens": 39842,
+      "p3_actual_tokens": 9542,
+      "p3_reserved_cost_cny": 0.94022,
+      "p3r1_reserved_tokens": 63537,
+      "p3r1_actual_tokens": 18007,
+      "p3r1_reserved_cost_cny": 1.23737
+    },
+    "note": "历史预留（P3 39,842 + P3-R1 63,537）不释放。本文件只记录事实，不提高 90 万预算。"
+  },
+  "limits": [
+    "这是上限估计，不是账单。",
+    "理论费用不因存在免费额度而计为 0。",
+    "输入上界 = UTF-8 字节数 + 消息封装预留，不是 Provider 保证的严格 token 上界。",
+    "每次请求发送前写入账本的费用与 Token 预留，失败/超时/未知调用不释放。"
+  ]
+}
