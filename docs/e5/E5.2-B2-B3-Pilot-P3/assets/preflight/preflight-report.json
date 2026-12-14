@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14T05:07:47.172Z",
+  "generated_at": "2026-12-14T07:27:37.884Z",
   "sends_requests": false,
   "paths": {
     "dataset": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\pilot-dataset\\pilot.jsonl",
     "annotations": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot\\assets\\annotations\\pilot-annotations.jsonl",
     "config": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\configurations\\pilot-execution-config.json",
-    "authorization": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\authorization\\pilot-authorization.json",
+    "authorization": "C:\\Users\\焦嘉鑫\\b2b3-p3-exec\\pilot-authorization.json",
     "cost_verification": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\authorization\\pilot-cost-verification.json",
     "phase_zero": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\semantic-isolation\\isolation.json",
     "run_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\runs\\pilot-real",
@@ -13,15 +13,15 @@
     "run_id": "pilot-real"
   },
   "source": {
-    "commit": "e6a90754119caa3a03021f6c722c50ff3a7d4eee",
-    "tree": "208c7f293ad8f7f6adcf668cd299aeee889ab073",
+    "commit": "54d28f032743e1f8dee5c7a177f166df790851bf",
+    "tree": "9ca8eaad6b3e8d200cf62b3780ef08af818ec5db",
     "manifest_sha256": "8e569be5b61eb6f975f9b5c4c9f2a7a184909ebc2ab0dd91ff796a1a33df91e1",
     "dirty_files": []
   },
   "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
   "annotations_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",
   "config_sha256": "3f2ffe8a828291498693d83544a60585ea0773a807a1fbdd394525a301bc2139",
-  "authorization_sha256": "16dde26a9955b4af3991c77612573ff87588c55845365da2a4813c9c9db50602",
+  "authorization_sha256": "3a298919f7f9fb042c407f67708f2a531daca68e48356e272db65f3b9cec7e90",
   "cost_verification_sha256": "6021cc743ae3d99f1b750ecfba25e6827f7626a9b9ce8385d6239acc95fd2687",
   "checks": [
     {
@@ -37,7 +37,7 @@
     {
       "condition": "EXPERIMENT_SOURCE_COMMIT",
       "ok": true,
-      "detail": "e6a90754119caa3a03021f6c722c50ff3a7d4eee / 208c7f293ad8f7f6adcf668cd299aeee889ab073"
+      "detail": "54d28f032743e1f8dee5c7a177f166df790851bf / 9ca8eaad6b3e8d200cf62b3780ef08af818ec5db"
     },
     {
       "condition": "PILOT_DATASET_PRESENT",
@@ -61,8 +61,8 @@
     },
     {
       "condition": "PROVIDER_CREDENTIAL_PRESENT",
-      "ok": false,
-      "detail": "env B2B3_MODEL_API_KEY absent"
+      "ok": true,
+      "detail": "env B2B3_MODEL_API_KEY present"
     },
     {
       "condition": "PILOT_COST_VERIFICATION_PRESENT",
@@ -81,12 +81,10 @@
     },
     {
       "condition": "PILOT_GATE",
-      "ok": false,
-      "detail": "PROVIDER_CONFIG_READY: no credential in the environment"
+      "ok": true,
+      "detail": "all conditions hold"
     }
   ],
-  "gate_reasons": [
-    "PROVIDER_CONFIG_READY: no credential in the environment"
-  ],
-  "ready_for_real_calls": false
+  "gate_reasons": [],
+  "ready_for_real_calls": true
 }

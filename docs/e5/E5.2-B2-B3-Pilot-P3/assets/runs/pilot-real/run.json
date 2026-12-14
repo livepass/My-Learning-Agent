@@ -1,0 +1,23 @@
+{
+  "binding": {
+    "run_id": "pilot-real",
+    "stage": "pilot",
+    "provider": "live",
+    "source_commit": "54d28f032743e1f8dee5c7a177f166df790851bf",
+    "source_tree": "9ca8eaad6b3e8d200cf62b3780ef08af818ec5db",
+    "source_manifest_sha256": "8e569be5b61eb6f975f9b5c4c9f2a7a184909ebc2ab0dd91ff796a1a33df91e1",
+    "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+    "config_sha256": "3f2ffe8a828291498693d83544a60585ea0773a807a1fbdd394525a301bc2139",
+    "authorization_id": "E52-B2B3-PILOT-P3-2026-12-14",
+    "created_at": "2026-12-14T07:27:51.577Z"
+  },
+  "completed": [
+    "P_PY_01\u0000E0\u00000",
+    "P_PY_01\u0000E1\u00000",
+    "P_PR_01\u0000E1\u00000",
+    "P_PR_01\u0000E0\u00000",
+    "P_EN_01\u0000E0\u00000",
+    "P_EN_01\u0000E1\u00000"
+  ],
+  "plans": {}
+}

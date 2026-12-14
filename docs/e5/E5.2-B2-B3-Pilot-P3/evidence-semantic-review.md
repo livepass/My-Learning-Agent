@@ -6,6 +6,21 @@
 NOT_EXECUTED
 ```
 
-无真实逐指标观察可审。审核层次沿用 P2：引文真实性、语义相关性、方向正确性、上下文完整性、证据资格、推导一致性。
+三个诊断计划结构非法，E2 评分任务从未发出，没有逐指标观察可审。
 
-错误定位：`PLAN_SEMANTIC_ERROR` / `OBSERVATION_SEMANTIC_ERROR` / `EVIDENCE_QUALIFICATION_ERROR` / `DETERMINISTIC_DERIVATION_ERROR` / `ORDINARY_SCORING_ERROR` / `PROVIDER_OUTPUT_ERROR`。
+## 为什么不能审核
+
+E2 的证据审核需要真实 `diagnostic_observations`，它由 E2 评分调用产生。本轮 3 次 E2 调用全部因 `plan_unavailable` 跳过，因此：
+
+- 引文真实性：无数据
+- 语义相关性：无数据
+- 方向正确性：无数据
+- 上下文完整性：无数据
+- 证据资格：无数据
+- 推导一致性：无数据
+
+不填充模拟结果。
+
+## 解除条件
+
+修复计划 Prompt 的 id 格式约束后重新执行 E2，再按本文件既定层次审核。

@@ -30,32 +30,59 @@
 
 ## 4. 授权与执行
 
-用户于 2026-12-14 批准 qwen4-max / 12 次 / 59,701 tokens / 1.32 CNY / 仅 Pilot，正式授权文件已生成并绑定源码、数据、配置与费用核验哈希。
+用户于 2026-12-14 批准 qwen4-max / 12 次 / 59,701 tokens / 1.32 CNY / 仅 Pilot。授权文件复制到仓库外并只改 commit/tree 绑定到实际执行 checkout（`54d28f0` / `9ca8ea`），authorization_id 与全部预算字段未变。
 
-预检中授权、费用、源码、数据检查全部通过，唯一失败项是 `PROVIDER_CREDENTIAL_PRESENT`：本机 Process / User / Machine 三个作用域均无 `B2B3_MODEL_API_KEY`。按「只有 `ready_for_real_calls: true` 才允许执行」的要求，未发出任何请求。
+最终预检 `ready_for_real_calls: true`，`gate_reasons: []`。
 
-## 5. 状态
+## 5. 真实执行结果
+
+| 项 | 值 |
+|---|---|
+| 实际调用 | **9**（计划 3 + E0 3 + E1 3） |
+| 未发出 | 3（E2，计划非法） |
+| 状态 | 9/9 `ok`，`finish_reason=stop` |
+| 实际 tokens | 9,542（输入 3,416 / 输出 6,126，含思考 1,932） |
+| 预留 tokens | 39,842（上限 59,701） |
+| 理论费用 | 0.21794 CNY（上限 1.32） |
+| 实际账单 | 尚未核实 |
+| 平均 / 最大延迟 | 9,158 ms / 18,287 ms |
+
+**关键失败**：三个诊断计划全部 `invalid_plan`，模型使用大写 `indicator_id`（CU1、M1、MI1、MC1），不符合 `^[a-z0-9][a-z0-9_]*$`。三个计划的内容语义审核均为 `SEMANTIC_PASS`，失败纯粹来自命名格式。
+
+根因：实验计划 Prompt（`plan-freeze.ts:130-131`）未说明 id 格式，生产出题 Prompt（`question-generator.ts:379`）有该约束。
+
+## 6. 三组对比
+
+| 样本 | 参考 | E0 普通 | E1 普通 | E1 专项 | E2 |
+|---|---|---|---|---|---|
+| P_PY_01 | correct / correct_understanding | correct | correct | correct_understanding | — |
+| P_PR_01 | incorrect / misconception_present | incorrect | incorrect | misconception_present | — |
+| P_EN_01 | partial / partial_understanding | partial | partial | misconception_present | — |
+
+E0 与 E1 普通评分 3/3 一致。E1 专项 2/3 与参考一致；P_EN_01 判为误区，与参考的「部分理解」存在阈值差异，记录为观察，未修改参考标签。E2 无结果。
+
+## 7. 状态
 
 ```
-PILOT_EXECUTION_BLOCKED_AT_PREFLIGHT
-EXTERNAL_REAL_MODEL_CALLS_ZERO
-MAIN_NOT_STARTED
-B3_NOT_STARTED
+PILOT_TECHNICAL_NOT_PASS
+MAIN_EXECUTION_NOT_READY
+EXTERNAL_REAL_MODEL_CALLS_9
 PRODUCTION_MECHANISM_UNCHANGED
+B3_NOT_STARTED
 ```
 
-适用**情况 D 的凭证子集**（执行中止），原因不是模型或机制故障，而是凭证缺失。
+适用**情况 B**。
 
-## 5. 研究结论
+## 8. 研究结论
 
 ```
 INSUFFICIENT_EVIDENCE
 ```
 
-## 6. 下一步
+E2 未产生任何结果，无法评估其相对 E1 的价值。
 
-1. 在本机设置 `B2B3_MODEL_API_KEY`（账户与工作空间须与批准一致）。
-2. 重跑预检至 `ready_for_real_calls: true`。
-3. 执行 `pilot-execution-readiness.md` §4 的命令。
+## 9. 下一步
 
-未增加预算、未切换模型、未使用 `DASHSCOPE_API_KEY` 绕过。
+1. 在实验计划 Prompt 补上 id 格式约束（与生产对齐）。
+2. 重新申请 Pilot 授权（本轮剩 3 次，不足以完成 3 计划 + 6 E2 评分）。
+3. 修复后重跑，再判断 Main 资格。
