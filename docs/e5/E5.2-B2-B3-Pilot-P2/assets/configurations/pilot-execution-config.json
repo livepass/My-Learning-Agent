@@ -1,0 +1,51 @@
+{
+  "config_version": "p2-v1",
+  "experiment_id": "E52-B2B3-PILOT-P2",
+  "provider_id": "bailian",
+  "model_id": "qwen3.8-flash",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "api_key_env": "B2B3_MODEL_API_KEY",
+  "temperature": null,
+  "top_p": null,
+  "seed": null,
+  "max_completion_tokens": 4000,
+  "output_limit_tolerance": 10,
+  "timeout_ms": 60000,
+  "stream": false,
+  "message_overhead_tokens": 64,
+  "parameter_status": {
+    "temperature": "not_sent",
+    "top_p": "not_sent",
+    "seed": "not_sent",
+    "max_completion_tokens": "sent",
+    "enable_thinking": "not_sent",
+    "thinking_budget": "not_sent",
+    "reasoning_effort": "not_sent",
+    "timeout_ms": "client_side_only",
+    "stream": "false_not_streamed"
+  },
+  "parameter_notes": {
+    "max_completion_tokens": "唯一的输出上限。官方文档：覆盖 chain of thought 与模型回复；预算耗尽时 finish_reason=length，思考可能占满预算导致 content 为空。",
+    "output_limit_tolerance": "官方文档记录 max_completion_tokens 实际输出与设定值最多相差 10 个 token；每个输出上界都加上该偏差。",
+    "max_tokens": "不再发送。qwen3.8-flash 上它只限制回复文本、不含思考，不能作为计费输出上界；与 max_completion_tokens 同时发送会产生含义冲突。",
+    "enable_thinking": "不发送，使用 Provider 默认行为。三组与计划生成使用完全相同的推理参数；不为通过 Pilot 关闭思考模式。",
+    "thinking_budget": "不发送。若发送会改变思考预算，进而改变计费与实验条件，需用户单独批准。",
+    "reasoning_effort": "不发送。与 thinking_budget 互斥，同样需要单独批准。",
+    "message_overhead_tokens": "chat 消息封装（role/content 结构、分隔符）的保守预留；加入字节数上界后作为输入 token 上界，不代表 Provider 的严格计数。",
+    "temperature": "不发送；使用 Provider 默认值。",
+    "top_p": "不发送；使用 Provider 默认值。",
+    "seed": "不发送；未假定支持可复现固定种子。",
+    "timeout_ms": "仅客户端超时，不随请求发送。",
+    "stream": "固定 false。"
+  },
+  "pricing": {
+    "currency": "USD",
+    "unit": "per_1m_tokens",
+    "input_price": 0.15,
+    "output_price": 0.47,
+    "source_url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+    "retrieved_at": "2026-12-14",
+    "other_billable_items": "thinking/reasoning 按普通输出 token 计费，无独立计价项",
+    "region_note": "dashscope.aliyuncs.com 对应中国北京接入域名；采用最高区域档（0.15 / 0.47）作为保守上限，不因其他地区价格更低而切换 Endpoint。"
+  }
+}

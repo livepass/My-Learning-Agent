@@ -10,6 +10,7 @@ import { runExperiment, type RunOptions } from "../runner.js";
 import { computeSourceManifest } from "../source-manifest.js";
 import { sha256 } from "../hash.js";
 import { startMockProvider, type MockProvider, type MockProviderOptions } from "./mock-provider.js";
+import { testConfig } from "./config-fixture.js";
 
 /**
  * E5.2-B2-B3-Pilot P0 — P01–P13.
@@ -103,21 +104,10 @@ async function writeFixture(options: FixtureOptions): Promise<{ authPath: string
 	const datasetRaw = await readFile(datasetPath, "utf-8");
 	const annotationsRaw = await readFile(annotationsPath, "utf-8");
 	const configPath = join(dir, "experiment.json");
-	await writeFile(configPath, JSON.stringify({
-		config_version: "p1-test",
-		experiment_id: "E52-B2B3-PILOT-TEST",
-		provider_id: "mock",
-		model_id: "mock-model",
+	await writeFile(configPath, JSON.stringify(testConfig({
 		base_url: provider!.url,
-		api_key_env: "B2B3_TEST_KEY",
-		temperature: null,
-		top_p: null,
-		seed: null,
-		max_tokens: 2000,
 		timeout_ms: options.timeoutMs ?? 5000,
-		stream: false,
-		parameter_status: { temperature: "not_sent", top_p: "not_sent", seed: "not_sent" },
-	}), "utf-8");
+	})), "utf-8");
 	const configRaw = await readFile(configPath, "utf-8");
 	// §14: the approval is bound to a cost-verification document.
 	const costPath = join(dir, "cost.json");
@@ -149,7 +139,7 @@ async function writeFixture(options: FixtureOptions): Promise<{ authPath: string
 		model_id: "mock-model",
 		approved_max_calls: options.maxCalls ?? 12,
 		approved_cost_limit: options.costLimit === undefined ? 5 : options.costLimit,
-		cost_limit_enforcement: options.costEnforcement === undefined ? "12 calls x max_tokens 2000, checked before each request" : options.costEnforcement,
+		cost_limit_enforcement: options.costEnforcement === undefined ? "12 calls x max_completion_tokens 2000, checked before each request" : options.costEnforcement,
 		cost_verification_sha256: sha256(costRaw),
 	}), "utf-8");
 	return { authPath, configPath, costPath, datasetPath, annotationsPath, runDir, ledgerDir };

@@ -13,8 +13,15 @@ import type {
 import { accountTasks, withBudget } from "./accounting.js";
 import { emptyArm, parseJson, runE0, runE1, runE2, type ArmResult, type ProviderReply } from "./arms.js";
 import { checkCoverage, parseRunRequest, type RunRequest } from "./args.js";
-import { loadExecutionConfig, sentParameters, type ExecutionConfig } from "./config.js";
 import {
+	buildRequestBody,
+	loadExecutionConfig,
+	requestCostUpperBound,
+	sentParameters,
+	type ExecutionConfig,
+} from "./config.js";
+import {
+	changedBindingFields,
 	checkExecutionGate,
 	loadAuthorization,
 	type ExecutionAuthorization,
@@ -152,6 +159,18 @@ const MODEL_FIXTURE: LearningModelIdentity = {
 	version_source: "unavailable",
 };
 
+/**
+ * §B03: a conservative input-token bound for one prompt.
+ *
+ * The provider does not publish a tokenizer that can be used offline, so the
+ * bound is UTF-8 bytes (for mixed CJK/ASCII text one token is at most one
+ * byte) plus the configured chat-envelope allowance. It is an upper bound the
+ * run reserves against, never a claim about the provider's own count.
+ */
+export function inputTokenUpperBound(prompt: string, config: ExecutionConfig): number {
+	return Buffer.byteLength(prompt, "utf-8") + config.message_overhead_tokens;
+}
+
 /** Rotate the arm order per sample so no arm always runs first (§8.4). */
 export function armOrder(index: number): Array<"E0" | "E1" | "E2"> {
 	const orders: Array<Array<"E0" | "E1" | "E2">> = [
@@ -238,71 +257,169 @@ export function requestParameters(config: LiveConfig): Record<string, unknown> {
 	return sentParameters(config);
 }
 
-async function liveReply(prompt: string, config: LiveConfig): Promise<ProviderReply> {
+/**
+ * §B04: the raw HTTP evidence for one call, kept beside the parsed reply.
+ *
+ * The reply is what the arms parse; this is what the provider actually sent
+ * and what the client actually asked for. The request body is recorded with
+ * the credential removed (it was only ever in the header), so the file can be
+ * committed without leaking a key.
+ */
+export interface RawExchange {
+	request: {
+		url: string;
+		method: string;
+		body: Record<string, unknown>;
+		body_sha256: string;
+	};
+	response: {
+		http_status: number | null;
+		/** The raw body as received, before JSON parsing; `null` when no body. */
+		body_text: string | null;
+		body_sha256: string | null;
+		/** Provider headers that are safe to keep (request id, content type). */
+		headers: Record<string, string>;
+	};
+	request_id: string | null;
+	/** The full `usage` object exactly as returned, or `null`. */
+	usage: Record<string, unknown> | null;
+	/** `reasoning_tokens` when the provider reports it under either known shape. */
+	reasoning_tokens: number | null;
+	received_at: string;
+}
+
+const SAFE_HEADERS = ["x-request-id", "request-id", "x-dashscope-request-id", "content-type", "date"];
+
+function safeHeaders(headers: Headers): Record<string, string> {
+	const out: Record<string, string> = {};
+	for (const name of SAFE_HEADERS) {
+		const value = headers.get(name);
+		if (value !== null) out[name] = value;
+	}
+	return out;
+}
+
+function reasoningTokensOf(usage: Record<string, unknown> | null): number | null {
+	if (!usage) return null;
+	const details = usage.completion_tokens_details;
+	if (details && typeof details === "object" && !Array.isArray(details)) {
+		const value = (details as Record<string, unknown>).reasoning_tokens;
+		if (typeof value === "number") return value;
+	}
+	const direct = usage.reasoning_tokens;
+	return typeof direct === "number" ? direct : null;
+}
+
+async function liveReply(prompt: string, config: LiveConfig): Promise<{ reply: ProviderReply; exchange: RawExchange }> {
 	const started = Date.now();
+	const url = `${config.base_url.replace(/\/$/u, "")}/chat/completions`;
+	const requestBody = buildRequestBody(config, prompt);
+	const exchangeBase: RawExchange = {
+		request: { url, method: "POST", body: requestBody, body_sha256: sha256(JSON.stringify(requestBody)) },
+		response: { http_status: null, body_text: null, body_sha256: null, headers: {} },
+		request_id: null,
+		usage: null,
+		reasoning_tokens: null,
+		received_at: new Date().toISOString(),
+	};
 	const apiKey = process.env[config.api_key_env];
 	if (!apiKey) {
 		return {
-			text: "", status: "error", finish_reason: "missing_credentials",
-			usage: { input_tokens: null, output_tokens: null }, latency_ms: 0,
-			error_type: "credential_invalid", http_status: null,
+			reply: {
+				text: "", status: "error", finish_reason: "missing_credentials",
+				usage: { input_tokens: null, output_tokens: null }, latency_ms: 0,
+				error_type: "credential_invalid", http_status: null,
+			},
+			exchange: exchangeBase,
 		};
 	}
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), config.timeout_ms);
 	try {
-		const response = await fetch(`${config.base_url.replace(/\/$/u, "")}/chat/completions`, {
+		const response = await fetch(url, {
 			method: "POST",
 			headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-			body: JSON.stringify({
-				model: config.model_id,
-				messages: [{ role: "user", content: prompt }],
-				max_tokens: config.max_tokens,
-				...(config.temperature === null ? {} : { temperature: config.temperature }),
-				...(config.top_p === null ? {} : { top_p: config.top_p }),
-				...(config.seed === null ? {} : { seed: config.seed }),
-			}),
+			body: JSON.stringify(requestBody),
 			signal: controller.signal,
 		});
+		const headers = safeHeaders(response.headers);
+		const requestId = headers["x-request-id"] ?? headers["request-id"] ?? headers["x-dashscope-request-id"] ?? null;
+		const rawText = await response.text().catch(() => "");
+		const exchange: RawExchange = {
+			...exchangeBase,
+			request: exchangeBase.request,
+			response: { http_status: response.status, body_text: rawText, body_sha256: sha256(rawText), headers },
+			request_id: requestId,
+			received_at: new Date().toISOString(),
+		};
 		if (!response.ok) {
-			// Keep the body when it is safe text; it is diagnostic, never a credential.
-			const body = await response.text().catch(() => "");
+			// §B04: keep the provider's own error body (bounded) so a protocol
+			// mismatch can be diagnosed from evidence, not from a paraphrase.
 			return {
-				text: body.slice(0, 2000),
-				status: "error",
-				finish_reason: `http_${response.status}`,
-				usage: { input_tokens: null, output_tokens: null },
-				latency_ms: Date.now() - started,
-				http_status: response.status,
-				error_type: response.status === 401 || response.status === 403
-					? "credential_invalid"
-					: response.status === 404 ? "model_not_found" : "http_error",
+				reply: {
+					text: rawText.slice(0, 2000),
+					status: "error",
+					finish_reason: `http_${response.status}`,
+					usage: { input_tokens: null, output_tokens: null },
+					latency_ms: Date.now() - started,
+					http_status: response.status,
+					error_type: response.status === 401 || response.status === 403
+						? "credential_invalid"
+						: response.status === 404 ? "model_not_found" : "http_error",
+				},
+				exchange,
 			};
 		}
-		const body = await response.json() as {
+		let body: {
 			model?: string;
 			choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
-			usage?: { prompt_tokens?: number; completion_tokens?: number };
+			usage?: Record<string, unknown>;
 		};
+		try {
+			body = JSON.parse(rawText) as typeof body;
+		} catch {
+			return {
+				reply: {
+					text: rawText.slice(0, 2000),
+					status: "invalid_json",
+					finish_reason: "unparseable_body",
+					usage: { input_tokens: null, output_tokens: null },
+					latency_ms: Date.now() - started,
+					http_status: response.status,
+					error_type: "protocol_incompatible",
+				},
+				exchange,
+			};
+		}
+		const usage = body.usage && typeof body.usage === "object" ? body.usage : null;
 		const choice = body.choices?.[0];
 		return {
-			text: choice?.message?.content ?? "",
-			status: choice?.finish_reason === "length" ? "output_truncated" : "ok",
-			finish_reason: choice?.finish_reason ?? null,
-			usage: { input_tokens: body.usage?.prompt_tokens ?? null, output_tokens: body.usage?.completion_tokens ?? null },
-			latency_ms: Date.now() - started,
-			http_status: response.status,
-			returned_model_id: typeof body.model === "string" ? body.model : null,
+			reply: {
+				text: choice?.message?.content ?? "",
+				status: choice?.finish_reason === "length" ? "output_truncated" : "ok",
+				finish_reason: choice?.finish_reason ?? null,
+				usage: {
+					input_tokens: typeof usage?.prompt_tokens === "number" ? usage.prompt_tokens : null,
+					output_tokens: typeof usage?.completion_tokens === "number" ? usage.completion_tokens : null,
+				},
+				latency_ms: Date.now() - started,
+				http_status: response.status,
+				returned_model_id: typeof body.model === "string" ? body.model : null,
+			},
+			exchange: { ...exchange, usage, reasoning_tokens: reasoningTokensOf(usage) },
 		};
 	} catch (err) {
 		const timedOut = err instanceof Error && err.name === "AbortError";
 		return {
-			text: "",
-			status: timedOut ? "timeout" : "error",
-			finish_reason: timedOut ? "timeout" : "fetch_error",
-			usage: { input_tokens: null, output_tokens: null },
-			latency_ms: Date.now() - started,
-			error_type: timedOut ? "timeout" : "network_error",
+			reply: {
+				text: "",
+				status: timedOut ? "timeout" : "error",
+				finish_reason: timedOut ? "timeout" : "fetch_error",
+				usage: { input_tokens: null, output_tokens: null },
+				latency_ms: Date.now() - started,
+				error_type: timedOut ? "timeout" : "network_error",
+			},
+			exchange: exchangeBase,
 		};
 	} finally {
 		clearTimeout(timer);
@@ -480,6 +597,18 @@ class ProviderCaller {
 				throw new StopConditionError(`run stopped before the next request: ${reason}`);
 			}
 		}
+		// §B03: reserve the conservative cost of *this* prompt, from the bytes
+		// actually about to be sent. The ledger refuses the row if it would push
+		// the cumulative reservation past the approved ceiling.
+		const reservedInput = this.liveConfig ? inputTokenUpperBound(prompt, this.liveConfig) : 0;
+		const cost = this.liveConfig
+			? {
+				reserved_input_tokens: reservedInput,
+				reserved_output_tokens: this.liveConfig.max_completion_tokens + this.liveConfig.output_limit_tolerance,
+				reserved_currency: this.liveConfig.pricing.currency,
+				reserved_cost: requestCostUpperBound(this.liveConfig, reservedInput),
+			}
+			: {};
 		return this.ledger.reserve({
 			stage: this.stage,
 			case_id: meta.case_id,
@@ -497,14 +626,18 @@ class ProviderCaller {
 			input_tokens: null,
 			output_tokens: null,
 			latency_ms: null,
+			...cost,
 		});
 	}
 
 	/** §3.3, second half: issue the request the reservation was made for. */
 	async issue(prompt: string, meta: CallMeta, taskId: string, reserved: LedgerEntry): Promise<{ reply: ProviderReply; callId: string; response: ProviderResponseRecord }> {
-		const reply = this.provider === "fixture"
-			? (meta.arm === "plan" ? fixturePlanReply(meta.sample!) : fixtureReply(meta.arm as "E0" | "E1" | "E2", meta.sample!, meta.plan ?? null))
+		const live = this.provider === "fixture"
+			? null
 			: await liveReply(prompt, this.liveConfig!);
+		const reply = live
+			? live.reply
+			: (meta.arm === "plan" ? fixturePlanReply(meta.sample!) : fixtureReply(meta.arm as "E0" | "E1" | "E2", meta.sample!, meta.plan ?? null));
 		// The provider has answered (or the request failed at the transport). A
 		// test may crash here to prove the request really reached the endpoint.
 		this.afterHttp?.(taskId);
@@ -521,12 +654,23 @@ class ProviderCaller {
 			requestedModelId: this.model.model_id,
 			reply,
 			requestParameters: this.provider === "fixture" ? { provider: "fixture" } : requestParameters(this.liveConfig!),
+			...(live ? { exchange: live.exchange } : {}),
 		});
 		// §4.1: the complete response is durable before it is parsed.
 		const saved = await this.taskStore.saveResponse(taskId, response);
 		// P1 (§13): pin the whole record's hash on the task, not just its text.
 		if (saved.written) await this.taskStore.transition(taskId, "request_issued", { response_sha256: saved.hash });
 		this.streak.record(reply.status);
+		// §B04: a provider that names a different model than the one approved is a
+		// stop condition — the run's results would not be for the approved model.
+		if (this.provider === "live" && live && reply.status === "ok" && !this.stopRequested) {
+			const returned = response.returned_model_id;
+			if (returned !== null && returned !== this.liveConfig!.model_id) {
+				this.stopRequested = true;
+				this.stopFatal = true;
+				this.stopReason = `provider returned model "${returned}", approved "${this.liveConfig!.model_id}"`;
+			}
+		}
 		// §5.4: a clear configuration error stops at once — repeating it five
 		// times only spends budget on the same failure.
 		if (isFatalConfigurationStatus(response) && !this.stopRequested) {
@@ -747,27 +891,52 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			dir: ledgerDir,
 			runId: options.runId,
 			maxCalls: authorization?.approved_max_calls ?? (request.provider === "fixture" ? 10_000 : 0),
+			// §B03: a live run's ledger enforces the approved cost ceiling on every
+			// reservation; a fixture run has no cost ceiling.
+			maxCost: request.provider === "live" ? (authorization?.approved_cost_limit ?? null) : null,
 		});
 		const model: LearningModelIdentity = request.provider === "fixture"
 			? MODEL_FIXTURE
 			: { provider_id: liveConfig!.provider_id, model_id: liveConfig!.model_id, model_version: null, version_source: "unavailable" };
-		// §5.3: before every new request, re-read the authorization and the ledger.
-		// A revoked approval or an exhausted budget stops the run *before* the
-		// request, not after it was paid for.
+		// §5.3/§B02: before every new request, re-read the authorization, the cost
+		// verification and the config, and compare *every* binding field. A revoked
+		// approval, a changed limit, a changed data/config hash or a changed run
+		// directory stops the run before the request, not after it was paid for.
 		const authorizationGuard = request.provider === "live"
 			? async (): Promise<string | null> => {
 				const current = await loadAuthorization(options.authorizationPath);
-				if (!current || current.authorization_status !== "approved") {
+				if (!current) return "authorization file is missing";
+				if (!authorization) return "no approval was loaded at run start";
+				// Status first: a revocation is reported as such rather than as one
+				// more changed binding field.
+				if (current.authorization_status !== "approved") {
 					return "authorization is no longer approved";
 				}
-				if (current.authorization_id !== authorization?.authorization_id) {
-					return "authorization_id changed";
+				const changes = changedBindingFields(authorization, current);
+				if (changes.length > 0) {
+					return `authorization binding changed: ${changes.map((item) => item.field).join(", ")}`;
 				}
 				if (!current.approved_stages.includes(request.stage)) {
 					return "stage is no longer approved";
 				}
 				if (current.approved_max_calls === null || (await ledger.used()) >= current.approved_max_calls) {
 					return "call budget exhausted";
+				}
+				// The cost verification file is re-hashed, so editing it after
+				// approval stops the next request even if the authorization is intact.
+				// Only checked when the approval actually binds a document; a fixture
+				// approval without a cost limit has nothing to re-verify.
+				if (current.cost_verification_sha256) {
+					const costNow = await loadCostVerification(options.costVerificationPath);
+					if (costNow.sha256 !== current.cost_verification_sha256) {
+						return "cost verification changed after approval";
+					}
+				}
+				if (typeof current.approved_cost_limit === "number") {
+					const reserved = await ledger.reservedCost();
+					if (reserved > current.approved_cost_limit + 1e-12) {
+						return "reserved cost exceeds the approved limit";
+					}
 				}
 				return null;
 			}

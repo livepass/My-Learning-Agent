@@ -19,6 +19,8 @@ export interface MockRequest {
 	prompt_sha256: string;
 	kind: "plan" | "e1" | "e0" | "e2";
 	at: string;
+	/** The parsed request body, so a test can assert what parameters were sent. */
+	body: Record<string, unknown>;
 }
 
 export interface MockProviderOptions {
@@ -138,9 +140,11 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 		req.on("end", () => {
 			ordinal += 1;
 			let prompt = "";
+			let parsedBody: Record<string, unknown> = {};
 			try {
 				const parsed = JSON.parse(body) as { messages?: Array<{ content?: string }> };
 				prompt = parsed.messages?.[0]?.content ?? "";
+				parsedBody = parsed as Record<string, unknown>;
 			} catch {
 				prompt = body;
 			}
@@ -153,6 +157,7 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 				prompt_sha256: hash,
 				kind,
 				at: new Date().toISOString(),
+				body: parsedBody,
 			});
 			if (options.timeoutAt?.has(ordinal)) {
 				// Hold the connection open; the client's AbortController fires.
@@ -173,11 +178,22 @@ export async function startMockProvider(options: MockProviderOptions = {}): Prom
 			if (options.garbageAt?.has(ordinal)) content = "not json at all";
 			const truncated = options.truncateAt?.has(ordinal) === true;
 			if (truncated) content = content.slice(0, Math.max(1, Math.floor(content.length / 2)));
-			res.writeHead(200, { "Content-Type": "application/json" });
+			// A realistic usage object: reasoning tokens are reported under
+			// `completion_tokens_details`, which is the shape the runner reads.
+			const reasoning = Math.floor(content.length / 10);
+			res.writeHead(200, {
+				"Content-Type": "application/json",
+				"x-request-id": `req_mock_${String(ordinal).padStart(4, "0")}`,
+			});
 			res.end(JSON.stringify({
 				model: options.reportModel ?? "mock-model",
 				choices: [{ message: { content }, finish_reason: truncated ? "length" : "stop" }],
-				usage: { prompt_tokens: prompt.length, completion_tokens: content.length },
+				usage: {
+					prompt_tokens: prompt.length,
+					completion_tokens: content.length + reasoning,
+					total_tokens: prompt.length + content.length + reasoning,
+					completion_tokens_details: { reasoning_tokens: reasoning },
+				},
 			}));
 		});
 	});

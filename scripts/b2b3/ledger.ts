@@ -32,6 +32,19 @@ export interface LedgerEntry {
 	input_tokens: number | null;
 	output_tokens: number | null;
 	latency_ms: number | null;
+	/**
+	 * P2 (§B03): the conservative cost reserved for this call *before* it was
+	 * sent. It is never released — a failed, timed-out or unknown call may have
+	 * been billed, so treating it as free would understate the ceiling. Absent on
+	 * rows written before P2 (fixture runs).
+	 */
+	reserved_cost?: number | null;
+	/** P2: the conservative input-token bound the reservation was computed from. */
+	reserved_input_tokens?: number | null;
+	/** P2: the conservative output-token bound (max_completion_tokens + tolerance). */
+	reserved_output_tokens?: number | null;
+	/** P2: pricing used, so a later config change cannot reinterpret the ledger. */
+	reserved_currency?: string | null;
 }
 
 export class BudgetExhaustedError extends Error {
@@ -78,10 +91,23 @@ export function summarizeBudget(entries: readonly LedgerEntry[], approvedMaxCall
 	};
 }
 
+export class CostLimitExceededError extends Error {
+	constructor(message: string, readonly detail: Record<string, unknown> = {}) {
+		super(message);
+		this.name = "CostLimitExceededError";
+	}
+}
+
 export interface LedgerOptions {
 	dir: string;
 	runId: string;
 	maxCalls: number;
+	/**
+	 * P2 (§B03): the approved cost ceiling, in the config's currency. When set,
+	 * `reserve()` refuses a call whose reservation would push the cumulative
+	 * reservation above it. `null` means the run has no cost ceiling (fixture).
+	 */
+	maxCost?: number | null;
 }
 
 /**
@@ -130,6 +156,27 @@ export class CallLedger {
 		return Math.max(0, this.options.maxCalls - (await this.used()));
 	}
 
+	/**
+	 * P2 (§B03): the sum of conservative cost reservations, one per unique call.
+	 *
+	 * A start row carries the reservation; the completion row copies it. Both
+	 * count once. A row with no reservation (pre-P2 fixture rows) contributes
+	 * nothing, which is correct for a run that never had a cost ceiling.
+	 */
+	async reservedCost(): Promise<number> {
+		const rows = await this.read();
+		const byCall = new Map<string, LedgerEntry>();
+		for (const row of rows) {
+			const existing = byCall.get(row.call_id);
+			if (!existing || row.status !== "started") byCall.set(row.call_id, row);
+		}
+		let total = 0;
+		for (const entry of byCall.values()) {
+			if (typeof entry.reserved_cost === "number" && Number.isFinite(entry.reserved_cost)) total += entry.reserved_cost;
+		}
+		return total;
+	}
+
 	/** Issued / remaining / unknown, for reporting and for the pre-run gate. */
 	async budget(): Promise<BudgetSummary> {
 		return summarizeBudget(await this.read(), this.options.maxCalls);
@@ -155,6 +202,20 @@ export class CallLedger {
 		const used = await this.used();
 		if (used >= this.options.maxCalls) {
 			throw new BudgetExhaustedError(`call budget exhausted: ${used}/${this.options.maxCalls}`);
+		}
+		// P2 (§B03): the reservation is checked against the cumulative ceiling
+		// *before* the row is written, so a refused call never reaches the
+		// provider. Every issued call keeps its reservation; none is released.
+		const maxCost = this.options.maxCost;
+		if (typeof maxCost === "number") {
+			const reserved = await this.reservedCost();
+			const next = typeof entry.reserved_cost === "number" && Number.isFinite(entry.reserved_cost) ? entry.reserved_cost : 0;
+			if (reserved + next > maxCost + 1e-12) {
+				throw new CostLimitExceededError(
+					`cost budget exhausted: reserved ${reserved.toFixed(6)} + next ${next.toFixed(6)} > approved ${maxCost}`,
+					{ reserved, next, approved: maxCost },
+				);
+			}
 		}
 		const rows = await this.read();
 		const sequence = new Set(rows.map((row) => row.call_id)).size + 1;

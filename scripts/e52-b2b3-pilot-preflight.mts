@@ -1,18 +1,20 @@
 /**
- * E5.2-B2-B3-Pilot-P1 §11.1 preflight.
+ * E5.2-B2-B3-Pilot-P2 §P2-E preflight.
  *
  * Reads the facts a real pilot would run on and writes a report of which
  * conditions hold *right now*. It sends no request and writes nothing outside
  * its output path, so it is safe to run before any approval exists.
  *
- * P1 change: the provider configuration is read from the *one* flat execution
- * config (`pilot-execution-config.json`), the same file the runner loads and
- * the authorization hashes. R2 read a `proposed` block here while the runner
- * read the top level, so a preflight could bless config A while the run used B.
- * The cost ceiling now also comes from the cost-verification document rather
- * than a boolean.
+ * P1 read fixed paths inside the P1 directory. P2 must run against its own
+ * assets, so every path is a flag with a P2 default; the runner is driven with
+ * the same paths, and the config/authorization/cost hashes are what bind them.
  *
- * Run: node_modules/.bin/tsx scripts/e52-b2b3-pilot-preflight.mts
+ * Run:
+ *   node_modules/.bin/tsx scripts/e52-b2b3-pilot-preflight.mts \
+ *     --config docs/e5/E5.2-B2-B3-Pilot-P2/assets/configurations/pilot-execution-config.json \
+ *     --authorization docs/e5/E5.2-B2-B3-Pilot-P2/assets/authorization/pilot-authorization.pending.json \
+ *     --cost-verification docs/e5/E5.2-B2-B3-Pilot-P2/assets/authorization/pilot-cost-verification.json \
+ *     --out docs/e5/E5.2-B2-B3-Pilot-P2/assets/preflight/preflight-report.json
  */
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
@@ -27,19 +29,25 @@ import { computeSourceManifest, resolveSourceIdentity } from "./b2b3/source-mani
 import { validateDataset, type DatasetSample } from "./b2b3/dataset-validation.js";
 
 const ROOT = resolve(process.cwd());
-const P1 = join(ROOT, "docs", "e5", "E5.2-B2-B3-Pilot-P1", "assets");
-const PILOT = join(ROOT, "docs", "e5", "E5.2-B2-B3-Pilot", "assets");
+const P2 = join(ROOT, "docs", "e5", "E5.2-B2-B3-Pilot-P2", "assets");
 const R1 = join(ROOT, "docs", "e5", "E5.2-B2-B3-R1", "assets");
-const OUT = join(P1, "preflight", "preflight-report.json");
 
-const DATASET = join(R1, "pilot-dataset", "pilot.jsonl");
-const ANNOTATIONS = join(PILOT, "annotations", "pilot-annotations.jsonl");
-const CONFIG = join(P1, "configurations", "pilot-execution-config.json");
-const AUTHORIZATION = join(P1, "authorization", "pilot-authorization.pending.json");
-const COST_VERIFICATION = join(P1, "authorization", "pilot-cost-verification.json");
-const PHASE_ZERO = join(R1, "semantic-isolation", "isolation.json");
-const RUN_DIR = join(P1, "runs", "pilot-real");
-const LEDGER_DIR = join(P1, "call-ledger", "pilot-real");
+const args = process.argv.slice(2);
+const argValue = (name: string): string | undefined => {
+	const index = args.indexOf(name);
+	return index >= 0 ? args[index + 1] : undefined;
+};
+
+const DATASET = resolve(argValue("--dataset") ?? join(R1, "pilot-dataset", "pilot.jsonl"));
+const ANNOTATIONS = resolve(argValue("--annotations") ?? join(ROOT, "docs", "e5", "E5.2-B2-B3-Pilot", "assets", "annotations", "pilot-annotations.jsonl"));
+const CONFIG = resolve(argValue("--config") ?? join(P2, "configurations", "pilot-execution-config.json"));
+const AUTHORIZATION = resolve(argValue("--authorization") ?? join(P2, "authorization", "pilot-authorization.pending.json"));
+const COST_VERIFICATION = resolve(argValue("--cost-verification") ?? join(P2, "authorization", "pilot-cost-verification.json"));
+const PHASE_ZERO = resolve(argValue("--phase-zero") ?? join(R1, "semantic-isolation", "isolation.json"));
+const RUN_DIR = resolve(argValue("--run-dir") ?? join(P2, "runs", "pilot-real"));
+const LEDGER_DIR = resolve(argValue("--ledger-dir") ?? join(P2, "call-ledger", "pilot-real"));
+const RUN_ID = argValue("--run-id") ?? "pilot-real";
+const OUT = resolve(argValue("--out") ?? join(P2, "preflight", "preflight-report.json"));
 
 interface Check {
 	condition: string;
@@ -103,7 +111,7 @@ async function main(): Promise<void> {
 	configRaw = loaded.raw;
 	if (loaded.ok) {
 		config = loaded.config;
-		add("PROVIDER_CONFIGURATION_READY", true, `${config.provider_id} / ${config.model_id} / max_tokens ${config.max_tokens}`);
+		add("PROVIDER_CONFIGURATION_READY", true, `${config.provider_id} / ${config.model_id} / max_completion_tokens ${config.max_completion_tokens}`);
 		add("PROVIDER_CREDENTIAL_PRESENT", Boolean(process.env[config.api_key_env]),
 			`env ${config.api_key_env} ${process.env[config.api_key_env] ? "present" : "absent"}`);
 	} else {
@@ -129,7 +137,7 @@ async function main(): Promise<void> {
 	// --- gate, evaluated with the facts above ---------------------------------
 	let gateReasons: string[] = [];
 	if (datasetRaw && annotationsRaw && config) {
-		const ledger = await CallLedger.open({ dir: LEDGER_DIR, runId: "pilot-real", maxCalls: 0 });
+		const ledger = await CallLedger.open({ dir: LEDGER_DIR, runId: RUN_ID, maxCalls: 0 });
 		const input: GateInput = {
 			request: { provider: "live", stage: "pilot" },
 			authorization,
@@ -144,7 +152,7 @@ async function main(): Promise<void> {
 				source_tree: identity.tree,
 				source_manifest_sha256: identity.manifest_sha256,
 				source_dirty_files: identity.dirty_files,
-				run_id: "pilot-real",
+				run_id: RUN_ID,
 				canonical_run_directory: await canonicalDir(RUN_DIR),
 				canonical_ledger_directory: await canonicalDir(LEDGER_DIR),
 			},
@@ -177,6 +185,17 @@ async function main(): Promise<void> {
 	const report = {
 		generated_at: new Date().toISOString(),
 		sends_requests: false,
+		paths: {
+			dataset: DATASET,
+			annotations: ANNOTATIONS,
+			config: CONFIG,
+			authorization: AUTHORIZATION,
+			cost_verification: COST_VERIFICATION,
+			phase_zero: PHASE_ZERO,
+			run_dir: RUN_DIR,
+			ledger_dir: LEDGER_DIR,
+			run_id: RUN_ID,
+		},
 		source: {
 			commit: identity.commit,
 			tree: identity.tree,

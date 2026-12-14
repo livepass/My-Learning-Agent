@@ -31,6 +31,12 @@ export interface ProviderResponseRecord {
 	latency_ms: number | null;
 	/** The parameters actually sent (never the credential or an auth header). */
 	request_parameters: Record<string, unknown>;
+	/**
+	 * P2 (§B04): the raw HTTP exchange — request body, raw response body, safe
+	 * response headers, request id, full usage object and reasoning tokens.
+	 * Absent on fixture replies and on records written before P2.
+	 */
+	exchange?: unknown;
 	saved_at: string;
 }
 
@@ -40,6 +46,8 @@ export interface ResponseInput {
 	requestedModelId: string;
 	reply: ProviderReply;
 	requestParameters: Record<string, unknown>;
+	/** The raw HTTP exchange, for a live call. Omitted for a fixture reply. */
+	exchange?: unknown;
 }
 
 export function buildResponseRecord(input: ResponseInput): ProviderResponseRecord {
@@ -58,6 +66,7 @@ export function buildResponseRecord(input: ResponseInput): ProviderResponseRecor
 		output_tokens: input.reply.usage.output_tokens,
 		latency_ms: input.reply.latency_ms,
 		request_parameters: input.requestParameters,
+		...(input.exchange === undefined ? {} : { exchange: input.exchange }),
 		saved_at: new Date().toISOString(),
 	};
 }
@@ -112,6 +121,7 @@ export const RESPONSE_RECORD_FIELDS = [
 	"output_tokens",
 	"latency_ms",
 	"request_parameters",
+	"exchange",
 	"saved_at",
 ] as const;
 

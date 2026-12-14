@@ -7,7 +7,8 @@
  * E1's prompt from the experiment adapter. Token counts are estimated
  * conservatively from UTF-8 byte length (1 token ≤ 1 byte for these texts is a
  * safe over-estimate for mixed CJK/ASCII under Qwen's tokenizer — it is not a
- * measurement). Output is bounded by `max_tokens = 2000`.
+ * measurement). Output is bounded by the config's `max_completion_tokens`
+ * plus its documented tolerance (P2 field; P1 used `max_tokens`).
  *
  * Prices are the ones recorded in the execution config, with the highest
  * regional tier used as the ceiling. The result is a *bound*, never a bill.
@@ -100,7 +101,10 @@ async function main(): Promise<void> {
 	// block (well above the 12-indicator / 8-group ceiling).
 	const E2_PLAN_ALLOWANCE = 3000;
 	const e2Prompts = e0Prompts.map((length) => length + E2_PLAN_ALLOWANCE);
-	const outputPerCall = config.max_tokens;
+	// P2 replaced `max_tokens` with `max_completion_tokens` (which covers the
+	// chain of thought). This historical P1 script reads the new field so it
+	// keeps compiling; a P1-shaped config is refused by `loadExecutionConfig`.
+	const outputPerCall = config.max_completion_tokens + config.output_limit_tolerance;
 
 	const callBounds = {
 		plan_generation: { calls: planPrompts.length, input: sum(planPrompts) },
@@ -122,7 +126,7 @@ async function main(): Promise<void> {
 		calls: { plan_generation: 3, e0: 3, e1: 3, e2: 3, total: totalCalls },
 		input_tokens_upper_bound: totalInput,
 		output_tokens_upper_bound: totalOutput,
-		output_bound_basis: `max_tokens ${outputPerCall} × ${totalCalls} calls`,
+		output_bound_basis: `max_completion_tokens + tolerance = ${outputPerCall} × ${totalCalls} calls`,
 		token_method: "UTF-8 byte length as an upper bound (not a measurement)",
 		pricing: { currency: pricing.currency ?? "USD", input_per_1m: inputPrice, output_per_1m: outputPrice },
 		conservative_max_cost: ceiling,

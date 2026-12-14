@@ -1,0 +1,11 @@
+warning: in the working copy of 'scripts/b2b3/__tests__/integration.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/__tests__/p0.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/__tests__/p1.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/authorization.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/config.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/response.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/runner.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/tsconfig.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/e52-b2b3-p1-cost.mts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/e52-b2b3-pilot-preflight.mts', LF will be replaced by CRLF the next time Git touches it
+exit=0

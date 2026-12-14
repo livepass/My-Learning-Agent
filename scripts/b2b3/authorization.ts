@@ -423,21 +423,66 @@ export async function loadAuthorization(path: string): Promise<ExecutionAuthoriz
 	}
 }
 
-/** The canonical hash of an authorization's binding fields (not its status). */
+/**
+ * Every field a live request depends on. P2 (§B02) requires the per-request
+ * guard to re-confirm all of them, not just status/id/stage/budget, so a change
+ * to a cost limit, a data hash, a model or a run directory stops the next
+ * request instead of being noticed only at the next process start.
+ */
+export const AUTHORIZATION_BINDING_FIELDS = [
+	"authorization_id",
+	"authorization_status",
+	"approved_by",
+	"approved_at",
+	"approved_stages",
+	"approved_max_calls",
+	"approved_cost_limit",
+	"cost_limit_enforcement",
+	"cost_verification_sha256",
+	"run_id",
+	"canonical_run_directory",
+	"canonical_ledger_directory",
+	"phase_zero_evidence_sha256",
+	"experiment_source_commit",
+	"experiment_source_tree",
+	"experiment_source_manifest_sha256",
+	"dataset_sha256",
+	"annotation_records_sha256",
+	"experiment_config_sha256",
+	"provider_id",
+	"model_id",
+] as const;
+
+export type AuthorizationBindingField = (typeof AUTHORIZATION_BINDING_FIELDS)[number];
+
+/**
+ * The canonical hash of an authorization's binding fields (not its status).
+ *
+ * This is a *fingerprint*, not a completeness proof: P2 compares the fields
+ * themselves so a field added later cannot be silently omitted here.
+ */
 export function authorizationBinding(auth: ExecutionAuthorization): string {
-	return sha256(canonicalJson({
-		authorization_id: auth.authorization_id,
-		run_id: auth.run_id,
-		canonical_run_directory: auth.canonical_run_directory,
-		canonical_ledger_directory: auth.canonical_ledger_directory,
-		dataset_sha256: auth.dataset_sha256,
-		annotation_records_sha256: auth.annotation_records_sha256,
-		experiment_config_sha256: auth.experiment_config_sha256,
-		experiment_source_commit: auth.experiment_source_commit,
-		experiment_source_tree: auth.experiment_source_tree,
-		experiment_source_manifest_sha256: auth.experiment_source_manifest_sha256,
-		provider_id: auth.provider_id,
-		model_id: auth.model_id,
-		cost_verification_sha256: auth.cost_verification_sha256 ?? null,
-	}));
+	const projection: Record<string, unknown> = {};
+	for (const field of AUTHORIZATION_BINDING_FIELDS) projection[field] = (auth as unknown as Record<string, unknown>)[field] ?? null;
+	return sha256(canonicalJson(projection));
+}
+
+/**
+ * Compare every binding field between the approval the run started under and
+ * the file as it is right now. Returns one reason per changed field.
+ *
+ * `approved_at`/`approved_by` are compared as well: re-signing an approval is a
+ * new approval, not a continuation of the old one.
+ */
+export function changedBindingFields(
+	expected: ExecutionAuthorization,
+	current: ExecutionAuthorization,
+): Array<{ field: AuthorizationBindingField; before: unknown; after: unknown }> {
+	const changes: Array<{ field: AuthorizationBindingField; before: unknown; after: unknown }> = [];
+	for (const field of AUTHORIZATION_BINDING_FIELDS) {
+		const before = (expected as unknown as Record<string, unknown>)[field] ?? null;
+		const after = (current as unknown as Record<string, unknown>)[field] ?? null;
+		if (canonicalJson(before) !== canonicalJson(after)) changes.push({ field, before, after });
+	}
+	return changes;
 }
