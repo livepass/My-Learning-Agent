@@ -1,0 +1,18 @@
+{
+  "status": "PILOT_EXECUTION_BLOCKED_AT_PREFLIGHT",
+  "recorded_at": "2026-12-14T05:09:02.378Z",
+  "ready_for_real_calls": false,
+  "failed_checks": [
+    "PROVIDER_CREDENTIAL_PRESENT",
+    "PILOT_GATE"
+  ],
+  "gate_reasons": [
+    "PROVIDER_CONFIG_READY: no credential in the environment"
+  ],
+  "credential_check": "B2B3_MODEL_API_KEY absent at Process, User and Machine scope; DASHSCOPE_API_KEY exists at User scope but was not read, copied or used",
+  "real_model_calls": 0,
+  "requests_sent": 0,
+  "ledger_rows": 0,
+  "next_step": "用户在本机设置 B2B3_MODEL_API_KEY（该账户/工作空间需与批准一致），然后重跑预检；预检 ready_for_real_calls=true 后才执行 Pilot",
+  "note": "门禁按设计阻止了真实调用。未增加预算、未切换模型、未使用其他凭证绕过。"
+}

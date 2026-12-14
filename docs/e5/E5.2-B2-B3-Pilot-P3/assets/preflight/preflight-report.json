@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-14T03:22:24.488Z",
+  "generated_at": "2026-12-14T05:07:47.172Z",
   "sends_requests": false,
   "paths": {
     "dataset": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\pilot-dataset\\pilot.jsonl",
     "annotations": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot\\assets\\annotations\\pilot-annotations.jsonl",
     "config": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\configurations\\pilot-execution-config.json",
-    "authorization": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\authorization\\pilot-authorization.pending.json",
+    "authorization": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\authorization\\pilot-authorization.json",
     "cost_verification": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\authorization\\pilot-cost-verification.json",
     "phase_zero": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\semantic-isolation\\isolation.json",
     "run_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3\\assets\\runs\\pilot-real",
@@ -13,15 +13,15 @@
     "run_id": "pilot-real"
   },
   "source": {
-    "commit": "f00549bc01fadf43ca96327ea9bfa80931bb4753",
-    "tree": "5a4fef8b4010c5d4716d65ad798769bd14895f5f",
+    "commit": "e6a90754119caa3a03021f6c722c50ff3a7d4eee",
+    "tree": "208c7f293ad8f7f6adcf668cd299aeee889ab073",
     "manifest_sha256": "8e569be5b61eb6f975f9b5c4c9f2a7a184909ebc2ab0dd91ff796a1a33df91e1",
     "dirty_files": []
   },
   "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
   "annotations_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",
   "config_sha256": "3f2ffe8a828291498693d83544a60585ea0773a807a1fbdd394525a301bc2139",
-  "authorization_sha256": "30c809391889a4b098d541e25e7a7128ef9fffbd97ce5ee4c9a9b18141397474",
+  "authorization_sha256": "16dde26a9955b4af3991c77612573ff87588c55845365da2a4813c9c9db50602",
   "cost_verification_sha256": "6021cc743ae3d99f1b750ecfba25e6827f7626a9b9ce8385d6239acc95fd2687",
   "checks": [
     {
@@ -37,7 +37,7 @@
     {
       "condition": "EXPERIMENT_SOURCE_COMMIT",
       "ok": true,
-      "detail": "f00549bc01fadf43ca96327ea9bfa80931bb4753 / 5a4fef8b4010c5d4716d65ad798769bd14895f5f"
+      "detail": "e6a90754119caa3a03021f6c722c50ff3a7d4eee / 208c7f293ad8f7f6adcf668cd299aeee889ab073"
     },
     {
       "condition": "PILOT_DATASET_PRESENT",
@@ -71,39 +71,22 @@
     },
     {
       "condition": "PILOT_EXECUTION_AUTHORIZED",
-      "ok": false,
-      "detail": "authorization_status=pending"
+      "ok": true,
+      "detail": "authorization_status=approved"
     },
     {
       "condition": "PILOT_COST_LIMIT_VERIFIED",
-      "ok": false,
-      "detail": "approved_cost_limit=null enforcement=none bound=no"
+      "ok": true,
+      "detail": "approved_cost_limit=1.32 enforcement=stated bound=yes"
     },
     {
       "condition": "PILOT_GATE",
       "ok": false,
-      "detail": "STAGE_AUTHORIZED: authorization_status is \"pending\" | STAGE_AUTHORIZED: approved_by/approved_at missing | STAGE_AUTHORIZED: authorization_id missing | STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none) | STAGE_AUTHORIZED: run directory does not match the authorization | STAGE_AUTHORIZED: ledger directory does not match the authorization | PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization | DATASET_FROZEN: dataset hash does not match the authorization | HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization | EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization | PROVIDER_CONFIG_READY: no credential in the environment | PROVIDER_CONFIG_READY: provider does not match the authorization | PROVIDER_CONFIG_READY: model does not match the authorization | STAGE_AUTHORIZED: stage \"pilot\" is not approved | CALL_BUDGET_APPROVED: approved_max_calls missing | CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
+      "detail": "PROVIDER_CONFIG_READY: no credential in the environment"
     }
   ],
   "gate_reasons": [
-    "STAGE_AUTHORIZED: authorization_status is \"pending\"",
-    "STAGE_AUTHORIZED: approved_by/approved_at missing",
-    "STAGE_AUTHORIZED: authorization_id missing",
-    "STAGE_AUTHORIZED: run_id \"pilot-real\" does not match the authorization (none)",
-    "STAGE_AUTHORIZED: run directory does not match the authorization",
-    "STAGE_AUTHORIZED: ledger directory does not match the authorization",
-    "PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization",
-    "DATASET_FROZEN: dataset hash does not match the authorization",
-    "HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization",
-    "EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization",
-    "EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization",
-    "EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization",
-    "PROVIDER_CONFIG_READY: no credential in the environment",
-    "PROVIDER_CONFIG_READY: provider does not match the authorization",
-    "PROVIDER_CONFIG_READY: model does not match the authorization",
-    "STAGE_AUTHORIZED: stage \"pilot\" is not approved",
-    "CALL_BUDGET_APPROVED: approved_max_calls missing",
-    "CALL_BUDGET_APPROVED: COST_LIMIT_NOT_VERIFIED: a real pilot needs an approved cost limit"
+    "PROVIDER_CONFIG_READY: no credential in the environment"
   ],
   "ready_for_real_calls": false
 }

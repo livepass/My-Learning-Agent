@@ -3,9 +3,9 @@
 | 编号 | 验收内容 | 结论 | 证据 |
 |---|---|---|---|
 | G01 | 冻结数据保护 | PASS | 五个资产哈希与 P1 一致 |
-| G02 | 源码身份 | BLOCKED | 改动未提交；授权待批准 |
-| G03 | 用户授权 | BLOCKED | pending 全 null |
-| G04 | 费用保护 | PASS（机制）/ BLOCKED（批准） | 费用 + Token 双上限；F04 |
+| G02 | 源码身份 | PASS | 授权绑定 `e6a9075` / `208c7f2` / `8e569be…`，预检源码清洁 |
+| G03 | 用户授权 | PASS | `pilot-authorization.json` 已批准，12 次 / 59,701 tokens / 1.32 CNY |
+| G04 | 费用保护 | PASS | 费用 + Token 双上限已绑定批准；F04 |
 | G05 | 调用预算 | PASS（机制） | 12 次上限 |
 | G06 | Provider 兼容性 | NOT_VERIFIED | 未发真实请求 |
 | G07 | 计划结构 | NOT_VERIFIED | 未发真实请求 |
@@ -25,9 +25,11 @@ F01–F05 全部 PASS；实验测试 15 文件 / 233 用例通过。
 ## 状态裁定
 
 ```
-PILOT_EXECUTION_PREPARATION_PASS
-PILOT_EXECUTION_APPROVAL_PENDING
+PILOT_EXECUTION_BLOCKED_AT_PREFLIGHT
 EXTERNAL_REAL_MODEL_CALLS_ZERO
+MAIN_NOT_STARTED
+B3_NOT_STARTED
+PRODUCTION_MECHANISM_UNCHANGED
 ```
 
-不登记 `PILOT_TECHNICAL_PASS`——真实 Pilot 未执行。
+授权已批准，但预检因 `B2B3_MODEL_API_KEY` 缺失未通过；按门禁要求未执行任何真实调用。不登记 `PILOT_TECHNICAL_PASS`。
