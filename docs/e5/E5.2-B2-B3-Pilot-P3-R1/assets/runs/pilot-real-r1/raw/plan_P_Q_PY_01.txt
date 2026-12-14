@@ -1,0 +1,56 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "cu_alias_no_copy",
+      "side": "correct_understanding",
+      "description": "作答中明确说明 e = d 不会复制或新建字典，只是把同一个字典对象再绑定一个名字，e 与 d 指向同一字典（引用/别名关系），因此不存在两份独立数据。表述可为“同一个对象”“同一块内存”“都是引用”等等价说法。"
+    },
+    {
+      "indicator_id": "cu_output_with_b",
+      "side": "correct_understanding",
+      "description": "给出 print(d) 的结果为包含 'a': 1 与 'b': 2 两个键值对的字典，即 {'a': 1, 'b': 2}（键的书写顺序不同、引号风格不同均可接受），明确 d 中出现了新增的 'b'。"
+    },
+    {
+      "indicator_id": "cu_shared_mutation",
+      "side": "correct_understanding",
+      "description": "说明 e['b'] = 2 是对 e 与 d 共同指向的那个字典做原地修改（新增键），修改通过任一名字都可见，所以用 d 打印时也能看到 'b'；即赋值共享 + 原地修改共同导致该输出。"
+    },
+    {
+      "indicator_id": "cu_explicit_copy_contrast",
+      "side": "correct_understanding",
+      "description": "补充指出若希望 e 的修改不影响 d，必须显式复制，例如 e = d.copy()、e = dict(d) 或 copy.deepcopy(d)，并说明本题代码没有做这类复制。只要不与别名结论冲突即可，不要求给出全部复制写法。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "mis_assign_auto_copy",
+      "side": "misconception",
+      "description": "作答明确主张 e = d 这一步会自动复制字典 / 生成一份新的独立字典，或据此断言 e 与 d 是两个互不影响的字典对象。这是对“赋值即复制”的直接肯定表述，而非仅仅缺少别名说明。"
+    },
+    {
+      "indicator_id": "mis_isolated_by_copy",
+      "side": "misconception",
+      "description": "作答断言 d 仍为 {'a': 1}、不含 'b'，并把原因归结为 e 是 d 的副本 / 赋值复制出了新字典，所以对 e 的修改只影响 e、不会传回 d。必须同时出现“d 不变”的结论与“因为赋值复制/两者独立”的理由，才计入本指标；单纯写错输出而未给出复制理由不计入。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "g_required_alias",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["cu_alias_no_copy", "cu_output_with_b"],
+      "matching": "all"
+    },
+    {
+      "group_id": "g_supporting_mechanism",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_shared_mutation", "cu_explicit_copy_contrast"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_auto_copy",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["mis_assign_auto_copy", "mis_isolated_by_copy"],
+      "matching": "any"
+    }
+  ]
+}

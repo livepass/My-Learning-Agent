@@ -1,13 +1,30 @@
- M scripts/b2b3/plan-freeze.ts
- M scripts/b2b3/source-manifest.ts
- M scripts/b2b3/tsconfig.json
-?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/
-?? scripts/b2b3/__tests__/p3r1.test.ts
-?? scripts/e52-b2b3-p3r1-cost.mts
+ M docs/e5/E5.2-B2-B3-Pilot-P3-R1/acceptance-matrix.md
+ M docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/build.txt
+ M docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/experiment-tests.txt
+ M docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/git-diff-check.txt
+ M docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/typecheck.txt
+ M docs/e5/E5.2-B2-B3-Pilot-P3-R1/final-report.md
+ M docs/e5/E5.2-B2-B3-Pilot-P3-R1/pilot-cost-analysis.md
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/arm-comparison.md
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/audit/pilot-audit.json
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/call-ledger/
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/preflight/preflight-final.json
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/runs/
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/pilot-run.txt
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/evidence-review.md
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/pilot-results.md
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/plan-review.md
 ---
-warning: in the working copy of 'scripts/b2b3/plan-freeze.ts', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'scripts/b2b3/source-manifest.ts', LF will be replaced by CRLF the next time Git touches it
-warning: in the working copy of 'scripts/b2b3/tsconfig.json', LF will be replaced by CRLF the next time Git touches it
-scripts/b2b3/plan-freeze.ts
-scripts/b2b3/source-manifest.ts
-scripts/b2b3/tsconfig.json
+warning: in the working copy of 'docs/e5/E5.2-B2-B3-Pilot-P3-R1/acceptance-matrix.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/build.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/experiment-tests.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/git-diff-check.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/e5/E5.2-B2-B3-Pilot-P3-R1/final-report.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/e5/E5.2-B2-B3-Pilot-P3-R1/pilot-cost-analysis.md', LF will be replaced by CRLF the next time Git touches it
+docs/e5/E5.2-B2-B3-Pilot-P3-R1/acceptance-matrix.md
+docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/build.txt
+docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/experiment-tests.txt
+docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/git-diff-check.txt
+docs/e5/E5.2-B2-B3-Pilot-P3-R1/assets/test-logs/typecheck.txt
+docs/e5/E5.2-B2-B3-Pilot-P3-R1/final-report.md
+docs/e5/E5.2-B2-B3-Pilot-P3-R1/pilot-cost-analysis.md

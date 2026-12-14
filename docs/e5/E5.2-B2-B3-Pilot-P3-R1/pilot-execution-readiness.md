@@ -1,6 +1,22 @@
 # P3-R1 执行准备与预检
 
-## 0. 提交后预检（最新）
+## 0.1 执行前最终预检（通过）
+
+`assets/preflight/preflight-final.json`，在 `569a88a` 上生成，使用仓库外绑定的授权：
+
+| 项 | 值 |
+|---|---|
+| `ready_for_real_calls` | **true** |
+| `failed` | `[]` |
+| `gate_reasons` | `[]` |
+| 源码 commit / tree | `569a88a` / `71cded1` |
+| 工作树 | 干净 |
+| 授权 SHA256 | `250e917dbd1f2625c9c11297655b28cd5e252e509f05c506b2297303b4ee696f` |
+| 12 项检查 | 全部 true（含 `PROVIDER_CREDENTIAL_PRESENT`、`PILOT_GATE`） |
+
+执行结果见 `pilot-results.md`。
+
+## 0. 提交后预检
 
 `assets/preflight/preflight-post-commit.json`，在 `ed3cb46` 上生成：
 

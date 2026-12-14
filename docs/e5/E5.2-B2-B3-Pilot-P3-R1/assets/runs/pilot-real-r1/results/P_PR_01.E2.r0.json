@@ -1,0 +1,176 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_asymmetry_statement",
+      "quote": "两个条件概率相等",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_distinct_values",
+      "quote": "两个条件概率相等，所以 P(A|B) 也是 0.5。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_direct_equate",
+      "quote": "所以 P(A|B) 也是 0.5",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_symmetry_claim",
+      "quote": "两个条件概率相等",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_asymmetry_statement",
+      "raw": "两个条件概率相等",
+      "is_string": true,
+      "is_empty": false,
+      "length": 8,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_distinct_values",
+      "raw": "两个条件概率相等，所以 P(A|B) 也是 0.5。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 26,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_direct_equate",
+      "raw": "所以 P(A|B) 也是 0.5",
+      "is_string": true,
+      "is_empty": false,
+      "length": 16,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_symmetry_claim",
+      "raw": "两个条件概率相等",
+      "is_string": true,
+      "is_empty": false,
+      "length": 8,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": true,
+    "all_required_satisfied": false,
+    "positive_progress": false,
+    "satisfied_groups": [
+      "g_signature_symmetry"
+    ],
+    "unsatisfied_required_groups": [
+      "g_required_direction"
+    ],
+    "positive_sources": [],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_direction_formula",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_asymmetry_statement",
+      "side": "correct_understanding",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "两个条件概率相等",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_joint_bridge",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_value_025",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_distinct_values",
+      "side": "correct_understanding",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "两个条件概率相等，所以 P(A|B) 也是 0.5。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_direct_equate",
+      "side": "misconception",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "所以 P(A|B) 也是 0.5",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_symmetry_claim",
+      "side": "misconception",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "两个条件概率相等",
+      "qualification": "引文存在于当前作答"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组成立 -> misconception_present"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"本题的关键在于条件概率具有方向性：P(A|B) 与 P(B|A) 的条件事件不同，一般并不相等。你的作答直接断言“两个条件概率相等”，因此把 0.5 当作了答案，这是本题最典型的错误。正确做法是用贝叶斯公式（或先求交事件再换分母）：P(A∩B)=P(B|A)P(A)=0.5×0.2=0.1，再 P(A|B)=P(A∩B)/P(B)=0.1/0.4=0.25，即 P(A|B)=P(B|A)P(A)/P(B)=0.5×0.2/0.4=0.25。注意两者分子是同一个交事件，分母却分别是 P(A)=0.2 与 P(B)=0.4，只有当 P(A)=P(B) 时二者才会相等；本题 P(A)<P(B)，所以结果应比 0.5 小，恰为其 0.2/0.4=0.5 倍。建议记住“除以谁，谁就是条件”这一要点，并在作答中写出所用公式与代入过程。\", \"criteria\": [{\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"给出的结果是 0.5，而正确结果为 0.25，且无任何 0.5×0.2/0.4 的换算过程。\"}, {\"criterion_id\": \"c_direction\", \"judgment\": \"not_met\", \"explanation\": \"未写出贝叶斯公式或条件概率定义，反而声称两个条件概率相等，方向性理解错误。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_direction_formula\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_asymmetry_statement\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"两个条件概率相等\"}, {\"indicator_id\": \"cu_joint_bridge\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_value_025\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_distinct_values\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"两个条件概率相等，所以 P(A|B) 也是 0.5。\"}, {\"indicator_id\": \"mis_direct_equate\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"所以 P(A|B) 也是 0.5\"}, {\"indicator_id\": \"mis_symmetry_claim\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"两个条件概率相等\"}]}}",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "给出的结果是 0.5，而正确结果为 0.25，且无任何 0.5×0.2/0.4 的换算过程。"
+    },
+    {
+      "criterion_id": "c_direction",
+      "judgment": "not_met",
+      "explanation": "未写出贝叶斯公式或条件概率定义，反而声称两个条件概率相等，方向性理解错误。"
+    }
+  ]
+}

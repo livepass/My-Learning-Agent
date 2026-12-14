@@ -1,126 +1,127 @@
 # E5.2-B2-B3-Pilot-P3-R1 最终报告
 
-## 1. 本轮范围
+## 1. 本轮做了什么
 
-P3 的真实 Pilot 已消耗 9 次调用并以 3/3 `invalid_plan` 停止。本轮**不重试、不扩大实验**，只做一件事：把实验适配层的计划 Prompt 对齐到生产契约，然后为新一轮 12 次 Pilot 重新申请授权。
-
-本轮真实模型调用 **0 次**。
+1. 定位并修复 P3 的 `invalid_plan` 根因：实验计划 Prompt 缺少生产契约里的 `indicator_id` 格式声明。
+2. 用未修改的校验器复现历史失败，并证明大写 ID 是唯一的结构缺陷。
+3. 重算费用与 Token 预留，申请并执行新一轮 12 次 Pilot。
+4. 审核新计划的结构与语义、E2 的证据与推导、三组对照。
 
 ## 2. 基线
 
 | 项 | 值 |
 |---|---|
 | 起始 HEAD | `05d6d7e`（tree `a23bc57`） |
+| 执行时 HEAD | `569a88a`（tree `71cded1`） |
 | 远程 main | 未修改 |
-| 真实调用 | 0 |
-| 冻结资产 | gold-v1 / 人工标注 / Pilot 数据 / Pilot 标注 / phase-zero 哈希与 P1 一致 |
+| 本轮真实调用 | **10**（批准 12） |
 
-## 3. 根因确认
+## 3. 计划修复
 
-P3 的失败层次是**实验适配层 Prompt 与生产契约不一致**，不是模型能力、解析器或校验器：
+生产契约两处一致：`question-generator.ts:379` 声明格式，`diagnostic-plan.ts:58` 按 `^[a-z0-9][a-z0-9_]*$` 校验。实验 Prompt 只复制了字段名，没有复制格式。
 
-| 位置 | 是否声明 `indicator_id` 格式 |
-|---|---|
-| 生产出题 Prompt `question-generator.ts:379` | 是（小写字母/数字/下划线） |
-| 生产校验器 `diagnostic-plan.ts:58` | 是（`^[a-z0-9][a-z0-9_]*$`） |
-| 实验计划 Prompt（P3 版本） | **否** |
+修复只改 `scripts/b2b3/plan-freeze.ts` 的 `buildPlanPrompt`，增加标识符格式、结构上限、生产语义三节。未改校验器、E0/E1 Prompt、生产源码。
 
-证据：把 P3 归档的三份计划在**内存中**小写化 ID 后，用**未修改**的校验器重放，三份全部通过、0 错误（`assets/audit/p3r1-replay.json`）。说明大写 ID 是唯一的结构缺陷。
+**B01 复现**：P3 三份归档回复按原样重放全部失败；仅在内存中小写化 ID 后三份全部通过、0 错误。
 
-## 4. 本轮改动
-
-| 文件 | 改动 |
-|---|---|
-| `scripts/b2b3/plan-freeze.ts` | 新增 `INDICATOR_ID_RULE`；`buildPlanPrompt` 增加标识符格式、结构规则、生产语义规则三节 |
-| `scripts/b2b3/__tests__/p3r1.test.ts` | 新增 17 个用例（F01–F09 + B01） |
-| `scripts/e52-b2b3-p3r1-cost.mts` | 本轮费用重算，含历史预留 |
-| `scripts/b2b3/source-manifest.ts` / `tsconfig.json` | 登记新脚本（清单 40 文件） |
-| `docs/e5/E5.2-B2-B3-Pilot-P3-R1/**` | 本轮交付文档与资产 |
-
-未改动：生产源码、E0/E1 Prompt、`validateDiagnosticPlan`、`evaluateDiagnosis`、gold-v1、人工标注、P3 冻结计划与原始响应、模型与推理参数。
-
-## 5. 验证
+## 4. 验证
 
 | 项 | 结果 |
 |---|---|
-| 实验测试 | 16 文件 / 250 用例通过（其中 R1 新增 17 个） |
+| 实验测试 | 16 文件 / 250 用例通过（R1 新增 17 个） |
 | 类型检查 | 退出码 0 |
 | 构建 | 成功 |
 | 生产目录差异 | 0 行 |
-| 真实调用 | 0 |
+| 预检（执行前） | `ready_for_real_calls: true`，`gate_reasons: []` |
 
-日志：`assets/test-logs/`。
+## 5. 真实执行结果
 
-## 6. 费用与额度重算
-
-| 项 | P3 | P3-R1 |
-|---|---:|---:|
-| 调用 | 12 | 12 |
-| 输入上界 | 23,581 | 29,785 |
-| 输出上界 | 36,120 | 36,120 |
-| Token 预留 | 59,701 | **65,905** |
-| 理论费用上限 | 1.32 CNY | **1.39 CNY** |
-| 实际允许付费 | 0 元 | 0 元 |
-
-输入上界上升 6,204，全部来自计划 Prompt 新增的固定文本（每题 +2,068 字节）。输出上界不变。
-
-### 累计预算（本轮发现，需在 Main 前处理）
-
-| 项 | tokens |
-|---|---:|
-| 本轮 Pilot | 65,905 |
-| 历史 P3 预留（不释放） | 39,842 |
-| Pilot + 历史 | 105,747 ✅ |
-| + 初步 Main 预留 | 844,269 |
-| **总计** | **950,016** ❌ 超出 90 万 50,016 |
-
-本轮 Pilot 本身可以执行。但正式 Main 前必须重新核算累计，且不得通过释放历史预留、提高 90 万预算或仅凭平均消耗宣布 Main 可完成。
-
-## 7. 授权状态
-
-新授权申请已写入 `pilot-authorization-request.md`，授权文件 `pilot-authorization.pending.json` 保持 `pending`：
-
-| 项 | 申请值 |
+| 项 | 值 |
 |---|---|
-| run_id | `pilot-real-r1` |
-| 调用 | 12 |
-| Token 预留 | 65,905 |
-| 费用上限 | 1.39 CNY |
-| 实际允许付费 | 0 元 |
-| 范围 | 仅 pilot |
+| 发出 | **10**（计划 3 + E0 2 + E1 2 + E2 3） |
+| 未发出 | 2（`P_EN_01` 的 E0 / E1） |
+| HTTP | 10/10 200，`finish_reason=stop` |
+| 返回模型 | `qwen4-max`（与批准一致） |
+| 实际 tokens | 18,007（输入 8,542 / 输出 9,465，含思考 3,877） |
+| 预留 tokens | 63,537 / 65,905 |
+| 预留费用 | 1.23737 / 1.39 CNY |
+| 理论费用 | 0.36937 CNY |
+| 实际付费 | 0 元 |
+| 平均 / 最大延迟 | 12,047 / 27,086 ms |
 
-P3 的授权已执行并耗尽，未使用的 3 次调用不构成本轮授权。
+**停止原因**：第 11 个任务（`score:P_EN_01:E0:0`）需要 4,277 tokens 预留，剩余 2,368。账本拒绝，请求未发出、未计费。未提高上限、未重试、未切换模型。
 
-## 8. 预检
+根因是费用核验把 E2 输入上界估成「E0 + 3,000 常量」，而真实 E2 含完整计划块，实测是 E0 的 4.3–5.2 倍，三样本合计多出 4,848 tokens。
 
-提交前预检 `ready_for_real_calls: false`，`gate_reasons` 全部来自「授权未填写 + 工作树未提交 + 该 shell 无凭证」，属预期。完整 `gate_reasons` 见 `pilot-execution-readiness.md` §1。
+## 6. 计划与 E2 审核
 
-按 P3 修正方案，提交后先在仓库外绑定实际 commit/tree，再跑最终预检，避免授权身份循环。
+| 题目 | 结构 | 语义 | E2 推导 |
+|---|---|---|---|
+| P_Q_PY_01 | `valid`（6 指标 / 3 组） | SEMANTIC_PASS | `correct_understanding` |
+| P_Q_PR_01 | `valid`（7 指标 / 4 组） | SEMANTIC_PASS | `misconception_present` |
+| P_Q_EN_01 | `valid`（9 指标 / 4 组） | SEMANTIC_PASS | `misconception_present` |
 
-## 9. 状态
+- 观察完整性：3/3 每个指标恰好一条观察，无缺失/多余/重复。
+- 引文真实性：全部 `verbatim_quote`，逐条与作答做字符串包含检查，全部通过。
+- 服务端推导：3/3 与 `basis` 一致，`path` 可复核。
+- P_EN_01 的 E2 判误区与参考 `partial_understanding` 不一致，与 P3 的 E1 结论相同；记录为阈值观察，未调整任何规则。
+
+## 7. 三组对照（完整分母）
+
+| 样本 | 参考 | E0 | E1 普通 / 诊断 | E2 普通 / 诊断 |
+|---|---|---|---|---|
+| P_PY_01 | correct / correct_understanding | correct | correct / correct_understanding | correct / correct_understanding |
+| P_PR_01 | incorrect / misconception_present | incorrect | incorrect / misconception_present | incorrect / misconception_present |
+| P_EN_01 | partial / partial_understanding | **not_executed** | **not_executed** | partial / misconception_present |
+
+- 评分槽：7/9 已执行，2 个 `not_executed`。
+- `plan_unavailable`：0（三份计划全部合法）。
+- 普通评分：已执行 7/7 与参考一致；E2 与 E0 三例完全一致。
+- 诊断：已执行 5 个槽位中 4 个与参考一致。
+
+**不能用 3/3 或 100% 报告任何指标。** 正确的分母见 `arm-comparison.md` §4。
+
+## 8. 费用与额度
+
+| 项 | 值 |
+|---|---:|
+| 本轮实际 tokens | 18,007 |
+| 累计实际（含 P3 9,542） | 27,549 |
+| 剩余免费额度 | 972,451 |
+| 本轮预留 | 63,537 |
+| 累计预留（含 P3 39,842） | 103,379 |
+| 本地预算 | 900,000 |
+
+本轮远低于预算。但 `pilot-cost-analysis.md` §3 记录的累计问题仍然成立：Pilot + 初步 Main + 历史预留 = 950,016，超出 90 万 50,016。**Main 授权前必须重新核算**，且不得释放历史预留、提高 90 万预算或仅凭平均消耗宣布 Main 可完成。
+
+## 9. 缺陷记录
+
+1. **E2 输入上界估算方法错误**（常量 vs 实际渲染长度）导致预算不足 2 次调用。本轮不修改已绑定的费用核验文件。
+2. **`stopped.json` 未生成**：预算耗尽通过 `BudgetExhaustedError` 终止进程，未走 `stops.save()`。任务与账本准确，但停止状态未持久化。本轮不修复（会改动执行期代码、破坏已绑定的源码身份）。
+
+## 10. 状态
 
 ```
 PROMPT_ALIGNMENT_FIXED
-PILOT_TECHNICAL_NOT_PASS        (上一轮结论保持)
+PILOT_TECHNICAL_PASS_ON_PLAN_AND_E2
+PILOT_INCOMPLETE_ON_CALL_BUDGET
 MAIN_EXECUTION_NOT_READY
 INSUFFICIENT_EVIDENCE
-EXTERNAL_REAL_MODEL_CALLS_0     (本轮)
 PRODUCTION_MECHANISM_UNCHANGED
 B3_NOT_STARTED
 ```
 
-## 10. 研究结论
+## 11. 研究结论
 
 ```
 INSUFFICIENT_EVIDENCE
 ```
 
-P3 的 E2 未产生任何结果，本轮也没有新增真实调用。E2 相对 E1 的价值仍无证据。
+P3 的核心失败已修复：计划 3/3 合法，E2 首次真实跑通，确定性推导与引文可核验。但本轮只有 3 个样本、7/9 个评分槽，且 `P_EN_01` 缺 E1，无法支撑 E2 相对 E1 的比较结论。
 
-## 11. 下一步
+## 12. 下一步
 
-1. 用户批准本轮 12 次 Pilot（`run_id: pilot-real-r1`）。
-2. 批准后在仓库外绑定授权、跑最终预检至 `ready_for_real_calls: true`、`gate_reasons: []`。
-3. 执行 12 次调用，冻结 HEAD。
-4. 按 E01–E06 审核计划结构、语义、E2 证据与三组对照，给出完整分母。
-5. 只有新 Pilot 跑通，才重新判断 Main 资格；Main 前必须重新核算累计预算。
+1. 补齐 `P_EN_01` 的 E0/E1（需要新授权；本轮预算已用尽）。
+2. 修正 E2 输入上界估算：按「E0 实际 Prompt + 冻结计划渲染长度」逐样本计算，不再加常量。
+3. 修复 `stopped.json` 未持久化的问题。
+4. 以上完成后再判断 Main 资格；Main 前必须重新核算累计预算。

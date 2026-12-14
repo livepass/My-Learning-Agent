@@ -2,7 +2,7 @@
   "authorization_version": "v2",
   "authorization_id": null,
   "experiment_id": "E52-B2B3-PILOT-P3-R1",
-  "authorization_status": "pending",
+  "authorization_status": "superseded",
   "approved_by": null,
   "approved_at": null,
   "approved_stages": [],
@@ -23,5 +23,5 @@
   "approved_max_tokens": null,
   "cost_limit_enforcement": null,
   "cost_verification_sha256": null,
-  "note": "初始状态。本轮为新授权：run_id pilot-real-r1，12 次全新调用。P3 已消耗的 9 次调用、39,842 Token 预留与 9,542 实际 Token 保留在历史记录中，不释放、不复用。"
+  "note": "本轮申请已被 E52-B2B3-PILOT-P3-R1-2026-12-14 取代并执行（见 pilot-authorization.executed.json）。"
 }
