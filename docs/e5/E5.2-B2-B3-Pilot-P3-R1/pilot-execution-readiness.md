@@ -1,6 +1,24 @@
 # P3-R1 执行准备与预检
 
-## 1. 提交前预检（当前状态）
+## 0. 提交后预检（最新）
+
+`assets/preflight/preflight-post-commit.json`，在 `1db6cc7` 上生成：
+
+| 项 | 值 |
+|---|---|
+| 源码 commit / tree | `1db6cc7` / `c66449b` |
+| 工作树 | 干净（`dirty_files: []`） |
+| 源码清单 SHA256 | `fa0d5299edf264bb9bc1b63ec346ae2f42eec866f662aa48b11bbfa5cd1c28fe`（40 文件） |
+| `EXPERIMENT_SOURCE_CLEAN` | **true** |
+| 其余代码/材料检查 | 全部 true |
+| `ready_for_real_calls` | **false** |
+| 剩余失败项 | `PROVIDER_CREDENTIAL_PRESENT`、`PILOT_EXECUTION_AUTHORIZED`、`PILOT_COST_LIMIT_VERIFIED`、`PILOT_GATE` |
+
+剩余失败项只有两类：**授权未填写**、**该 shell 无凭证**。提交与工作树类失败已消失。
+
+`gate_reasons` 共 18 条，全部是授权字段为 null 造成的比较失败：`STAGE_AUTHORIZED` 7 条、`PHASE_ZERO_EVIDENCE_PASS` 1、`DATASET_FROZEN` 1、`HUMAN_ANNOTATION_CONFIRMED` 1、`EXPERIMENT_CONFIG_FROZEN` 1、`EXPERIMENT_SOURCE_FROZEN` 2、`PROVIDER_CONFIG_READY` 3、`CALL_BUDGET_APPROVED` 2。授权填入后应清零。
+
+## 1. 提交前预检
 
 `assets/preflight/preflight-before-commit.json` 是**提交前**生成的一份，用于确认除外部条件外的检查项：
 
