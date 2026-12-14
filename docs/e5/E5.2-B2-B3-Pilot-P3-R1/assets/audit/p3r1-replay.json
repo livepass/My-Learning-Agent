@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-12-14T07:57:29.100Z",
+  "purpose": "B01: replay the archived P3 plans through the unchanged validator; the lower-case copy is memory-only and is never frozen or used for E2.",
+  "validator": "apps/learning-agent/src/learning/diagnostic-plan.ts validateDiagnosticPlan (unmodified)",
+  "plans": [
+    {
+      "question_id": "P_Q_PY_01",
+      "archived_plan_file": "docs/e5/E5.2-B2-B3-Pilot-P3/assets/runs/pilot-real/plans/P_Q_PY_01.json",
+      "archived_plan_sha256": "f4b183c1674d7f6bd8ae498619345a1fa505d59ae0c8ca8facd82add4f914159",
+      "recorded_status": "invalid_plan",
+      "recorded_errors": [
+        "正确理解指标 的 indicator_id 不合法: CU1",
+        "正确理解指标 的 indicator_id 不合法: CU2",
+        "正确理解指标 的 indicator_id 不合法: CU3",
+        "正确理解指标 的 indicator_id 不合法: CU4",
+        "误区指标 的 indicator_id 不合法: M1",
+        "误区指标 的 indicator_id 不合法: M2",
+        "误区指标 的 indicator_id 不合法: M3",
+        "group_id 不合法: G1",
+        "group_id 不合法: G2",
+        "group_id 不合法: G3",
+        "group_id 不合法: G4",
+        "缺少 required_correct_understanding 组",
+        "缺少 misconception_signature 组"
+      ],
+      "replay_with_recorded_ids": {
+        "ok": false,
+        "errors": [
+          "target_description_snapshot 不合法"
+        ]
+      },
+      "replay_with_lowercased_ids_in_memory": {
+        "ok": true,
+        "errors": []
+      },
+      "structure": {
+        "correct_indicators": 4,
+        "misconception_indicators": 3,
+        "groups": [
+          "G1:required_correct_understanding:all",
+          "G2:supporting_correct_understanding:any",
+          "G3:misconception_signature:any",
+          "G4:misconception_signature:all"
+        ]
+      }
+    },
+    {
+      "question_id": "P_Q_PR_01",
+      "archived_plan_file": "docs/e5/E5.2-B2-B3-Pilot-P3/assets/runs/pilot-real/plans/P_Q_PR_01.json",
+      "archived_plan_sha256": "d65e2dd411dfa20110f4bbbc060eb9132a72e4a458d29f69cd2fa7fe2707c536",
+      "recorded_status": "invalid_plan",
+      "recorded_errors": [
+        "正确理解指标 的 indicator_id 不合法: CU1",
+        "正确理解指标 的 indicator_id 不合法: CU2",
+        "正确理解指标 的 indicator_id 不合法: CU3",
+        "正确理解指标 的 indicator_id 不合法: CU4",
+        "正确理解指标 的 indicator_id 不合法: CU5",
+        "误区指标 的 indicator_id 不合法: MI1",
+        "误区指标 的 indicator_id 不合法: MI2",
+        "误区指标 的 indicator_id 不合法: MI3",
+        "group_id 不合法: G1",
+        "group_id 不合法: G2",
+        "group_id 不合法: G3",
+        "group_id 不合法: G4",
+        "group_id 不合法: G5",
+        "缺少 required_correct_understanding 组",
+        "缺少 misconception_signature 组"
+      ],
+      "replay_with_recorded_ids": {
+        "ok": false,
+        "errors": [
+          "target_description_snapshot 不合法"
+        ]
+      },
+      "replay_with_lowercased_ids_in_memory": {
+        "ok": true,
+        "errors": []
+      },
+      "structure": {
+        "correct_indicators": 5,
+        "misconception_indicators": 3,
+        "groups": [
+          "G1:required_correct_understanding:all",
+          "G2:supporting_correct_understanding:any",
+          "G3:supporting_correct_understanding:any",
+          "G4:misconception_signature:any",
+          "G5:misconception_signature:any"
+        ]
+      }
+    },
+    {
+      "question_id": "P_Q_EN_01",
+      "archived_plan_file": "docs/e5/E5.2-B2-B3-Pilot-P3/assets/runs/pilot-real/plans/P_Q_EN_01.json",
+      "archived_plan_sha256": "d8e739fb9ae5bcace4e33e04eadc70df3640ce947f5286b1510bcadf662c88af",
+      "recorded_status": "invalid_plan",
+      "recorded_errors": [
+        "正确理解指标 的 indicator_id 不合法: CU1",
+        "正确理解指标 的 indicator_id 不合法: CU2",
+        "正确理解指标 的 indicator_id 不合法: CU3",
+        "正确理解指标 的 indicator_id 不合法: CU4",
+        "正确理解指标 的 indicator_id 不合法: CU5",
+        "误区指标 的 indicator_id 不合法: MC1",
+        "误区指标 的 indicator_id 不合法: MC2",
+        "误区指标 的 indicator_id 不合法: MC3",
+        "误区指标 的 indicator_id 不合法: MC4",
+        "group_id 不合法: G1",
+        "group_id 不合法: G2",
+        "group_id 不合法: G3",
+        "group_id 不合法: G4",
+        "缺少 required_correct_understanding 组",
+        "缺少 misconception_signature 组"
+      ],
+      "replay_with_recorded_ids": {
+        "ok": false,
+        "errors": [
+          "target_description_snapshot 不合法"
+        ]
+      },
+      "replay_with_lowercased_ids_in_memory": {
+        "ok": true,
+        "errors": []
+      },
+      "structure": {
+        "correct_indicators": 5,
+        "misconception_indicators": 4,
+        "groups": [
+          "G1:required_correct_understanding:all",
+          "G2:supporting_correct_understanding:any",
+          "G3:misconception_signature:any",
+          "G4:misconception_signature:any"
+        ]
+      }
+    }
+  ]
+}

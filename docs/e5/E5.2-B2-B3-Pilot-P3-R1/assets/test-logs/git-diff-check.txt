@@ -1,0 +1,13 @@
+ M scripts/b2b3/plan-freeze.ts
+ M scripts/b2b3/source-manifest.ts
+ M scripts/b2b3/tsconfig.json
+?? docs/e5/E5.2-B2-B3-Pilot-P3-R1/
+?? scripts/b2b3/__tests__/p3r1.test.ts
+?? scripts/e52-b2b3-p3r1-cost.mts
+---
+warning: in the working copy of 'scripts/b2b3/plan-freeze.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/source-manifest.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/b2b3/tsconfig.json', LF will be replaced by CRLF the next time Git touches it
+scripts/b2b3/plan-freeze.ts
+scripts/b2b3/source-manifest.ts
+scripts/b2b3/tsconfig.json

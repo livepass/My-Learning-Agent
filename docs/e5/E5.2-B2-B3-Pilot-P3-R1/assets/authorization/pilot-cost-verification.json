@@ -1,0 +1,84 @@
+{
+  "generated_at": "2026-12-14T07:56:06.347Z",
+  "execution_config_sha256": "0ff23c9f0d834a60c69c5a7e1ed8170c87b8d072a975af94777504961347f304",
+  "currency": "CNY",
+  "model_id": "qwen4-max",
+  "region": "cn-beijing",
+  "conservative_max_cost": 1.39,
+  "conservative_max_tokens": 65905,
+  "approved_stage": "pilot",
+  "approved_calls": 12,
+  "output_limit": {
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "tolerance": 10,
+    "per_call_bound": 3010,
+    "note": "输出上界含思维链与回复；官方记录最多 10 token 偏差，已逐次加入。"
+  },
+  "pricing": {
+    "currency": "CNY",
+    "unit": "per_1m_tokens",
+    "input_price": 10,
+    "output_price": 30,
+    "source_url": "https://help.aliyun.com/zh/model-studio/qwen4-max",
+    "retrieved_at": "2026-12-14",
+    "other_billable_items": "思维链按普通输出 token 计费，无独立计价项",
+    "region_note": "华北2（北京）。免费额度仅华北2（北京）地域模型享有；不切换 Endpoint。"
+  },
+  "free_quota": {
+    "total_tokens": 1000000,
+    "reserved_budget_tokens": 900000,
+    "safety_margin_tokens": 100000,
+    "pilot_reserved_tokens": 65905,
+    "main_reserved_tokens": 844269,
+    "combined_reserved_tokens": 910174,
+    "historical_reserved_tokens": 39842,
+    "historical_actual_tokens": 9542,
+    "pilot_plus_historical_tokens": 105747,
+    "pilot_within_budget": true,
+    "grand_total_reserved_tokens": 950016,
+    "within_budget": false,
+    "budget_overage_tokens": 50016,
+    "note": "本轮 Pilot 与 Main 共用 100 万 Token 免费额度；历史 P3 预留 39,842 不释放。Pilot 本身（65,905）远低于 90 万本地预算，可以执行；但 Pilot + 初步 Main 预留 + 历史预留的累计值已超出 90 万，说明正式 Main 授权前必须重新核算累计预算，不能直接沿用本文件的 Main 初步数。本文件只记录事实，不释放历史预留、不提高 90 万预算。"
+  },
+  "pilot": {
+    "stage": "pilot",
+    "calls": {
+      "plan_generation": 3,
+      "e0": 3,
+      "e1": 3,
+      "e2": 3,
+      "total": 12
+    },
+    "input_tokens_upper_bound": 29785,
+    "output_tokens_upper_bound": 36120,
+    "reserved_tokens": 65905,
+    "conservative_max_cost": 1.38145,
+    "conservative_max_cost_ceiling": 1.39,
+    "not_a_bill": true
+  },
+  "main": {
+    "stage": "main",
+    "calls": {
+      "plan_generation": 12,
+      "e0": 48,
+      "e1": 48,
+      "e2": 48,
+      "total": 156
+    },
+    "input_tokens_upper_bound": 374709,
+    "output_tokens_upper_bound": 469560,
+    "reserved_tokens": 844269,
+    "conservative_max_cost": 17.83389,
+    "conservative_max_cost_ceiling": 17.84,
+    "preliminary": true,
+    "note": "初步估算；获得 Pilot 实测 Token 后必须更新。正式 Main 需独立授权。"
+  },
+  "limits": [
+    "这是上限估计，不是账单。",
+    "理论费用不因存在免费额度而计为 0；免费额度消耗与实际账单是两回事。",
+    "输入上界 = UTF-8 字节数 + 消息封装预留，不是 Provider 保证的严格 token 上界。",
+    "每次请求发送前写入账本的费用与 Token 预留，失败/超时/未知调用不释放。",
+    "未假定免费额度一定可用；额度耗尽时 Provider 返回 403 AllocationQuota.FreeTierOnly，运行停止。"
+  ]
+}
