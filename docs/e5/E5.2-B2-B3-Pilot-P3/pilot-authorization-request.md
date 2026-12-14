@@ -71,12 +71,12 @@ qwen4-max 默认 `thinking_budget = 131072`，远高于 3000 的输出上限。�
 |---|---|
 | Pilot 数据 SHA256 | `1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2` |
 | Pilot 标注 SHA256 | `06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2` |
-| 配置 SHA256 | 见 `assets/configurations/pilot-execution-config.json` 当前哈希 |
-| 费用核验 SHA256 | 见 `assets/authorization/pilot-cost-verification.json` 当前哈希 |
+| 配置 SHA256 | `3f2ffe8a828291498693d83544a60585ea0773a807a1fbdd394525a301bc2139` |
+| 费用核验 SHA256 | `6021cc743ae3d99f1b750ecfba25e6827f7626a9b9ce8385d6239acc95fd2687` |
 | Phase-zero | `afcac82780a026e1b57b64d8bc441c3f90681d0acdff95d87c3e59121f1f9101` |
 | Run ID | `pilot-real` |
 
-commit / tree 在批准时从当时 checkout 读取；清单哈希在代码不变时恒定。
+本轮代码提交为 `f00549b`（tree `5a4fef8`），源码清单 `8e569be…`（39 文件）。commit/tree 必须在批准时从当时 checkout 读取；清单哈希在代码不变时恒定。
 
 ## 8. 待批准时填写
 
@@ -93,7 +93,7 @@ commit / tree 在批准时从当时 checkout 读取；清单哈希在代码不�
   "approved_cost_limit": 1.32,
   "approved_max_tokens": 59701,
   "cost_limit_enforcement": "per-request token and cost reservation, cumulative ledger check before each request, never released",
-  "cost_verification_sha256": "<当前费用核验哈希>"
+  "cost_verification_sha256": "6021cc743ae3d99f1b750ecfba25e6827f7626a9b9ce8385d6239acc95fd2687"
 }
 ```
 
