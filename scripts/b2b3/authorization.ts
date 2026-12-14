@@ -80,6 +80,14 @@ export interface ExecutionAuthorization {
 	 * paid-usage ceiling cannot stand in for the free-quota ceiling.
 	 */
 	approved_max_tokens?: number | null;
+	/**
+	 * Main: the approved quota-settlement strategy. `"actual_usage"` means a
+	 * completed call whose usage is verified settles its token reservation at
+	 * what it consumed; absent or any other value keeps the stricter
+	 * reserve-and-never-release behaviour. It is a binding field, so it cannot be
+	 * turned on by editing the authorization after approval.
+	 */
+	quota_settlement?: string | null;
 }
 
 export interface SampleRecord {
@@ -115,6 +123,12 @@ export const PILOT_MAX_CALLS = 12;
 
 /** §17.2: 12 plan generations + 3 × 48 scoring = 156, authorised separately. */
 export const MAIN_MAX_CALLS = 156;
+
+/** The only quota-settlement strategy the gate accepts (approved 2026-12-14). */
+export const QUOTA_SETTLEMENT_ACTUAL_USAGE = "actual_usage";
+
+/** The cumulative free-quota budget every stage stays under. */
+export const LOCAL_QUOTA_BUDGET_TOKENS = 900_000;
 
 /**
  * `approved_at` must be an ISO-8601 instant, and no later than the run it
@@ -441,12 +455,29 @@ export function checkExecutionGate(input: GateInput): GateResult {
 		}
 		// P3: the free-quota ceiling, when the approval carries one. The same
 		// document supplies both numbers; only the token one protects the quota.
+		//
+		// Main (approved settlement): a 156-call run's full reservation is larger
+		// than the cumulative local budget by construction, so the "verified
+		// reservation must fit the approval" rule cannot hold. What replaces it:
+		// the approval must name the settlement strategy, and its token ceiling
+		// must be the cumulative local budget the ledger enforces per request.
+		// Without a named strategy the old rule stands unchanged.
+		const settlement = auth.quota_settlement === QUOTA_SETTLEMENT_ACTUAL_USAGE;
 		if (typeof auth.approved_max_tokens === "number") {
 			if (input.actual.cost_verification_max_tokens === undefined) {
 				fail("CALL_BUDGET_APPROVED", "FREE_QUOTA_NOT_VERIFIED: cost verification reports no token reservation");
+			} else if (settlement) {
+				if (auth.approved_max_tokens > LOCAL_QUOTA_BUDGET_TOKENS) {
+					fail("CALL_BUDGET_APPROVED", `FREE_QUOTA_NOT_VERIFIED: settled token ceiling ${auth.approved_max_tokens} exceeds the local budget ${LOCAL_QUOTA_BUDGET_TOKENS}`);
+				}
 			} else if (input.actual.cost_verification_max_tokens > auth.approved_max_tokens) {
 				fail("CALL_BUDGET_APPROVED", `FREE_QUOTA_NOT_VERIFIED: verified token reservation ${input.actual.cost_verification_max_tokens} exceeds approved ${auth.approved_max_tokens}`);
 			}
+		}
+		// A settlement strategy the gate does not recognise is refused rather than
+		// silently ignored: an approval that says "settle" must mean this one.
+		if (auth.quota_settlement !== null && auth.quota_settlement !== undefined && !settlement) {
+			fail("CALL_BUDGET_APPROVED", `unknown quota_settlement "${auth.quota_settlement}"`);
 		}
 	}
 
@@ -482,6 +513,7 @@ export const AUTHORIZATION_BINDING_FIELDS = [
 	"cost_limit_enforcement",
 	"cost_verification_sha256",
 	"approved_max_tokens",
+	"quota_settlement",
 	"run_id",
 	"canonical_run_directory",
 	"canonical_ledger_directory",

@@ -98,6 +98,40 @@ export class CostLimitExceededError extends Error {
 	}
 }
 
+/**
+ * Main-stage quota settlement (approved 2026-12-14).
+ *
+ * A 156-call run cannot reserve its upper bound for every call at once: the
+ * bound is ~1.88M tokens and only ~797k remain under the 900k local budget. The
+ * approved strategy keeps the reservation on every call before it is sent, and
+ * after a call *completes with verified usage* replaces that call's token
+ * reservation with what it actually consumed. Everything else keeps its full
+ * reservation — a failure, a timeout, an unknown outcome, a missing or
+ * inconsistent usage all leave the ceiling where it was.
+ *
+ * The original `ledger.jsonl` is append-only and never rewritten. Settlements
+ * go to a separate derived file, `settlement.jsonl`, one row per call, so the
+ * reservation history stays auditable and the settlement view can be rebuilt
+ * from the ledger plus the recorded responses.
+ *
+ * Only tokens settle. Cost reservations are not touched: the free tier is what
+ * this protects, and a token settlement must not silently loosen a CNY ceiling.
+ */
+export interface SettlementRecord {
+	call_id: string;
+	run_id: string;
+	/** What the ledger reserved for this call, copied for the audit trail. */
+	reserved_tokens: number;
+	/** What it is charged, after the check. Equal to `reserved_tokens` unless settled. */
+	settled_tokens: number;
+	basis: "actual_usage" | "reserved";
+	reason: string;
+	/** The usage the settlement was computed from, when one was verified. */
+	actual_input_tokens?: number | null;
+	actual_output_tokens?: number | null;
+	at: string;
+}
+
 export interface LedgerOptions {
 	dir: string;
 	runId: string;
@@ -114,6 +148,12 @@ export interface LedgerOptions {
 	 * ceiling. A run may carry both.
 	 */
 	maxTokens?: number | null;
+	/**
+	 * Main: settle completed calls at their verified usage instead of keeping the
+	 * full reservation. Off unless the approval names it, so a run that did not
+	 * receive this decision keeps the stricter P3 behaviour.
+	 */
+	settleTokens?: boolean;
 }
 
 /**
@@ -189,6 +229,9 @@ export class CallLedger {
 	 * The free tier is measured in tokens, not currency, so the ceiling that
 	 * protects it is a token ceiling. It uses the same rows as `reservedCost`,
 	 * which is why there is no separate quota ledger.
+	 *
+	 * This is the raw reservation sum, kept for audit. It is not what the
+	 * ceiling is checked against when settlement is on — see `occupiedTokens`.
 	 */
 	async reservedTokens(): Promise<number> {
 		const rows = await this.read();
@@ -204,6 +247,98 @@ export class CallLedger {
 			total += input + output;
 		}
 		return total;
+	}
+
+	/** The settlement view, one row per call. Empty when no call has settled. */
+	async readSettlements(): Promise<SettlementRecord[]> {
+		try {
+			const text = await readFile(this.settlementPath, "utf-8");
+			return text.split("\n").filter((line) => line.trim().length > 0).map((line) => JSON.parse(line) as SettlementRecord);
+		} catch (err) {
+			if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
+			return [];
+		}
+	}
+
+	get settlementPath(): string {
+		return join(this.options.dir, "settlement.jsonl");
+	}
+
+	/** Whether this run settles verified usage instead of keeping every reservation. */
+	get settlementEnabled(): boolean {
+		return this.options.settleTokens === true;
+	}
+
+	/**
+	 * The token occupancy the ceiling is checked against.
+	 *
+	 * Without settlement this is exactly `reservedTokens()`. With it, a call that
+	 * settled counts its settled amount and every other call still counts its
+	 * full reservation — so an in-flight or failed call keeps the ceiling it was
+	 * granted, and only verified usage can lower it.
+	 */
+	async occupiedTokens(): Promise<number> {
+		if (!this.options.settleTokens) return this.reservedTokens();
+		const rows = await this.read();
+		const byCall = new Map<string, LedgerEntry>();
+		for (const row of rows) {
+			const existing = byCall.get(row.call_id);
+			if (!existing || row.status !== "started") byCall.set(row.call_id, row);
+		}
+		const settled = new Map<string, number>();
+		for (const record of await this.readSettlements()) {
+			// The first settlement for a call wins; a later duplicate is ignored.
+			if (!settled.has(record.call_id)) settled.set(record.call_id, record.settled_tokens);
+		}
+		let total = 0;
+		for (const entry of byCall.values()) {
+			const fixed = settled.get(entry.call_id);
+			if (typeof fixed === "number") {
+				total += fixed;
+				continue;
+			}
+			const input = typeof entry.reserved_input_tokens === "number" ? entry.reserved_input_tokens : 0;
+			const output = typeof entry.reserved_output_tokens === "number" ? entry.reserved_output_tokens : 0;
+			total += input + output;
+		}
+		return total;
+	}
+
+	/**
+	 * Settle a completed call at its verified usage. Idempotent: the first
+	 * settlement for a call is kept and a second one is ignored, so a resumed
+	 * process cannot charge the same call twice or re-open a settled ceiling.
+	 *
+	 * The caller is responsible for having verified the usage against the saved
+	 * response; this method only records the decision. It never rewrites the
+	 * ledger — the reservation stays visible there.
+	 */
+	async settle(input: {
+		callId: string;
+		actualInputTokens: number;
+		actualOutputTokens: number;
+		reason: string;
+	}): Promise<SettlementRecord | null> {
+		if (!this.options.settleTokens) return null;
+		const existing = (await this.readSettlements()).find((record) => record.call_id === input.callId);
+		if (existing) return null;
+		const rows = await this.read();
+		const entry = rows.find((row) => row.call_id === input.callId);
+		if (!entry) return null;
+		const reserved = (entry.reserved_input_tokens ?? 0) + (entry.reserved_output_tokens ?? 0);
+		const record: SettlementRecord = {
+			call_id: input.callId,
+			run_id: this.options.runId,
+			reserved_tokens: reserved,
+			settled_tokens: input.actualInputTokens + input.actualOutputTokens,
+			basis: "actual_usage",
+			reason: input.reason,
+			actual_input_tokens: input.actualInputTokens,
+			actual_output_tokens: input.actualOutputTokens,
+			at: new Date().toISOString(),
+		};
+		await appendFile(this.settlementPath, JSON.stringify(record) + "\n", "utf-8");
+		return record;
 	}
 
 	/** Issued / remaining / unknown, for reporting and for the pre-run gate. */
@@ -247,15 +382,17 @@ export class CallLedger {
 			}
 		}
 		// P3: the free tier is a token ceiling. Checked before the row is written,
-		// exactly like the cost ceiling, and never released on failure.
+		// exactly like the cost ceiling. Without settlement the check is the sum of
+		// reservations and nothing is ever released; with settlement a completed
+		// call counts its verified usage instead (see `occupiedTokens`).
 		const maxTokens = this.options.maxTokens;
 		if (typeof maxTokens === "number") {
-			const reservedTokens = await this.reservedTokens();
+			const occupied = await this.occupiedTokens();
 			const nextTokens = (entry.reserved_input_tokens ?? 0) + (entry.reserved_output_tokens ?? 0);
-			if (reservedTokens + nextTokens > maxTokens) {
+			if (occupied + nextTokens > maxTokens) {
 				throw new CostLimitExceededError(
-					`free-quota token budget exhausted: reserved ${reservedTokens} + next ${nextTokens} > approved ${maxTokens}`,
-					{ reserved_tokens: reservedTokens, next_tokens: nextTokens, approved_tokens: maxTokens },
+					`free-quota token budget exhausted: reserved ${occupied} + next ${nextTokens} > approved ${maxTokens}`,
+					{ reserved_tokens: occupied, next_tokens: nextTokens, approved_tokens: maxTokens },
 				);
 			}
 		}

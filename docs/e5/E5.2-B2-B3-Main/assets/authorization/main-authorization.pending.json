@@ -24,5 +24,6 @@
   "cost_limit_enforcement": null,
   "cost_verification_sha256": null,
   "quota_settlement": null,
-  "note": "初始状态。本轮真实调用 0 次。quota_settlement 必须在用户单独批准额度结算策略后填写；为 null 时沿用全额累计预留机制。"
+  "note": "初始状态。本轮真实调用 0 次。额度结算策略已获批准（actual_usage）；批准执行时仍需填写其余绑定字段。",
+  "quota_settlement_note": "用户于 2026-12-14 批准额度结算策略（actual_usage）。批准时填写 quota_settlement: \"actual_usage\"。"
 }

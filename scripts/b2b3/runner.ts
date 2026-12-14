@@ -24,6 +24,7 @@ import {
 	changedBindingFields,
 	checkExecutionGate,
 	loadAuthorization,
+	QUOTA_SETTLEMENT_ACTUAL_USAGE,
 	type ExecutionAuthorization,
 	type GateInput,
 } from "./authorization.js";
@@ -678,6 +679,21 @@ class ProviderCaller {
 		const saved = await this.taskStore.saveResponse(taskId, response);
 		// P1 (§13): pin the whole record's hash on the task, not just its text.
 		if (saved.written) await this.taskStore.transition(taskId, "request_issued", { response_sha256: saved.hash });
+		// Main: settle this call's token reservation at its verified usage, if the
+		// approval allows it. Only a successful reply whose recorded usage is
+		// present, positive and identical to what the ledger completed with can
+		// settle; everything else keeps its full reservation.
+		if (this.ledger.settlementEnabled && reply.status === "ok") {
+			const settlement = settlementUsage(reply, response);
+			if (settlement) {
+				await this.ledger.settle({
+					callId: reserved.call_id,
+					actualInputTokens: settlement.input,
+					actualOutputTokens: settlement.output,
+					reason: "ok reply; usage present and equal to the ledger completion",
+				});
+			}
+		}
 		this.streak.record(reply.status);
 		// §B04: a provider that names a different model than the one approved is a
 		// stop condition — the run's results would not be for the approved model.
@@ -957,7 +973,15 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			// reservation; a fixture run has no cost ceiling.
 			maxCost: request.provider === "live" ? (authorization?.approved_cost_limit ?? null) : null,
 			// P3: the free-tier token ceiling from the same verification document.
-			maxTokens: request.provider === "live" ? (costVerification.maxTokens ?? null) : null,
+			// Main: the approval's own cumulative budget when it settled, since the
+			// document's single-run reservation is larger than the budget by design.
+			maxTokens: request.provider === "live"
+				? (authorization?.quota_settlement === QUOTA_SETTLEMENT_ACTUAL_USAGE
+					? (authorization.approved_max_tokens ?? null)
+					: (costVerification.maxTokens ?? null))
+				: null,
+			// Main: only an approval that names the settlement strategy settles.
+			settleTokens: request.provider === "live" && authorization?.quota_settlement === QUOTA_SETTLEMENT_ACTUAL_USAGE,
 		});
 		const model: LearningModelIdentity = request.provider === "fixture"
 			? MODEL_FIXTURE
@@ -1003,11 +1027,16 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 					}
 				}
 				// P3: the free-tier token reservation is re-read each time, so a
-				// changed verification document cannot widen it mid-run.
+				// changed verification document cannot widen it mid-run. Main's
+				// settled ceiling comes from the approval itself, re-read above by
+				// `changedBindingFields`; `current` is the freshly loaded file.
 				const tokensNow = await loadCostVerification(options.costVerificationPath);
-				if (typeof tokensNow.maxTokens === "number") {
-					const reservedTokens = await ledger.reservedTokens();
-					if (reservedTokens > tokensNow.maxTokens) {
+				const tokenCeiling = current.quota_settlement === QUOTA_SETTLEMENT_ACTUAL_USAGE
+					? (typeof current.approved_max_tokens === "number" ? current.approved_max_tokens : undefined)
+					: tokensNow.maxTokens;
+				if (typeof tokenCeiling === "number") {
+					const reservedTokens = await ledger.occupiedTokens();
+					if (reservedTokens > tokenCeiling) {
 						return "reserved tokens exceed the approved free-quota limit";
 					}
 				}
@@ -1314,6 +1343,35 @@ async function loadCostVerification(path: string | undefined): Promise<{ sha256:
 		? parsed.conservative_max_tokens
 		: undefined;
 	return { sha256: sha256(raw), maxCost, maxTokens };
+}
+
+/**
+ * The usage a call may be settled at, or `null` if it must keep its reservation.
+ *
+ * Three independent sources must agree before a token reservation is lowered:
+ *
+ *   - the reply the runner parsed,
+ *   - the complete response record saved before parsing,
+ *   - the raw `usage` object the provider returned, when the exchange kept one.
+ *
+ * A missing, zero, negative or non-integer value on any side is not settled: an
+ * under-counted usage would quietly spend quota that was never reserved.
+ */
+function settlementUsage(
+	reply: ProviderReply,
+	response: ProviderResponseRecord,
+): { input: number; output: number } | null {
+	const valid = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value > 0;
+	const input = reply.usage.input_tokens;
+	const output = reply.usage.output_tokens;
+	if (!valid(input) || !valid(output)) return null;
+	if (response.input_tokens !== input || response.output_tokens !== output) return null;
+	const exchange = response.exchange as { usage?: unknown } | undefined;
+	if (exchange && exchange.usage && typeof exchange.usage === "object") {
+		const usage = exchange.usage as Record<string, unknown>;
+		if (usage.prompt_tokens !== input || usage.completion_tokens !== output) return null;
+	}
+	return { input, output };
 }
 
 function planRecord(

@@ -21,7 +21,12 @@
 | Q01 | 计算现有机制能否支持 Main | PASS | 1,876,692 > 796,621，不能 |
 | Q02 | 提出待批准结算方案 | PASS | `settlement-proposal.md` |
 | Q03 | 历史预留不变 | PASS | 103,379 计入累计 |
-| Q04 | 未批准前不实现结算 | PASS | 本轮无 `ledger.ts` 改动 |
+| Q04 | 未批准前不实现结算 | PASS（当时） | 提案阶段无 `ledger.ts` 改动 |
+| Q05 | 批准后实现结算 | PASS | `settlement-implementation.md`；`settlement.test.ts` 11 用例 |
+| Q06 | 原始账本只追加 | PASS | T01：账本行预留未变 |
+| Q07 | 失败/未知保留全额预留 | PASS | T03：失败与截断均无结算行 |
+| Q08 | 费用不参与结算 | PASS | T04 |
+| Q09 | 结算可让长跑装进上限 | PASS | T05：40k 上限下 12 次完成；关闭则中途停止 |
 | S01 | 停止状态持久化 | PASS | F04 |
 | S02 | 超限请求不发出 | PASS | F04：`provider.requests.length === 0` |
 | S03 | 区分未发出与结果未知 | PASS | 新增 `not_issued` |
@@ -49,9 +54,9 @@
 
 ```
 MAIN_EXECUTION_NOT_READY
-AWAITING_QUOTA_SETTLEMENT_DECISION
+QUOTA_SETTLEMENT_APPROVED_AND_IMPLEMENTED
 AWAITING_MAIN_AUTHORIZATION
 EXTERNAL_REAL_MODEL_CALLS_0
 ```
 
-阻塞项：额度结算策略未批准（B-01）、Main 授权未批准（B-02）。
+阻塞项：Main 授权未批准（B-02）。额度结算策略（B-01）已于 2026-12-14 批准并实现。
