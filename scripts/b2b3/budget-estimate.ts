@@ -272,6 +272,11 @@ export function estimateStage(input: EstimateInput): StageEstimate {
  */
 export interface ScoringBudgetCheck {
 	precision: "after_plan";
+	/**
+	 * Main v2: the whole-phase figure is a risk assessment, not a reservation.
+	 * The hard ceiling is enforced per request by the ledger.
+	 */
+	advisory: true;
 	required_tokens: number;
 	occupied_tokens: number;
 	available_tokens: number;
@@ -330,6 +335,7 @@ export function checkScoringBudget(input: {
 	const fits = required <= available;
 	return {
 		precision: "after_plan",
+		advisory: true,
 		required_tokens: required,
 		occupied_tokens: input.occupiedTokens,
 		available_tokens: ceiling === null ? required : available,

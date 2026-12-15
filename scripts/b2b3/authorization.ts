@@ -88,6 +88,14 @@ export interface ExecutionAuthorization {
 	 * turned on by editing the authorization after approval.
 	 */
 	quota_settlement?: string | null;
+	/**
+	 * Main v2 (approved 2026-12-15): how the token ceiling is enforced.
+	 * `"per_request_reservation"` means the ledger checks
+	 * `occupiedTokens() + next reservation <= approved_max_tokens` before every
+	 * request, while the whole-phase estimate is advisory only. It is a binding
+	 * field, so the policy cannot be switched mid-run.
+	 */
+	budget_policy?: string | null;
 }
 
 export interface SampleRecord {
@@ -126,6 +134,9 @@ export const MAIN_MAX_CALLS = 156;
 
 /** The only quota-settlement strategy the gate accepts (approved 2026-12-14). */
 export const QUOTA_SETTLEMENT_ACTUAL_USAGE = "actual_usage";
+
+/** The only token-budget policy the gate accepts (approved 2026-12-15). */
+export const BUDGET_POLICY_PER_REQUEST = "per_request_reservation";
 
 /** The cumulative free-quota budget every stage stays under. */
 export const LOCAL_QUOTA_BUDGET_TOKENS = 900_000;
@@ -479,6 +490,16 @@ export function checkExecutionGate(input: GateInput): GateResult {
 		if (auth.quota_settlement !== null && auth.quota_settlement !== undefined && !settlement) {
 			fail("CALL_BUDGET_APPROVED", `unknown quota_settlement "${auth.quota_settlement}"`);
 		}
+		// Main v2: the per-request policy is what makes a 156-call run possible
+		// under the local budget. An approval that names another policy (or none
+		// while settling) is refused rather than run under an unclear rule.
+		if (auth.budget_policy !== null && auth.budget_policy !== undefined
+			&& auth.budget_policy !== BUDGET_POLICY_PER_REQUEST) {
+			fail("CALL_BUDGET_APPROVED", `unknown budget_policy "${auth.budget_policy}"`);
+		}
+		if (settlement && auth.budget_policy !== BUDGET_POLICY_PER_REQUEST) {
+			fail("CALL_BUDGET_APPROVED", "QUOTA_SETTLEMENT_WITHOUT_POLICY: actual_usage needs budget_policy \"per_request_reservation\"");
+		}
 	}
 
 	if (failed.size === 0) {
@@ -514,6 +535,7 @@ export const AUTHORIZATION_BINDING_FIELDS = [
 	"cost_verification_sha256",
 	"approved_max_tokens",
 	"quota_settlement",
+	"budget_policy",
 	"run_id",
 	"canonical_run_directory",
 	"canonical_ledger_directory",

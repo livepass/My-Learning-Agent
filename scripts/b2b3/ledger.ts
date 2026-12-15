@@ -129,6 +129,13 @@ export interface SettlementRecord {
 	/** The usage the settlement was computed from, when one was verified. */
 	actual_input_tokens?: number | null;
 	actual_output_tokens?: number | null;
+	/**
+	 * Main v2: the provider consumed more than the call's conservative
+	 * reservation. The record still carries the real usage (the truth must not
+	 * be hidden), and the run stops on it; the flag is what lets the ceiling
+	 * accounting accept a settled amount above the reservation for this one call.
+	 */
+	over_reservation?: boolean;
 	at: string;
 }
 
@@ -156,9 +163,15 @@ function verifySettlement(record: SettlementRecord, entry: LedgerEntry | undefin
 	const settled = input + output;
 	if (!positive(settled)) return null;
 	const reserved = (entry.reserved_input_tokens ?? 0) + (entry.reserved_output_tokens ?? 0);
-	// A settlement may not raise the occupancy it replaces, and its own copy of
-	// the reservation must match the ledger's.
-	if (settled > reserved) return null;
+	// Main v2: a call that consumed more than its reservation is recorded at its
+	// real usage and stops the run. Only a record that says so may exceed the
+	// reservation; an unflagged one that does is not trusted.
+	if (settled > reserved) {
+		if (record.over_reservation !== true) return null;
+		if (typeof record.reserved_tokens === "number" && record.reserved_tokens !== reserved) return null;
+		return settled;
+	}
+	// Its own copy of the reservation must match the ledger's.
 	if (typeof record.reserved_tokens === "number" && record.reserved_tokens !== reserved) return null;
 	return settled;
 }
@@ -371,15 +384,20 @@ export class CallLedger {
 		const entry = rows.find((row) => row.call_id === input.callId);
 		if (!entry) return null;
 		const reserved = (entry.reserved_input_tokens ?? 0) + (entry.reserved_output_tokens ?? 0);
+		const settled = input.actualInputTokens + input.actualOutputTokens;
 		const record: SettlementRecord = {
 			call_id: input.callId,
 			run_id: this.options.runId,
 			reserved_tokens: reserved,
-			settled_tokens: input.actualInputTokens + input.actualOutputTokens,
+			settled_tokens: settled,
 			basis: "actual_usage",
 			reason: input.reason,
 			actual_input_tokens: input.actualInputTokens,
 			actual_output_tokens: input.actualOutputTokens,
+			// Main v2: the provider can consume more than the byte-based bound.
+			// The real usage is recorded either way; the caller sees the flag and
+			// stops the run.
+			...(settled > reserved ? { over_reservation: true } : {}),
 			at: new Date().toISOString(),
 		};
 		await appendFile(this.settlementPath, JSON.stringify(record) + "\n", "utf-8");

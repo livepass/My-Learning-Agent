@@ -25,6 +25,8 @@
   "cost_limit_enforcement": null,
   "cost_verification_sha256": null,
   "quota_settlement": null,
-  "note": "初始状态。本轮真实调用 0 次。额度结算策略已获批准（actual_usage）；批准执行时仍需填写其余绑定字段。",
-  "quota_settlement_note": "用户于 2026-12-14 批准额度结算策略（actual_usage）。批准时填写 quota_settlement: \"actual_usage\"。"
+  "note": "初始状态。额度结算策略（actual_usage）与逐请求预算策略（per_request_reservation）已批准（2026-12-15，方案 B）；批准执行时仍需填写其余绑定字段。",
+  "quota_settlement_note": "用户于 2026-12-14 批准额度结算策略（actual_usage）。批准时填写 quota_settlement: \"actual_usage\"。",
+  "budget_policy": null,
+  "budget_policy_note": "批准时填写 \"per_request_reservation\"。"
 }

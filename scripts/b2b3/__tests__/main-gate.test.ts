@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { QUOTA_SETTLEMENT_ACTUAL_USAGE, checkExecutionGate, type ExecutionAuthorization, type GateInput } from "../authorization.js";
+import { BUDGET_POLICY_PER_REQUEST, QUOTA_SETTLEMENT_ACTUAL_USAGE, checkExecutionGate, type ExecutionAuthorization, type GateInput } from "../authorization.js";
 import { loadCostVerification } from "../cost-verification.js";
 import { CallLedger, type LedgerEntry } from "../ledger.js";
 import { runExperiment, type RunOptions, type Sample } from "../runner.js";
@@ -115,6 +115,7 @@ describe("M01: the cost-verification document and its reader agree", () => {
 			cost_verification_sha256: cost.sha256,
 			approved_max_tokens: 796_621,
 			quota_settlement: QUOTA_SETTLEMENT_ACTUAL_USAGE,
+			budget_policy: BUDGET_POLICY_PER_REQUEST,
 		};
 		const input: GateInput = {
 			request: { provider: "live", stage: "main" },
@@ -298,22 +299,26 @@ describe("M02 end to end: the gate stands between the plans and the scoring call
 		expect(provider.requests.length).toBe(12);
 	});
 
-	it("refuses every scoring request when the frozen plans do not fit", { timeout: 30_000 }, async () => {
+	it("records an advisory overage and stops at the per-request ceiling", { timeout: 30_000 }, async () => {
 		provider = await startMockProvider();
-		// Enough for the three plans (19,214 tokens reserved), not for the nine
-		// scoring calls that would follow (26,832 more).
+		// v2 (approved 2026-12-15): the whole-phase figure no longer stops the
+		// run. 30,000 covers the plans (19,214 reserved) plus a few scoring
+		// calls; the ledger refuses the one that would exceed it.
 		const options = await pilotFixture({ runId: "gate-refuses", documentTokens: 30_000, gate: true });
-		await runExperiment(options);
-		expect(provider.requests.length).toBe(3);
-		expect(provider.requests.every((request) => request.kind === "plan")).toBe(true);
-		const check = JSON.parse(await readFile(join(options.runDir, "scoring-budget.json"), "utf-8")) as { fits: boolean; required_tokens: number };
+		await expect(runExperiment(options)).rejects.toThrow(/free-quota token budget/u);
+		const check = JSON.parse(await readFile(join(options.runDir, "scoring-budget.json"), "utf-8")) as {
+			advisory: boolean; fits: boolean; required_tokens: number;
+		};
+		// The estimate is recorded, marked advisory, and says it does not fit.
+		expect(check.advisory).toBe(true);
 		expect(check.fits).toBe(false);
 		expect(check.required_tokens).toBeGreaterThan(0);
-		// The stop is persisted, so a restart cannot quietly start scoring.
+		// It did score — until the per-request reservation no longer fit.
+		expect(provider.requests.some((request) => request.kind !== "plan")).toBe(true);
+		expect(provider.requests.length).toBeLessThan(12);
+		// The stop is persisted, so a restart cannot quietly continue.
 		const stopped = JSON.parse(await readFile(join(options.runDir, "stopped.json"), "utf-8")) as { reason: string };
-		expect(stopped.reason).toMatch(/scoring budget gate refused/u);
-		// The plans stay frozen: no scoring result was written.
-		await expect(readFile(join(options.runDir, "results", "P_EN_01.E0.r0.json"), "utf-8")).rejects.toThrow();
+		expect(stopped.reason).toMatch(/free-quota token budget/u);
 	});
 });
 
@@ -454,5 +459,62 @@ describe("M04: an unverifiable settlement does not lower the reservation", () =>
 		expect(await ledger.readSettlements()).toEqual([]);
 		expect(await ledger.occupiedTokens()).toBe(await ledger.reservedTokens());
 		expect(await ledger.reservedTokens()).toBe(63_537);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// Main v2 (approved 2026-12-15): per-request policy, real usage over the bound
+// ---------------------------------------------------------------------------
+describe("Main v2: over-reservation is recorded at real usage and stops the run", () => {
+	async function ledger(): Promise<{ ledger: CallLedger; callId: string }> {
+		const ledger = await CallLedger.open({ dir: join(dir, "v2"), runId: "v2", maxCalls: 12, maxTokens: 796_621, settleTokens: true });
+		const entry = await ledger.reserve({
+			stage: "main", case_id: "C", question_id: "Q", target_id: "T", arm: "E2", call_type: "scoring",
+			repeat_index: 0, retry_index: 0, request_sha256: "h", plan_sha256: null,
+			provider_id: "mock", model_id: "mock-model", finish_reason: null,
+			input_tokens: null, output_tokens: null, latency_ms: null,
+			reserved_input_tokens: 1000, reserved_output_tokens: 3010,
+		});
+		return { ledger, callId: entry.call_id };
+	}
+
+	it("flags a settlement above the reservation and counts the real usage", async () => {
+		const { ledger: l, callId } = await ledger();
+		await l.complete(callId, { status: "ok", finish_reason: "stop", input_tokens: 4200, output_tokens: 900, latency_ms: 5 });
+		const record = await l.settle({ callId, actualInputTokens: 4200, actualOutputTokens: 900, reason: "over" });
+		expect(record?.over_reservation).toBe(true);
+		expect(record?.settled_tokens).toBe(5100);
+		// The ceiling reflects what was actually consumed, not the estimate.
+		expect(await l.occupiedTokens()).toBe(5100);
+	});
+
+	it("does not trust an unflagged settlement above the reservation", async () => {
+		const { ledger: l, callId } = await ledger();
+		await l.complete(callId, { status: "ok", finish_reason: "stop", input_tokens: 4200, output_tokens: 900, latency_ms: 5 });
+		await writeFile(l.settlementPath, JSON.stringify({
+			call_id: callId, run_id: "v2", reserved_tokens: 4010, settled_tokens: 5100,
+			basis: "actual_usage", reason: "hand-written", actual_input_tokens: 4200, actual_output_tokens: 900,
+			at: "2026-12-15T00:00:00.000Z",
+		}) + "\n", "utf-8");
+		// No over_reservation flag: the record is not re-derivable, so the full
+		// reservation stands rather than an unverified larger number.
+		expect(await l.occupiedTokens()).toBe(4010);
+	});
+
+	it("does not count the historical 103,379 against the Main ceiling", async () => {
+		// Main's own ledger starts empty: the approval's 796,621 already excludes
+		// history, so adding it again would double-charge the quota.
+		const l = await CallLedger.open({ dir: join(dir, "v2-fresh"), runId: "main-formal", maxCalls: 156, maxTokens: 796_621, settleTokens: true });
+		expect(await l.occupiedTokens()).toBe(0);
+		expect(await l.reservedTokens()).toBe(0);
+		const reserved = await l.reserve({
+			stage: "main", case_id: "C", question_id: "Q", target_id: "T", arm: "E0", call_type: "scoring",
+			repeat_index: 0, retry_index: 0, request_sha256: "h", plan_sha256: null,
+			provider_id: "mock", model_id: "mock-model", finish_reason: null,
+			input_tokens: null, output_tokens: null, latency_ms: null,
+			reserved_input_tokens: 5_000, reserved_output_tokens: 3_010,
+		});
+		expect(reserved.call_id).toBe("call_00001");
+		expect(await l.occupiedTokens()).toBe(8_010);
 	});
 });

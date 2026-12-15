@@ -694,12 +694,21 @@ class ProviderCaller {
 		if (this.ledger.settlementEnabled && reply.status === "ok") {
 			const settlement = settlementUsage(reply, response);
 			if (settlement) {
-				await this.ledger.settle({
+				const record = await this.ledger.settle({
 					callId: reserved.call_id,
 					actualInputTokens: settlement.input,
 					actualOutputTokens: settlement.output,
 					reason: "ok reply; usage present and equal to the ledger completion",
 				});
+				// Main v2 (approved 2026-12-15): the provider consumed more than the
+				// conservative reservation. The real usage is recorded — the ceiling
+				// must reflect it — and the run stops here rather than spending quota
+				// the estimate never covered.
+				if (record?.over_reservation && !this.stopRequested) {
+					this.stopRequested = true;
+					this.stopFatal = true;
+					this.stopReason = `actual usage ${record.settled_tokens} exceeded the reservation ${record.reserved_tokens} for ${reserved.call_id}`;
+				}
 			}
 		}
 		this.streak.record(reply.status);
@@ -1163,11 +1172,13 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			.filter(([, plan]) => plan !== null)
 			.map(([questionId, plan]) => [questionId, frozenPlanHash(plan!)])));
 
-		// --- scoring-phase budget gate (Main protocol §4.2) --------------------
+		// --- scoring-phase budget check (Main protocol §4.2 v2) ----------------
 		// After the plans are frozen and before the first scoring request, price
 		// every scoring call the run still owes from the prompts it will actually
-		// send. This is `after_plan`, not the approval's `before_plan` bound: the
-		// bound is what the approval rests on, this is what the run checks.
+		// send. Approved 2026-12-15 (option B): this figure is a *risk assessment*
+		// recorded for the record — the hard ceiling is enforced per request by
+		// the ledger (`occupiedTokens() + next reservation <= approved_max_tokens`),
+		// because a whole-phase reservation cannot fit the local budget.
 		if (options.scoringBudgetGate === true && request.provider === "live" && !caller.stopRequested) {
 			const usable = new Map<string, MisconceptionDiagnosticPlan>();
 			for (const [questionId, plan] of plansByQuestion) if (plan) usable.set(questionId, plan);
@@ -1180,13 +1191,6 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 				ceilingTokens: ledger.tokenCeiling,
 			});
 			await runs.saveScoringBudget(check);
-			if (!check.fits) {
-				// Nothing has been sent: the plans stay frozen, the check is on disk,
-				// and the stop below persists the reason for the next process.
-				caller.stopRequested = true;
-				caller.stopFatal = true;
-				caller.stopReason = `scoring budget gate refused: ${check.detail}`;
-			}
 		}
 
 		// --- scoring -----------------------------------------------------------

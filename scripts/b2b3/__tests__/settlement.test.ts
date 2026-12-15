@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { QUOTA_SETTLEMENT_ACTUAL_USAGE, changedBindingFields, type ExecutionAuthorization } from "../authorization.js";
+import { BUDGET_POLICY_PER_REQUEST, QUOTA_SETTLEMENT_ACTUAL_USAGE, changedBindingFields, type ExecutionAuthorization } from "../authorization.js";
 import { CallLedger } from "../ledger.js";
 import { runExperiment, type RunOptions } from "../runner.js";
 import { computeSourceManifest } from "../source-manifest.js";
@@ -116,7 +116,11 @@ async function liveFixture(options: FixtureOptions): Promise<RunOptions> {
 		approved_max_tokens: maxTokens,
 		cost_limit_enforcement: "per-request reservation; verified usage settles tokens",
 		cost_verification_sha256: sha256(costRaw),
-		...(options.settlement === undefined ? {} : { quota_settlement: options.settlement }),
+		...(options.settlement === undefined ? {} : {
+			quota_settlement: options.settlement,
+			// Main v2: settling requires the per-request budget policy.
+			...(options.settlement === QUOTA_SETTLEMENT_ACTUAL_USAGE ? { budget_policy: BUDGET_POLICY_PER_REQUEST } : {}),
+		}),
 	}), "utf-8");
 	return {
 		root: ROOT,
