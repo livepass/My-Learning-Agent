@@ -58,7 +58,15 @@
 | 运行目录 | `docs/e5/E5.2-B2-B3-Main/assets/runs/main-formal` |
 | 账本目录 | `docs/e5/E5.2-B2-B3-Main/assets/call-ledger/main-formal` |
 
-`experiment_source_commit` / `tree` / `manifest` 在批准时从实际 checkout 读取，仓库外绑定。
+源码身份（本轮门禁修正提交后，`assets/preflight/preflight-post-commit.json` 实测）：
+
+| 项 | 值 |
+|---|---|
+| `experiment_source_commit` | `25c5e7753f3d305cd70ede0705e523b0e06dca6e` |
+| `experiment_source_tree` | `38934f800f262fcd3f69a519cfec09987109f19b` |
+| `experiment_source_manifest_sha256` | `aab4807ecb4ed7322eba895c1d9ac6d619982f2b0d91d22adaa86b9521baea38` |
+
+该快照的工作树是干净的（`source.dirty_files: []`）。授权仍在仓库外生成，并绑定当时实际 HEAD；若 HEAD 在此之后变化，需按新 HEAD 重新读取。
 
 ## 5. 额度结算策略（已批准，已实现）
 

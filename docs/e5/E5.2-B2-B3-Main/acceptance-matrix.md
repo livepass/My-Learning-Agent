@@ -49,6 +49,8 @@
 | G-M02b | 只统计待发出评分调用 | PASS | 计数规则；E2 无计划、已提交、已发出、失败均排除 |
 | G-M03 | 正式 Main 预检验证 48 条人工标注 | PASS | `preflight-main.json`：48/48，0 条 Pilot 参考标签 |
 | G-M04 | 异常结算记录不降低占用 | PASS | 六类异常；历史 63,537 占用 = 预留 |
+| G-M05 | 登记实际 commit / tree / manifest | PASS | `preflight-post-commit.json`：`25c5e77` / `38934f8` / `aab4807e`，工作树干净 |
+| G-M06 | 阶段 2 门禁可行性核验 | **FAIL（预期内）** | 代理计划下评分预留 873,187 > 可用约 661,055；选项见 `main-authorization-request.md` §6.1 |
 | L01 | 本轮真实调用 0 次 | PASS | 无请求发出 |
 | L02 | 不提前生成正式计划 | PASS | 计划目录为空 |
 | L03 | 不修改生产机制 | PASS | `production-diff.txt` 为空 |
@@ -65,4 +67,9 @@ AWAITING_MAIN_AUTHORIZATION
 EXTERNAL_REAL_MODEL_CALLS_0
 ```
 
-阻塞项：Main 授权未批准（B-02）。额度结算策略（B-01）已于 2026-12-14 批准并实现；M01–M04 门禁修正已完成（`final-gate-fixes.md`）。
+阻塞项：
+
+1. **Main 授权未批准**（B-02）。
+2. **阶段 2 门禁按现协议无法通过**（G-M06）：代理计划下评分预留 873,187，可用约 661,055。需要在「照协议执行并预期停止 / 改逐请求门禁 / 提高预算」中由用户选择（`main-authorization-request.md` §6.1）。
+
+已解决：额度结算策略（B-01，2026-12-14）；M01–M04 门禁修正（`final-gate-fixes.md`，commit `25c5e77`）。
