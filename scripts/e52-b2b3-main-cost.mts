@@ -117,12 +117,23 @@ async function main(): Promise<void> {
 		+ (expectedByArm.e1 ? (expectedByArm.e1.input + expectedByArm.e1.output) * 48 : 0)
 		+ (expectedByArm.e2 ? (expectedByArm.e2.input + expectedByArm.e2.output) * 48 : 0);
 
+	// M01: the gate's loader (`loadCostVerification` in runner.ts) reads
+	// `conservative_max_cost` / `conservative_max_tokens` at the document's top
+	// level. P3-R1's document had them there; this one nested them under
+	// `before_plan`, so a live Main run would have failed COST_LIMIT_NOT_VERIFIED
+	// with a perfectly good document. Both numbers are emitted at the top level
+	// and kept inside `before_plan` for readability.
+	const conservativeMaxCost = Math.ceil(bound.reserved_cost * 100) / 100;
 	const document = {
 		generated_at: new Date().toISOString(),
 		execution_config_sha256: sha256(loaded.raw),
 		currency: config.pricing.currency,
 		model_id: config.model_id,
 		region: "cn-beijing",
+		// The single-run full-reservation ceiling. It is larger than the approved
+		// token ceiling by design: Main only fits because completed calls settle.
+		conservative_max_cost: conservativeMaxCost,
+		conservative_max_tokens: bound.reserved_tokens,
 		dataset: {
 			path: "docs/e5/E5.2-B2-B3-Pilot-P1/assets/dataset/gold-v1.jsonl",
 			sha256: sha256(goldRaw),
@@ -163,7 +174,9 @@ async function main(): Promise<void> {
 			note: "历史预留（P3 39,842 + P3-R1 63,537）不释放。全额累计预留无法容纳 Main。",
 		},
 		settlement: {
-			proposal: "only_if_user_approves",
+			proposal: "approved_2026-12-14_and_implemented",
+			strategy: "actual_usage",
+			enabled_by: "authorization.quota_settlement",
 			observed_pilot_usage: observed,
 			per_arm_average: expectedByArm,
 			expected_tokens_if_settled_at_actual: Math.round(expectedTokens),

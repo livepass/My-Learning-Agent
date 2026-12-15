@@ -132,6 +132,37 @@ export interface SettlementRecord {
 	at: string;
 }
 
+/**
+ * The settled amount a record is allowed to claim, or `null` when the record
+ * cannot be re-derived from its call's completion row.
+ *
+ * This is the integrity half of the settlement rule (M04): `settle()` writes a
+ * row only after the caller verified usage against the saved response, but the
+ * file is plain JSON on disk and `occupiedTokens()` must not depend on it being
+ * honest. Every settlement is therefore re-checked against the append-only
+ * ledger — the same call, a completed `ok` row, and exactly the usage that row
+ * recorded. Anything else keeps the full reservation.
+ */
+function verifySettlement(record: SettlementRecord, entry: LedgerEntry | undefined): number | null {
+	if (!entry) return null;
+	if (entry.status !== "ok") return null;
+	const input = record.actual_input_tokens;
+	const output = record.actual_output_tokens;
+	const positive = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value > 0;
+	if (!positive(input) || !positive(output)) return null;
+	// The ledger row is the authority for usage; a record that disagrees with it
+	// is not evidence of a lower charge.
+	if (entry.input_tokens !== input || entry.output_tokens !== output) return null;
+	const settled = input + output;
+	if (!positive(settled)) return null;
+	const reserved = (entry.reserved_input_tokens ?? 0) + (entry.reserved_output_tokens ?? 0);
+	// A settlement may not raise the occupancy it replaces, and its own copy of
+	// the reservation must match the ledger's.
+	if (settled > reserved) return null;
+	if (typeof record.reserved_tokens === "number" && record.reserved_tokens !== reserved) return null;
+	return settled;
+}
+
 export interface LedgerOptions {
 	dir: string;
 	runId: string;
@@ -269,6 +300,11 @@ export class CallLedger {
 		return this.options.settleTokens === true;
 	}
 
+	/** The approved token ceiling this run enforces, when it has one. */
+	get tokenCeiling(): number | null {
+		return typeof this.options.maxTokens === "number" ? this.options.maxTokens : null;
+	}
+
 	/**
 	 * The token occupancy the ceiling is checked against.
 	 *
@@ -276,6 +312,12 @@ export class CallLedger {
 	 * settled counts its settled amount and every other call still counts its
 	 * full reservation — so an in-flight or failed call keeps the ceiling it was
 	 * granted, and only verified usage can lower it.
+	 *
+	 * A settlement record is only *trusted* when it can be re-derived from the
+	 * ledger: the call must have a completion row, that row must be `ok`, and the
+	 * usage the record names must be exactly the usage the row recorded. A
+	 * missing, malformed, negative, non-integer or mismatched record does not
+	 * lower the reservation — a corrupted settlement file must never buy quota.
 	 */
 	async occupiedTokens(): Promise<number> {
 		if (!this.options.settleTokens) return this.reservedTokens();
@@ -288,7 +330,10 @@ export class CallLedger {
 		const settled = new Map<string, number>();
 		for (const record of await this.readSettlements()) {
 			// The first settlement for a call wins; a later duplicate is ignored.
-			if (!settled.has(record.call_id)) settled.set(record.call_id, record.settled_tokens);
+			if (settled.has(record.call_id)) continue;
+			const verified = verifySettlement(record, byCall.get(record.call_id));
+			if (verified === null) continue;
+			settled.set(record.call_id, verified);
 		}
 		let total = 0;
 		for (const entry of byCall.values()) {

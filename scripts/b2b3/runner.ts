@@ -42,6 +42,8 @@ import {
 } from "./response.js";
 import { RunStateStore, type RunBinding } from "./run-state.js";
 import { computeSourceManifest, dirtyManifestFiles, isLoopbackUrl, resolveSourceIdentity } from "./source-manifest.js";
+import { loadCostVerification } from "./cost-verification.js";
+import { checkScoringBudget } from "./budget-estimate.js";
 import { atomicWrite, TaskStore } from "./tasks.js";
 
 export type Verdict = "correct_understanding" | "misconception_present" | "partial_understanding" | "insufficient_evidence";
@@ -102,6 +104,12 @@ export interface RunOptions {
 	pilotReferenceLabels?: boolean;
 	/** §5.6: the cost limit's enforcement was checked by a human. */
 	costLimitVerified?: boolean;
+	/**
+	 * Main protocol §4.2: the scoring-phase budget gate. Off by default; the
+	 * formal Main run turns it on so the run refuses to send a single scoring
+	 * request it could not reserve in full.
+	 */
+	scoringBudgetGate?: boolean;
 }
 
 export interface RunSummary {
@@ -1155,6 +1163,32 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 			.filter(([, plan]) => plan !== null)
 			.map(([questionId, plan]) => [questionId, frozenPlanHash(plan!)])));
 
+		// --- scoring-phase budget gate (Main protocol §4.2) --------------------
+		// After the plans are frozen and before the first scoring request, price
+		// every scoring call the run still owes from the prompts it will actually
+		// send. This is `after_plan`, not the approval's `before_plan` bound: the
+		// bound is what the approval rests on, this is what the run checks.
+		if (options.scoringBudgetGate === true && request.provider === "live" && !caller.stopRequested) {
+			const usable = new Map<string, MisconceptionDiagnosticPlan>();
+			for (const [questionId, plan] of plansByQuestion) if (plan) usable.set(questionId, plan);
+			const check = await checkScoringBudget({
+				samples,
+				config: liveConfig!,
+				plans: usable,
+				tasks: await tasks.all(),
+				occupiedTokens: await ledger.occupiedTokens(),
+				ceilingTokens: ledger.tokenCeiling,
+			});
+			await runs.saveScoringBudget(check);
+			if (!check.fits) {
+				// Nothing has been sent: the plans stay frozen, the check is on disk,
+				// and the stop below persists the reason for the next process.
+				caller.stopRequested = true;
+				caller.stopFatal = true;
+				caller.stopReason = `scoring budget gate refused: ${check.detail}`;
+			}
+		}
+
 		// --- scoring -----------------------------------------------------------
 		let rows = 0;
 		if (!caller.stopRequested) {
@@ -1321,31 +1355,6 @@ export async function runExperiment(options: RunOptions): Promise<RunSummary> {
 }
 
 /**
- * §14 — read the cost-verification document. It must name a conservative
- * ceiling in the same currency as the approval; a missing or unparseable
- * document yields no hash and no ceiling, which the gate refuses.
- */
-async function loadCostVerification(path: string | undefined): Promise<{ sha256: string | undefined; maxCost: number | undefined; maxTokens: number | undefined }> {
-	if (!path) return { sha256: undefined, maxCost: undefined, maxTokens: undefined };
-	const raw = await readFile(path, "utf-8").catch(() => undefined);
-	if (raw === undefined) return { sha256: undefined, maxCost: undefined, maxTokens: undefined };
-	let parsed: { conservative_max_cost?: unknown; conservative_max_tokens?: unknown; currency?: unknown } = {};
-	try {
-		parsed = JSON.parse(raw) as typeof parsed;
-	} catch {
-		return { sha256: sha256(raw), maxCost: undefined, maxTokens: undefined };
-	}
-	const maxCost = typeof parsed.conservative_max_cost === "number" && Number.isFinite(parsed.conservative_max_cost)
-		? parsed.conservative_max_cost
-		: undefined;
-	// P3: the free-tier ceiling is stated in tokens; the same document carries it.
-	const maxTokens = typeof parsed.conservative_max_tokens === "number" && Number.isFinite(parsed.conservative_max_tokens)
-		? parsed.conservative_max_tokens
-		: undefined;
-	return { sha256: sha256(raw), maxCost, maxTokens };
-}
-
-/**
  * The usage a call may be settled at, or `null` if it must keep its reservation.
  *
  * Three independent sources must agree before a token reservation is lowered:
@@ -1439,5 +1448,7 @@ function parseArm(
 	if (arm === "E1") return runE1(sample, question, reply, model);
 	return runE2(sample, withPlan(question, plan!, sample), reply, model);
 }
+
+
 
 export { isLoopbackUrl, computeSourceManifest, dirtyManifestFiles, LockHeldError, StopConditionError as StopCondition };

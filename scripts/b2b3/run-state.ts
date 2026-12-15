@@ -130,6 +130,15 @@ export class RunStateStore {
 		await atomicWrite(this.statePath, JSON.stringify(state, null, 2) + "\n");
 	}
 
+	/**
+	 * Persist the scoring-phase budget check, so a refusal is evidence rather
+	 * than a line in a terminal. The latest check wins: a resumed run recomputes
+	 * it against the plans it finds, and the file must describe that run.
+	 */
+	async saveScoringBudget(check: unknown): Promise<void> {
+		await atomicWrite(join(this.dir, "scoring-budget.json"), JSON.stringify(check, null, 2) + "\n");
+	}
+
 	/** Write a result file once; an existing file is never overwritten. */
 	async writeResult(caseId: string, arm: string, repeatIndex: number, value: unknown): Promise<boolean> {
 		await mkdir(this.resultsDir, { recursive: true });

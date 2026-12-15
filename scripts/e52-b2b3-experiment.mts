@@ -85,6 +85,10 @@ const options: RunOptions = {
 	// requires the approval to be bound to a cost-verification document whose
 	// ceiling it can check, so this flag alone cannot unlock a live run.
 	costLimitVerified: hasFlag("--cost-limit-verified"),
+	// Main protocol §4.2: on by default for the formal Main stage, so the run
+	// prices every scoring request from the frozen plans before sending one.
+	// Every other stage keeps the older behaviour.
+	scoringBudgetGate: STAGE === "main" || hasFlag("--scoring-budget-gate"),
 };
 
 try {

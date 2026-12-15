@@ -1,5 +1,5 @@
 /**
- * E5.2-B2-B3-Pilot-P2 §P2-E preflight.
+ * E5.2-B2-B3 preflight — the pilot (P2 §P2-E) and the formal Main stage.
  *
  * Reads the facts a real pilot would run on and writes a report of which
  * conditions hold *right now*. It sends no request and writes nothing outside
@@ -22,6 +22,7 @@ import { dirname, join, resolve } from "node:path";
 
 import { checkExecutionGate, loadAuthorization, type GateInput } from "./b2b3/authorization.js";
 import { loadExecutionConfig, type ExecutionConfig } from "./b2b3/config.js";
+import { loadCostVerification } from "./b2b3/cost-verification.js";
 import { sha256, sha256File } from "./b2b3/hash.js";
 import { CallLedger } from "./b2b3/ledger.js";
 import { canonicalDir } from "./b2b3/runner.js";
@@ -48,6 +49,16 @@ const RUN_DIR = resolve(argValue("--run-dir") ?? join(P2, "runs", "pilot-real"))
 const LEDGER_DIR = resolve(argValue("--ledger-dir") ?? join(P2, "call-ledger", "pilot-real"));
 const RUN_ID = argValue("--run-id") ?? "pilot-real";
 const OUT = resolve(argValue("--out") ?? join(P2, "preflight", "preflight-report.json"));
+/**
+ * M03: the same preflight serves the formal Main stage. Only the facts differ
+ * — stage name, expected sample count, planned calls, and whether the
+ * annotation records are human-confirmed — so it is one script and one gate,
+ * not a second authorization framework.
+ */
+const STAGE = (argValue("--stage") ?? "pilot") as "pilot" | "main";
+const EXPECTED_SAMPLES = Number(argValue("--expected-samples") ?? (STAGE === "main" ? 48 : 3));
+const PLANNED_CALLS = Number(argValue("--planned-calls") ?? (STAGE === "main" ? 156 : 12));
+const PILOT_LABELS = STAGE === "pilot";
 
 interface Check {
 	condition: string;
@@ -55,18 +66,12 @@ interface Check {
 	detail: string;
 }
 
-async function readCostVerification(): Promise<{ sha256: string | undefined; maxCost: number | undefined; maxTokens: number | undefined }> {
-	const raw = await readFile(COST_VERIFICATION, "utf-8").catch(() => undefined);
-	if (raw === undefined) return { sha256: undefined, maxCost: undefined, maxTokens: undefined };
-	try {
-		const parsed = JSON.parse(raw) as { conservative_max_cost?: unknown; conservative_max_tokens?: unknown };
-		const maxCost = typeof parsed.conservative_max_cost === "number" ? parsed.conservative_max_cost : undefined;
-		const maxTokens = typeof parsed.conservative_max_tokens === "number" ? parsed.conservative_max_tokens : undefined;
-		return { sha256: sha256(raw), maxCost, maxTokens };
-	} catch {
-		return { sha256: sha256(raw), maxCost: undefined, maxTokens: undefined };
-	}
-}
+/**
+ * M01/M03: the preflight reads the cost document through the same loader the
+ * runner and the gate use, so it cannot report "ready" against a document the
+ * live run would then refuse.
+ */
+const readCostVerification = () => loadCostVerification(COST_VERIFICATION);
 
 async function main(): Promise<void> {
 	const checks: Check[] = [];
@@ -87,22 +92,37 @@ async function main(): Promise<void> {
 		datasetRaw = await readFile(DATASET, "utf-8");
 		const samples = datasetRaw.trim().split("\n").map((line) => JSON.parse(line) as DatasetSample);
 		const report = validateDataset(samples);
-		add("PILOT_DATASET_PRESENT", true, `${samples.length} samples / ${report.question_count} questions / sha256 ${sha256(datasetRaw)}`);
-		add("PILOT_DATASET_VALID", report.ok, report.ok ? "no errors" : report.errors.join("; "));
+		add("DATASET_PRESENT", true, `${samples.length} samples / ${report.question_count} questions / sha256 ${sha256(datasetRaw)}`);
+		add("DATASET_VALID", report.ok, report.ok ? "no errors" : report.errors.join("; "));
+		add("DATASET_COVERAGE", samples.length === EXPECTED_SAMPLES,
+			`${samples.length} samples, ${STAGE} expects ${EXPECTED_SAMPLES}`);
 	} catch {
-		add("PILOT_DATASET_PRESENT", false, "pilot dataset missing");
+		add("DATASET_PRESENT", false, "dataset missing");
 	}
 
 	// --- pilot annotations -----------------------------------------------------
 	let annotationsRaw = "";
 	try {
 		annotationsRaw = await readFile(ANNOTATIONS, "utf-8");
-		const rows = annotationsRaw.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as { label_source?: string });
-		const reference = rows.filter((row) => row.label_source === "PILOT_REFERENCE_LABEL").length;
-		add("PILOT_REFERENCE_LABELS_REVIEWED", reference === rows.length,
-			`${reference}/${rows.length} records registered as PILOT_REFERENCE_LABEL`);
+		const rows = annotationsRaw.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as {
+			label_source?: string | null; reviewer_type?: string; reviewer_id?: string | null; status?: string;
+		});
+		if (PILOT_LABELS) {
+			const reference = rows.filter((row) => row.label_source === "PILOT_REFERENCE_LABEL").length;
+			add("PILOT_REFERENCE_LABELS_REVIEWED", reference === rows.length,
+				`${reference}/${rows.length} records registered as PILOT_REFERENCE_LABEL`);
+		} else {
+			// M03: the formal Main run never uses pilot reference labels. Every
+			// record must be human-confirmed with a named reviewer, and the count
+			// must cover the whole dataset — a short file would leave samples
+			// unannotated and the gate refuses it, but the preflight says why.
+			const human = rows.filter((row) => row.reviewer_type === "human" && typeof row.reviewer_id === "string" && row.reviewer_id.trim().length > 0 && row.status === "confirmed").length;
+			const reference = rows.filter((row) => row.label_source === "PILOT_REFERENCE_LABEL").length;
+			add("FORMAL_ANNOTATIONS_HUMAN_CONFIRMED", human === rows.length && rows.length === EXPECTED_SAMPLES && reference === 0,
+				`${human}/${rows.length} human-confirmed records (${EXPECTED_SAMPLES} samples expected), ${reference} pilot reference labels`);
+		}
 	} catch {
-		add("PILOT_REFERENCE_LABELS_REVIEWED", false, "pilot annotation file missing");
+		add(PILOT_LABELS ? "PILOT_REFERENCE_LABELS_REVIEWED" : "FORMAL_ANNOTATIONS_HUMAN_CONFIRMED", false, "annotation file missing");
 	}
 
 	// --- config (the one flat execution config) --------------------------------
@@ -122,15 +142,15 @@ async function main(): Promise<void> {
 
 	// --- cost verification -----------------------------------------------------
 	const cost = await readCostVerification();
-	add("PILOT_COST_VERIFICATION_PRESENT", cost.sha256 !== undefined && cost.maxCost !== undefined && cost.maxTokens !== undefined,
+	add("COST_VERIFICATION_PRESENT", cost.sha256 !== undefined && cost.maxCost !== undefined && cost.maxTokens !== undefined,
 		cost.sha256 === undefined ? "cost verification missing" : `sha256 ${cost.sha256} cost ceiling ${String(cost.maxCost)} token ceiling ${String(cost.maxTokens)}`);
 
 	// --- authorization ---------------------------------------------------------
 	const authorization = await loadAuthorization(AUTHORIZATION);
 	const authorizationSha = await sha256File(AUTHORIZATION);
-	add("PILOT_EXECUTION_AUTHORIZED", authorization?.authorization_status === "approved",
+	add("EXECUTION_AUTHORIZED", authorization?.authorization_status === "approved",
 		authorization ? `authorization_status=${authorization.authorization_status}` : "authorization file missing");
-	add("PILOT_COST_LIMIT_VERIFIED", Boolean(authorization?.approved_cost_limit && authorization?.cost_limit_enforcement && authorization?.cost_verification_sha256),
+	add("COST_LIMIT_VERIFIED", Boolean(authorization?.approved_cost_limit && authorization?.cost_limit_enforcement && authorization?.cost_verification_sha256),
 		authorization
 			? `approved_cost_limit=${String(authorization.approved_cost_limit)} enforcement=${authorization.cost_limit_enforcement ? "stated" : "none"} bound=${authorization.cost_verification_sha256 ? "yes" : "no"}`
 			: "no authorization");
@@ -140,7 +160,7 @@ async function main(): Promise<void> {
 	if (datasetRaw && annotationsRaw && config) {
 		const ledger = await CallLedger.open({ dir: LEDGER_DIR, runId: RUN_ID, maxCalls: 0 });
 		const input: GateInput = {
-			request: { provider: "live", stage: "pilot" },
+			request: { provider: "live", stage: STAGE },
 			authorization,
 			actual: {
 				dataset_sha256: sha256(datasetRaw),
@@ -167,7 +187,7 @@ async function main(): Promise<void> {
 				};
 			}),
 			annotations: annotationsRaw.trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as never),
-			expected_sample_count: datasetRaw.trim().split("\n").length,
+			expected_sample_count: EXPECTED_SAMPLES,
 			configured: {
 				provider_id: config.provider_id,
 				model_id: config.model_id,
@@ -175,17 +195,18 @@ async function main(): Promise<void> {
 			},
 			calls_used: await ledger.used(),
 			credentials_ready: Boolean(process.env[config.api_key_env]),
-			planned_calls: 12,
-			pilot_reference_labels: true,
+			planned_calls: PLANNED_CALLS,
+			pilot_reference_labels: PILOT_LABELS,
 			cost_limit_verified: Boolean(authorization?.approved_cost_limit && authorization?.cost_limit_enforcement && authorization?.cost_verification_sha256),
 		};
 		const result = checkExecutionGate(input);
 		gateReasons = result.ok ? [] : result.reasons;
-		add("PILOT_GATE", result.ok, result.ok ? "all conditions hold" : result.reasons.join(" | "));
+		add("EXECUTION_GATE", result.ok, result.ok ? "all conditions hold" : result.reasons.join(" | "));
 	}
 
 	const report = {
 		generated_at: new Date().toISOString(),
+		stage: STAGE,
 		sends_requests: false,
 		paths: {
 			dataset: DATASET,

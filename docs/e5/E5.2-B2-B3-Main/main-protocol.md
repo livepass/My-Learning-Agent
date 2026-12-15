@@ -75,8 +75,8 @@
 计划冻结后、任何评分请求发出前，必须：
 
 1. 读取 12 份冻结计划。
-2. 用 `estimateStage({ plans })` 渲染全部 144 条评分 Prompt。
-3. 得到 `after_plan` 精确预留。
+2. 由 `runner.ts` 在 `bindPlans()` 之后、评分循环之前调用 `checkScoringBudget()`；它复用 `estimateCallBounds()` 渲染每条待执行评分 Prompt（`after_plan`），只统计待发出的调用。
+3. 结果写入运行目录 `scoring-budget.json`。
 4. 检查 `after_plan + occupiedTokens() ≤ 900,000`。P3/P3-R1 历史账本全部是预留、无结算行，因此 `occupiedTokens()` 历史部分仍为 103,379；Main 自身的成功调用会逐步按实测结算，降低后续占用。
 5. 不满足 → **停止**，不修改模型、参数、计划或 Prompt，不缩减样本，不提高预算。
 
@@ -104,6 +104,7 @@
 | 授权任一绑定字段变化 | 停止 |
 | 费用核验文件哈希变化 | 停止 |
 | 计划阶段预算门禁不通过 | 停止 |
+| 评分前预算门禁不通过 | 不发送任何评分请求，`scoring-budget.json` + `stopped.json` 落盘 |
 
 ## 6. 证据要求
 

@@ -43,7 +43,12 @@
 | R02 | gold-v1 与标注哈希不变 | PASS | `f1852afe…` / `b23f3d8e…` |
 | R03 | 156 次构成 | PASS | 12 + 48×3 |
 | R04 | 计划失败不自动重生成 | PASS | `main-protocol.md` §4.1 |
-| R05 | 评分前预算硬门禁 | PASS | `main-protocol.md` §4.2 |
+| R05 | 评分前预算硬门禁 | PASS | `checkScoringBudget` 接入 `bindPlans()` 之后；`main-protocol.md` §4.2 |
+| G-M01 | 费用核验文件与读取契约一致 | PASS | 顶层字段；`cost-verification.ts` 单一读取器；M01 三用例 |
+| G-M02 | 冻结计划后预算不足则评分 0 次 | PASS | 端到端：3 条计划请求、0 条评分、`scoring-budget.json` + `stopped.json` |
+| G-M02b | 只统计待发出评分调用 | PASS | 计数规则；E2 无计划、已提交、已发出、失败均排除 |
+| G-M03 | 正式 Main 预检验证 48 条人工标注 | PASS | `preflight-main.json`：48/48，0 条 Pilot 参考标签 |
+| G-M04 | 异常结算记录不降低占用 | PASS | 六类异常；历史 63,537 占用 = 预留 |
 | L01 | 本轮真实调用 0 次 | PASS | 无请求发出 |
 | L02 | 不提前生成正式计划 | PASS | 计划目录为空 |
 | L03 | 不修改生产机制 | PASS | `production-diff.txt` 为空 |
@@ -54,9 +59,10 @@
 
 ```
 MAIN_EXECUTION_NOT_READY
+FINAL_GATE_FIXES_M01_M04_APPLIED
 QUOTA_SETTLEMENT_APPROVED_AND_IMPLEMENTED
 AWAITING_MAIN_AUTHORIZATION
 EXTERNAL_REAL_MODEL_CALLS_0
 ```
 
-阻塞项：Main 授权未批准（B-02）。额度结算策略（B-01）已于 2026-12-14 批准并实现。
+阻塞项：Main 授权未批准（B-02）。额度结算策略（B-01）已于 2026-12-14 批准并实现；M01–M04 门禁修正已完成（`final-gate-fixes.md`）。

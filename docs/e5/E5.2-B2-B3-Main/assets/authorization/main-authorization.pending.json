@@ -21,6 +21,7 @@
   "approved_max_calls": null,
   "approved_cost_limit": null,
   "approved_max_tokens": null,
+  "approved_max_tokens_note": "批准时填写 796621（= 900000 − 历史预留 103379）。",
   "cost_limit_enforcement": null,
   "cost_verification_sha256": null,
   "quota_settlement": null,

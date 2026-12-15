@@ -260,3 +260,85 @@ export function estimateStage(input: EstimateInput): StageEstimate {
 		precision: plans ? "after_plan" : "before_plan",
 	};
 }
+
+/**
+ * The outcome of the scoring-phase budget gate (Main protocol §4.2).
+ *
+ * `required_tokens` is what every scoring request the run still owes would
+ * reserve, computed from the prompts it would actually send — the frozen
+ * plans, not an average. `available_tokens` is what the run may still occupy:
+ * the approval's token ceiling minus everything already occupied. Only `fits`
+ * runs.
+ */
+export interface ScoringBudgetCheck {
+	precision: "after_plan";
+	required_tokens: number;
+	occupied_tokens: number;
+	available_tokens: number;
+	ceiling_tokens: number | null;
+	pending_calls: number;
+	by_arm: Record<"E0" | "E1" | "E2", number>;
+	fits: boolean;
+	detail: string;
+}
+
+/**
+ * M02: price the scoring phase from the frozen plans before anything is sent.
+ *
+ * The bounds come from `estimateCallBounds`, which renders every prompt through
+ * `armPrompt` — the same builder the scoring loop sends. This gate must not
+ * grow a second renderer that can drift from it.
+ *
+ * Only *pending* scoring calls count: a committed result is not going to be
+ * requested again, a saved reply is parsed offline for free, a call whose
+ * request may already have reached the provider keeps the reservation it was
+ * granted (already in `occupiedTokens`), and an E2 sample whose plan is
+ * unusable is never called at all (it stays in the denominator as
+ * `plan_unavailable`). Counting any of those would refuse a run for calls it
+ * will not make.
+ */
+export function checkScoringBudget(input: {
+	samples: readonly Sample[];
+	config: ExecutionConfig;
+	plans: ReadonlyMap<string, MisconceptionDiagnosticPlan>;
+	tasks: readonly { task_id: string; state: string }[];
+	occupiedTokens: number;
+	ceilingTokens: number | null;
+}): ScoringBudgetCheck {
+	const bounds = estimateCallBounds({ samples: input.samples, config: input.config, plans: input.plans, stage: "main" });
+	const byTask = new Map(input.tasks.map((task) => [task.task_id, task.state]));
+	const byArm: Record<"E0" | "E1" | "E2", number> = { E0: 0, E1: 0, E2: 0 };
+	let pending = 0;
+	for (const bound of bounds) {
+		if (bound.kind !== "scoring") continue;
+		const arm = bound.arm as "E0" | "E1" | "E2";
+		const state = byTask.get(`score:${bound.case_id}:${arm}:0`);
+		// Already paid for: no further reservation.
+		if (state === "result_committed" || state === "raw_response_saved") continue;
+		// May already have reached the provider and keeps its reservation; the
+		// occupancy already holds it, so it is not a new request either.
+		if (state === "reserved" || state === "request_issued" || state === "outcome_unknown") continue;
+		// `failed` is terminal and never retried; `not_issued` was refused and
+		// would be attempted again, so it is pending like a fresh task.
+		if (state === "failed") continue;
+		byArm[arm] += bound.input_tokens + bound.output_tokens;
+		pending += 1;
+	}
+	const required = byArm.E0 + byArm.E1 + byArm.E2;
+	const ceiling = input.ceilingTokens;
+	const available = ceiling === null ? Number.POSITIVE_INFINITY : Math.max(0, ceiling - input.occupiedTokens);
+	const fits = required <= available;
+	return {
+		precision: "after_plan",
+		required_tokens: required,
+		occupied_tokens: input.occupiedTokens,
+		available_tokens: ceiling === null ? required : available,
+		ceiling_tokens: ceiling,
+		pending_calls: pending,
+		by_arm: byArm,
+		fits,
+		detail: fits
+			? `${pending} scoring calls reserve ${required}; ${ceiling === null ? "no ceiling" : `${input.occupiedTokens} occupied + ${required} ≤ ${ceiling}`}`
+			: `${pending} scoring calls reserve ${required} but only ${available} remain (${input.occupiedTokens} occupied of ${String(ceiling)})`,
+	};
+}

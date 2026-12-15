@@ -1,9 +1,11 @@
 {
-  "generated_at": "2026-12-14T13:30:25.466Z",
+  "generated_at": "2026-12-15T02:51:09.410Z",
   "execution_config_sha256": "7b5bff26d2ffb298f9a6e816daa4e21ea092f5c48c72297bb641df5e123213f8",
   "currency": "CNY",
   "model_id": "qwen4-max",
   "region": "cn-beijing",
+  "conservative_max_cost": 28.16,
+  "conservative_max_tokens": 1876692,
   "dataset": {
     "path": "docs/e5/E5.2-B2-B3-Pilot-P1/assets/dataset/gold-v1.jsonl",
     "sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
@@ -87,7 +89,9 @@
     "note": "历史预留（P3 39,842 + P3-R1 63,537）不释放。全额累计预留无法容纳 Main。"
   },
   "settlement": {
-    "proposal": "only_if_user_approves",
+    "proposal": "approved_2026-12-14_and_implemented",
+    "strategy": "actual_usage",
+    "enabled_by": "authorization.quota_settlement",
     "observed_pilot_usage": {
       "calls": 10,
       "input": 8542,
