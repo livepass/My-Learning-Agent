@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并指出这是过去重复发生的习惯性动作。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "指出「他年轻时住在乡下」应用 used to live，理由是 live 表示状态，隐含了 would 不适用于过去状态；虽未直接写出「would 不用于过去状态」，但对比与理由已表达清楚。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"英文句子「Every summer we would go to the seaside.」准确自然，正确使用了 would 表示过去的重复动作，并说明了这是习惯性行为。第二问也抓住了关键：live 表示状态，因此要用 used to live。若能再明确一句「would 只用于过去的重复动作，不能用于过去的状态」，逻辑会更完整清晰。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并指出这是过去重复发生的习惯性动作。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"指出「他年轻时住在乡下」应用 used to live，理由是 live 表示状态，隐含了 would 不适用于过去状态；虽未直接写出「would 不用于过去状态」，但对比与理由已表达清楚。\"}]}"
+}

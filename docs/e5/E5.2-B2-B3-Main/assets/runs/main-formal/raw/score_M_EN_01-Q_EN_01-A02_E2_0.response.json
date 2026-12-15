@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00114",
+  "logical_task_id": "score:M_EN_01-Q_EN_01-A02:E2:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"incorrect\", \"feedback\": \"本题应填 have lived。句中的 for ten years 表示一段从十年前开始、一直延续到说话时刻的时间，而后半句 and I still do 明确说明说话人现在仍住在北京，因此必须用能连接过去与现在的现在完成时（have lived，或 have been living）。一般过去时 lived 会把居住描述为过去发生、与现在无延续关系的动作，通常暗示已经结束或已不在北京，与 and I still do 相矛盾，所以两者并不能互换。你写出了完整句子结构，但在时态判断和理由说明上都需要修正：记住 for + 时间段本身并不决定时态，关键看动作是否延续到现在。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"学生填入 lived（一般过去时），未选择 have lived。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"学生未说明动作持续到现在，反而声称两种时态可互换、意思相同，未体现与现在的延续关系。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_duration_to_now\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_still_do_link\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_past_exclusion\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"一般过去时和现在完成时在这里可以互换，意思一样。\"}, {\"indicator_id\": \"cu_form\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"lived\"}, {\"indicator_id\": \"mis_for_past_rule\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_past_can_continue\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"一般过去时和现在完成时在这里可以互换，意思一样。\"}, {\"indicator_id\": \"mis_perfect_means_ended\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_still_do_disconnected\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "input_tokens": 1374,
+  "output_tokens": 702,
+  "latency_ms": 7945,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：混淆一般过去时与现在完成时的使用条件\n指标：\n- cu_duration_to_now（正确理解）：作答中明确指出 for ten years 在此表示一段从过去开始、一直延续到说话时刻的时间，居住状态到现在仍未结束，因此需要能连接过去与现在的时态。\n- cu_still_do_link（正确理解）：作答中把 and I still do 作为判断依据，说明它表明说话人现在仍住在北京，故所选时态必须允许动作持续到现在，与现在完成时的用法一致。\n- cu_past_exclusion（正确理解）：作答中明确说明一般过去时 lived 会把居住描述为过去发生、与现在无延续关系（常暗示已结束或说话人已不在北京），与 and I still do 冲突，故排除。\n- cu_form（正确理解）：空格填入现在完成时形式 have lived，或填入同样表达持续到现在的 have been living 等等效完成形式；仅使用其他同样正确的持续到现在表达不视为矛盾，只有填入 lived 等一般过去时形式才算与理解不符。\n- mis_for_past_rule（误区）：作答中把 for + 时间段当作一般过去时的标志，声称有 for ten years 就应用 lived，或据此认为现在完成时不能与 for 时间段连用。\n- mis_past_can_continue（误区）：作答中认为一般过去时 lived 本身就能表示“一直住到现在、现在仍住着”，把一般过去时与现在完成时的持续用法视为等价可互换，否认两者在与现在关联上的区别。\n- mis_perfect_means_ended（误区）：作答中认为现在完成时只能表示已经结束、不再持续的动作或经历，因此 have lived 会暗示已不住在北京，进而排除现在完成时或选 have lived 却解释为居住已结束。\n- mis_still_do_disconnected（误区）：作答中把 and I still do 视为与前句时态无关的补充信息，或把十年居住理解为在过去某时点已结束，从而认为前句应描述纯过去事件而选 lived。\n证据组：\n- g_required（required_correct_understanding, matching=all）：cu_duration_to_now, cu_still_do_link\n- g_support_contrast（supporting_correct_understanding, matching=any）：cu_past_exclusion\n- g_support_form（supporting_correct_understanding, matching=any）：cu_form\n- g_signature_for_rule（misconception_signature, matching=any）：mis_for_past_rule\n- g_signature_past_continue（misconception_signature, matching=any）：mis_past_can_continue\n- g_signature_perfect_ended（misconception_signature, matching=any）：mis_perfect_means_ended\n- g_signature_still_split（misconception_signature, matching=any）：mis_still_do_disconnected\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n\"I ___ (live) in Beijing for ten years, and I still do.\" 选择最合适的时态并说明理由。\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 have lived（权重 1）\n- c_reason：说明持续到现在（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nhave lived：现在完成时表示从过去持续到现在，与 and I still do 一致。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nlived。一般过去时和现在完成时在这里可以互换，意思一样。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "bddc56b68b4db6e1c82d960f5d0ebe2d1c94da788a1e5833d47051e97786fd2f"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-4bae0b5a-cc4d-90af-b201-b558713f0e82\",\"object\":\"chat.completion\",\"created\":1797323040,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student answered lived, claiming past simple and present perfect interchangeable. Incorrect.\\n\\nDiagnostics: cu_duration_to_now not_observed; cu_still_do_link not_observed; cu_past_exclusion contradicted? The student explicitly asserts interchangeability — that denies the distinction. cu_past_exclusion states lived conflicts with still do; student says they're interchangeable, meaning lived fine — that's explicit denial. Quote: \\\"一般过去时和现在完成时在这里可以互换，意思一样。\\\" That contradicts cu_past_exclusion. cu_form: filled lived → contradicted, quote \\\"lived\\\" verbatim. mis_for_past_rule not_observed. mis_past_can_continue supported quote. mis_perfect_means_ended not_observed. mis_still_do_disconnected not_observed.\\n\\nNote rule: only contradicted if explicitly says key correct understanding doesn't hold. Interchangeable claim explicitly denies distinction, so cu_past_exclusion contradicted reasonable.\",\"content\":\"{\\\"result\\\": \\\"incorrect\\\", \\\"feedback\\\": \\\"本题应填 have lived。句中的 for ten years 表示一段从十年前开始、一直延续到说话时刻的时间，而后半句 and I still do 明确说明说话人现在仍住在北京，因此必须用能连接过去与现在的现在完成时（have lived，或 have been living）。一般过去时 lived 会把居住描述为过去发生、与现在无延续关系的动作，通常暗示已经结束或已不在北京，与 and I still do 相矛盾，所以两者并不能互换。你写出了完整句子结构，但在时态判断和理由说明上都需要修正：记住 for + 时间段本身并不决定时态，关键看动作是否延续到现在。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"学生填入 lived（一般过去时），未选择 have lived。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"学生未说明动作持续到现在，反而声称两种时态可互换、意思相同，未体现与现在的延续关系。\\\"}], \\\"diagnostic_observations\\\": {\\\"judgments\\\": [{\\\"indicator_id\\\": \\\"cu_duration_to_now\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"cu_still_do_link\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"cu_past_exclusion\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"一般过去时和现在完成时在这里可以互换，意思一样。\\\"}, {\\\"indicator_id\\\": \\\"cu_form\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"lived\\\"}, {\\\"indicator_id\\\": \\\"mis_for_past_rule\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_past_can_continue\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"一般过去时和现在完成时在这里可以互换，意思一样。\\\"}, {\\\"indicator_id\\\": \\\"mis_perfect_means_ended\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_still_do_disconnected\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}]}}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":1374,\"total_tokens\":2076,\"completion_tokens\":702,\"prompt_tokens_details\":{\"cached_tokens\":1280,\"text_tokens\":1374},\"completion_tokens_details\":{\"reasoning_tokens\":192}}}",
+      "body_sha256": "c5d27d7a51cb65bc21e6a4cb700a2e144672baa5093150cf240cf974c9aad0f1",
+      "headers": {
+        "x-request-id": "4bae0b5a-cc4d-90af-b201-b558713f0e82",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:24:08 GMT"
+      }
+    },
+    "request_id": "4bae0b5a-cc4d-90af-b201-b558713f0e82",
+    "usage": {
+      "prompt_tokens": 1374,
+      "total_tokens": 2076,
+      "completion_tokens": 702,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280,
+        "text_tokens": 1374
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 192
+      }
+    },
+    "reasoning_tokens": 192,
+    "received_at": "2026-12-15T08:24:07.771Z"
+  },
+  "saved_at": "2026-12-15T08:24:07.773Z"
+}

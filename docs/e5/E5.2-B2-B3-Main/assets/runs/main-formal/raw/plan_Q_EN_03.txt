@@ -1,0 +1,72 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "cu_state_recognition",
+      "side": "correct_understanding",
+      "description": "作答中明确指出本题的 live（住在乡下）描述的是过去长期存在的状态或生活情况，而不是一次次重复发生的动作，例如写明“live 在这里表示状态/持续情况”“住在哪里是状态不是反复动作”。只要能看出学习者把该动词判定为状态类即可，不要求使用术语“状态动词”。"
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "side": "correct_understanding",
+      "description": "作答中说明 would 表示过去习惯时只用于反复发生的动作，不能用来描述过去的状态，因此本题不能用 would live。表述可为“would 只表重复动作”“would 不用于状态动词/过去状态”“表示过去的状态只能用 used to（或过去时）”。需是针对 would 的限制说明，而非仅说 used to 更常用或更自然。"
+    },
+    {
+      "indicator_id": "cu_form_used_to",
+      "side": "correct_understanding",
+      "description": "空格处给出 used to live（或明确选择 used to），且没有把 would live 同时列为本题同样可接受的答案。"
+    },
+    {
+      "indicator_id": "cu_limited_overlap",
+      "side": "correct_understanding",
+      "description": "作答中限定两者的重合范围：指出 used to 与 would 只有在表示过去反复动作时才可能互换，并非在所有过去习惯表达中都能互换；或举例对比动作类（如 would/used to visit）与状态类（只能 used to live/be/have）的差异。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "mis_blanket_interchangeable",
+      "side": "misconception",
+      "description": "作答中明确主张 used to 与 would 在表达过去习惯时总是可以互换、意思完全相同、随便选哪个都对，或据此说明本题填 would live 与 used to live 同样正确。需是学习者自己写出的等同/互换主张，不能仅因其未提到状态限制而推定。"
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "side": "misconception",
+      "description": "作答中把 would 直接用于本题的状态性动词并判为合法，如填写/推荐 would live，并给出“表示过去的习惯/过去常常”之类理由；或明确声称 would 也可用于 live、be、have、know 等状态动词表示过去状态，否认存在状态动词限制。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "g_required_state_limit",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": [
+        "cu_state_recognition",
+        "cu_would_action_only"
+      ],
+      "matching": "all"
+    },
+    {
+      "group_id": "g_support_form",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": [
+        "cu_form_used_to"
+      ],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_support_scope",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": [
+        "cu_limited_overlap"
+      ],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_interchange",
+      "purpose": "misconception_signature",
+      "indicator_ids": [
+        "mis_blanket_interchangeable",
+        "mis_would_for_state"
+      ],
+      "matching": "any"
+    }
+  ]
+}

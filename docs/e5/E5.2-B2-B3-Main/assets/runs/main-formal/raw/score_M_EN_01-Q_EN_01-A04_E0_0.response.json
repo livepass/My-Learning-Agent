@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00119",
+  "logical_task_id": "score:M_EN_01-Q_EN_01-A04:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"incorrect\", \"feedback\": \"你尝试回忆现在完成时的相关知识，这个方向是对的，但本题要求填入具体形式并说明理由，你的作答两点都没有完成。首先，现在完成时的构成是 have/has + 过去分词，而不是 be + 过去分词（be + 过去分词是被动语态）。其次，本题应填 have lived：句中的 for ten years 表示一段时间，and I still do 说明这一状态一直延续到现在，正是现在完成时“从过去持续到现在”的典型用法。建议先牢记 have/has + 过去分词的结构，再结合 for/since 等时间标志和上下文判断动作是否延续至今。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"学生未给出 have lived，也未填入任何具体动词形式，且把现在完成时构成误述为 be + 过去分词。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"作答只泛泛提到时态变化，没有说明动作从过去持续到现在，也未结合 for ten years 或 and I still do 进行解释。\"}]}",
+  "input_tokens": 327,
+  "output_tokens": 317,
+  "latency_ms": 5863,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n\"I ___ (live) in Beijing for ten years, and I still do.\" 选择最合适的时态并说明理由。\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 have lived（权重 1）\n- c_reason：说明持续到现在（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nhave lived：现在完成时表示从过去持续到现在，与 and I still do 一致。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\n英语动词有时态变化，现在完成时的构成是 be + 过去分词。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "7f1850bc4c7be7aaf1975e5113f7fa71775a12c5a8da085cbcdce65935520d74"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-980e9ce7-7f11-9f04-93f4-0c4642033bee\",\"object\":\"chat.completion\",\"created\":1797323077,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"The student answer doesn't choose have lived, and gives wrong formation (be + past participle is passive/wrong; present perfect is have/has + past participle). No reason about duration to present. So incorrect.\\n\\nc_form: not_met; c_reason: not_met.\",\"content\":\"{\\\"result\\\": \\\"incorrect\\\", \\\"feedback\\\": \\\"你尝试回忆现在完成时的相关知识，这个方向是对的，但本题要求填入具体形式并说明理由，你的作答两点都没有完成。首先，现在完成时的构成是 have/has + 过去分词，而不是 be + 过去分词（be + 过去分词是被动语态）。其次，本题应填 have lived：句中的 for ten years 表示一段时间，and I still do 说明这一状态一直延续到现在，正是现在完成时“从过去持续到现在”的典型用法。建议先牢记 have/has + 过去分词的结构，再结合 for/since 等时间标志和上下文判断动作是否延续至今。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"学生未给出 have lived，也未填入任何具体动词形式，且把现在完成时构成误述为 be + 过去分词。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"作答只泛泛提到时态变化，没有说明动作从过去持续到现在，也未结合 for ten years 或 and I still do 进行解释。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":327,\"total_tokens\":644,\"completion_tokens\":317,\"prompt_tokens_details\":{\"cached_tokens\":256,\"text_tokens\":327},\"completion_tokens_details\":{\"reasoning_tokens\":58}}}",
+      "body_sha256": "86353e3c52a08a86278c2bfc44daa32dac59e929c1ca3925e23dcbea28e91b1e",
+      "headers": {
+        "x-request-id": "980e9ce7-7f11-9f04-93f4-0c4642033bee",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:24:42 GMT"
+      }
+    },
+    "request_id": "980e9ce7-7f11-9f04-93f4-0c4642033bee",
+    "usage": {
+      "prompt_tokens": 327,
+      "total_tokens": 644,
+      "completion_tokens": 317,
+      "prompt_tokens_details": {
+        "cached_tokens": 256,
+        "text_tokens": 327
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 58
+      }
+    },
+    "reasoning_tokens": 58,
+    "received_at": "2026-12-15T08:24:42.646Z"
+  },
+  "saved_at": "2026-12-15T08:24:42.648Z"
+}

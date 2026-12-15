@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00134",
+  "logical_task_id": "score:M_EN_02-Q_EN_03-A01:E2:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"correct\", \"feedback\": \"最终判断正确：你选择了 used to live，并且抓住了关键理由——live 在这里是状态动词，描述的是祖父年轻时长期居住在乡下这一状态，而 would 在表示过去习惯时通常只用于反复发生的动作，不用于过去的状态。开头的“would 吧”只是短暂的犹疑，你随即自我纠正，这一点很好。若想让理由更完整，可以补一句明确的限制说明，例如“would 只表过去反复动作，如 He would visit us every summer；表示过去状态只能用 used to（或一般过去时）”，这样就把两者的重合范围与差异说清楚了。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"最终明确选择 used to（“应该用 used to”），并把先前提到的 would 否定掉，没有把 would live 作为同样可接受的答案。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"指出 live 是状态动词，并据此否定 would、判定应用 used to，实质表达了 would 不用于过去状态的限制；只是未把“would 仅表重复动作”这一限制单独展开说明。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_state_recognition\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"live 是状态动词\"}, {\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。\"}, {\"indicator_id\": \"cu_form_used_to\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"在描述过去习惯的常规用法中应该用 used to\"}, {\"indicator_id\": \"cu_limited_overlap\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_blanket_interchangeable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_for_state\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"would 吧……不对，live 是状态动词\"}]}}",
+  "input_tokens": 1365,
+  "output_tokens": 1469,
+  "latency_ms": 19337,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：认为 used to 与 would 表达过去习惯时总是可以互换（忽略状态动词限制）\n指标：\n- cu_state_recognition（正确理解）：作答中明确指出本题的 live（住在乡下）描述的是过去长期存在的状态或生活情况，而不是一次次重复发生的动作，例如写明“live 在这里表示状态/持续情况”“住在哪里是状态不是反复动作”。只要能看出学习者把该动词判定为状态类即可，不要求使用术语“状态动词”。\n- cu_would_action_only（正确理解）：作答中说明 would 表示过去习惯时只用于反复发生的动作，不能用来描述过去的状态，因此本题不能用 would live。表述可为“would 只表重复动作”“would 不用于状态动词/过去状态”“表示过去的状态只能用 used to（或过去时）”。需是针对 would 的限制说明，而非仅说 used to 更常用或更自然。\n- cu_form_used_to（正确理解）：空格处给出 used to live（或明确选择 used to），且没有把 would live 同时列为本题同样可接受的答案。\n- cu_limited_overlap（正确理解）：作答中限定两者的重合范围：指出 used to 与 would 只有在表示过去反复动作时才可能互换，并非在所有过去习惯表达中都能互换；或举例对比动作类（如 would/used to visit）与状态类（只能 used to live/be/have）的差异。\n- mis_blanket_interchangeable（误区）：作答中明确主张 used to 与 would 在表达过去习惯时总是可以互换、意思完全相同、随便选哪个都对，或据此说明本题填 would live 与 used to live 同样正确。需是学习者自己写出的等同/互换主张，不能仅因其未提到状态限制而推定。\n- mis_would_for_state（误区）：作答中把 would 直接用于本题的状态性动词并判为合法，如填写/推荐 would live，并给出“表示过去的习惯/过去常常”之类理由；或明确声称 would 也可用于 live、be、have、know 等状态动词表示过去状态，否认存在状态动词限制。\n证据组：\n- g_required_state_limit（required_correct_understanding, matching=all）：cu_state_recognition, cu_would_action_only\n- g_support_form（supporting_correct_understanding, matching=any）：cu_form_used_to\n- g_support_scope（supporting_correct_understanding, matching=any）：cu_limited_overlap\n- g_signature_interchange（misconception_signature, matching=any）：mis_blanket_interchangeable, mis_would_for_state\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n\"My grandfather ___ (live) in the countryside when he was young.\" 用 used to 还是 would？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 used to（权重 2）\n- c_reason：说明状态动词限制（would 通常不用于过去状态）（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nused to：live 表示状态；在描述过去习惯的常规用法中，would 通常只表达重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nwould 吧……不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "cbf8968c2bd1153e0fd0ae3ae9c04828555ed006a47a3025d966f357b21874aa"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-2b35096f-8cff-9180-ae1c-a53a7dc624e7\",\"object\":\"chat.completion\",\"created\":1797323560,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student answer: \\\"would 吧……不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。\\\"\\n\\nSelf-correction: initially said would, then corrected. Final answer used to, with reason live is state verb.\\n\\nRubric: c_form met (final choice used to; would was retracted, not listed as equally acceptable). c_reason: states live is state verb and should use used to — implicitly conveys would restriction? It says \\\"live 是状态动词，在描述过去习惯的常规用法中应该用 used to\\\" — doesn't explicitly say would only for repeated actions. Partially met arguably. I'd say partially_met for c_reason since it identifies state verb but doesn't explicitly state would restriction. Result: correct or partial? Weight 2 each; form met, reason partially. I'd say \\\"correct\\\" leaning... The reasoning is essentially present implicitly: state verb → should use used to (not would). I'll judge c_reason partially_met and result \\\"partial\\\"? Hmm. Many graders would give correct since core reasoning is there. But rigor: the reason mentions state verb and correct choice, implying would unsuitable. I'd say c_reason met... Let me choose partially_met with result \\\"partial\\\"? That may be too harsh. The student explicitly links state verb to needing used to, which is the state-verb restriction. I'll go with correct, c_reason met but note could be more explicit. Actually feedback can note improvement. Let's set c_reason \\\"met\\\" with explanation noting implicit but clear.\\n\\nDiagnostics:\\n- cu_state_recognition: supported, verbatim quote \\\"live 是状态动词\\\" — yes.\\n- cu_would_action_only: does answer explain would only for repeated actions / not for states? It says state verb → should use used to. Not explicit about would restriction. Hmm, \\\"在描述过去习惯的常规用法中应该用 used to\\\" combined with rejecting would because state verb — this implicitly states would not for states. The plan says \\\"表述可为...'表示过去的状态只能用 used to（或过去时）'。需是针对 would 的限制说明，而非仅说 used to 更常用或更自然。\\\" The student rejects would because live is a state verb, and says should use used to. That is effectively \\\"表示过去的状态只能用 used to\\\". I think supported via semantic_paraphrase? But supported requires verbatim quote if possible. Quote: \\\"live 是状态动词，在描述过去习惯的常规用法中应该用 used to。\\\" That's verbatim and conveys restriction against would (context of rejecting would). I'd judge supported with verbatim quote. Hmm, borderline; could be not_observed since no explicit would limitation. I lean supported with the quote including \\\"不对\\\" preceding? Quote: \\\"不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。\\\" This is a rejection of would based on state verb — that's the restriction. Supported.\\n\\nThen c_reason should be met too for consistency. Yes, make c_reason met.\\n\\n- cu_form_used_to: supported, quote \\\"应该用 used to\\\" — and would not listed as equally acceptable (retracted). Quote verbatim: \\\"在描述过去习惯的常规用法中应该用 used to\\\" — fine.\\n- cu_limited_overlap: not explicitly stating overlap limited to repeated actions. not_observed.\\n- mis_blanket_interchangeable: not_observed.\\n- mis_would_for_state: initial \\\"would 吧\\\" but immediately retracted \\\"不对\\\". Not a sustained claim; not_observed. Hmm, could be contradicted? The student rejects would for live: \\\"不对，live 是状态动词\\\" — that contradicts the misconception. Plan: contradicted means 作答明确反对它. Student explicitly retracts would for state verb, which opposes mis_would_for_state. That's arguably contradicted with quote \\\"不对，live 是状态动词\\\". I think contradicted is reasonable — student explicitly denies would live is acceptable. I'll go contradicted with verbatim quote \\\"would 吧……不对，live 是状态动词\\\". Hmm, but the initial hesitation \\\"would 吧\\\" is a transient guess. The rule about not treating initial guess... Final position denies. I'll mark contradicted.\\n\\nActually safer: not_observed? The misconception indicator is \\\"把 would 直接用于本题的状态性动词并判为合法\\\" — student did write \\\"would 吧\\\" but immediately negated. Judging contradicted captures explicit rejection. I'll use contradicted.\\n\\nmis_blanket_interchangeable: not_observed.\\n\\nResult: correct.\",\"content\":\"{\\\"result\\\": \\\"correct\\\", \\\"feedback\\\": \\\"最终判断正确：你选择了 used to live，并且抓住了关键理由——live 在这里是状态动词，描述的是祖父年轻时长期居住在乡下这一状态，而 would 在表示过去习惯时通常只用于反复发生的动作，不用于过去的状态。开头的“would 吧”只是短暂的犹疑，你随即自我纠正，这一点很好。若想让理由更完整，可以补一句明确的限制说明，例如“would 只表过去反复动作，如 He would visit us every summer；表示过去状态只能用 used to（或一般过去时）”，这样就把两者的重合范围与差异说清楚了。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"最终明确选择 used to（“应该用 used to”），并把先前提到的 would 否定掉，没有把 would live 作为同样可接受的答案。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"指出 live 是状态动词，并据此否定 would、判定应用 used to，实质表达了 would 不用于过去状态的限制；只是未把“would 仅表重复动作”这一限制单独展开说明。\\\"}], \\\"diagnostic_observations\\\": {\\\"judgments\\\": [{\\\"indicator_id\\\": \\\"cu_state_recognition\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"live 是状态动词\\\"}, {\\\"indicator_id\\\": \\\"cu_would_action_only\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。\\\"}, {\\\"indicator_id\\\": \\\"cu_form_used_to\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"在描述过去习惯的常规用法中应该用 used to\\\"}, {\\\"indicator_id\\\": \\\"cu_limited_overlap\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_blanket_interchangeable\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_would_for_state\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 吧……不对，live 是状态动词\\\"}]}}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":1365,\"total_tokens\":2834,\"completion_tokens\":1469,\"prompt_tokens_details\":{\"cached_tokens\":512,\"text_tokens\":1365},\"completion_tokens_details\":{\"reasoning_tokens\":969}}}",
+      "body_sha256": "744225ff7f74947583db7c566ca7a5bd935d925b37ee576225d2b08c4f6dc45d",
+      "headers": {
+        "x-request-id": "2b35096f-8cff-9180-ae1c-a53a7dc624e7",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:32:59 GMT"
+      }
+    },
+    "request_id": "2b35096f-8cff-9180-ae1c-a53a7dc624e7",
+    "usage": {
+      "prompt_tokens": 1365,
+      "total_tokens": 2834,
+      "completion_tokens": 1469,
+      "prompt_tokens_details": {
+        "cached_tokens": 512,
+        "text_tokens": 1365
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 969
+      }
+    },
+    "reasoning_tokens": 969,
+    "received_at": "2026-12-15T08:32:58.799Z"
+  },
+  "saved_at": "2026-12-15T08:32:58.800Z"
+}

@@ -1,0 +1,102 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "insufficient_evidence",
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": false,
+    "positive_progress": false,
+    "satisfied_groups": [],
+    "unsatisfied_required_groups": [
+      "g_required"
+    ],
+    "positive_sources": [],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_direction",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_asymmetry",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_prior_weight",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_result_gap",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_equate_ppv_sensitivity",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_claim_symmetry",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_reverse_fpr",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组不完整",
+    "R5: 没有正确侧合格正面证据 -> insufficient_evidence"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"你指出检测阳性结果可分为真阳性和假阳性两类，这个方向是对的，也是解这道题的正确起点。但作答仅止于此：没有把患病率 1%、灵敏度 90%、假阳性率 5% 代入计算，也没有给出最终概率。建议接着写出贝叶斯公式：P(患病|阳性) = P(阳性|患病)P(患病) / [P(阳性|患病)P(患病) + P(阳性|未患病)P(未患病)] = 0.9×0.01 / (0.9×0.01 + 0.05×0.99) ≈ 0.154，即约 15%。也可用人数法说明：10000 人中 100 人患病、其中 90 人真阳性；9900 人未患病、其中约 495 人假阳性，故阳性者中患病比例约 90/585 ≈ 15%。注意题目给的 90% 是 P(阳性|患病)，而所求是 P(患病|阳性)，两者分母不同，不能直接等同。\", \"criteria\": [{\"criterion_id\": \"c_formula\", \"judgment\": \"not_met\", \"explanation\": \"作答只提到真阳性与假阳性两种类别，未写出贝叶斯公式，也未做任何患病率加权的分子分母计算。\"}, {\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"作答未给出任何数值结果，没有约 15% 或等价表达。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_direction\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_asymmetry\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_prior_weight\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_result_gap\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_equate_ppv_sensitivity\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_claim_symmetry\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_reverse_fpr\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_formula",
+      "judgment": "not_met",
+      "explanation": "作答只提到真阳性与假阳性两种类别，未写出贝叶斯公式，也未做任何患病率加权的分子分母计算。"
+    },
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "作答未给出任何数值结果，没有约 15% 或等价表达。"
+    }
+  ]
+}

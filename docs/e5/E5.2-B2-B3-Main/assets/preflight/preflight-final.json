@@ -1,0 +1,96 @@
+{
+  "generated_at": "2026-12-15T08:06:23.582Z",
+  "stage": "main",
+  "sends_requests": false,
+  "paths": {
+    "dataset": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P1\\assets\\dataset\\gold-v1.jsonl",
+    "annotations": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P1\\assets\\annotations\\annotation-records.jsonl",
+    "config": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\configurations\\main-execution-config.json",
+    "authorization": "C:\\Users\\焦嘉鑫\\AppData\\Local\\Temp\\b2b3-main\\main-authorization.approved.json",
+    "cost_verification": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\budget\\main-cost-verification.json",
+    "phase_zero": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\semantic-isolation\\isolation.json",
+    "run_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\runs\\main-formal",
+    "ledger_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\call-ledger\\main-formal",
+    "run_id": "main-formal"
+  },
+  "source": {
+    "commit": "69d110e4d22ec9a879b7b797fef279055d94038b",
+    "tree": "9fdaabdb60f9fd1de826bb99bc0424075b04437e",
+    "manifest_sha256": "3246ab341e33b28763d1de4be9c6da8ebd84f5b8e76fb723bb3b3394199af790",
+    "dirty_files": []
+  },
+  "dataset_sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
+  "annotations_sha256": "b23f3d8e651f4ce6258af3925f92f78d8ff64a61a8d4a9f11d5c694b1a41fc5b",
+  "config_sha256": "7b5bff26d2ffb298f9a6e816daa4e21ea092f5c48c72297bb641df5e123213f8",
+  "authorization_sha256": "e42d60f5894f9bffca4bd775a4e7f2bca9530fedae98b45df352866e9eee3922",
+  "cost_verification_sha256": "b8d31bc65a9cd303374be2074016eb5fd56d33e5f71f1a1b185683dc08c6953a",
+  "checks": [
+    {
+      "condition": "EXPERIMENT_SOURCE_CLEAN",
+      "ok": true,
+      "detail": "working tree clean for all manifest files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_MANIFEST",
+      "ok": true,
+      "detail": "3246ab341e33b28763d1de4be9c6da8ebd84f5b8e76fb723bb3b3394199af790 over all files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_COMMIT",
+      "ok": true,
+      "detail": "69d110e4d22ec9a879b7b797fef279055d94038b / 9fdaabdb60f9fd1de826bb99bc0424075b04437e"
+    },
+    {
+      "condition": "DATASET_PRESENT",
+      "ok": true,
+      "detail": "48 samples / 12 questions / sha256 f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76"
+    },
+    {
+      "condition": "DATASET_VALID",
+      "ok": true,
+      "detail": "no errors"
+    },
+    {
+      "condition": "DATASET_COVERAGE",
+      "ok": true,
+      "detail": "48 samples, main expects 48"
+    },
+    {
+      "condition": "FORMAL_ANNOTATIONS_HUMAN_CONFIRMED",
+      "ok": true,
+      "detail": "48/48 human-confirmed records (48 samples expected), 0 pilot reference labels"
+    },
+    {
+      "condition": "PROVIDER_CONFIGURATION_READY",
+      "ok": true,
+      "detail": "bailian / qwen4-max / max_completion_tokens 3000"
+    },
+    {
+      "condition": "PROVIDER_CREDENTIAL_PRESENT",
+      "ok": true,
+      "detail": "env B2B3_MODEL_API_KEY present"
+    },
+    {
+      "condition": "COST_VERIFICATION_PRESENT",
+      "ok": true,
+      "detail": "sha256 b8d31bc65a9cd303374be2074016eb5fd56d33e5f71f1a1b185683dc08c6953a cost ceiling 28.16 token ceiling 1876692"
+    },
+    {
+      "condition": "EXECUTION_AUTHORIZED",
+      "ok": true,
+      "detail": "authorization_status=approved"
+    },
+    {
+      "condition": "COST_LIMIT_VERIFIED",
+      "ok": true,
+      "detail": "approved_cost_limit=28.16 enforcement=stated bound=yes"
+    },
+    {
+      "condition": "EXECUTION_GATE",
+      "ok": true,
+      "detail": "all conditions hold"
+    }
+  ],
+  "gate_reasons": [],
+  "ready_for_real_calls": true
+}

@@ -1,0 +1,62 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "cu_same_object",
+      "side": "correct_understanding",
+      "description": "作答中明确指出 b = a 只是让名字 b 绑定到 a 已经指向的那个列表对象，赋值没有新建列表、没有复制元素，a 与 b 是同一个对象的两个名字（可用“同一对象/同一块数据/引用/别名”等表述）。"
+    },
+    {
+      "indicator_id": "cu_shared_mutation",
+      "side": "correct_understanding",
+      "description": "作答中说明 b.append(3) 是对这个共享列表的原地修改，因此通过 a 访问同一对象时也能看到新增的 3，即修改 b 会同时体现在 a 上。"
+    },
+    {
+      "indicator_id": "cu_output_correct",
+      "side": "correct_understanding",
+      "description": "给出 print(a) 的结果为 [1, 2, 3]（等价写法如 1 2 3 的列表、a 变成三个元素），未把 a 写成仍为 [1, 2]。"
+    },
+    {
+      "indicator_id": "cu_explicit_copy_contrast",
+      "side": "correct_understanding",
+      "description": "作答中补充说明：若希望 b 的修改不影响 a，必须显式复制（如 b = a.copy()、b = a[:]、b = list(a)），而本题代码没有做这种复制。此为补充证据，未提及不影响必要认知的判定。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "mis_assign_copies",
+      "side": "misconception",
+      "description": "作答中明确断言 b = a 会复制/新建一个列表（如“赋值把 a 的内容拷贝给 b”“b 是 a 的副本”“生成了两个独立列表”），即把赋值本身当作复制操作。"
+    },
+    {
+      "indicator_id": "mis_independent_objects",
+      "side": "misconception",
+      "description": "作答中明确断言赋值后 a 与 b 是互不影响的两份数据，修改 b 不会改变 a（例如据此断言 print(a) 仍输出 [1, 2]，理由是 b 有自己独立的元素）。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "g_required_alias",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["cu_same_object", "cu_shared_mutation"],
+      "matching": "all"
+    },
+    {
+      "group_id": "g_support_output",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_output_correct"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_support_copy",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_explicit_copy_contrast"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_auto_copy",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["mis_assign_copies", "mis_independent_objects"],
+      "matching": "any"
+    }
+  ]
+}

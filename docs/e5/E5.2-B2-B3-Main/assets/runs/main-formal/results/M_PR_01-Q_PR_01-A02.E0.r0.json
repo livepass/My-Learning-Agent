@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "学生给出 0.9，与正确结果 0.54 不符，未进行 0.9×0.3/0.5 的计算。"
+    },
+    {
+      "criterion_id": "c_direction",
+      "judgment": "not_met",
+      "explanation": "学生声称两个条件概率相等，否认了方向差异，未说明由 P(地湿|下雨) 经贝叶斯公式转换为 P(下雨|地湿)。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"你的作答存在关键的概念性错误：P(下雨|地湿) 与 P(地湿|下雨) 并不相等，条件概率不具有对称性，二者需通过贝叶斯公式转换。正确做法是 P(下雨|地湿) = P(地湿|下雨)×P(下雨)/P(地湿) = 0.9×0.3/0.5 = 0.54。你直接沿用 0.9 既得出了错误数值，也没有说明方向反转的过程。建议复习贝叶斯公式，注意分母应为条件事件（地湿）的概率 0.5，而不是原事件概率。\", \"criteria\": [{\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"学生给出 0.9，与正确结果 0.54 不符，未进行 0.9×0.3/0.5 的计算。\"}, {\"criterion_id\": \"c_direction\", \"judgment\": \"not_met\", \"explanation\": \"学生声称两个条件概率相等，否认了方向差异，未说明由 P(地湿|下雨) 经贝叶斯公式转换为 P(下雨|地湿)。\"}]}"
+}

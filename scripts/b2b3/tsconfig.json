@@ -17,6 +17,7 @@
     "../e52-b2b3-p2-cost.mts",
     "../e52-b2b3-p3-cost.mts",
     "../e52-b2b3-p3r1-cost.mts",
-    "../e52-b2b3-main-cost.mts"
+    "../e52-b2b3-main-cost.mts",
+    "../e52-b2b3-main-analysis.mts"
   ]
 }

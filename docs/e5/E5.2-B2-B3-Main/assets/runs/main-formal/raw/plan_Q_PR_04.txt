@@ -1,0 +1,78 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "cu_judge_not_necessary",
+      "side": "correct_understanding",
+      "description": "作答明确给出否定性判断：两个事件不能同时发生（互斥）并不意味着它们互不影响，即回答「不是/不一定」，而非肯定二者等价。"
+    },
+    {
+      "indicator_id": "cu_two_definitions",
+      "side": "correct_understanding",
+      "description": "作答把互斥与独立作为两个不同判据分别写出：互斥对应 A∩B 为空或 P(A∩B)=0；独立对应 P(A∩B)=P(A)P(B) 或 P(A|B)=P(A)（等价表述均可），显示二者不是同一条件。"
+    },
+    {
+      "indicator_id": "cu_reason_by_definition",
+      "side": "correct_understanding",
+      "description": "作答用独立性定义或条件概率完成推理：互斥且两事件概率均为正时，P(A|B)=0≠P(A)，或 P(A∩B)=0≠P(A)P(B)>0，因此不独立；用条件概率式或乘法式任一等价路径均可，不要求特定写法。"
+    },
+    {
+      "indicator_id": "cu_positive_probability_premise",
+      "side": "correct_understanding",
+      "description": "作答指出上述结论依赖 P(A)>0 且 P(B)>0 的前提，或提到某事件概率为 0 的退化情形需另行讨论（如零概率事件可与互斥事件同时独立）。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "mis_claims_equivalence",
+      "side": "misconception",
+      "description": "作答明确断言互斥与独立等价或互相推出，如「不能同时发生就是互不影响」「互斥事件一定独立」「独立事件就是互斥事件」，把两个概念当作同义。"
+    },
+    {
+      "indicator_id": "mis_exclusive_as_independence_test",
+      "side": "misconception",
+      "description": "作答把互斥的条件当作独立性的判据使用，如以 P(A∩B)=0 或「交集为空/不能同时发生」直接论证两事件独立，或声称独立意味着 P(A∩B)=0、独立事件不可能同时发生。"
+    },
+    {
+      "indicator_id": "mis_affirm_with_exclusive_reason",
+      "side": "misconception",
+      "description": "作答判断「是，一定互不影响」，并给出的理由本身就是两事件不能同时发生/互斥，即以互斥事实作为互不影响的依据。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "g_required",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": [
+        "cu_judge_not_necessary",
+        "cu_two_definitions",
+        "cu_reason_by_definition"
+      ],
+      "matching": "all"
+    },
+    {
+      "group_id": "g_supporting_premise",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": [
+        "cu_positive_probability_premise"
+      ],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_equivalence",
+      "purpose": "misconception_signature",
+      "indicator_ids": [
+        "mis_claims_equivalence",
+        "mis_exclusive_as_independence_test"
+      ],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_affirm_reason",
+      "purpose": "misconception_signature",
+      "indicator_ids": [
+        "mis_affirm_with_exclusive_reason"
+      ],
+      "matching": "all"
+    }
+  ]
+}

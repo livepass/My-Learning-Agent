@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "学生明确给出 have lived，与参考答案一致。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "学生说明现在完成时表示从过去持续到现在，并结合 and I still do 佐证，理由完整准确。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"作答完全正确。你选择了 have lived，并准确指出现在完成时表示动作从过去持续到现在，还与 and I still do 这一关键线索相呼应，说明理由充分。若能再补充一句现在完成时常与 for + 时间段搭配，会更加完善。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"学生明确给出 have lived，与参考答案一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"学生说明现在完成时表示从过去持续到现在，并结合 and I still do 佐证，理由完整准确。\"}]}"
+}

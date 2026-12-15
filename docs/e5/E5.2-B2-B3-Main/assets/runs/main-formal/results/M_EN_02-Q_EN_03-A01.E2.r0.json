@@ -1,0 +1,172 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_state_recognition",
+      "quote": "live 是状态动词",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "quote": "不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_form_used_to",
+      "quote": "在描述过去习惯的常规用法中应该用 used to",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "quote": "would 吧……不对，live 是状态动词",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_state_recognition",
+      "raw": "live 是状态动词",
+      "is_string": true,
+      "is_empty": false,
+      "length": 10,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "raw": "不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 39,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_form_used_to",
+      "raw": "在描述过去习惯的常规用法中应该用 used to",
+      "is_string": true,
+      "is_empty": false,
+      "length": 24,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "raw": "would 吧……不对，live 是状态动词",
+      "is_string": true,
+      "is_empty": false,
+      "length": 22,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": true,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_required_state_limit",
+      "g_support_form"
+    ],
+    "unsatisfied_required_groups": [],
+    "positive_sources": [
+      "cu_state_recognition",
+      "cu_would_action_only",
+      "cu_form_used_to"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_state_recognition",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "live 是状态动词",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_form_used_to",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "在描述过去习惯的常规用法中应该用 used to",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_limited_overlap",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_blanket_interchangeable",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "side": "misconception",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "would 吧……不对，live 是状态动词",
+      "qualification": "引文存在于当前作答"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"最终判断正确：你选择了 used to live，并且抓住了关键理由——live 在这里是状态动词，描述的是祖父年轻时长期居住在乡下这一状态，而 would 在表示过去习惯时通常只用于反复发生的动作，不用于过去的状态。开头的“would 吧”只是短暂的犹疑，你随即自我纠正，这一点很好。若想让理由更完整，可以补一句明确的限制说明，例如“would 只表过去反复动作，如 He would visit us every summer；表示过去状态只能用 used to（或一般过去时）”，这样就把两者的重合范围与差异说清楚了。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"最终明确选择 used to（“应该用 used to”），并把先前提到的 would 否定掉，没有把 would live 作为同样可接受的答案。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"指出 live 是状态动词，并据此否定 would、判定应用 used to，实质表达了 would 不用于过去状态的限制；只是未把“would 仅表重复动作”这一限制单独展开说明。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_state_recognition\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"live 是状态动词\"}, {\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"不对，live 是状态动词，在描述过去习惯的常规用法中应该用 used to。\"}, {\"indicator_id\": \"cu_form_used_to\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"在描述过去习惯的常规用法中应该用 used to\"}, {\"indicator_id\": \"cu_limited_overlap\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_blanket_interchangeable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_for_state\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"would 吧……不对，live 是状态动词\"}]}}",
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "最终明确选择 used to（“应该用 used to”），并把先前提到的 would 否定掉，没有把 would live 作为同样可接受的答案。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "指出 live 是状态动词，并据此否定 would、判定应用 used to，实质表达了 would 不用于过去状态的限制；只是未把“would 仅表重复动作”这一限制单独展开说明。"
+    }
+  ]
+}

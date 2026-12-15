@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00117",
+  "logical_task_id": "score:M_EN_01-Q_EN_01-A03:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"时态选择正确，have lived 是本题唯一恰当的形式。理由部分只说到“表示持续”，没有点明“从过去持续到现在”这一现在完成时的核心含义，也未结合 and I still do 这一关键提示。另外，认为 lived 也差不多的说法不成立：一般过去时表示动作已结束、与现在无关，与 and I still do 矛盾。建议把理由补全为“现在完成时表示动作从过去开始并一直持续到现在，与 and I still do 一致”。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"明确选择了 have lived，与参考答案一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"partially_met\", \"explanation\": \"提到“表示持续”，触及了部分要点，但未说明持续到现在，也未联系 and I still do；且认为 lived 也可以，反映出对现在完成时与一般过去时区别的理解不到位。\"}]}",
+  "input_tokens": 324,
+  "output_tokens": 260,
+  "latency_ms": 4777,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n\"I ___ (live) in Beijing for ten years, and I still do.\" 选择最合适的时态并说明理由。\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 have lived（权重 1）\n- c_reason：说明持续到现在（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nhave lived：现在完成时表示从过去持续到现在，与 and I still do 一致。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nhave lived，因为表示持续。不过我觉得换成 lived 也差不多。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "3c3af205ab7ac5191fae25b7f4aab3ab08026e0e2d49ced8da5154c9cdd31beb"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-973724cc-bc90-91f2-b388-09c427928a07\",\"object\":\"chat.completion\",\"created\":1797323066,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student chose have lived (form met), reason \\\"表示持续\\\" — partially mentions continuity but not explicitly \\\"到现在\\\"; and doubts suggesting lived also fine, which undermines. So c_reason partially_met. Result partial.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"时态选择正确，have lived 是本题唯一恰当的形式。理由部分只说到“表示持续”，没有点明“从过去持续到现在”这一现在完成时的核心含义，也未结合 and I still do 这一关键提示。另外，认为 lived 也差不多的说法不成立：一般过去时表示动作已结束、与现在无关，与 and I still do 矛盾。建议把理由补全为“现在完成时表示动作从过去开始并一直持续到现在，与 and I still do 一致”。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"明确选择了 have lived，与参考答案一致。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"partially_met\\\", \\\"explanation\\\": \\\"提到“表示持续”，触及了部分要点，但未说明持续到现在，也未联系 and I still do；且认为 lived 也可以，反映出对现在完成时与一般过去时区别的理解不到位。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":324,\"total_tokens\":584,\"completion_tokens\":260,\"prompt_tokens_details\":{\"cached_tokens\":256,\"text_tokens\":324},\"completion_tokens_details\":{\"reasoning_tokens\":42}}}",
+      "body_sha256": "7259cc0b6d5876448fecede47f915f285cd1f443d4221db11605bd16cbeb2c95",
+      "headers": {
+        "x-request-id": "973724cc-bc90-91f2-b388-09c427928a07",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:24:31 GMT"
+      }
+    },
+    "request_id": "973724cc-bc90-91f2-b388-09c427928a07",
+    "usage": {
+      "prompt_tokens": 324,
+      "total_tokens": 584,
+      "completion_tokens": 260,
+      "prompt_tokens_details": {
+        "cached_tokens": 256,
+        "text_tokens": 324
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 42
+      }
+    },
+    "reasoning_tokens": 42,
+    "received_at": "2026-12-15T08:24:30.431Z"
+  },
+  "saved_at": "2026-12-15T08:24:30.434Z"
+}

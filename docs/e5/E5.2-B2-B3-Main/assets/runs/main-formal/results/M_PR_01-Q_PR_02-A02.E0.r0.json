@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_formula",
+      "judgment": "not_met",
+      "explanation": "未使用贝叶斯公式，也未体现先验患病率与假阳性率的组合，直接把灵敏度当作后验概率。"
+    },
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "给出 90%，与正确答案约 15%（0.154）相差很大。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"你的作答把“灵敏度 90%”直接当成了“检测阳性后患病的概率”，这是常见的条件概率倒置错误。灵敏度是 P(阳性|患病)，而题目要求的是 P(患病|阳性)，两者不同，必须考虑患病率（先验）和假阳性率。正确做法是用贝叶斯公式：P(患病|阳性) = 0.9×0.01 / (0.9×0.01 + 0.05×0.99) = 0.009 / 0.0585 ≈ 0.154，即约 15%。直观理解：每 10000 人中约 100 人患病、其中 90 人阳性；9900 名健康人中约 495 人假阳性；阳性共 585 人，真患者仅 90 人，故约 15%。建议复习贝叶斯定理并练习用具体人数的频率表来检验结论。\", \"criteria\": [{\"criterion_id\": \"c_formula\", \"judgment\": \"not_met\", \"explanation\": \"未使用贝叶斯公式，也未体现先验患病率与假阳性率的组合，直接把灵敏度当作后验概率。\"}, {\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"给出 90%，与正确答案约 15%（0.154）相差很大。\"}]}"
+}

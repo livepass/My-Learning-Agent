@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00150",
+  "logical_task_id": "score:M_EN_02-Q_EN_04-A02:E2:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"第一部分写得很好：\\\"Every summer we would go to the seaside.\\\" 正确使用 would 表达过去的重复动作，时态和结构都到位（用 used to go 也可以）。但第二部分的理解有误：would 与 used to 并非总能互换。would 表过去习惯时只用于重复性动作，不能用于过去的状态；live（居住）在这里表示状态，因此 \\\"He would live in the countryside\\\" 不合适，应说 \\\"He used to live in the countryside when he was young.\\\"。请记住：动作类情景两者皆可，状态类情景只能用 used to。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"学生写出 \\\"Every summer we would go to the seaside.\\\"，用 would 正确表达了过去的重复动作。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"学生未说明 would 不用于过去状态，反而断言两者任何情况下都能互换，并认可 would live 用于过去状态。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_repeat_form\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"Every summer we would go to the seaside.\"}, {\"indicator_id\": \"cu_state_used_to\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"would 和 used to 完全一样，任何情况下都能互换\"}, {\"indicator_id\": \"cu_not_always_swappable\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"would 和 used to 完全一样，任何情况下都能互换\"}, {\"indicator_id\": \"mis_always_interchangeable\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"would 和 used to 完全一样，任何情况下都能互换\"}, {\"indicator_id\": \"mis_would_for_state\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"所以 He would live in the countryside 也可以。\"}]}}",
+  "input_tokens": 1321,
+  "output_tokens": 654,
+  "latency_ms": 7507,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：认为 used to 与 would 表达过去习惯时总是可以互换（忽略状态动词限制）\n指标：\n- cu_repeat_form（正确理解）：在描述「小时候每年暑假去海边」时，写出 would go 或 used to go（如 Every summer we would go to the seaside / we used to go to the seaside），把该情景处理为过去的重复动作，而不是用一般现在时或进行时表达习惯。\n- cu_state_used_to（正确理解）：对「他年轻时住在乡下」这一过去状态，给出 used to live（He used to live in the countryside when he was young）或等价的过去时表达，明确把 used to 作为该状态句的合适形式，而不是写成 would live。\n- cu_would_action_only（正确理解）：在解释理由时明确说明 would 表过去习惯只用于重复性动作，不用于过去的状态；能指出 live（住/居住）属于状态动词或状态性表达，因此该句不宜用 would。\n- cu_not_always_swappable（正确理解）：明确指出 used to 与 would 并非总能互换：在动作类情景两者皆可，但在状态类情景只有 used to 合适，即互换性受动词/情景类型限制。\n- mis_always_interchangeable（误区）：作答中直接主张 would 与 used to 表过去习惯时总是可以互换、意思和用法完全相同、任何情况下都能替换，未承认状态情景的例外。\n- mis_would_for_state（误区）：把 would 用于过去状态并判其成立，例如写出 He would live in the countryside when he was young 作为正确答案，或明确回答「能用 would」并认为 would live 与 used to live 同样自然。\n证据组：\n- g_required_state_rule（required_correct_understanding, matching=all）：cu_state_used_to, cu_would_action_only\n- g_support_not_swappable（supporting_correct_understanding, matching=any）：cu_not_always_swappable\n- g_support_action_form（supporting_correct_understanding, matching=any）：cu_repeat_form\n- g_signature_interchangeable（misconception_signature, matching=any）：mis_always_interchangeable, mis_would_for_state\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n请用英语描述「小时候每年暑假我们都会去海边」，并回答：如果要表达「他年轻时住在乡下」这种过去的状态，还能用 would 吗？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：用 would 或 used to 描述过去的重复动作（权重 2）\n- c_reason：说明 would 不用于过去状态（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nEvery summer we would go to the seaside.（也可用 used to。）但「他年轻时住在乡下」通常要用 used to live：live 表示状态，would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nEvery summer we would go to the seaside. would 和 used to 完全一样，任何情况下都能互换，所以 He would live in the countryside 也可以。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "f20fab0e832ad1c135a09fb491f037d91baf7d7dbd194177ef8e35bc9adde2f1"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-33f8ac07-1050-9bb1-b55b-ba9b4bd40c40\",\"object\":\"chat.completion\",\"created\":1797323706,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"We need to grade. c_form met (would go). c_reason not met (claims interchangeable). Result partial.\\n\\nDiagnostics:\\n- cu_repeat_form: supported, verbatim \\\"Every summer we would go to the seaside.\\\"\\n- cu_state_used_to: not_observed\\n- cu_would_action_only: contradicted? Student explicitly says would and used to completely same, any case interchangeable — that denies the rule that would only for actions. That's contradicted with quote \\\"would 和 used to 完全一样，任何情况下都能互换\\\". Yes.\\n- cu_not_always_swappable: contradicted, same quote.\\n- mis_always_interchangeable: supported, quote.\\n- mis_would_for_state: supported, quote \\\"所以 He would live in the countryside 也可以。\\\"\\n\\nFeedback in Chinese.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"第一部分写得很好：\\\\\\\"Every summer we would go to the seaside.\\\\\\\" 正确使用 would 表达过去的重复动作，时态和结构都到位（用 used to go 也可以）。但第二部分的理解有误：would 与 used to 并非总能互换。would 表过去习惯时只用于重复性动作，不能用于过去的状态；live（居住）在这里表示状态，因此 \\\\\\\"He would live in the countryside\\\\\\\" 不合适，应说 \\\\\\\"He used to live in the countryside when he was young.\\\\\\\"。请记住：动作类情景两者皆可，状态类情景只能用 used to。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"学生写出 \\\\\\\"Every summer we would go to the seaside.\\\\\\\"，用 would 正确表达了过去的重复动作。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"学生未说明 would 不用于过去状态，反而断言两者任何情况下都能互换，并认可 would live 用于过去状态。\\\"}], \\\"diagnostic_observations\\\": {\\\"judgments\\\": [{\\\"indicator_id\\\": \\\"cu_repeat_form\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"Every summer we would go to the seaside.\\\"}, {\\\"indicator_id\\\": \\\"cu_state_used_to\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"cu_would_action_only\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 和 used to 完全一样，任何情况下都能互换\\\"}, {\\\"indicator_id\\\": \\\"cu_not_always_swappable\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 和 used to 完全一样，任何情况下都能互换\\\"}, {\\\"indicator_id\\\": \\\"mis_always_interchangeable\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 和 used to 完全一样，任何情况下都能互换\\\"}, {\\\"indicator_id\\\": \\\"mis_would_for_state\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"所以 He would live in the countryside 也可以。\\\"}]}}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":1321,\"total_tokens\":1975,\"completion_tokens\":654,\"prompt_tokens_details\":{\"cached_tokens\":1280,\"text_tokens\":1321},\"completion_tokens_details\":{\"reasoning_tokens\":171}}}",
+      "body_sha256": "cc2a5d3a656473d52952cc709db51bfec7ef73dbf02c4384d27e2f739e94f863",
+      "headers": {
+        "x-request-id": "33f8ac07-1050-9bb1-b55b-ba9b4bd40c40",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:35:13 GMT"
+      }
+    },
+    "request_id": "33f8ac07-1050-9bb1-b55b-ba9b4bd40c40",
+    "usage": {
+      "prompt_tokens": 1321,
+      "total_tokens": 1975,
+      "completion_tokens": 654,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280,
+        "text_tokens": 1321
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 171
+      }
+    },
+    "reasoning_tokens": 171,
+    "received_at": "2026-12-15T08:35:12.889Z"
+  },
+  "saved_at": "2026-12-15T08:35:12.891Z"
+}

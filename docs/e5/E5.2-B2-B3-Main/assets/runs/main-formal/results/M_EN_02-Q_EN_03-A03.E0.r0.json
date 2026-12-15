@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.75,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "学生明确选择 used to 作为更合适的答案，符合参考形式。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "partially_met",
+      "explanation": "提到了 live 是状态动词这一关键点，但又声称 would 与 used to 可互换、此处用 would 也没问题，未真正说明 would 不用于过去状态的限制，理由不完整且含错误。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"partial\", \"feedback\": \"你选对了 used to，并且注意到 live 是状态动词，这一点很好。但后半句“would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题”与前半句自相矛盾，也不符合语法规则：would 表过去习惯时通常只用于重复性动作（如 Every summer we would visit him.），不能用于过去的状态或持续情况。因此本句应说 My grandfather used to live in the countryside when he was young.，用 would live 不自然。建议记住区分：过去动作两者皆可，过去状态只能用 used to（或一般过去时）。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"学生明确选择 used to 作为更合适的答案，符合参考形式。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"partially_met\", \"explanation\": \"提到了 live 是状态动词这一关键点，但又声称 would 与 used to 可互换、此处用 would 也没问题，未真正说明 would 不用于过去状态的限制，理由不完整且含错误。\"}]}"
+}

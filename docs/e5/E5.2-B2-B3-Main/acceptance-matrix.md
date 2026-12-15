@@ -58,19 +58,30 @@
 | L04 | 不修改 main 分支 | PASS | 仅在特性分支提交 |
 | L05 | 不开展 B3 | PASS | — |
 
+## 执行结果（2026-12-15）
+
+| 编号 | 验收内容 | 结论 | 证据 |
+|---|---|---|---|
+| X01 | 156 次调用全部完成 | PASS | 账本 156 唯一 `call_id`，状态全 `ok` |
+| X02 | 计划 12/12 合法 | PASS | `main-results.md` §2 |
+| X03 | 失败/未知/超额均为 0 | PASS | `settlement.jsonl` 156 行，`over_reservation` 0 |
+| X04 | 未超批准额度 | PASS | 占用 218,896 / 796,621 |
+| X05 | 历史 103,379 未重复计入 | PASS | Main 账本独立，预检绑定 796,621 |
+| X06 | 实际付费 0 元 | PASS | 免费额度内；账单未核实 |
+| X07 | R01–R06 全部产出 | PASS | `main-results.md`；`analysis/main-formal-analysis.json` |
+| X08 | 服务端 verdict 可复算 | PASS | 47/47 一致 |
+| X09 | 生产源码零改动 | PASS | `production-diff.txt` 为空 |
+| X10 | 中断与恢复如实记录 | PASS | `main-results.md` §1.1 |
+
 ## 状态
 
 ```
-MAIN_EXECUTION_NOT_READY
-FINAL_GATE_FIXES_M01_M04_APPLIED
-QUOTA_SETTLEMENT_APPROVED_AND_IMPLEMENTED
-AWAITING_MAIN_AUTHORIZATION
-EXTERNAL_REAL_MODEL_CALLS_0
+MAIN_EXECUTED
+REAL_MODEL_CALLS_156
+PAID_CNY_0
+E2_ACCURACY_0_896_E1_ACCURACY_0_854
+DIAGNOSIS_GAIN_NOT_ESTABLISHED
+TRACEABILITY_ADVANTAGE_CONFIRMED
 ```
 
-阻塞项：
-
-1. **Main 授权未批准**（B-02）。
-2. **阶段 2 门禁可行性**（G-M06）：已由方案 B 解决（2026-12-15）。
-
-已解决：额度结算策略（B-01，2026-12-14）；M01–M04 门禁修正（`final-gate-fixes.md`）；逐请求预算策略（方案 B，2026-12-15）。
+研究结论：E2 的证据可追溯性优势成立且可量化（引文 100% 来自作答、47/47 服务端可复算）；诊断精度优势**未成立**（双方有效输出各对 40/43）。E2 另有 2 条 E1 没有的高风险误判。详见 `main-results.md` §8。

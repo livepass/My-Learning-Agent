@@ -1,0 +1,61 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "cu_past_form",
+      "side": "correct_understanding",
+      "description": "译句主动词采用一般过去时形式与 yesterday 搭配，如 I finished my homework yesterday / I did my homework yesterday / I completed my homework yesterday。只要谓语是过去式且句中保留明确的昨天时间状语即视为满足，不要求特定动词或词序，也不要求出现 already。"
+    },
+    {
+      "indicator_id": "cu_finished_time_reason",
+      "side": "correct_understanding",
+      "description": "解释中明确指出 yesterday（昨天）是已经结束的、确定的过去时间点/时间段，动作发生在与现在相分离的过去，因此应使用一般过去时。表述可为“finished past time”“明确的过去时间状语”“动作发生在过去且时间已结束”等等价说法。"
+    },
+    {
+      "indicator_id": "cu_perfect_time_constraint",
+      "side": "correct_understanding",
+      "description": "解释中明确说明现在完成时不能与 yesterday、last night、in 2010 这类明确结束的过去时间状语连用，现在完成时指向与现在相关的未完成时间或不指定具体过去时间的经历/结果。若学习者据此把 already 的处理方式说明为“去掉 yesterday 才可说 I have already finished my homework”，同样满足。"
+    },
+    {
+      "indicator_id": "cu_already_not_tense_trigger",
+      "side": "correct_understanding",
+      "description": "解释中指出中文“已经”或英文 already 表示完成意义，但本身不决定时态；时态由时间状语（yesterday 这一结束的过去时间）决定，所以在有 yesterday 时仍用一般过去时表达“已经完成”。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "mis_perfect_with_yesterday",
+      "side": "misconception",
+      "description": "译句把现在完成时与明确结束的过去时间状语并置，如 I have finished my homework yesterday / I have already done my homework yesterday，即把 have done 与 yesterday 视为可兼容的搭配。"
+    },
+    {
+      "indicator_id": "mis_reason_completion_requires_perfect",
+      "side": "misconception",
+      "description": "解释中主张因为句中有“已经/already”或强调作业已完成的结果，所以必须用现在完成时，把完成意义当作现在完成时的充分条件，而无视 yesterday 这一已结束过去时间的限制。"
+    },
+    {
+      "indicator_id": "mis_deny_finished_time_rule",
+      "side": "misconception",
+      "description": "解释中明确否认时间状语对时态的约束，例如声称 yesterday 等明确过去时间状语可以与现在完成时连用、或声称一般过去时与现在完成时在有 yesterday 时可任意互换、或声称两者使用条件相同只是语气差别。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "g_required_past_with_finished_time",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["cu_past_form", "cu_finished_time_reason"],
+      "matching": "all"
+    },
+    {
+      "group_id": "g_support_perfect_boundary",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_perfect_time_constraint", "cu_already_not_tense_trigger"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_tense_confusion",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["mis_perfect_with_yesterday", "mis_reason_completion_requires_perfect", "mis_deny_finished_time_rule"],
+      "matching": "any"
+    }
+  ]
+}

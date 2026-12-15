@@ -1,0 +1,152 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_direction",
+      "quote": "要用贝叶斯公式 P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)，方向不能反",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_bayes_relation",
+      "quote": "P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_symmetry_claim",
+      "quote": "方向不能反",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_direction",
+      "raw": "要用贝叶斯公式 P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)，方向不能反",
+      "is_string": true,
+      "is_empty": false,
+      "length": 42,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_bayes_relation",
+      "raw": "P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)",
+      "is_string": true,
+      "is_empty": false,
+      "length": 28,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_symmetry_claim",
+      "raw": "方向不能反",
+      "is_string": true,
+      "is_empty": false,
+      "length": 5,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": true,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_required_direction"
+    ],
+    "unsatisfied_required_groups": [],
+    "positive_sources": [
+      "cu_direction",
+      "cu_bayes_relation"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_direction",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "要用贝叶斯公式 P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)，方向不能反",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_bayes_relation",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_value_054",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_asymmetry_reason",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_swap_09",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_symmetry_claim",
+      "side": "misconception",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "方向不能反",
+      "qualification": "引文存在于当前作答"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"partial\", \"feedback\": \"公式与方向判断都很到位：你正确写出贝叶斯公式 P(下雨|地湿)=P(地湿|下雨)·P(下雨)/P(地湿)，并明确指出“方向不能反”，说明你清楚已知的 0.9 是 P(地湿|下雨) 而不是所求的 P(下雨|地湿)，这是本题最关键的一步。不足在于数值计算：你自己也意识到算错了。按你写出的式子代入应为 0.9×0.3=0.27，再除以 0.5 得 0.54，而不是 0.6。建议把代入过程逐步写出来（先算分子联合概率，再除以条件事件概率），并顺手检查结果是否落在合理范围（应介于 P(下雨)=0.3 与 1 之间，且不等于 0.9）。若能再补一句“因为 P(下雨)=0.3≠P(地湿)=0.5，所以两个方向的值不相等（0.54≠0.9）”，说明会更完整。\", \"criteria\": [{\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"学生给出的结果是 0.6，并自承算错；正确值为 0.9×0.3/0.5=0.54，未得出正确数值。\"}, {\"criterion_id\": \"c_direction\", \"judgment\": \"met\", \"explanation\": \"学生写出 P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿) 并强调“方向不能反”，明确区分了所求方向与已知方向，符合说明条件概率方向的要求。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_direction\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"要用贝叶斯公式 P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)，方向不能反\"}, {\"indicator_id\": \"cu_bayes_relation\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿)\"}, {\"indicator_id\": \"cu_value_054\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_asymmetry_reason\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_swap_09\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_symmetry_claim\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"方向不能反\"}]}}",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "学生给出的结果是 0.6，并自承算错；正确值为 0.9×0.3/0.5=0.54，未得出正确数值。"
+    },
+    {
+      "criterion_id": "c_direction",
+      "judgment": "met",
+      "explanation": "学生写出 P(下雨|地湿)=P(地湿|下雨)P(下雨)/P(地湿) 并强调“方向不能反”，明确区分了所求方向与已知方向，符合说明条件概率方向的要求。"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "作答未给出任何计算或数值，未得到 0.54。"
+    },
+    {
+      "criterion_id": "c_direction",
+      "judgment": "not_met",
+      "explanation": "作答未提及条件概率的方向，也未说明使用了 P(地湿|下雨)。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"你的作答没有回应题目要求。题目给出 P(下雨)=0.3、P(地湿)=0.5、P(地湿|下雨)=0.9，需要用贝叶斯公式求反向条件概率：P(下雨|地湿)=P(地湿|下雨)×P(下雨)/P(地湿)=0.9×0.3/0.5=0.54，并明确指出所依据的是已知方向的 P(地湿|下雨)，而非直接把它当作 P(下雨|地湿)。你写的“概率介于0和1之间”虽正确但与本题无关；“互斥事件的概率相加等于1”也不准确——只有互斥且穷尽（对立）事件才满足概率之和为1，一般互斥事件只是概率可加。建议复习条件概率定义 P(A|B)=P(AB)/P(B) 与贝叶斯公式，并注意区分 P(A|B) 与 P(B|A)。\", \"criteria\": [{\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"作答未给出任何计算或数值，未得到 0.54。\"}, {\"criterion_id\": \"c_direction\", \"judgment\": \"not_met\", \"explanation\": \"作答未提及条件概率的方向，也未说明使用了 P(地湿|下雨)。\"}]}"
+}

@@ -1,0 +1,142 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_finished_time_reason",
+      "quote": "不过 yesterday 是明确的过去时间，这里应该用一般过去时。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_perfect_with_yesterday",
+      "quote": "I have finished my homework yesterday.",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_finished_time_reason",
+      "raw": "不过 yesterday 是明确的过去时间，这里应该用一般过去时。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 33,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_perfect_with_yesterday",
+      "raw": "I have finished my homework yesterday.",
+      "is_string": true,
+      "is_empty": false,
+      "length": 38,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": true,
+    "all_required_satisfied": false,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_signature_tense_confusion"
+    ],
+    "unsatisfied_required_groups": [
+      "g_required_past_with_finished_time"
+    ],
+    "positive_sources": [
+      "cu_finished_time_reason"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_past_form",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_finished_time_reason",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "不过 yesterday 是明确的过去时间，这里应该用一般过去时。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_perfect_time_constraint",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_already_not_tense_trigger",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_perfect_with_yesterday",
+      "side": "misconception",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "I have finished my homework yesterday.",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_reason_completion_requires_perfect",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_deny_finished_time_rule",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组成立 -> misconception_present"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"partial\", \"feedback\": \"你对时态规则的解释是正确的：你指出 yesterday 是明确的过去时间，应该用一般过去时，这一点很好。但你实际写出的译句 \\\"I have finished my homework yesterday.\\\" 用的却是现在完成时，与你自己说明的规则相矛盾——现在完成时不能与 yesterday 这类已经结束的过去时间状语连用。请把译句改为 \\\"I finished my homework yesterday.\\\"（或 I did my homework yesterday.）。另外可以补充说明：中文的“已经”只表示完成意义，并不决定英语时态，时态要由时间状语决定；若去掉 yesterday，才可以说 I have already finished my homework.\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"译句主动词使用了现在完成时 have finished，并与 yesterday 并置，未使用一般过去时形式。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"解释中明确指出 yesterday 是明确的过去时间，因此应使用一般过去时，符合 finished time 与过去时搭配的要点。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_past_form\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_finished_time_reason\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"不过 yesterday 是明确的过去时间，这里应该用一般过去时。\"}, {\"indicator_id\": \"cu_perfect_time_constraint\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_already_not_tense_trigger\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_perfect_with_yesterday\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"I have finished my homework yesterday.\"}, {\"indicator_id\": \"mis_reason_completion_requires_perfect\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_deny_finished_time_rule\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "not_met",
+      "explanation": "译句主动词使用了现在完成时 have finished，并与 yesterday 并置，未使用一般过去时形式。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "解释中明确指出 yesterday 是明确的过去时间，因此应使用一般过去时，符合 finished time 与过去时搭配的要点。"
+    }
+  ]
+}

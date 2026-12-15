@@ -1,0 +1,58 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "这是过去重复发生的动作，would 可以表达这种习惯",
+      "in_answer": true
+    },
+    {
+      "quote": "但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "这是过去重复发生的动作，would 可以表达这种习惯",
+      "is_string": true,
+      "is_empty": false,
+      "length": 26,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    },
+    {
+      "indicator_id": null,
+      "raw": "但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 42,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "本次作答并未把 used to 与 would 视为可无条件互换：学生先确认 would 适用于「过去重复发生的动作」，随后用转折词「但」指出状态情境（live 表示状态）应改用 used to live，显示出对状态动词限制的自觉区分。这正是目标误区被纠正的正向证据，故判定为正确理解，而非仍持该误区。",
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "写出「Every summer we would go to the seaside.」，用 would + 动词原形描述过去反复发生的习惯性动作，并明确说明「这是过去重复发生的动作，would 可以表达这种习惯」，形式与用法均正确。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "通过「但……通常要用 used to live，因为 live 表示状态」的对比，明确把状态动词与重复动作区分开，指明状态情境需改用 used to，实质表达了 would 不用于过去状态这一限制；只是未用否定句直接点明「would 不能表状态」，属表述略含蓄而非理解缺失。"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\": {\"result\": \"correct\", \"feedback\": \"句子「Every summer we would go to the seaside.」形式与语义均正确，用 would 表达过去每年暑假的重复动作恰当。对第二问的回答也正确：指出「他年轻时住在乡下」应用 used to live，并给出关键理由 live 表示状态，且用「但」与前句的重复动作形成对比，实质上说清了 would 只适用于过去重复动作、不适用于过去状态。若能再明确补一句「would 不能用于过去状态，所以此处不能换成 would」，表述会更完整；也可补充 used to 同样适用于第一句。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"写出「Every summer we would go to the seaside.」，用 would + 动词原形描述过去反复发生的习惯性动作，并明确说明「这是过去重复发生的动作，would 可以表达这种习惯」，形式与用法均正确。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"通过「但……通常要用 used to live，因为 live 表示状态」的对比，明确把状态动词与重复动作区分开，指明状态情境需改用 used to，实质表达了 would 不用于过去状态这一限制；只是未用否定句直接点明「would 不能表状态」，属表述略含蓄而非理解缺失。\"}]}, \"diagnosis\": {\"verdict\": \"correct_understanding\", \"explanation\": \"本次作答并未把 used to 与 would 视为可无条件互换：学生先确认 would 适用于「过去重复发生的动作」，随后用转折词「但」指出状态情境（live 表示状态）应改用 used to live，显示出对状态动词限制的自觉区分。这正是目标误区被纠正的正向证据，故判定为正确理解，而非仍持该误区。\", \"evidence_quotes\": [\"这是过去重复发生的动作，would 可以表达这种习惯\", \"但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\"]}}"
+}

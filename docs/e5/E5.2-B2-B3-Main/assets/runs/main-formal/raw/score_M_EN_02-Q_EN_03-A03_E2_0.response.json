@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00141",
+  "logical_task_id": "score:M_EN_02-Q_EN_03-A03:E2:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"你正确指出了 live 是状态动词，并首选 used to，这一步很好。但后半句“would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题”与前半句自相矛盾：would 表示过去习惯时只用于反复发生的动作（如 would visit us every summer），不能描述过去的状态或长期生活情况，所以本题不能说 would live 也成立。两者的重合只限于过去重复动作，遇到 live / be / have / know 这类状态动词只能用 used to（或一般过去时）。请把“状态动词限制”这一条真正用到结论上，不要把 would 列为本题同样可接受的答案。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"partially_met\", \"explanation\": \"首选了 used to，但同时声称本题用 would 也没问题，未唯一确定 used to live。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"partially_met\", \"explanation\": \"提到 live 是状态动词，但未说明 would 不用于过去状态，反而主张两者可互换，限制说明缺失且被自我否定。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_state_recognition\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"live 是状态动词\"}, {\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题\"}, {\"indicator_id\": \"cu_form_used_to\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"所以这里用 would 也没问题\"}, {\"indicator_id\": \"cu_limited_overlap\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"would 和 used to 表达过去习惯时本来就能互换\"}, {\"indicator_id\": \"mis_blanket_interchangeable\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"would 和 used to 表达过去习惯时本来就能互换\"}, {\"indicator_id\": \"mis_would_for_state\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题\"}]}}",
+  "input_tokens": 1376,
+  "output_tokens": 1104,
+  "latency_ms": 12525,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：认为 used to 与 would 表达过去习惯时总是可以互换（忽略状态动词限制）\n指标：\n- cu_state_recognition（正确理解）：作答中明确指出本题的 live（住在乡下）描述的是过去长期存在的状态或生活情况，而不是一次次重复发生的动作，例如写明“live 在这里表示状态/持续情况”“住在哪里是状态不是反复动作”。只要能看出学习者把该动词判定为状态类即可，不要求使用术语“状态动词”。\n- cu_would_action_only（正确理解）：作答中说明 would 表示过去习惯时只用于反复发生的动作，不能用来描述过去的状态，因此本题不能用 would live。表述可为“would 只表重复动作”“would 不用于状态动词/过去状态”“表示过去的状态只能用 used to（或过去时）”。需是针对 would 的限制说明，而非仅说 used to 更常用或更自然。\n- cu_form_used_to（正确理解）：空格处给出 used to live（或明确选择 used to），且没有把 would live 同时列为本题同样可接受的答案。\n- cu_limited_overlap（正确理解）：作答中限定两者的重合范围：指出 used to 与 would 只有在表示过去反复动作时才可能互换，并非在所有过去习惯表达中都能互换；或举例对比动作类（如 would/used to visit）与状态类（只能 used to live/be/have）的差异。\n- mis_blanket_interchangeable（误区）：作答中明确主张 used to 与 would 在表达过去习惯时总是可以互换、意思完全相同、随便选哪个都对，或据此说明本题填 would live 与 used to live 同样正确。需是学习者自己写出的等同/互换主张，不能仅因其未提到状态限制而推定。\n- mis_would_for_state（误区）：作答中把 would 直接用于本题的状态性动词并判为合法，如填写/推荐 would live，并给出“表示过去的习惯/过去常常”之类理由；或明确声称 would 也可用于 live、be、have、know 等状态动词表示过去状态，否认存在状态动词限制。\n证据组：\n- g_required_state_limit（required_correct_understanding, matching=all）：cu_state_recognition, cu_would_action_only\n- g_support_form（supporting_correct_understanding, matching=any）：cu_form_used_to\n- g_support_scope（supporting_correct_understanding, matching=any）：cu_limited_overlap\n- g_signature_interchange（misconception_signature, matching=any）：mis_blanket_interchangeable, mis_would_for_state\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n\"My grandfather ___ (live) in the countryside when he was young.\" 用 used to 还是 would？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 used to（权重 2）\n- c_reason：说明状态动词限制（would 通常不用于过去状态）（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nused to：live 表示状态；在描述过去习惯的常规用法中，would 通常只表达重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nused to 更合适，因为 live 是状态动词；不过 would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "bee74a7283cd5f151e203aa09e85e5d90ba4576655d3bf4e380b1ffb30207b94"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-2e142bf4-1ef9-901e-b9fb-d524a2333358\",\"object\":\"chat.completion\",\"created\":1797323622,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"We need to grade. Student says used to more appropriate because live is state verb, but then claims would and used to interchangeable, so would also fine here.\\n\\nRubric: c_form: chose used to but also allows would live as equally acceptable — partially met. c_reason: mentions live is state verb, but doesn't state would restriction; indeed contradicts it. Partially met? The reason criterion: \\\"说明状态动词限制（would 通常不用于过去状态）\\\". Student says live is 状态动词 but then says would also fine — so restriction not explained. Partially met (recognizes state verb but doesn't apply restriction). I'd say partially_met.\\n\\nResult: partial.\\n\\nDiagnostics:\\n- cu_state_recognition: supported, verbatim quote \\\"live 是状态动词\\\" — must be verbatim from answer. Answer text: \\\"used to 更合适，因为 live 是状态动词；不过 would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题。\\\" Quote \\\"live 是状态动词\\\" — yes verbatim substring. Does it indicate state vs repeated action? Says live is state verb — enough per criterion \\\"只要能看出学习者把该动词判定为状态类即可\\\". Supported.\\n- cu_would_action_only: contradicted? The rule: contradicted only if learner explicitly says a key correct understanding doesn't hold. Student says \\\"would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题\\\" — explicitly asserts would fine for this state verb, denying restriction. That's contradicted. Quote: \\\"would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题\\\" verbatim.\\n- cu_form_used_to: partially? Judgments only supported/contradicted/not_observed. Student gives used to but also lists would as acceptable — so criterion not satisfied. Judgment: contradicted? The criterion requires no would equally acceptable; student explicitly says would also fine. Hmm. Could be not_met → but options limited. I'd say contradicted with quote \\\"所以这里用 would 也没问题\\\". Actually maybe safer: contradicted since explicitly allows would live as acceptable. Yes.\\n- cu_limited_overlap: contradicted — student asserts blanket interchangeability, explicitly opposing limited overlap. Quote \\\"would 和 used to 表达过去习惯时本来就能互换\\\". Contradicted.\\n- mis_blanket_interchangeable: supported, quote same.\\n- mis_would_for_state: supported, quote \\\"所以这里用 would 也没问题\\\" — with reasoning about past habits. Quote fuller: \\\"would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题\\\".\\n\\nFeedback in Chinese.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"你正确指出了 live 是状态动词，并首选 used to，这一步很好。但后半句“would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题”与前半句自相矛盾：would 表示过去习惯时只用于反复发生的动作（如 would visit us every summer），不能描述过去的状态或长期生活情况，所以本题不能说 would live 也成立。两者的重合只限于过去重复动作，遇到 live / be / have / know 这类状态动词只能用 used to（或一般过去时）。请把“状态动词限制”这一条真正用到结论上，不要把 would 列为本题同样可接受的答案。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"partially_met\\\", \\\"explanation\\\": \\\"首选了 used to，但同时声称本题用 would 也没问题，未唯一确定 used to live。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"partially_met\\\", \\\"explanation\\\": \\\"提到 live 是状态动词，但未说明 would 不用于过去状态，反而主张两者可互换，限制说明缺失且被自我否定。\\\"}], \\\"diagnostic_observations\\\": {\\\"judgments\\\": [{\\\"indicator_id\\\": \\\"cu_state_recognition\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"live 是状态动词\\\"}, {\\\"indicator_id\\\": \\\"cu_would_action_only\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题\\\"}, {\\\"indicator_id\\\": \\\"cu_form_used_to\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"所以这里用 would 也没问题\\\"}, {\\\"indicator_id\\\": \\\"cu_limited_overlap\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 和 used to 表达过去习惯时本来就能互换\\\"}, {\\\"indicator_id\\\": \\\"mis_blanket_interchangeable\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 和 used to 表达过去习惯时本来就能互换\\\"}, {\\\"indicator_id\\\": \\\"mis_would_for_state\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"would 和 used to 表达过去习惯时本来就能互换，所以这里用 would 也没问题\\\"}]}}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":1376,\"total_tokens\":2480,\"completion_tokens\":1104,\"prompt_tokens_details\":{\"cached_tokens\":1280,\"text_tokens\":1376},\"completion_tokens_details\":{\"reasoning_tokens\":573}}}",
+      "body_sha256": "2305575b39ea658e9e183f0d7f5c24f17d63a8c1b8f9594d13441cbab324dd49",
+      "headers": {
+        "x-request-id": "2e142bf4-1ef9-901e-b9fb-d524a2333358",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:33:54 GMT"
+      }
+    },
+    "request_id": "2e142bf4-1ef9-901e-b9fb-d524a2333358",
+    "usage": {
+      "prompt_tokens": 1376,
+      "total_tokens": 2480,
+      "completion_tokens": 1104,
+      "prompt_tokens_details": {
+        "cached_tokens": 1280,
+        "text_tokens": 1376
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 573
+      }
+    },
+    "reasoning_tokens": 573,
+    "received_at": "2026-12-15T08:33:54.594Z"
+  },
+  "saved_at": "2026-12-15T08:33:54.596Z"
+}

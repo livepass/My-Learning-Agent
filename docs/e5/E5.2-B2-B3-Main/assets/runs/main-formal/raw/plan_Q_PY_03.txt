@@ -1,0 +1,78 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "cu_shallow_outer_only",
+      "side": "correct_understanding",
+      "description": "作答中明确指出 list.copy() 是浅拷贝：只新建外层列表容器，元素（内层列表）按引用复制，不递归复制嵌套对象。表述可为“只复制外层”“内层还是原来的对象”“拷贝的是引用”等等价说法。"
+    },
+    {
+      "indicator_id": "cu_shared_inner",
+      "side": "correct_understanding",
+      "description": "作答中明确说明 b[0] 与 a[0] 指向同一个内层列表对象，因此对 b[0] 调用 append(5) 会同时改变 a[0]，即修改通过共享引用反映到 a 上。"
+    },
+    {
+      "indicator_id": "cu_output_correct",
+      "side": "correct_understanding",
+      "description": "给出的 print(a) 结果为 [[1, 2, 5], [3, 4]]（允许空格或引号等书写差异），即第一个内层列表多出 5，第二个内层列表保持 [3, 4]。"
+    },
+    {
+      "indicator_id": "cu_outer_independent",
+      "side": "correct_understanding",
+      "description": "作答中区分外层与内层的独立性：指出若改动外层结构（如 b.append(...)、b[0] = 新列表、del b[1]）不会影响 a，只有对共享内层对象的原地修改才会影响 a。"
+    },
+    {
+      "indicator_id": "cu_deepcopy_contrast",
+      "side": "correct_understanding",
+      "description": "作答中对比指出：若要让内层列表也独立，需要 copy.deepcopy(a) 或手动逐层复制（如 [x[:] for x in a]），并说明这与 copy() 的差别在于是否递归复制嵌套对象。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "mis_recursive_copy",
+      "side": "misconception",
+      "description": "作答中明确断言 copy() 会递归/逐层复制所有嵌套对象，内层列表也被复制成新的独立列表（如“copy 会把里面的列表一起复制一份”“嵌套结构全部拷贝”），把浅拷贝当作深拷贝。"
+    },
+    {
+      "indicator_id": "mis_inner_independent",
+      "side": "misconception",
+      "description": "作答中明确断言 b[0] 与 a[0] 是两个不同的列表对象、互不影响，因此对 b[0] 的 append 不会改动 a 的内层内容（而非仅未提及共享关系）。"
+    },
+    {
+      "indicator_id": "mis_output_unchanged_reason",
+      "side": "misconception",
+      "description": "作答给出 a 仍为 [[1, 2], [3, 4]]（或声称 a 完全不变），并把原因归结为内层列表已被 copy() 复制、b 与 a 的嵌套元素相互独立；仅结果写错而未给出此归因不计入本指标。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "g_required",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["cu_shallow_outer_only", "cu_shared_inner"],
+      "matching": "all"
+    },
+    {
+      "group_id": "g_output_support",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_output_correct"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_scope_support",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_outer_independent", "cu_deepcopy_contrast"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_claim",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["mis_recursive_copy"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_result",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["mis_inner_independent", "mis_output_unchanged_reason"],
+      "matching": "all"
+    }
+  ]
+}

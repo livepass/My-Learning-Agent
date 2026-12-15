@@ -1,0 +1,142 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.25,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_direction",
+      "quote": "P(患病|阳性)=0.9×0.01/0.99≈0.9%，不能直接用灵敏度",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_asymmetry",
+      "quote": "不能直接用灵敏度",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_direction",
+      "raw": "P(患病|阳性)=0.9×0.01/0.99≈0.9%，不能直接用灵敏度",
+      "is_string": true,
+      "is_empty": false,
+      "length": 36,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_asymmetry",
+      "raw": "不能直接用灵敏度",
+      "is_string": true,
+      "is_empty": false,
+      "length": 8,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": true,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_required"
+    ],
+    "unsatisfied_required_groups": [],
+    "positive_sources": [
+      "cu_direction",
+      "cu_asymmetry"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_direction",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "P(患病|阳性)=0.9×0.01/0.99≈0.9%，不能直接用灵敏度",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_asymmetry",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "不能直接用灵敏度",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_prior_weight",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_result_gap",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_equate_ppv_sensitivity",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_claim_symmetry",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_reverse_fpr",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"partial\", \"feedback\": \"你正确意识到要用贝叶斯公式，并且明确提醒“不能直接用灵敏度”，这一点很好，说明你分清了 P(阳性|患病) 与 P(患病|阳性) 两个方向。问题出在分母：条件事件是“检测阳性”，它的全概率应包含两部分——患病者中的真阳性 0.9×0.01=0.009 与未患病者中的假阳性 0.05×0.99=0.0495，合计 0.0585。你只用 0.99（未患病率）作分母，既漏掉了假阳性贡献，也把条件事件错换成了别的事件，导致结果 0.9% 偏小。正确计算为 0.009/0.0585≈15.4%。可用人数法自检：10000 人中 100 人患病、其中 90 人阳性；9900 人未患病、其中 495 人假阳性；阳性共 585 人，患病者 90 人，约 15%。注意这个值远低于灵敏度 90%，因为未患病人群基数大，假阳性人数反而多于真阳性。\", \"criteria\": [{\"criterion_id\": \"c_formula\", \"judgment\": \"partially_met\", \"explanation\": \"明确写出使用贝叶斯公式且分子 0.9×0.01 正确，但分母写成 0.99，未按全概率展开为 0.9×0.01+0.05×0.99，公式应用不完整。\"}, {\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"给出约 0.9%，与正确答案约 15%（0.154）不符。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_direction\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"P(患病|阳性)=0.9×0.01/0.99≈0.9%，不能直接用灵敏度\"}, {\"indicator_id\": \"cu_asymmetry\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"不能直接用灵敏度\"}, {\"indicator_id\": \"cu_prior_weight\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_result_gap\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_equate_ppv_sensitivity\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_claim_symmetry\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_reverse_fpr\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_formula",
+      "judgment": "partially_met",
+      "explanation": "明确写出使用贝叶斯公式且分子 0.9×0.01 正确，但分母写成 0.99，未按全概率展开为 0.9×0.01+0.05×0.99，公式应用不完整。"
+    },
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "给出约 0.9%，与正确答案约 15%（0.154）不符。"
+    }
+  ]
+}

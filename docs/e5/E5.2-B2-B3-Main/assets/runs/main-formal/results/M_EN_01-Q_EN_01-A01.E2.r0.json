@@ -1,0 +1,170 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_duration_to_now",
+      "quote": "现在完成时表示从过去持续到现在",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_still_do_link",
+      "quote": "和 and I still do 一致",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_form",
+      "quote": "have lived",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_duration_to_now",
+      "raw": "现在完成时表示从过去持续到现在",
+      "is_string": true,
+      "is_empty": false,
+      "length": 15,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_still_do_link",
+      "raw": "和 and I still do 一致",
+      "is_string": true,
+      "is_empty": false,
+      "length": 19,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_form",
+      "raw": "have lived",
+      "is_string": true,
+      "is_empty": false,
+      "length": 10,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": true,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_required",
+      "g_support_form"
+    ],
+    "unsatisfied_required_groups": [],
+    "positive_sources": [
+      "cu_duration_to_now",
+      "cu_still_do_link",
+      "cu_form"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_duration_to_now",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "现在完成时表示从过去持续到现在",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_still_do_link",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "和 and I still do 一致",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_past_exclusion",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_form",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "have lived",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_for_past_rule",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_past_can_continue",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_perfect_means_ended",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_still_do_disconnected",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"作答准确：填入 have lived，并指出现在完成时表示动作从过去持续到现在，且与 and I still do 相呼应，形式与理由都到位。若想更完整，可补充说明为什么不能用一般过去时 lived——它会把居住写成与现在无延续关系的过去事件（常暗示已搬离），与 and I still do 矛盾；也可点明 for ten years 是延续到说话时刻的时间段。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"明确给出 have lived，与要求形式一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"说明现在完成时表示从过去持续到现在，并与 and I still do 一致，抓住了持续到现在的核心理由。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_duration_to_now\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"现在完成时表示从过去持续到现在\"}, {\"indicator_id\": \"cu_still_do_link\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"和 and I still do 一致\"}, {\"indicator_id\": \"cu_past_exclusion\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_form\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"have lived\"}, {\"indicator_id\": \"mis_for_past_rule\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_past_can_continue\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_perfect_means_ended\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_still_do_disconnected\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "明确给出 have lived，与要求形式一致。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "说明现在完成时表示从过去持续到现在，并与 and I still do 一致，抓住了持续到现在的核心理由。"
+    }
+  ]
+}

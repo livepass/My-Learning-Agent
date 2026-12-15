@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "not_met",
+      "explanation": "学生写成 I have finished my homework yesterday，使用现在完成时而非要求的一般过去时，且与 yesterday 搭配不合语法。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "理由说明为「到现在为止的结果，所以用现在完成时」，未指出 yesterday 属于明确结束的过去时间应搭配一般过去时，反而给出了错误的时态依据。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"句子结构基本通顺，但时态选择有误。yesterday 是明确结束的过去时间状语，不能与现在完成时连用，应改为一般过去时：I finished my homework yesterday. 你把「完成」理解为对现在的结果，但英语中只要句中出现 yesterday、last week 等已结束的过去时间点，就必须用一般过去时；现在完成时不能与这类明确的过去时间状语搭配。建议记住：现在完成时强调与现在的关联且时间不明确（如 I have already finished my homework.），一般过去时则用于明确结束的过去时间。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"学生写成 I have finished my homework yesterday，使用现在完成时而非要求的一般过去时，且与 yesterday 搭配不合语法。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"理由说明为「到现在为止的结果，所以用现在完成时」，未指出 yesterday 属于明确结束的过去时间应搭配一般过去时，反而给出了错误的时态依据。\"}]}"
+}
