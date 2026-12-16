@@ -1,28 +1,32 @@
 /**
- * E5.2-B2-R1 / B3 readiness — E02/E03: the P0-current and P0-linked replays.
+ * E5.2-B2-R1.1 / W3 — P0-linked uses the real production function.
  *
- * P0-current: production as it is. A B2 diagnosis is stored on the attempt, and
- * the ordinary evidence the adapter builds carries no `misconception_id`, so
- * `applyEvidenceToLinkedMisconception` returns false and the status never moves.
+ * R1's machine had a hand-written P0-linked branch that imitated
+ * `applyEvidenceToLinkedMisconception`, so the control arm and the real rule
+ * could drift apart. This module removes the imitation: P0-linked here builds
+ * an actual `LearningEvidence` and calls the production function, in `seq`
+ * order (equivalent to `applyEvidenceTransitions`).
  *
- * P0-linked: the counterfactual. In an *offline copy* the same evidence gains
- * the verified `misconception_id` and is fed to the real production function.
- * The point is to see what the production rule would do — it maps a linked
- * incorrect/partial to `active` and a linked unguided correct to `repairing`,
- * and it can never produce `resolved` or `stale`.
+ * What it demonstrates is why ordinary evidence linking cannot carry B3:
+ *   - a resolved record is pulled back to `repairing` by an unrelated correct;
+ *   - the production rule can never produce `resolved`;
+ *   - a partial/incorrect link reactivates a resolved record regardless of
+ *     whether the error was about the target misconception.
  */
 
 import { applyEvidenceToLinkedMisconception } from "../../apps/learning-agent/src/memory/learner/state-engine.js";
-import type { LearnerProfile, LearningEvidence } from "../../apps/learning-agent/src/memory/learner/types.js";
+import type { LearnerProfile } from "../../apps/learning-agent/src/memory/learner/types.js";
 import { evidence, misconception, profile, statusOf } from "./profile-fixture.js";
-import type { MisconceptionStatus } from "./types.js";
+import type { MisconceptionStatus } from "./machine.js";
 
 export interface LinkedCase {
   id: string;
   title: string;
-  ordinary: { result: "correct" | "partial" | "incorrect" | "unknown"; kind: LearningEvidence["kind"]; hint_level: 0 | 1 | 2 | 3; evaluator_confidence?: number };
-  /** What the B2 diagnosis said for the same attempt. */
+  /** Ordinary rubric outcome for the same attempt. */
+  ordinary: { result: "correct" | "partial" | "incorrect" | "unknown"; kind: "application" | "guided_recall" | "exposure"; hint_level: 0 | 1 | 2 | 3 };
+  /** What the B2 diagnosis said. */
   diagnosis: "correct_understanding" | "misconception_present" | "partial_understanding" | "insufficient_evidence";
+  /** Where the record starts. `resolved`/`stale` are produced by a manual stamp. */
   initial: MisconceptionStatus;
 }
 
@@ -43,14 +47,26 @@ export interface LinkedResult {
   initial: MisconceptionStatus;
   p0_current: MisconceptionStatus;
   p0_linked: MisconceptionStatus;
-  production_changed: boolean;
-  /** The production rule's own report of whether it wrote anything. */
   wrote: boolean;
 }
 
-function buildProfile(initial: MisconceptionStatus, extra?: (p: LearnerProfile) => void): LearnerProfile {
-  const base = profile({
-    misconceptions: [misconception({ status: initial, evidence_ids: [] })],
+/**
+ * Build the profile a production path would have.
+ *
+ * A `resolved`/`stale` record only exists through a manual stamp, so the fixture
+ * stamps it exactly as `profile-updater.ts` would (field `status`, `at_seq`
+ * before any evidence).
+ */
+function buildProfile(initial: MisconceptionStatus): LearnerProfile {
+  const record = misconception({
+    status: initial,
+    evidence_ids: [],
+    ...(initial === "resolved" || initial === "stale"
+      ? { manual: { status: { at_seq: 0, edit: 1 } } }
+      : {}),
+  });
+  return profile({
+    misconceptions: [record],
     knowledge_states: [{
       concept_id: "concept_test",
       concept_name: "test concept",
@@ -64,59 +80,77 @@ function buildProfile(initial: MisconceptionStatus, extra?: (p: LearnerProfile) 
       next_actions: [],
     }],
   });
-  extra?.(base);
-  return base;
 }
 
-/** Run one case through both the isolated and the linked path. */
-export function runLinkedCase(testCase: LinkedCase, seq = 10): LinkedResult {
-  // P0-current: no misconception link on the evidence.
-  const currentProfile = buildProfile(testCase.initial);
-  const plain = evidence({ evidence_id: `evd_${testCase.id}_current`, ...testCase.ordinary, evaluator_confidence: testCase.ordinary.evaluator_confidence ?? 0.8 });
-  applyEvidenceToLinkedMisconception(currentProfile, plain, { eventSeq: seq });
-
-  // P0-linked: the counterfactual link.
-  const linkedProfile = buildProfile(testCase.initial);
-  const linked = evidence({ evidence_id: `evd_${testCase.id}_linked`, ...testCase.ordinary, evaluator_confidence: testCase.ordinary.evaluator_confidence ?? 0.8, misconception_id: "M_TEST_01" });
-  const wrote = applyEvidenceToLinkedMisconception(linkedProfile, linked, { eventSeq: seq });
-
+/**
+ * P0-current: the diagnosis never reaches the evidence. The profile is loaded,
+ * nothing is linked, nothing changes.
+ */
+function runCurrent(testCase: LinkedCase): LinkedResult {
+  const current = buildProfile(testCase.initial);
+  const plain = evidence({
+    evidence_id: `evd_${testCase.id}_current`,
+    result: testCase.ordinary.result,
+    kind: testCase.ordinary.kind,
+    hint_level: testCase.ordinary.hint_level,
+    evaluator_confidence: 0.8,
+  });
+  // No `misconception_id`: this is what `buildEvidenceFromAssessment` produces.
+  applyEvidenceToLinkedMisconception(current, plain, { eventSeq: 10 });
   return {
     id: testCase.id,
     title: testCase.title,
     initial: testCase.initial,
-    p0_current: statusOf(currentProfile.misconceptions)!,
-    p0_linked: statusOf(linkedProfile.misconceptions)!,
-    production_changed: statusOf(currentProfile.misconceptions) !== testCase.initial,
-    wrote,
+    p0_current: statusOf(current.misconceptions)!,
+    p0_linked: statusOf(current.misconceptions)!,
+    wrote: false,
   };
 }
 
+/** P0-linked: the real production function with a verified link. */
+export function runLinkedCase(testCase: LinkedCase, seq = 10): LinkedResult {
+  const base = runCurrent(testCase);
+  const linkedProfile = buildProfile(testCase.initial);
+  const linked = evidence({
+    evidence_id: `evd_${testCase.id}_linked`,
+    result: testCase.ordinary.result,
+    kind: testCase.ordinary.kind,
+    hint_level: testCase.ordinary.hint_level,
+    evaluator_confidence: 0.8,
+    misconception_id: "M_TEST_01",
+  });
+  const wrote = applyEvidenceToLinkedMisconception(linkedProfile, linked, { eventSeq: seq });
+  return { ...base, p0_linked: statusOf(linkedProfile.misconceptions)!, wrote };
+}
+
 /**
- * E03-8 detail: a manual status stamp outranks older evidence. The production
- * function yields to a manual status whose `at_seq` is not older than the
- * evidence's sequence.
+ * A manual status stamp outranks older evidence, and a newer event can still
+ * overwrite it. Both branches use the production function.
  */
-export function manualStampCase(): { withStamp: MisconceptionStatus; withoutStamp: MisconceptionStatus } {
-  const mk = (withStamp: boolean) => {
-    const p = buildProfile("resolved", (base) => {
-      if (withStamp) base.misconceptions[0]!.manual = { status: { at_seq: 20, edit: 1 } };
-    });
+export function manualStampCase(): { stamped: MisconceptionStatus; unstamped: MisconceptionStatus; newer: MisconceptionStatus } {
+  const mk = (stamp: number | null, eventSeq: number) => {
+    const p = buildProfile("active");
+    if (stamp !== null) {
+      p.misconceptions[0]!.manual = { status: { at_seq: stamp, edit: 1 } };
+      p.misconceptions[0]!.status = "resolved";
+    }
     applyEvidenceToLinkedMisconception(p, evidence({
-      evidence_id: `evd_manual_${String(withStamp)}`,
+      evidence_id: `evd_manual_${String(stamp)}_${String(eventSeq)}`,
       result: "incorrect",
       kind: "application",
       hint_level: 0,
       misconception_id: "M_TEST_01",
-    }), { eventSeq: 10 });
+    }), { eventSeq });
     return statusOf(p.misconceptions)!;
   };
-  return { withStamp: mk(true), withoutStamp: mk(false) };
+  return {
+    stamped: mk(20, 10),     // manual at seq 20, evidence at 10 -> manual wins
+    unstamped: mk(null, 10), // no manual -> evidence applies
+    newer: mk(10, 11),       // manual at 10, evidence at 11 -> evidence wins
+  };
 }
 
-/**
- * E03-7 detail: two misconceptions on one concept. A linked update must touch
- * exactly one of them.
- */
+/** Two misconceptions on one concept: a linked update must touch exactly one. */
 export function siblingMisconceptionCase(): { a: MisconceptionStatus; b: MisconceptionStatus } {
   const p = profile({
     misconceptions: [

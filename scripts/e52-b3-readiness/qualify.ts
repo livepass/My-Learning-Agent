@@ -1,208 +1,158 @@
 /**
- * E5.2-B2-R1 / B3 readiness — the evidence-qualification prototype.
+ * E5.2-B2-R1.1 / W2 — the evidence-qualification function.
  *
- * `qualifyMisconceptionEvidence` decides what a single B2 diagnosis is allowed
- * to do to a misconception's state. It is a pure function of server-side facts;
- * it never reads a gold label, never trusts a model-claimed identity, and when
- * it cannot decide it fails closed with a reason.
+ * It decides what one diagnosis may do to one misconception's state. It is a
+ * pure function of server-side facts: it never reads a gold label, never trusts
+ * a model-claimed identity, and fails closed with a reason when it cannot tell.
  *
- * The checks are ordered so the reason a record is refused names the *first*
- * thing that failed, which is what the review table needs.
+ * R1 defects fixed here:
+ *   - identity is checked against the *key being folded*, not per-record
+ *     non-emptiness, so a different learner's or course's event cannot advance;
+ *   - item identity is `item_key`, not `question_id + question_version`, so two
+ *     versions of one question are one item;
+ *   - a revealed answer is `exposure` (production's `evidence-adapter.ts` maps
+ *     it to an exposure evidence with zero mastery weight), not a guided
+ *     positive that could move an active record into repairing.
  *
- * Important limitation (G03): quote truth and quote-target relevance are
- * *structural* checks here. The substring test proves a quote came from the
- * answer; nothing offline can prove the quote semantically supports the
- * judgment. That remains a model-quality limit, not a qualification rule.
+ * Limitation (unchanged): quote truth is a substring test. Nothing offline can
+ * prove the quote semantically supports the judgment.
  */
 
-import type { AttemptContext, QualifiedEvidence, QualificationClass } from "./types.js";
+import type { QualificationClass, QualificationInput, QualifiedEvidence } from "./types.js";
+
+const SHA256 = /^[0-9a-f]{64}$/u;
 
 export const QUALIFICATION_CLASSES: readonly QualificationClass[] = [
   "eligible_independent_positive",
   "eligible_guided_positive",
   "eligible_negative",
+  "exposure",
   "partial",
   "insufficient",
   "conflicting",
   "invalid",
 ] as const;
 
-/**
- * Whether two question versions of the same question are "the same item" for
- * repeat-detection. Only an identical `question_id` + `question_version` is a
- * repeat; a different version is treated as a different rendering, which this
- * prototype does not claim to be a transfer.
- */
-function sameItem(a: { question_id: string; question_version: string }, b: { question_id: string; question_version: string }): boolean {
-  return a.question_id === b.question_id && a.question_version === b.question_version;
+function none(cls: QualificationClass, reason: string, checks: QualifiedEvidence["checks"], itemKey: string | null): QualifiedEvidence {
+  return { class: cls, reason, checks, advances: false, independent: false, counts: false, item_key: itemKey };
 }
 
-/**
- * Whether the attempt's own question is the question its frozen plan was built
- * for, and whether the plan targets the misconception being updated. Both must
- * hold; a diagnosis against another target is not evidence for this one.
- */
-function planBound(ctx: AttemptContext): boolean {
-  return ctx.plan_question_id === ctx.question_id && ctx.plan_misconception_id === ctx.misconception_id;
-}
-
-function hintMissing(ctx: AttemptContext): boolean {
-  return ctx.hint === null;
-}
-
-function independent(ctx: AttemptContext): boolean {
-  return ctx.hint !== null && ctx.hint.hint_level === 0 && ctx.hint.answer_revealed === false;
-}
-
-function answerRevealed(ctx: AttemptContext): boolean {
-  return ctx.hint !== null && (ctx.hint.answer_revealed === true || ctx.hint.hint_level === 3);
-}
-
-/**
- * Classify one diagnosis. The order is deliberate: identity and integrity first
- * (a broken record is `invalid` regardless of what it says), then semantic
- * conflict, then the positive/negative classes.
- */
-export function qualifyMisconceptionEvidence(ctx: AttemptContext): QualifiedEvidence {
-  const checks: Array<{ name: string; ok: boolean; detail: string }> = [];
+export function qualifyMisconceptionEvidence(input: QualificationInput): QualifiedEvidence {
+  const { key, diagnosis, hint } = input;
+  const checks: QualifiedEvidence["checks"] = [];
+  const pass = (name: string, detail: string) => checks.push({ name, ok: true, detail });
   const fail = (name: string, detail: string): QualifiedEvidence => {
     checks.push({ name, ok: false, detail });
-    const cls: QualificationClass = name.startsWith("identity") || name.startsWith("integrity") || name === "plan_binding" || name === "revoked"
-      ? "invalid"
-      : name === "material_conflict" || name === "unresolved_contradiction"
-        ? "conflicting"
-        : "insufficient";
-    return { class: cls, reason: `${name}: ${detail}`, checks, advances: false, independent: false, guided: false };
+    return none("invalid", `${name}: ${detail}`, checks, input.item_key);
   };
-  const pass = (name: string, detail: string) => checks.push({ name, ok: true, detail });
 
-  // --- identity (G01) ------------------------------------------------------
-  if (!ctx.learner_id || !ctx.learner_id.trim()) return fail("identity_learner", "missing learner id");
-  if (!ctx.course_id || !ctx.course_id.trim()) return fail("identity_course", "missing course id");
-  if (!ctx.concept_id || !ctx.concept_id.trim()) return fail("identity_concept", "missing concept id");
-  if (!ctx.misconception_id || !ctx.misconception_id.trim()) return fail("identity_misconception", "missing misconception id");
-  if (!ctx.attempt_id || !ctx.attempt_id.trim()) return fail("identity_attempt", "missing attempt id");
-  if (!ctx.answer_sha256 || !/^[0-9a-f]{64}$/u.test(ctx.answer_sha256)) return fail("identity_answer_hash", "answer hash is not a sha256");
+  // --- identity against the folded key (G01) ------------------------------
+  if (!key.learner_id.trim()) return fail("identity_learner", "the key has no learner id");
+  if (!key.course_id.trim()) return fail("identity_course", "the key has no course id");
+  if (!key.concept_id.trim()) return fail("identity_concept", "the key has no concept id");
+  if (!key.misconception_id.trim()) return fail("identity_misconception", "the key has no misconception id");
+  if (!input.attempt_id.trim()) return fail("identity_attempt", "no attempt id");
+  if (!SHA256.test(diagnosis.answer_sha256)) return fail("identity_answer_hash", "answer hash is not a sha256");
   pass("identity", "learner/course/concept/misconception/attempt present, answer hashed");
 
-  // --- integrity ----------------------------------------------------------
-  if (ctx.revoked === true) return fail("revoked", "the evidence behind this diagnosis was withdrawn");
+  // --- withdrawal ---------------------------------------------------------
+  if (diagnosis.revoked) return fail("revoked", "the evidence behind this diagnosis was withdrawn");
   pass("integrity", "not withdrawn");
 
   // --- plan binding -------------------------------------------------------
-  if (!planBound(ctx)) {
-    return fail("plan_binding", `plan is for ${String(ctx.plan_question_id)}/${String(ctx.plan_misconception_id)}, attempt is for ${ctx.question_id}/${ctx.misconception_id}`);
+  if (diagnosis.plan_misconception_id !== key.misconception_id) {
+    return fail("plan_binding", `plan targets ${diagnosis.plan_misconception_id}, the record is ${key.misconception_id}`);
+  }
+  if (diagnosis.plan_question_id !== input.question_id || diagnosis.plan_question_version !== input.question_version) {
+    return fail("plan_binding", `plan is for ${diagnosis.plan_question_id}@${diagnosis.plan_question_version}, the attempt is ${input.question_id}@${input.question_version}`);
   }
   pass("plan_binding", "plan question and target match the attempt");
 
-  // --- course ownership (E04) ---------------------------------------------
-  // Evidence recorded in another course must never advance this record. A
-  // record with no course cannot be matched either: fail closed.
-  if (ctx.profile_course_id === null) return fail("identity_course_owner", "the stored misconception has no course; it cannot be matched");
-  if (ctx.profile_course_id !== ctx.course_id) {
-    return fail("identity_course_owner", `attempt is in ${ctx.course_id}, record belongs to ${ctx.profile_course_id}`);
-  }
-  pass("course_owner", "attempt course matches the stored record");
-
   // --- semantic conflict --------------------------------------------------
-  if (ctx.material_conflict) return fail("material_conflict", "the evidence groups contradict each other materially");
-  if (ctx.unresolved_contradiction) return fail("unresolved_contradiction", "an indicator carries an unresolved contradiction");
+  if (diagnosis.material_conflict) {
+    checks.push({ name: "material_conflict", ok: false, detail: "evidence groups contradict each other materially" });
+    return none("conflicting", "material_conflict: the evidence groups contradict each other", checks, input.item_key);
+  }
+  if (diagnosis.unresolved_contradiction) {
+    checks.push({ name: "unresolved_contradiction", ok: false, detail: "an indicator carries an unresolved contradiction" });
+    return none("conflicting", "unresolved_contradiction: an indicator is unresolved", checks, input.item_key);
+  }
   pass("consistency", "no material conflict");
 
-  // --- verdict ------------------------------------------------------------
-  if (ctx.verdict === "insufficient_evidence") {
-    checks.push({ name: "verdict", ok: true, detail: "insufficient_evidence" });
-    return { class: "insufficient", reason: "verdict: insufficient_evidence", checks, advances: false, independent: false, guided: false };
+  // --- verdicts that never advance ----------------------------------------
+  if (diagnosis.verdict === "insufficient_evidence") {
+    pass("verdict", "insufficient_evidence");
+    return none("insufficient", "verdict: insufficient_evidence", checks, input.item_key);
   }
-  if (ctx.verdict === "partial_understanding") {
-    checks.push({ name: "verdict", ok: true, detail: "partial_understanding" });
-    return { class: "partial", reason: "verdict: partial_understanding", checks, advances: false, independent: false, guided: false };
+  if (diagnosis.verdict === "partial_understanding") {
+    pass("verdict", "partial_understanding");
+    return none("partial", "verdict: partial_understanding", checks, input.item_key);
   }
 
-  // --- negative evidence ---------------------------------------------------
-  // A negative does not depend on hint state: a hint cannot fabricate a
-  // misconception, and a guided failure is still a failure. It is checked
-  // before the hint gate for exactly that reason.
-  if (ctx.verdict === "misconception_present") {
-    if (ctx.hint === null) {
-      checks.push({ name: "hint", ok: true, detail: "snapshot missing, irrelevant for a negative" });
+  // --- negatives do not depend on hints -----------------------------------
+  // A hint cannot fabricate a misconception, and a guided failure is still a
+  // failure. Checked before the hint gate for that reason.
+  if (diagnosis.verdict === "misconception_present") {
+    if (hint === null) {
+      pass("hint", "snapshot missing, irrelevant for a negative");
     } else {
-      pass("hint", `hint_level ${ctx.hint.hint_level}`);
+      pass("hint", `hint_level ${hint.hint_level}`);
     }
-    return { class: "eligible_negative", reason: "target misconception observed", checks, advances: true, independent: false, guided: false };
+    return { class: "eligible_negative", reason: "target misconception observed", checks, advances: true, independent: false, counts: true, item_key: input.item_key };
   }
 
-  // --- hint qualification (G02) -------------------------------------------
-  // A missing hint record is NOT "independent": the record cannot prove the
-  // attempt was unguided, so a *positive* can only count as guided progress at
-  // best — and with no snapshot at all, not even that.
-  if (hintMissing(ctx)) {
+  // --- hint gate for positives (G02) --------------------------------------
+  // A missing snapshot cannot prove the attempt was unguided. It is not an
+  // exposure either; it is simply unknown, so it cannot advance.
+  if (hint === null) {
     checks.push({ name: "hint", ok: false, detail: "no hint snapshot on the attempt" });
-    return {
-      class: "insufficient",
-      reason: "hint: snapshot missing; independence cannot be established",
-      checks,
-      advances: false,
-      independent: false,
-      guided: false,
-    };
+    return none("insufficient", "hint: snapshot missing; independence cannot be established", checks, input.item_key);
   }
 
-  if (answerRevealed(ctx)) {
+  if (hint.answer_revealed || hint.hint_level === 3) {
     checks.push({ name: "hint", ok: false, detail: "answer revealed" });
-    // A revealed answer is teaching progress at most; it can never be an
-    // independent repair proof.
-    return {
-      class: "eligible_guided_positive",
-      reason: "answer revealed: positive is guided only",
-      checks,
-      advances: true,
-      independent: false,
-      guided: true,
-    };
+    // Production (`evidence-adapter.ts`) reduces a revealed answer to an
+    // exposure evidence: zero mastery weight, no status transition.
+    return none("exposure", "answer revealed: exposure only", checks, input.item_key);
   }
 
-  if (!independent(ctx)) {
-    pass("hint", `hint_level ${ctx.hint!.hint_level}`);
-    return { class: "eligible_guided_positive", reason: "hints were used: positive is guided only", checks, advances: true, independent: false, guided: true };
+  if (hint.hint_level > 0) {
+    pass("hint", `hint_level ${hint.hint_level}`);
+    return { class: "eligible_guided_positive", reason: "hints were used: teaching progress only", checks, advances: true, independent: false, counts: true, item_key: input.item_key };
   }
 
-  // --- repeat detection (G02) ---------------------------------------------
-  const repeat = ctx.prior_attempts.find((prior) => (
-    sameItem(prior, ctx) && prior.answer_sha256 === ctx.answer_sha256
-  ));
-  if (repeat) {
-    checks.push({ name: "repeat", ok: false, detail: `same answer already recorded in ${repeat.attempt_id}` });
+  // --- duplicate submission -----------------------------------------------
+  if (input.duplicate_of) {
+    checks.push({ name: "repeat", ok: false, detail: `the attempt already has an event (${input.duplicate_of})` });
     return {
       class: "eligible_independent_positive",
-      reason: `duplicate of ${repeat.attempt_id}: not a new observation`,
+      reason: `duplicate of ${input.duplicate_of}: not a new observation`,
       checks,
       advances: false,
       independent: false,
-      guided: false,
+      counts: false,
+      item_key: input.item_key,
     };
   }
-  pass("repeat", "first submission of this answer");
 
   pass("hint", "no hints, answer not revealed");
   pass("verdict", "correct_understanding");
-  return { class: "eligible_independent_positive", reason: "unguided correct understanding", checks, advances: true, independent: true, guided: false };
-}
-
-/**
- * Whether the item counts as a *different* item for the multi-item rule (P2).
- * Only a different question id, or a different version of the same id, counts.
- * This says nothing about transfer: a different question is not evidence of
- * transfer, only of a second observation.
- */
-export function distinctItem(a: { question_id: string; question_version: string }, b: { question_id: string; question_version: string }): boolean {
-  return !sameItem(a, b);
+  return {
+    class: "eligible_independent_positive",
+    reason: input.item_key === null
+      ? "unguided correct understanding (no item fingerprint: cannot prove a second distinct item)"
+      : "unguided correct understanding",
+    checks,
+    advances: true,
+    independent: true,
+    counts: true,
+    item_key: input.item_key,
+  };
 }
 
 /**
  * Whether the project can currently prove two questions test the same
- * misconception *mechanism* (i.e. a real transfer). It cannot: the only fields
- * are ids and a version. Reported explicitly so P3 is not silently assumed.
+ * misconception *mechanism*. It cannot: the only fields are ids and a version.
  */
 export function transferProvable(): { provable: false; reason: string } {
   return {

@@ -1,240 +1,460 @@
 /**
- * E5.2-B2-R1 / B3 readiness — the offline state machine and the policies.
+ * E5.2-B2-R1.1 / W2 — the B3 ledger and the pure fold over it.
  *
- * The machine consumes qualified diagnoses and produces a misconception status
- * drawn from the four existing states. It never invents a fifth: verification
- * progress lives in a derived `RepairCycle`, which is bookkeeping, not state.
+ * R1's machine took `initial_status` and a hand-ordered array, which made three
+ * defects possible: a `resolved` record with no history could be passed in, a
+ * different learner's events could be folded in, and array order (not `seq`)
+ * decided the outcome. This module removes all three structurally:
  *
- * Reverse-evidence policy is a parameter (`CycleMode`) so H03 can compare the
- * three candidate rules on the same scenarios instead of arguing about them.
+ *   - state is derived from the misconception's creation, never seeded;
+ *   - every event carries the four-part identity key and is filtered by it;
+ *   - events are sorted by `seq` (the writer's monotonic counter), and array
+ *     order and `occurred_at` never participate;
+ *   - corrections are applied by removing the revoked events and refolding,
+ *     never by patching the result.
+ *
+ * It mirrors the production projection (`memory/learner/projection.ts`): reset
+ * to active, replay in `seq` order, yield to a manual status stamp.
  */
 
-import type {
-  DiagnosisInput,
-  MisconceptionStatus,
-  PolicyName,
-  QualifiedEvidence,
-  RepairCycle,
-} from "./types.js";
-import { distinctItem } from "./qualify.js";
+import { qualifyMisconceptionEvidence } from "./qualify.js";
+import type { QualifiedEvidence } from "./types.js";
 
-/**
- * How a negative affects the accumulated positives (H03).
- *
- * - `cumulative`: positives are never forgotten; a negative only blocks the
- *   transition that would have been made on its own.
- * - `reset`: any negative clears the cycle.
- * - `cycle` (recommended): a negative resets the cycle only when it is a
- *   *material* target negative; partial and insufficient evidence pause the
- *   cycle without erasing it, and an unrelated error never touches it.
- */
-export type CycleMode = "cumulative" | "reset" | "cycle";
+export type MisconceptionStatus = "active" | "repairing" | "resolved" | "stale";
 
-export interface MachineInput {
-  policy: PolicyName;
-  mode: CycleMode;
-  misconception_id: string;
+/** The identity of one misconception record. Every event must match all four. */
+export interface MisconceptionKey {
+  learner_id: string;
+  course_id: string;
   concept_id: string;
-  initial_status: MisconceptionStatus;
-  initial_cycle?: RepairCycle | null;
-  /** The sequence of qualified diagnoses, in occurrence order. */
-  observations: Array<{ at: string; attempt_id: string; question_id: string; question_version: string; verdict: DiagnosisInput["verdict"]; qualified: QualifiedEvidence }>;
+  misconception_id: string;
 }
 
-export interface MachineStep {
-  at: string;
+export type DiagnosisVerdict =
+  | "correct_understanding"
+  | "misconception_present"
+  | "partial_understanding"
+  | "insufficient_evidence";
+
+/** Server hint snapshot. `null` means the record has none — not "no help". */
+export interface HintSnapshot {
+  hint_level: 0 | 1 | 2 | 3;
+  answer_revealed: boolean;
+  exposure_ids: string[];
+}
+
+export interface DiagnosisPayload {
+  verdict: DiagnosisVerdict;
+  /** The frozen plan this diagnosis was derived under. */
+  plan_question_id: string;
+  plan_question_version: string;
+  plan_misconception_id: string;
+  /** Hash of the answer the diagnosis was derived from. */
+  answer_sha256: string;
+  /** Whether any group carried a material conflict. */
+  material_conflict: boolean;
+  /** Whether an indicator carried an unresolved contradiction. */
+  unresolved_contradiction: boolean;
+  /** Whether a correction withdrew the diagnosis behind this event. */
+  revoked: boolean;
+}
+
+export interface B3LedgerEvent {
+  /** Monotonic position in the owner's ledger. The only ordering authority. */
+  seq: number;
+  event_id: string;
   attempt_id: string;
-  class: string;
+  key: MisconceptionKey;
+  question_id: string;
+  question_version: string;
+  /**
+   * Identity of the *item*: any version of one question, or a different
+   * question with the same normalised prompt, shares an item_key. `null` means
+   * no content fingerprint was available; a P2 second positive then fails
+   * closed because "different item" cannot be proven.
+   */
+  item_key: string | null;
+  occurred_at: string;
+  hint: HintSnapshot | null;
+  diagnosis?: DiagnosisPayload;
+  kind: "diagnosis" | "correction" | "manual_status";
+  /** For `correction`: the event it withdraws. */
+  revokes_event_id?: string;
+  /** For `manual_status`: the status the owner set. */
+  manual_status?: MisconceptionStatus;
+  /** For `manual_status`: the ledger position the owner had observed. */
+  at_seq?: number;
+  /** A payload digest, so a duplicate id with different content is detectable. */
+  payload_digest: string;
+}
+
+export type PolicyName = "P0-current" | "P1" | "P2" | "P3";
+
+/** Reverse-evidence handling. `reset` and `cycle` are the same behaviour. */
+export type CycleMode = "cumulative" | "cycle";
+
+export interface RepairCycle {
+  /** Independent positives in the current cycle, one per item_key. */
+  independent_positives: Array<{ event_id: string; attempt_id: string; item_key: string; seq: number }>;
+  /** The negative that started this cycle, if one did. */
+  started_by: { event_id: string; seq: number } | null;
+  /** Whether a transfer positive has been observed (never true in this data model). */
+  transfer_verified: boolean;
+  /** 0 = no positives, 1 = one item, 2 = two distinct items, 3 = plus transfer. */
+  level: 0 | 1 | 2 | 3;
+}
+
+export interface FoldStep {
+  seq: number;
+  event_id: string;
+  attempt_id: string;
+  class: QualifiedEvidence["class"];
   before: MisconceptionStatus;
   after: MisconceptionStatus;
-  cycle_before: number;
-  cycle_after: number;
+  cycle_before: 0 | 1 | 2 | 3;
+  cycle_after: 0 | 1 | 2 | 3;
   note: string;
 }
 
-export interface MachineResult {
+export interface IgnoredEvent {
+  event_id: string;
+  seq: number;
+  reason: string;
+}
+
+export interface IntegrityError {
+  event_id: string;
+  seq: number;
+  code: "DUPLICATE_ID_DIFFERENT_PAYLOAD" | "DUPLICATE_SEQ" | "CORRECTION_UNKNOWN_EVENT" | "MISSING_ITEM_KEY";
+  detail: string;
+}
+
+export interface DerivedState {
+  key: MisconceptionKey;
   policy: PolicyName;
   mode: CycleMode;
-  final_status: MisconceptionStatus;
-  final_cycle: RepairCycle;
-  steps: MachineStep[];
-  /** Human-readable statement of the rule the policy applied. */
+  status: MisconceptionStatus;
+  cycle: RepairCycle;
+  steps: FoldStep[];
+  ignored: IgnoredEvent[];
+  integrity_errors: IntegrityError[];
+  /** True when the fold stopped advancing because of an integrity error. */
+  fail_closed: boolean;
   rule: string;
 }
 
-function emptyCycle(misconception_id: string, concept_id: string): RepairCycle {
-  return { misconception_id, concept_id, independent_positives: [], last_reset: null, transfer_verified: false, level: 0 };
-}
-
-function cloneCycle(cycle: RepairCycle): RepairCycle {
-  return {
-    ...cycle,
-    independent_positives: cycle.independent_positives.map((item) => ({ ...item })),
-    last_reset: cycle.last_reset ? { ...cycle.last_reset } : null,
-  };
-}
-
-function levelFor(cycle: RepairCycle): 0 | 1 | 2 | 3 {
-  if (cycle.independent_positives.length >= 2) return cycle.transfer_verified ? 3 : 2;
-  if (cycle.independent_positives.length === 1) return 1;
-  return 0;
-}
-
-function addPositive(cycle: RepairCycle, observation: MachineInput["observations"][number]): RepairCycle {
-  const next = cloneCycle(cycle);
-  // One positive per item: a second positive on the same item is not a second
-  // independent observation.
-  const already = next.independent_positives.some((item) => (
-    !distinctItem(item, { question_id: observation.question_id, question_version: observation.question_version })
-  ));
-  if (!already) {
-    next.independent_positives.push({
-      attempt_id: observation.attempt_id,
-      question_id: observation.question_id,
-      question_version: observation.question_version,
-      at: observation.at,
-    });
-  }
-  next.level = levelFor(next);
-  return next;
-}
-
-/** Apply a negative according to the cycle mode. */
-function applyNegative(cycle: RepairCycle, observation: MachineInput["observations"][number], mode: CycleMode): { cycle: RepairCycle; note: string } {
-  const verdict = observation.verdict;
-  if (verdict !== "misconception_present") {
-    // partial / insufficient: pause, never erase. Both keep the cycle so a later
-    // positive still counts; the difference is only in what they permit.
-    return { cycle, note: `${verdict}: cycle paused, not reset` };
-  }
-  if (mode === "cumulative") {
-    return { cycle, note: "target misconception: cycle kept (cumulative mode)" };
-  }
-  const next = cloneCycle(cycle);
-  next.independent_positives = [];
-  next.transfer_verified = false;
-  next.level = 0;
-  next.last_reset = { reason: "target misconception observed", at: observation.at, attempt_id: observation.attempt_id };
-  return { cycle: next, note: mode === "reset" ? "target misconception: cycle cleared" : "target misconception: cycle restarted" };
+export interface DeriveOptions {
+  policy: PolicyName;
+  mode?: CycleMode;
+  /**
+   * Server-issued item fingerprints, when the caller has them. Absent entries
+   * fall back to the event's own `item_key`; a `null` there fails P2 closed.
+   */
+  itemFingerprint?: (question_id: string, question_version: string) => string | null;
 }
 
 const RULES: Record<PolicyName, string> = {
   "P0-current": "B2 stays isolated: a diagnosis never changes the misconception status.",
-  "P0-linked": "The diagnosis is attached as ordinary linked evidence and the production applyEvidenceToLinkedMisconception decides.",
-  P1: "One eligible independent positive closes the misconception (control policy, not a production default).",
-  P2: "Two eligible independent positives on distinct items, with no target negative in between, close it; one enters repairing.",
-  P3: "P2 plus a trusted transfer positive. Transfer is not provable from current fields, so P3 cannot run in production.",
+  P1: "One eligible independent positive closes the misconception (unsafe control).",
+  P2: "Two eligible independent positives on distinct items, with no target negative in between, close it.",
+  P3: "P2 plus a trusted transfer positive. Transfer is not provable from current fields.",
 };
 
-export function runMachine(input: MachineInput): MachineResult {
-  let status = input.initial_status;
-  let cycle = input.initial_cycle ? cloneCycle(input.initial_cycle) : emptyCycle(input.misconception_id, input.concept_id);
-  const steps: MachineStep[] = [];
+function keyOf(event: B3LedgerEvent): string {
+  return [event.key.learner_id, event.key.course_id, event.key.concept_id, event.key.misconception_id].join("\u0000");
+}
 
-  for (const observation of input.observations) {
+function sameKey(a: MisconceptionKey, b: MisconceptionKey): boolean {
+  return a.learner_id === b.learner_id
+    && a.course_id === b.course_id
+    && a.concept_id === b.concept_id
+    && a.misconception_id === b.misconception_id;
+}
+
+function emptyCycle(): RepairCycle {
+  return { independent_positives: [], started_by: null, transfer_verified: false, level: 0 };
+}
+
+function levelOf(cycle: RepairCycle): 0 | 1 | 2 | 3 {
+  const items = new Set(cycle.independent_positives.map((item) => item.item_key));
+  if (items.size >= 2) return cycle.transfer_verified ? 3 : 2;
+  if (items.size === 1) return 1;
+  return 0;
+}
+
+function withLevel(cycle: RepairCycle): RepairCycle {
+  return { ...cycle, level: levelOf(cycle) };
+}
+
+/**
+ * Collapse duplicate `event_id`s. The first occurrence by `seq` wins; a later
+ * one with a different payload is an integrity error, not a silent overwrite.
+ */
+function dedupeByIdentity(events: readonly B3LedgerEvent[]): { kept: B3LedgerEvent[]; errors: IntegrityError[]; duplicates: Set<string> } {
+  const byId = new Map<string, B3LedgerEvent>();
+  const errors: IntegrityError[] = [];
+  const duplicates = new Set<string>();
+  for (const event of [...events].sort((a, b) => a.seq - b.seq)) {
+    const existing = byId.get(event.event_id);
+    if (!existing) {
+      byId.set(event.event_id, event);
+      continue;
+    }
+    duplicates.add(event.event_id);
+    if (existing.payload_digest !== event.payload_digest) {
+      errors.push({
+        event_id: event.event_id,
+        seq: event.seq,
+        code: "DUPLICATE_ID_DIFFERENT_PAYLOAD",
+        detail: `seq ${existing.seq} and ${event.seq} share an id with different payloads`,
+      });
+    }
+  }
+  return { kept: [...byId.values()].sort((a, b) => a.seq - b.seq), errors, duplicates };
+}
+
+/** The same attempt appearing twice: only the smallest seq is the real event. */
+function dedupeByAttempt(events: readonly B3LedgerEvent[]): { kept: B3LedgerEvent[]; ignored: IgnoredEvent[] } {
+  const byAttempt = new Map<string, B3LedgerEvent>();
+  const ignored: IgnoredEvent[] = [];
+  for (const event of events) {
+    if (event.kind !== "diagnosis") {
+      continue;
+    }
+    const existing = byAttempt.get(event.attempt_id);
+    if (!existing) {
+      byAttempt.set(event.attempt_id, event);
+      continue;
+    }
+    const loser = existing.seq <= event.seq ? event : existing;
+    if (loser === existing) byAttempt.set(event.attempt_id, event);
+    ignored.push({
+      event_id: loser.event_id,
+      seq: loser.seq,
+      reason: `attempt ${event.attempt_id} already has event ${(loser === existing ? event : existing).event_id} at an earlier seq`,
+    });
+  }
+  const nonDiagnosis = events.filter((event) => event.kind !== "diagnosis");
+  return { kept: [...byAttempt.values(), ...nonDiagnosis].sort((a, b) => a.seq - b.seq), ignored };
+}
+
+/** Remove revoked events; the fold then restarts from creation. */
+function applyCorrections(events: readonly B3LedgerEvent[], errors: IntegrityError[]): B3LedgerEvent[] {
+  const known = new Set(events.map((event) => event.event_id));
+  const revoked = new Set<string>();
+  for (const event of events) {
+    if (event.kind !== "correction") continue;
+    const target = event.revokes_event_id;
+    if (!target || !known.has(target)) {
+      errors.push({
+        event_id: event.event_id,
+        seq: event.seq,
+        code: "CORRECTION_UNKNOWN_EVENT",
+        detail: `correction names ${String(target)}, which is not in the ledger`,
+      });
+      continue;
+    }
+    revoked.add(target);
+  }
+  return events.filter((event) => !revoked.has(event.event_id) || event.kind === "correction");
+}
+
+/** Resolve an event's item key, preferring a server fingerprint when supplied. */
+function itemKeyFor(event: B3LedgerEvent, options: DeriveOptions): string | null {
+  const supplied = options.itemFingerprint?.(event.question_id, event.question_version);
+  if (supplied) return supplied;
+  return event.item_key;
+}
+
+/**
+ * Fold the whole ledger for one misconception into a status.
+ *
+ * P0-current folds nothing: it reports `active` plus the events it ignored, so
+ * the isolation baseline is visible rather than implied.
+ */
+export function deriveMisconceptionState(
+  key: MisconceptionKey,
+  ledger: readonly B3LedgerEvent[],
+  options: DeriveOptions,
+): DerivedState {
+  const mode: CycleMode = options.mode ?? "cycle";
+  const ignored: IgnoredEvent[] = [];
+  const integrity_errors: IntegrityError[] = [];
+  const steps: FoldStep[] = [];
+
+  // 1. identity filter ------------------------------------------------------
+  const own = ledger.filter((event) => {
+    if (sameKey(event.key, key)) return true;
+    ignored.push({ event_id: event.event_id, seq: event.seq, reason: `identity ${keyOf(event)} does not match ${keyOf({ ...event, key })}` });
+    return false;
+  });
+
+  // 2. idempotent dedupe ----------------------------------------------------
+  const deduped = dedupeByIdentity(own);
+  integrity_errors.push(...deduped.errors);
+  for (const id of deduped.duplicates) {
+    const first = deduped.kept.find((event) => event.event_id === id);
+    ignored.push({ event_id: id, seq: first?.seq ?? -1, reason: "duplicate event id: only the first occurrence is counted" });
+  }
+
+  // 3. one diagnosis per attempt -------------------------------------------
+  const byAttempt = dedupeByAttempt(deduped.kept);
+  ignored.push(...byAttempt.ignored);
+
+  // 4. corrections ---------------------------------------------------------
+  const effective = applyCorrections(byAttempt.kept, integrity_errors);
+
+  // 5. order by seq ---------------------------------------------------------
+  const ordered = [...effective].sort((a, b) => a.seq - b.seq);
+
+  // 6. fold ----------------------------------------------------------------
+  let status: MisconceptionStatus = "active";
+  let cycle = emptyCycle();
+  let manual: { status: MisconceptionStatus; at_seq: number } | null = null;
+  let failClosed = false;
+
+  for (const event of ordered) {
+    if (event.kind === "correction") {
+      // Corrections were already applied by removal; they never transition.
+      continue;
+    }
+    if (event.kind === "manual_status") {
+      const at = typeof event.at_seq === "number" ? event.at_seq : event.seq;
+      if (!manual || at >= manual.at_seq) {
+        manual = { status: event.manual_status ?? status, at_seq: at };
+        const before = status;
+        status = manual.status;
+        steps.push({
+          seq: event.seq, event_id: event.event_id, attempt_id: event.attempt_id, class: "invalid",
+          before, after: status, cycle_before: cycle.level, cycle_after: cycle.level,
+          note: `manual status set to ${status} at seq ${at}`,
+        });
+      }
+      continue;
+    }
+
+    const diagnosis = event.diagnosis;
+    if (!diagnosis) {
+      ignored.push({ event_id: event.event_id, seq: event.seq, reason: "diagnosis event without a payload" });
+      continue;
+    }
+    // A manual status observed at or beyond this event's position wins.
+    if (manual && event.seq <= manual.at_seq) {
+      ignored.push({ event_id: event.event_id, seq: event.seq, reason: `manual status at seq ${manual.at_seq} already observed this event` });
+      continue;
+    }
+
+    const qualified = qualifyMisconceptionEvidence({
+      key,
+      question_id: event.question_id,
+      question_version: event.question_version,
+      attempt_id: event.attempt_id,
+      hint: event.hint,
+      diagnosis,
+      item_key: itemKeyFor(event, options),
+    });
+
+    if (options.policy === "P0-current") {
+      ignored.push({ event_id: event.event_id, seq: event.seq, reason: `isolated (P0-current); would have been ${qualified.class}` });
+      continue;
+    }
+
+    if (qualified.class === "invalid" || qualified.class === "conflicting") {
+      // A broken or contradictory record may not advance, but it also may not be
+      // silently dropped: it is recorded as ignored with its reason.
+      ignored.push({ event_id: event.event_id, seq: event.seq, reason: qualified.reason });
+      if (integrity_errors.some((error) => error.seq === event.seq)) failClosed = true;
+      continue;
+    }
+
     const before = status;
     const cycleBefore = cycle.level;
-    const q = observation.qualified;
     let note = "";
 
-    // P0-current: the isolation baseline. Nothing moves, but the record of what
-    // *would* have happened is not kept either — that is what "isolated" means.
-    if (input.policy === "P0-current") {
-      note = "isolated: diagnosis ignored";
-      steps.push({ at: observation.at, attempt_id: observation.attempt_id, class: q.class, before, after: status, cycle_before: cycleBefore, cycle_after: cycle.level, note });
-      continue;
-    }
-
-    // P0-linked: mirror the production rule exactly, using only eligible
-    // negative/positive evidence and the hint/confidence gates the production
-    // function applies. The production rule maps a linked incorrect/partial to
-    // `active` and an unguided reliable correct to `repairing` — never resolved.
-    if (input.policy === "P0-linked") {
-      if (q.class === "invalid" || q.class === "conflicting") {
-        note = "ineligible: no state change";
-      } else if (observation.verdict === "misconception_present") {
-        status = "active";
-        note = "linked target misconception -> active";
-      } else if (observation.verdict === "partial_understanding") {
-        status = "active";
-        note = "linked partial -> active";
-      } else if (observation.verdict === "correct_understanding" && q.independent) {
-        status = "repairing";
-        note = "linked unguided correct -> repairing (never resolved by this rule)";
-      } else {
-        note = "linked but guided/insufficient: no status change";
-      }
-      steps.push({ at: observation.at, attempt_id: observation.attempt_id, class: q.class, before, after: status, cycle_before: cycleBefore, cycle_after: cycle.level, note });
-      continue;
-    }
-
-    // P1 / P2 / P3.
-    if (q.class === "invalid" || q.class === "conflicting") {
-      note = "ineligible: no state change";
-    } else if (q.class === "insufficient") {
+    if (qualified.class === "insufficient") {
       note = "insufficient evidence: no state change";
-    } else if (q.class === "partial") {
-      const applied = applyNegative(cycle, observation, input.mode);
-      cycle = applied.cycle;
-      note = applied.note;
-    } else if (q.class === "eligible_negative") {
-      const applied = applyNegative(cycle, observation, input.mode);
-      cycle = applied.cycle;
-      if (status === "repairing" || status === "resolved" || status === "stale") status = "active";
-      note = applied.note;
-    } else if (q.class === "eligible_guided_positive") {
-      // Guided positives are teaching progress only: they may move an active
-      // misconception into repairing, but never resolve it.
+    } else if (qualified.class === "partial") {
+      note = "partial understanding: paused, cycle kept";
+    } else if (qualified.class === "eligible_negative") {
+      status = "active";
+      // `cumulative` is the unsafe control: it keeps the positives a negative
+      // would otherwise clear. `cycle` (the recommended mode) restarts the
+      // period, so a later positive has to be earned again.
+      const carried = mode === "cumulative" ? cycle.independent_positives : [];
+      cycle = withLevel({ independent_positives: carried, started_by: { event_id: event.event_id, seq: event.seq }, transfer_verified: false, level: 0 });
+      note = mode === "cumulative"
+        ? "target misconception: active, positives carried (cumulative control)"
+        : "target misconception: active, cycle restarted";
+    } else if (qualified.class === "exposure") {
+      // Revealed answer: exposure only. Production maps it to an exposure
+      // evidence with zero mastery weight, so it cannot even enter repairing.
+      note = "answer revealed: exposure, no state change";
+    } else if (qualified.class === "eligible_guided_positive") {
       if (status === "active") {
         status = "repairing";
-        note = "guided positive -> repairing (teaching progress only)";
+        note = "guided positive: teaching progress -> repairing";
       } else {
         note = "guided positive: no further change";
       }
-    } else if (q.class === "eligible_independent_positive") {
-      if (q.advances) {
-        cycle = addPositive(cycle, observation);
-        if (input.policy === "P1") {
-          status = "resolved";
-          note = "one independent positive -> resolved (P1)";
-        } else if (input.policy === "P2") {
-          if (cycle.independent_positives.length >= 2) {
-            status = "resolved";
-            note = `two distinct-item independent positives -> resolved (P2, ${cycle.independent_positives.length})`;
-          } else {
-            status = "repairing";
-            note = "first independent positive -> repairing";
-          }
+    } else if (qualified.class === "eligible_independent_positive") {
+      if (qualified.counts === false) {
+        note = `independent positive not counted: ${qualified.reason}`;
+      } else {
+        const item = qualified.item_key;
+        // Without a fingerprint the first positive still counts (the record is
+        // no longer untouched), but a *second* one cannot be proven distinct, so
+        // P2 fails closed rather than closing on two possibly-identical items.
+        const unknownItem = item === null;
+        const fallback = `unknown:${event.event_id}`;
+        if (unknownItem && cycle.independent_positives.length > 0) {
+          note = "no item fingerprint: a second distinct item cannot be proven (P2 fails closed)";
+        } else if (cycle.independent_positives.some((entry) => entry.item_key === (unknownItem ? fallback : item))) {
+          note = "this item already counted in the cycle: not a second observation";
         } else {
-          // P3
-          const needed = cycle.transfer_verified ? 1 : 2;
-          if (cycle.independent_positives.length >= 2 && cycle.transfer_verified) {
+          cycle = withLevel({
+            ...cycle,
+            independent_positives: [...cycle.independent_positives, { event_id: event.event_id, attempt_id: event.attempt_id, item_key: unknownItem ? fallback : item, seq: event.seq }],
+          });
+          if (options.policy === "P1") {
             status = "resolved";
-            note = "P2 sequence plus verified transfer -> resolved (P3)";
-          } else if (cycle.independent_positives.length >= 1) {
-            status = "repairing";
-            note = `P3: ${cycle.independent_positives.length} independent positive(s), transfer not verified (needs ${needed}) -> repairing`;
+            note = "one independent positive -> resolved (P1)";
+          } else if (options.policy === "P2") {
+            if (cycle.level >= 2) {
+              status = "resolved";
+              note = `two distinct items -> resolved (P2, ${cycle.independent_positives.length})`;
+            } else {
+              status = "repairing";
+              note = "first independent positive -> repairing";
+            }
+          } else {
+            // P3 never resolves: there is no transfer signal to satisfy it.
+            status = status === "resolved" ? "resolved" : "repairing";
+            note = "P3: transfer not verifiable, cannot resolve";
           }
         }
-      } else {
-        note = `independent positive not counted: ${q.reason}`;
       }
     }
 
-    steps.push({ at: observation.at, attempt_id: observation.attempt_id, class: q.class, before, after: status, cycle_before: cycleBefore, cycle_after: cycle.level, note });
+    steps.push({
+      seq: event.seq, event_id: event.event_id, attempt_id: event.attempt_id, class: qualified.class,
+      before, after: status, cycle_before: cycleBefore, cycle_after: cycle.level, note,
+    });
   }
 
   return {
-    policy: input.policy,
-    mode: input.mode,
-    final_status: status,
-    final_cycle: cycle,
+    key,
+    policy: options.policy,
+    mode,
+    status,
+    cycle,
     steps,
-    rule: RULES[input.policy],
+    ignored,
+    integrity_errors,
+    fail_closed: failClosed,
+    rule: RULES[options.policy],
   };
 }
 
-/** P3 can never resolve anything without a transfer signal; expose that as data. */
 export function p3Producible(): { producible: false; reason: string } {
-  return { producible: false, reason: "No trusted transfer source exists in the current data model, so P3 cannot be a production policy yet." };
+  return { producible: false, reason: "No trusted transfer source exists in the current data model, so P3 cannot resolve anything in production." };
 }

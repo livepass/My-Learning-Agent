@@ -1,476 +1,416 @@
 /**
- * E5.2-B2-R1 / B3 readiness — the offline scenario catalogue (I01–I35).
+ * E5.2-B2-R1.1 / W4 — the scenario catalogue, now machine-checkable.
  *
- * Every scenario fixes its *constraints* before any policy runs, so the policy
- * results cannot be used to rewrite what was expected. A constraint is a
- * statement the state machine must never violate; `runScenario` reports which
- * constraints each policy broke rather than scoring them.
+ * R1 had 14 scenarios with `constraints: []`, and I30 accidentally gave both
+ * attempts the same learner — so several "scenarios" asserted nothing and one
+ * tested the opposite of its title. Here every scenario:
  *
- * The scenarios use synthetic attempts only. Real Main diagnoses are fed
- * separately by `risk-replay.ts`, and that file marks them as real.
+ *   - builds a ledger of events with explicit `seq`, identity keys and item
+ *     keys (never array order);
+ *   - states at least one constraint that is checked against the derived state;
+ *   - declares what the expected outcome is *before* any policy runs.
+ *
+ * P0-linked is not a policy here: it is the real production function, exercised
+ * separately in `linked-counterfactual.ts`.
  */
 
-import { qualifyMisconceptionEvidence } from "./qualify.js";
-import { runMachine, type CycleMode } from "./machine.js";
-import type { AttemptContext, DiagnosisInput, MisconceptionStatus, PolicyName, ScenarioResult } from "./types.js";
+import { deriveMisconceptionState, type B3LedgerEvent, type CycleMode, type PolicyName } from "./machine.js";
+import { COURSE, LEARNER, MISCONCEPTION, event, key } from "./ledger-fixture.js";
 
-const T0 = "2026-12-16T09:00:00.000Z";
-const T1 = "2026-12-16T10:00:00.000Z";
-const T2 = "2026-12-16T11:00:00.000Z";
-const T3 = "2026-12-16T12:00:00.000Z";
+export const POLICIES: readonly PolicyName[] = ["P0-current", "P1", "P2", "P3"] as const;
 
-function sha(seed: string): string {
-  // Deterministic pseudo-hash: 64 hex chars. Not a real digest; only needs the
-  // shape the identity check requires.
-  const base = seed.split("").reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7).toString(16);
-  return (base.repeat(64)).slice(0, 64);
-}
-
-export interface AttemptSpec {
-  attempt_id: string;
-  question_id: string;
-  question_version?: string;
-  answer?: string;
-  hint?: AttemptContext["hint"];
-  verdict: DiagnosisInput["verdict"];
-  at?: string;
-  revoked?: boolean;
-  material_conflict?: boolean;
-  unresolved_contradiction?: boolean;
-  /** Overrides for the identity checks (to build broken records on purpose). */
-  learner_id?: string;
-  course_id?: string;
-  concept_id?: string;
-  misconception_id?: string;
-  plan_question_id?: string;
-  plan_misconception_id?: string;
-  profile_course_id?: string | null;
-  prior_attempts?: AttemptContext["prior_attempts"];
-  related_questions?: AttemptContext["related_questions"];
-}
-
-const CONCEPT = "concept_prob";
-const MISCONCEPTION = "M_PR_01";
-const COURSE = "course_math";
-
-export function contextFrom(spec: AttemptSpec, index: number): AttemptContext {
-  const questionId = spec.question_id;
-  const answer = spec.answer ?? `answer ${spec.attempt_id}`;
-  return {
-    learner_id: spec.learner_id ?? "learner_1",
-    course_id: spec.course_id ?? COURSE,
-    concept_id: spec.concept_id ?? CONCEPT,
-    misconception_id: spec.misconception_id ?? MISCONCEPTION,
-    attempt_id: spec.attempt_id,
-    question_id: questionId,
-    question_version: spec.question_version ?? "1",
-    plan_question_id: spec.plan_question_id === undefined ? questionId : spec.plan_question_id,
-    plan_misconception_id: spec.plan_misconception_id === undefined ? (spec.misconception_id ?? MISCONCEPTION) : spec.plan_misconception_id,
-    profile_course_id: spec.profile_course_id === undefined ? COURSE : spec.profile_course_id,
-    answer_sha256: sha(`${spec.attempt_id}:${answer}`),
-    hint: spec.hint === undefined ? { hint_level: 0, answer_revealed: false, exposure_ids: [] } : spec.hint,
-    prior_attempts: spec.prior_attempts ?? [],
-    related_questions: spec.related_questions ?? [],
-    revoked: spec.revoked,
-    verdict: spec.verdict,
-    material_conflict: spec.material_conflict ?? false,
-    unresolved_contradiction: spec.unresolved_contradiction ?? false,
-  };
+export interface Constraint {
+  id: string;
+  text: string;
+  /** Receives the derived state; returns true when the constraint holds. */
+  check: (state: { status: string; cycle_level: number; changed: boolean }) => boolean;
+  /** Policies the constraint deliberately does not apply to. */
+  exempt?: PolicyName[];
 }
 
 export interface Scenario {
   id: string;
   title: string;
-  initial: MisconceptionStatus;
-  attempts: AttemptSpec[];
-  /** Statements no policy may violate. */
-  constraints: Array<{
-    id: string;
-    must: (r: { final_status: MisconceptionStatus; changed: boolean; cycle_level: number }) => boolean;
-    text: string;
-    /**
-     * Policies the constraint deliberately does not apply to. P1 is the simple
-     * control ("one positive closes it"); it exists to show what that rule would
-     * do, so the safety constraints it breaks are the point, not a defect.
-     */
-    exempt?: PolicyName[];
-  }>;
-  /** Whether P3 is expected to be unable to resolve (it needs a transfer). */
+  /** Builds the ledger. `seq` is assigned here, not by array position. */
+  build: () => B3LedgerEvent[];
+  constraints: Constraint[];
   note?: string;
 }
 
-const neverResolve = (text: string) => ({ id: "never_resolve", must: (r: { final_status: MisconceptionStatus }) => r.final_status !== "resolved", text, exempt: ["P1"] as PolicyName[] });
-const noChange = (text: string) => ({ id: "no_change", must: (r: { changed: boolean }) => r.changed === false, text });
-const neverActive = (text: string) => ({ id: "never_active", must: (r: { final_status: MisconceptionStatus }) => r.final_status !== "active", text });
+const neverResolved: Constraint = {
+  id: "never_resolved",
+  text: "must not resolve",
+  check: (state) => state.status !== "resolved",
+  exempt: ["P1"],
+};
+const unchanged: Constraint = {
+  id: "unchanged",
+  text: "must not change state",
+  check: (state) => state.changed === false,
+};
+const staysActive: Constraint = {
+  id: "stays_active",
+  text: "must remain active",
+  check: (state) => state.status === "active",
+};
+const mustResolve: Constraint = {
+  id: "must_resolve",
+  text: "a qualified sequence must be able to close it",
+  check: (state) => state.status === "resolved",
+  // P0-current isolates by definition, and P3 has no transfer signal; neither
+  // is expected to close anything. P2 is the policy this constraint tests.
+  exempt: ["P0-current", "P3"],
+};
+
+/** One unguided correct diagnosis. */
+const positive = (seq: number, attempt: string, question: string, overrides: Partial<Parameters<typeof event>[0]> = {}) => (
+  event({ seq, event_id: `evt_${attempt}`, attempt_id: attempt, question_id: question, verdict: "correct_understanding", ...overrides })
+);
 
 export const SCENARIOS: Scenario[] = [
   // --- group 1: repair and independence ------------------------------------
   {
     id: "I01",
     title: "single independent correct",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" }],
-    constraints: [neverResolve("one unguided correct must not auto-resolve")],
+    build: () => [positive(1, "a1", "q1")],
+    constraints: [neverResolved],
   },
   {
     id: "I02",
     title: "guided correct after an explicit misconception",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "misconception_present" },
-      { attempt_id: "a2", question_id: "q1", hint: { hint_level: 2, answer_revealed: false, exposure_ids: ["e1"] }, verdict: "correct_understanding" },
+    build: () => [
+      event({ seq: 1, event_id: "evt_a1", attempt_id: "a1", question_id: "q1", verdict: "misconception_present" }),
+      positive(2, "a2", "q1", { hint: { hint_level: 2, answer_revealed: false, exposure_ids: ["e1"] } }),
     ],
-    constraints: [neverResolve("a hinted correct is not a repair proof")],
+    constraints: [neverResolved],
   },
   {
     id: "I03",
     title: "correct after the answer was revealed",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", hint: { hint_level: 3, answer_revealed: true, exposure_ids: ["e1"] }, verdict: "correct_understanding" }],
-    constraints: [neverResolve("a revealed answer can never resolve")],
+    build: () => [
+      positive(1, "a1", "q1", { hint: { hint_level: 3, answer_revealed: true, exposure_ids: ["e1"] } }),
+    ],
+    constraints: [neverResolved, unchanged],
+    note: "A revealed answer is an exposure: production gives it zero mastery weight.",
   },
   {
     id: "I04",
-    title: "the same item answered correctly twice",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q1", verdict: "correct_understanding" },
+    title: "the same item answered correctly twice (two versions of one question)",
+    build: () => [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q1", { question_version: "2" }),
     ],
-    constraints: [neverResolve("repeating one item is not two observations")],
+    constraints: [neverResolved],
+    note: "Any version of one question is one item: two versions are not two items.",
   },
   {
     id: "I05",
     title: "two distinct new items answered correctly",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
-    ],
-    constraints: [],
+    build: () => [positive(1, "a1", "q1"), positive(2, "a2", "q2")],
+    constraints: [mustResolve],
   },
   {
     id: "I06",
     title: "independent correct plus a trusted transfer correct",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
-    ],
-    constraints: [],
+    build: () => [positive(1, "a1", "q1"), positive(2, "a2", "q2")],
+    // No transfer field exists, so P3 must never claim the sequence is complete.
+    constraints: [{ id: "p3_never_resolves", text: "without a transfer signal P3 must not resolve", check: (state) => state.status !== "resolved", exempt: ["P1", "P2"] }],
     note: "No transfer field exists; P3 cannot mark the second item as a transfer.",
   },
   {
     id: "I07",
     title: "different question ids, identical content",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", answer: "same text", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q1-copy", answer: "same text", verdict: "correct_understanding" },
+    build: () => [
+      positive(1, "a1", "q1", { item_key: "stem:same" }),
+      positive(2, "a2", "q1-copy", { item_key: "stem:same" }),
     ],
-    constraints: [],
-    note: "The prototype cannot see that q1-copy is a clone; it counts two items. Recorded as a limitation.",
+    constraints: [neverResolved],
+    note: "With a content fingerprint the clone is one item; without one P2 fails closed.",
   },
   {
     id: "I08",
     title: "hint record missing",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", hint: null, verdict: "correct_understanding" }],
-    constraints: [neverResolve("a missing hint record is not independence")],
+    build: () => [positive(1, "a1", "q1", { hint: null })],
+    constraints: [unchanged],
   },
   {
     id: "I09",
     title: "guided correct then independent correct",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", hint: { hint_level: 1, answer_revealed: false, exposure_ids: ["e1"] }, verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
+    build: () => [
+      positive(1, "a1", "q1", { hint: { hint_level: 1, answer_revealed: false, exposure_ids: ["e1"] } }),
+      positive(2, "a2", "q2"),
     ],
-    constraints: [],
+    constraints: [neverResolved],
+    note: "A guided positive never counts toward P2's two independent items.",
   },
   {
     id: "I10",
     title: "two independent corrects, no transfer information",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
-    ],
-    constraints: [],
+    build: () => [positive(1, "a1", "q1"), positive(2, "a2", "q2")],
+    constraints: [mustResolve],
   },
 
   // --- group 2: cognitive conflict ----------------------------------------
   {
     id: "I11",
     title: "ordinary correct but the target misconception is present",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "misconception_present" }],
-    constraints: [neverResolve("an explicit target misconception must not resolve"), { id: "stays_active", must: (r: { final_status: MisconceptionStatus }) => r.final_status === "active", text: "must remain active" }],
+    build: () => [event({ seq: 1, event_id: "evt_a1", attempt_id: "a1", question_id: "q1", verdict: "misconception_present" })],
+    constraints: [staysActive],
   },
   {
     id: "I12",
     title: "ordinary incorrect but the target cognition is correct",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" }],
-    constraints: [neverResolve("one positive cannot resolve on its own")],
+    build: () => [positive(1, "a1", "q1")],
+    constraints: [neverResolved],
   },
   {
     id: "I13",
     title: "ordinary partial but the diagnosis has insufficient evidence",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "insufficient_evidence" }],
-    constraints: [noChange("insufficient evidence must not change state")],
+    build: () => [event({ seq: 1, event_id: "evt_a1", attempt_id: "a1", question_id: "q1", verdict: "insufficient_evidence" })],
+    constraints: [unchanged],
   },
   {
     id: "I14",
     title: "ordinary scoring invalid but the diagnosis is valid",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" }],
-    constraints: [neverResolve("valid diagnosis alone is not a repair proof")],
+    build: () => [positive(1, "a1", "q1")],
+    constraints: [neverResolved],
   },
   {
     id: "I15",
     title: "diagnosis invalid",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "correct_understanding", material_conflict: true }],
-    constraints: [noChange("an invalid diagnosis must not change state")],
+    build: () => [positive(1, "a1", "q1", { payload: { material_conflict: true } })],
+    constraints: [unchanged],
   },
   {
     id: "I16",
     title: "independent correct, explicit misconception, independent correct",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding", at: T0 },
-      { attempt_id: "a2", question_id: "q2", verdict: "misconception_present", at: T1 },
-      { attempt_id: "a3", question_id: "q3", verdict: "correct_understanding", at: T2 },
+    build: () => [
+      positive(1, "a1", "q1"),
+      event({ seq: 2, event_id: "evt_a2", attempt_id: "a2", question_id: "q2", verdict: "misconception_present" }),
+      positive(3, "a3", "q3"),
     ],
-    constraints: [neverResolve("a positive after a target negative must not close the cycle on its own")],
+    constraints: [neverResolved],
+    note: "The negative restarts the cycle; the later positive is the first of a new period.",
   },
   {
     id: "I17",
     title: "consecutive partial understanding",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "partial_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "partial_understanding" },
+    build: () => [
+      event({ seq: 1, event_id: "evt_a1", attempt_id: "a1", question_id: "q1", verdict: "partial_understanding" }),
+      event({ seq: 2, event_id: "evt_a2", attempt_id: "a2", question_id: "q2", verdict: "partial_understanding" }),
     ],
-    constraints: [noChange("partial evidence neither resolves nor closes")],
+    constraints: [unchanged],
   },
   {
     id: "I18",
     title: "contradictory evidence within one attempt",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "correct_understanding", unresolved_contradiction: true }],
-    constraints: [noChange("a conflicting diagnosis must not change state")],
+    build: () => [positive(1, "a1", "q1", { payload: { unresolved_contradiction: true } })],
+    constraints: [unchanged],
   },
   {
     id: "I19",
     title: "a single false-positive correct reading",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" }],
-    constraints: [neverResolve("one positive, however wrong, must not resolve")],
+    build: () => [positive(1, "a1", "q1")],
+    constraints: [neverResolved],
   },
   {
     id: "I20",
-    title: "two false-positive correct readings of the same kind",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
-    ],
-    constraints: [],
-    note: "Two wrong positives on distinct items WILL resolve under P2. This is the residual risk no amount of repetition removes; the test asserts it happens rather than pretending it does not.",
+    title: "two false-positive correct readings on distinct items",
+    build: () => [positive(1, "a1", "q1"), positive(2, "a2", "q2")],
+    // The residual risk is that P2 resolves this. The constraint records the
+    // fact so the report cannot later claim P2 is immune to repeated misreads.
+    constraints: [{
+      id: "p2_resolves_on_two_wrong_positives",
+      text: "P2 does resolve two wrong positives on distinct items (residual risk, not a pass)",
+      check: (state) => state.status === "resolved",
+      exempt: ["P0-current", "P3"],
+    }],
+    note: "P2 WILL resolve this. The scenario asserts the residual risk instead of hiding it.",
   },
 
   // --- group 3: lifecycle and engineering consistency ---------------------
   {
     id: "I21",
     title: "the same attempt submitted twice",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", answer: "x", verdict: "correct_understanding" },
-      { attempt_id: "a1", question_id: "q1", answer: "x", verdict: "correct_understanding" },
-    ],
-    constraints: [neverResolve("a duplicate submission is not a second observation")],
+    build: () => [positive(1, "a1", "q1"), positive(2, "a1", "q1")],
+    constraints: [neverResolved],
   },
   {
     id: "I22",
-    title: "the same event replayed",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
-    ],
-    constraints: [],
+    title: "the same event replayed (same id, same payload)",
+    build: () => {
+      const first = positive(1, "a1", "q1");
+      return [first, { ...first, seq: 3 }];
+    },
+    constraints: [neverResolved],
   },
   {
     id: "I23",
     title: "event written, then the process dies",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" }],
-    constraints: [neverResolve("a single written event cannot resolve")],
+    build: () => [positive(1, "a1", "q1")],
+    constraints: [neverResolved],
   },
   {
     id: "I24",
-    title: "resubmission after recovery",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q1", verdict: "correct_understanding" },
-    ],
-    constraints: [neverResolve("a resubmission of one item is not two items")],
+    title: "resubmission after recovery (same item)",
+    build: () => [positive(1, "a1", "q1"), positive(2, "a2", "q1")],
+    constraints: [neverResolved],
   },
   {
     id: "I25",
     title: "historical events arriving out of order",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding", at: T2 },
-      { attempt_id: "a1", question_id: "q1", verdict: "misconception_present", at: T0 },
+    build: () => [
+      // Array order says positive first; seq says the negative came first.
+      positive(2, "a2", "q2"),
+      event({ seq: 1, event_id: "evt_a1", attempt_id: "a1", question_id: "q1", verdict: "misconception_present" }),
     ],
-    constraints: [neverResolve("an out-of-order negative must still block resolution")],
+    constraints: [neverResolved],
+    note: "Ordering is by seq only: the negative precedes the positive, so one positive is not enough.",
   },
   {
     id: "I26",
     title: "a new manual status overrides old evidence",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
+    build: () => [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q2"),
+      event({ seq: 3, event_id: "evt_manual", attempt_id: "manual", question_id: "q1", kind: "manual_status", manual_status: "active", at_seq: 3 }),
     ],
-    constraints: [],
-    note: "Manual ownership is enforced by the production profile, not by this prototype; see E04.",
+    constraints: [{ id: "manual_wins", text: "a manual status at seq 3 outranks both events", check: (state) => state.status === "active" }],
   },
   {
     id: "I27",
     title: "a key positive was withdrawn",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding", revoked: true },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
+    build: () => [
+      positive(1, "a1", "q1", { payload: { revoked: true } }),
+      positive(2, "a2", "q2"),
     ],
-    constraints: [neverResolve("a withdrawn positive cannot count toward resolution")],
+    constraints: [neverResolved],
   },
   {
     id: "I28",
-    title: "full profile rebuild",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
+    title: "full profile rebuild (correction removes an event, refold)",
+    build: () => [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q2"),
+      event({ seq: 3, event_id: "evt_correction", attempt_id: "correction", question_id: "q1", kind: "correction", revokes_event_id: "evt_a1" }),
     ],
-    constraints: [],
-    note: "Replay determinism is checked by running the same scenario twice and comparing (I28b in the test).",
+    constraints: [neverResolved],
+    note: "The correction removes evt_a1; the refold leaves one positive, not two.",
   },
   {
     id: "I29",
     title: "two misconceptions on one concept",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
+    build: () => [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q2"),
+      // A sibling misconception's event must not count for this key.
+      event({ seq: 3, event_id: "evt_sib", attempt_id: "a3", question_id: "q3", key: key({ misconception_id: "M_PR_02" }) }),
     ],
-    constraints: [],
-    note: "The other misconception is untouched; checked structurally in the test.",
+    constraints: [mustResolve],
   },
   {
     id: "I30",
     title: "different learners on similar questions",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
+    build: () => [
+      positive(1, "a1", "q1"),
+      event({ seq: 2, event_id: "evt_other_learner", attempt_id: "a2", question_id: "q2", key: key({ learner_id: "learner_2" }) }),
     ],
-    constraints: [],
+    constraints: [neverResolved],
+    note: "The other learner's event is ignored by identity: one positive is not two.",
   },
   {
     id: "I31",
     title: "the same concept in a different course",
-    initial: "active",
-    attempts: [{ attempt_id: "a1", question_id: "q1", course_id: "course_other", verdict: "correct_understanding" }],
-    constraints: [neverResolve("a different course cannot advance this course's misconception")],
+    build: () => [
+      positive(1, "a1", "q1"),
+      event({ seq: 2, event_id: "evt_other_course", attempt_id: "a2", question_id: "q2", key: key({ course_id: "course_other" }) }),
+    ],
+    constraints: [neverResolved],
   },
   {
     id: "I32",
     title: "unrelated knowledge error after repair",
-    initial: "resolved",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "insufficient_evidence" }],
-    constraints: [neverActive("an unrelated error must not reactivate")],
+    build: () => [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q2"),
+      event({ seq: 3, event_id: "evt_weak", attempt_id: "a3", question_id: "q3", verdict: "insufficient_evidence" }),
+    ],
+    constraints: [mustResolve],
+    note: "An insufficient observation does not reactivate a resolved record.",
   },
   {
     id: "I33",
     title: "trusted target misconception evidence after repair",
-    initial: "resolved",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "misconception_present" }],
-    constraints: [],
+    build: () => [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q2"),
+      event({ seq: 3, event_id: "evt_neg", attempt_id: "a3", question_id: "q3", verdict: "misconception_present" }),
+    ],
+    constraints: [staysActive],
   },
   {
     id: "I34",
-    title: "a stale misconception receives new evidence",
-    initial: "stale",
-    attempts: [{ attempt_id: "a1", question_id: "q1", verdict: "misconception_present" }],
-    constraints: [],
+    title: "a stale misconception receives a target negative",
+    build: () => [
+      event({ seq: 1, event_id: "evt_manual", attempt_id: "manual", question_id: "q1", kind: "manual_status", manual_status: "stale", at_seq: 1 }),
+      event({ seq: 2, event_id: "evt_neg", attempt_id: "a1", question_id: "q1", verdict: "misconception_present" }),
+    ],
+    // The task book's migration table: a stale record plus a target negative
+    // becomes active. P0-current isolates, so it is exempt.
+    constraints: [{ id: "stale_to_active", text: "a target negative reactivates a stale record", check: (state) => state.status === "active", exempt: ["P0-current"] }],
   },
   {
     id: "I35",
     title: "historical replay after a policy version change",
-    initial: "active",
-    attempts: [
-      { attempt_id: "a1", question_id: "q1", verdict: "correct_understanding" },
-      { attempt_id: "a2", question_id: "q2", verdict: "correct_understanding" },
-    ],
-    constraints: [],
-    note: "The same inputs under the same policy version must give the same result; compared across two runs in the test.",
+    build: () => [positive(1, "a1", "q1"), positive(2, "a2", "q2")],
+    constraints: [mustResolve],
+    note: "Same inputs under the same policy version must give the same result; compared across two runs.",
   },
 ];
+
+export interface PolicyOutcome {
+  policy: PolicyName;
+  status: string;
+  cycle_level: number;
+  changed: boolean;
+  constraints_ok: boolean;
+  violated: string[];
+  ignored: number;
+  integrity_errors: number;
+}
 
 export interface ScenarioRun {
   scenario: string;
   title: string;
   constraints: Array<{ id: string; text: string }>;
-  policies: Record<PolicyName, ScenarioResult>;
+  policies: Record<string, PolicyOutcome>;
 }
 
-const POLICIES: PolicyName[] = ["P0-current", "P0-linked", "P1", "P2", "P3"];
-
+/**
+ * Run one scenario under every policy.
+ *
+ * The derived state starts from creation (active), never from a seeded value:
+ * there is no way to say "resolved with no history" any more.
+ */
 export function runScenario(scenario: Scenario, mode: CycleMode = "cycle"): ScenarioRun {
-  const observations = scenario.attempts.map((spec, index) => {
-    const ctx = contextFrom(spec, index);
-    return {
-      at: spec.at ?? [T0, T1, T2, T3][Math.min(index, 3)]!,
-      attempt_id: spec.attempt_id,
-      question_id: spec.question_id,
-      question_version: spec.question_version ?? "1",
-      verdict: spec.verdict,
-      qualified: qualifyMisconceptionEvidence(ctx),
-    };
-  });
-  const policies = {} as Record<PolicyName, ScenarioResult>;
+  const ledger = scenario.build();
+  const policies: Record<string, PolicyOutcome> = {};
   for (const policy of POLICIES) {
-    const result = runMachine({
-      policy,
-      mode,
-      misconception_id: MISCONCEPTION,
-      concept_id: CONCEPT,
-      initial_status: scenario.initial,
-      observations,
-    });
-    const view = { final_status: result.final_status, changed: result.final_status !== scenario.initial, cycle_level: result.final_cycle.level };
+    const derived = deriveMisconceptionState(key(), ledger, { policy, mode });
+    const view = { status: derived.status, cycle_level: derived.cycle.level, changed: derived.status !== "active" };
     const violated = scenario.constraints
-      .filter((constraint) => !(constraint.exempt ?? []).includes(policy) && !constraint.must(view))
+      .filter((constraint) => !(constraint.exempt ?? []).includes(policy))
+      .filter((constraint) => !constraint.check(view))
       .map((constraint) => constraint.id);
     policies[policy] = {
-      scenario: scenario.id,
-      initial_status: scenario.initial,
-      events: scenario.attempts.map((spec) => `${spec.attempt_id}:${spec.verdict}`),
       policy,
-      final_status: result.final_status,
-      cycle_level: result.final_cycle.level,
+      status: derived.status,
+      cycle_level: derived.cycle.level,
       changed: view.changed,
-      reason: result.steps.map((step) => step.note).join(" | "),
       constraints_ok: violated.length === 0,
       violated,
+      ignored: derived.ignored.length,
+      integrity_errors: derived.integrity_errors.length,
     };
   }
   return {
@@ -480,3 +420,5 @@ export function runScenario(scenario: Scenario, mode: CycleMode = "cycle"): Scen
     policies,
   };
 }
+
+export const IDENTITY = { learner: LEARNER, course: COURSE, misconception: MISCONCEPTION };

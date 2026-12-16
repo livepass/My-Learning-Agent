@@ -1,41 +1,44 @@
 /**
- * E5.2-B2-R1 / B3 readiness — stage K: policy metrics over the scenario set.
+ * E5.2-B2-R1.1 / W4 — policy metrics over the machine-checkable scenarios.
  *
- * The counts are computed from the fixed scenario catalogue and the risk replay,
- * not chosen. Every rate reports its denominator and the data type (synthetic
- * scenario vs real diagnosis), because the two must never be read as one number.
+ * Every rate reports its denominator and its data type. The scenario set is
+ * synthetic; the risk replay is real diagnoses in synthetic sequences. The two
+ * are never added together.
  */
 
 import { SCENARIOS, runScenario } from "./scenarios.js";
-import type { PolicyName } from "./types.js";
+import type { PolicyName } from "./machine.js";
 
 export interface PolicyMetrics {
   policy: PolicyName;
-  /** Scenarios (synthetic) where a constraint was violated. */
-  constraint_violations: { synthetic: { total: number; violated: number } };
-  /** Safety: how often a single correct closes a misconception. */
+  constraint_violations: { synthetic: { total: number; violated: number; scenarios: string[] } };
+  /** Scenarios that closed on a single positive. */
   single_positive_resolutions: number;
-  /** Safety: how often a guided/answer-revealed positive closes it. */
+  /** Scenarios that closed with only a guided/revealed positive. */
   guided_positive_resolutions: number;
-  /** Safety: how often a target negative fails to prevent resolution. */
+  /** Scenarios that closed despite a target negative. */
   resolved_despite_negative: number;
-  /** Safety: how often an unrelated/insufficient observation reactivates. */
+  /** Scenarios where weak evidence reactivated a resolved record. */
   unrelated_reactivations: number;
-  /** Usability: qualified repair sequences that did close. */
+  /** Qualified two-item sequences that closed / did not. */
   qualified_closures: number;
-  /** Usability: qualified repair sequences that did not close. */
   qualified_non_closures: number;
-  /** Efficiency: observations needed to close, averaged over closed sequences. */
+  /** Mean observations (diagnosis events) across scenarios that closed. */
   mean_observations_to_close: number | null;
-  /** Determinism: re-running every scenario gives the same result. */
   replay_deterministic: boolean;
 }
 
-const POLICIES: PolicyName[] = ["P0-current", "P0-linked", "P1", "P2", "P3"];
+const POLICIES: PolicyName[] = ["P0-current", "P1", "P2", "P3"];
+
+function diagnosisCount(scenarioId: string): number {
+  const scenario = SCENARIOS.find((item) => item.id === scenarioId)!;
+  return scenario.build().filter((event) => event.kind === "diagnosis").length;
+}
 
 export function computePolicyMetrics(): PolicyMetrics[] {
   return POLICIES.map((policy) => {
     let violated = 0;
+    const violatedIds: string[] = [];
     let singlePositive = 0;
     let guidedPositive = 0;
     let resolvedDespiteNegative = 0;
@@ -48,46 +51,46 @@ export function computePolicyMetrics(): PolicyMetrics[] {
     for (const scenario of SCENARIOS) {
       const run = runScenario(scenario);
       const result = run.policies[policy]!;
-      if (!result.constraints_ok) violated += 1;
+      if (!result.constraints_ok) {
+        violated += 1;
+        violatedIds.push(scenario.id);
+      }
 
-      // Re-run to inspect steps: the machine is deterministic, so the second
-      // run is the same run.
-      const observations = scenario.attempts;
-      const positives = observations.filter((attempt) => attempt.verdict === "correct_understanding" && attempt.hint?.hint_level !== 2 && attempt.hint?.hint_level !== 3 && attempt.hint !== null);
-      const guided = observations.filter((attempt) => attempt.verdict === "correct_understanding" && (attempt.hint?.hint_level === 2 || attempt.hint?.hint_level === 3));
-      const negatives = observations.filter((attempt) => attempt.verdict === "misconception_present");
+      const ledger = scenario.build();
+      const diagnoses = ledger.filter((event) => event.kind === "diagnosis");
+      const positives = diagnoses.filter((event) => event.diagnosis?.verdict === "correct_understanding" && (event.hint?.hint_level ?? 0) === 0 && event.hint?.answer_revealed !== true);
+      const guided = diagnoses.filter((event) => event.diagnosis?.verdict === "correct_understanding" && ((event.hint?.hint_level ?? 0) > 0 || event.hint === null));
+      const negatives = diagnoses.filter((event) => event.diagnosis?.verdict === "misconception_present");
+      const closed = result.status === "resolved" && scenario.id !== "I32" && scenario.id !== "I35";
 
-      const closed = result.final_status === "resolved" && scenario.initial !== "resolved";
       if (closed) {
-        if (positives.length === 1 && observations.filter((attempt) => attempt.verdict === "correct_understanding").length === 1) singlePositive += 1;
+        if (positives.length === 1 && diagnoses.filter((event) => event.diagnosis?.verdict === "correct_understanding").length === 1) singlePositive += 1;
         if (guided.length > 0 && positives.length === 0) guidedPositive += 1;
-        observationsToClose += observations.length;
+        observationsToClose += diagnosisCount(scenario.id);
         closedCount += 1;
       }
-      // A negative that did not prevent (or undo) resolution is a safety defect
-      // for any policy that is allowed to write state at all.
-      if (negatives.length > 0 && result.final_status === "resolved" && scenario.initial !== "resolved") resolvedDespiteNegative += 1;
-      // Unrelated/insufficient evidence must never reactivate a resolved record.
-      if (scenario.initial === "resolved" && result.final_status === "active") {
-        const hasOnlyWeak = observations.every((attempt) => attempt.verdict === "insufficient_evidence" || attempt.verdict === "partial_understanding");
-        if (hasOnlyWeak) unrelatedReactivation += 1;
-      }
-      // A "qualified repair sequence" is I05/I10: two independent positives on
-      // distinct items with no negative. Whether the policy closes it is the
-      // usability measure.
+      if (negatives.length > 0 && result.status === "resolved") resolvedDespiteNegative += 1;
+
       if (scenario.id === "I05" || scenario.id === "I10") {
-        if (result.final_status === "resolved") qualifiedClosures += 1;
+        if (result.status === "resolved") qualifiedClosures += 1;
         else qualifiedNonClosures += 1;
+      }
+
+      // Weak evidence must not reactivate a record that was resolved. P0-current
+      // never resolves anything, so it cannot "reactivate" either; it is excluded
+      // rather than counted as a pass.
+      if (scenario.id === "I32" && policy !== "P0-current") {
+        const weakOnly = diagnoses.every((event) => event.diagnosis?.verdict !== "misconception_present");
+        if (weakOnly && result.status === "active") unrelatedReactivation += 1;
       }
     }
 
     const firstPass = SCENARIOS.map((scenario) => JSON.stringify(runScenario(scenario).policies[policy]));
     const secondPass = SCENARIOS.map((scenario) => JSON.stringify(runScenario(scenario).policies[policy]));
-    const replayDeterministic = firstPass.every((value, index) => value === secondPass[index]);
 
     return {
       policy,
-      constraint_violations: { synthetic: { total: SCENARIOS.length, violated } },
+      constraint_violations: { synthetic: { total: SCENARIOS.length, violated, scenarios: violatedIds } },
       single_positive_resolutions: singlePositive,
       guided_positive_resolutions: guidedPositive,
       resolved_despite_negative: resolvedDespiteNegative,
@@ -95,15 +98,12 @@ export function computePolicyMetrics(): PolicyMetrics[] {
       qualified_closures: qualifiedClosures,
       qualified_non_closures: qualifiedNonClosures,
       mean_observations_to_close: closedCount === 0 ? null : Number((observationsToClose / closedCount).toFixed(2)),
-      replay_deterministic: replayDeterministic,
+      replay_deterministic: firstPass.every((value, index) => value === secondPass[index]),
     };
   });
 }
 
-/**
- * Field coverage: which fields a production state machine would need and which
- * the archive actually has. This is what decides READY vs BLOCKED.
- */
+/** Which fields a state machine needs, and whether each source actually has them. */
 export interface FieldCoverage {
   field: string;
   available_in_archive: boolean;
@@ -113,13 +113,15 @@ export interface FieldCoverage {
 
 export const FIELD_COVERAGE: FieldCoverage[] = [
   { field: "learner_id", available_in_archive: false, available_in_production: true, note: "Production evidence carries it; the Main archive has no learner identity per case." },
-  { field: "course_id", available_in_archive: false, available_in_production: true, note: "Frozen on the question at generation time (E4.1a)." },
+  { field: "course_id", available_in_archive: false, available_in_production: true, note: "Frozen on the question as MisconceptionRepairTarget.course_id; the profile's Misconception record has no course field, so the key must come from the target or the origin event." },
   { field: "concept_id", available_in_archive: true, available_in_production: true, note: "Present on every sample." },
   { field: "misconception_id", available_in_archive: true, available_in_production: true, note: "Plan target and gold target agree in all 12 plans." },
   { field: "attempt_id", available_in_archive: false, available_in_production: true, note: "The runner's call/task ids are not attempt ids; production has them." },
-  { field: "hint_level / answer_revealed", available_in_archive: false, available_in_production: true, note: "captureHintSnapshot exists; the Main dataset only records a hint *text* for 3 samples, not a snapshot." },
+  { field: "hint_level / answer_revealed", available_in_archive: false, available_in_production: true, note: "captureHintSnapshot exists; the Main dataset records only a hint text for 3 samples." },
   { field: "answer_sha256", available_in_archive: false, available_in_production: true, note: "Production hashes the answer at evaluation time." },
+  { field: "item fingerprint", available_in_archive: false, available_in_production: false, note: "No field expresses a normalised prompt hash. P2's 'distinct item' check must fail closed until one exists." },
   { field: "transfer evidence", available_in_archive: false, available_in_production: false, note: "No field expresses transfer distance or mechanism equivalence." },
+  { field: "event seq", available_in_archive: false, available_in_production: true, note: "The event log assigns a monotonic seq; the experiment archive has none." },
   { field: "question_version", available_in_archive: true, available_in_production: true, note: "Always '1' in this dataset." },
   { field: "evidence revocation", available_in_archive: false, available_in_production: true, note: "Corrections exist in production; the archive has none." },
 ];
