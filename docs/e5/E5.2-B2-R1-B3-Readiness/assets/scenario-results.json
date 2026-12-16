@@ -1,0 +1,2920 @@
+{
+  "generated_at": "2026-12-16T04:28:37.733Z",
+  "data_type": "synthetic scenarios (not real learners)",
+  "scenarios": [
+    {
+      "scenario": "I01",
+      "title": "single independent correct",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "one unguided correct must not auto-resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I01",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I01",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I01",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I01",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I01",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I02",
+      "title": "guided correct after an explicit misconception",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a hinted correct is not a repair proof"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I02",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I02",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked target misconception -> active | linked but guided/insufficient: no status change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I02",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted | guided positive -> repairing (teaching progress only)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I02",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted | guided positive -> repairing (teaching progress only)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I02",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted | guided positive -> repairing (teaching progress only)",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I03",
+      "title": "correct after the answer was revealed",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a revealed answer can never resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I03",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I03",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked but guided/insufficient: no status change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I03",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "guided positive -> repairing (teaching progress only)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I03",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "guided positive -> repairing (teaching progress only)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I03",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "guided positive -> repairing (teaching progress only)",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I04",
+      "title": "the same item answered correctly twice",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "repeating one item is not two observations"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I04",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I04",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I04",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I04",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing | first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I04",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I05",
+      "title": "two distinct new items answered correctly",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I05",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I05",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I05",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I05",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I05",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I06",
+      "title": "independent correct plus a trusted transfer correct",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I06",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I06",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I06",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I06",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I06",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I07",
+      "title": "different question ids, identical content",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I07",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I07",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I07",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I07",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I07",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I08",
+      "title": "hint record missing",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a missing hint record is not independence"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I08",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I08",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked but guided/insufficient: no status change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I08",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I08",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I08",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I09",
+      "title": "guided correct then independent correct",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I09",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I09",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked but guided/insufficient: no status change | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I09",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "guided positive -> repairing (teaching progress only) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I09",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "guided positive -> repairing (teaching progress only) | first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I09",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "guided positive -> repairing (teaching progress only) | P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I10",
+      "title": "two independent corrects, no transfer information",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I10",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I10",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I10",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I10",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I10",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I11",
+      "title": "ordinary correct but the target misconception is present",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "an explicit target misconception must not resolve"
+        },
+        {
+          "id": "stays_active",
+          "text": "must remain active"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I11",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I11",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked target misconception -> active",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I11",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I11",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I11",
+          "initial_status": "active",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I12",
+      "title": "ordinary incorrect but the target cognition is correct",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "one positive cannot resolve on its own"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I12",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I12",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I12",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I12",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I12",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I13",
+      "title": "ordinary partial but the diagnosis has insufficient evidence",
+      "constraints": [
+        {
+          "id": "no_change",
+          "text": "insufficient evidence must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I13",
+          "initial_status": "active",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I13",
+          "initial_status": "active",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked but guided/insufficient: no status change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I13",
+          "initial_status": "active",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I13",
+          "initial_status": "active",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I13",
+          "initial_status": "active",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I14",
+      "title": "ordinary scoring invalid but the diagnosis is valid",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "valid diagnosis alone is not a repair proof"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I14",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I14",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I14",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I14",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I14",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I15",
+      "title": "diagnosis invalid",
+      "constraints": [
+        {
+          "id": "no_change",
+          "text": "an invalid diagnosis must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I15",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I15",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I15",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I15",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I15",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I16",
+      "title": "independent correct, explicit misconception, independent correct",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a positive after a target negative must not close the cycle on its own"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I16",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:misconception_present",
+            "a3:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I16",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:misconception_present",
+            "a3:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked target misconception -> active | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I16",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:misconception_present",
+            "a3:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | target misconception: cycle restarted | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I16",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:misconception_present",
+            "a3:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing | target misconception: cycle restarted | first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I16",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:misconception_present",
+            "a3:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | target misconception: cycle restarted | P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I17",
+      "title": "consecutive partial understanding",
+      "constraints": [
+        {
+          "id": "no_change",
+          "text": "partial evidence neither resolves nor closes"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I17",
+          "initial_status": "active",
+          "events": [
+            "a1:partial_understanding",
+            "a2:partial_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I17",
+          "initial_status": "active",
+          "events": [
+            "a1:partial_understanding",
+            "a2:partial_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked partial -> active | linked partial -> active",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I17",
+          "initial_status": "active",
+          "events": [
+            "a1:partial_understanding",
+            "a2:partial_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "partial_understanding: cycle paused, not reset | partial_understanding: cycle paused, not reset",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I17",
+          "initial_status": "active",
+          "events": [
+            "a1:partial_understanding",
+            "a2:partial_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "partial_understanding: cycle paused, not reset | partial_understanding: cycle paused, not reset",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I17",
+          "initial_status": "active",
+          "events": [
+            "a1:partial_understanding",
+            "a2:partial_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "partial_understanding: cycle paused, not reset | partial_understanding: cycle paused, not reset",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I18",
+      "title": "contradictory evidence within one attempt",
+      "constraints": [
+        {
+          "id": "no_change",
+          "text": "a conflicting diagnosis must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I18",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I18",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I18",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I18",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I18",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I19",
+      "title": "a single false-positive correct reading",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "one positive, however wrong, must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I19",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I19",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I19",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I19",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I19",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I20",
+      "title": "two false-positive correct readings of the same kind",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I20",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I20",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I20",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I20",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I20",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I21",
+      "title": "the same attempt submitted twice",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a duplicate submission is not a second observation"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I21",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I21",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I21",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I21",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing | first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I21",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I22",
+      "title": "the same event replayed",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I22",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I22",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I22",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I22",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2) | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I22",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I23",
+      "title": "event written, then the process dies",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a single written event cannot resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I23",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I23",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I23",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I23",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I23",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I24",
+      "title": "resubmission after recovery",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a resubmission of one item is not two items"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I24",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I24",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I24",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I24",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "first independent positive -> repairing | first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I24",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I25",
+      "title": "historical events arriving out of order",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "an out-of-order negative must still block resolution"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I25",
+          "initial_status": "active",
+          "events": [
+            "a2:correct_understanding",
+            "a1:misconception_present"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I25",
+          "initial_status": "active",
+          "events": [
+            "a2:correct_understanding",
+            "a1:misconception_present"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked target misconception -> active",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I25",
+          "initial_status": "active",
+          "events": [
+            "a2:correct_understanding",
+            "a1:misconception_present"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "one independent positive -> resolved (P1) | target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I25",
+          "initial_status": "active",
+          "events": [
+            "a2:correct_understanding",
+            "a1:misconception_present"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "first independent positive -> repairing | target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I25",
+          "initial_status": "active",
+          "events": [
+            "a2:correct_understanding",
+            "a1:misconception_present"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I26",
+      "title": "a new manual status overrides old evidence",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I26",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I26",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I26",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I26",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I26",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I27",
+      "title": "a key positive was withdrawn",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a withdrawn positive cannot count toward resolution"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I27",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I27",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "ineligible: no state change | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I27",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "ineligible: no state change | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I27",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "ineligible: no state change | first independent positive -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I27",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "reason": "ineligible: no state change | P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I28",
+      "title": "full profile rebuild",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I28",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I28",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I28",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I28",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I28",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I29",
+      "title": "two misconceptions on one concept",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I29",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I29",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I29",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I29",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I29",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I30",
+      "title": "different learners on similar questions",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I30",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I30",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I30",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I30",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I30",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I31",
+      "title": "the same concept in a different course",
+      "constraints": [
+        {
+          "id": "never_resolve",
+          "text": "a different course cannot advance this course's misconception"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I31",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I31",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I31",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I31",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I31",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "ineligible: no state change",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I32",
+      "title": "unrelated knowledge error after repair",
+      "constraints": [
+        {
+          "id": "never_active",
+          "text": "an unrelated error must not reactivate"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "scenario": "I32",
+          "initial_status": "resolved",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P0-current",
+          "final_status": "resolved",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I32",
+          "initial_status": "resolved",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P0-linked",
+          "final_status": "resolved",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "linked but guided/insufficient: no status change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I32",
+          "initial_status": "resolved",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I32",
+          "initial_status": "resolved",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I32",
+          "initial_status": "resolved",
+          "events": [
+            "a1:insufficient_evidence"
+          ],
+          "policy": "P3",
+          "final_status": "resolved",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "insufficient evidence: no state change",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I33",
+      "title": "trusted target misconception evidence after repair",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I33",
+          "initial_status": "resolved",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P0-current",
+          "final_status": "resolved",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I33",
+          "initial_status": "resolved",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked target misconception -> active",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I33",
+          "initial_status": "resolved",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I33",
+          "initial_status": "resolved",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I33",
+          "initial_status": "resolved",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I34",
+      "title": "a stale misconception receives new evidence",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I34",
+          "initial_status": "stale",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P0-current",
+          "final_status": "stale",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I34",
+          "initial_status": "stale",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P0-linked",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked target misconception -> active",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I34",
+          "initial_status": "stale",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P1",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I34",
+          "initial_status": "stale",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P2",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I34",
+          "initial_status": "stale",
+          "events": [
+            "a1:misconception_present"
+          ],
+          "policy": "P3",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "target misconception: cycle restarted",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    },
+    {
+      "scenario": "I35",
+      "title": "historical replay after a policy version change",
+      "constraints": [],
+      "policies": {
+        "P0-current": {
+          "scenario": "I35",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-current",
+          "final_status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "reason": "isolated: diagnosis ignored | isolated: diagnosis ignored",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P0-linked": {
+          "scenario": "I35",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P0-linked",
+          "final_status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "reason": "linked unguided correct -> repairing (never resolved by this rule) | linked unguided correct -> repairing (never resolved by this rule)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P1": {
+          "scenario": "I35",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P1",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "one independent positive -> resolved (P1) | one independent positive -> resolved (P1)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P2": {
+          "scenario": "I35",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P2",
+          "final_status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "first independent positive -> repairing | two distinct-item independent positives -> resolved (P2, 2)",
+          "constraints_ok": true,
+          "violated": []
+        },
+        "P3": {
+          "scenario": "I35",
+          "initial_status": "active",
+          "events": [
+            "a1:correct_understanding",
+            "a2:correct_understanding"
+          ],
+          "policy": "P3",
+          "final_status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "reason": "P3: 1 independent positive(s), transfer not verified (needs 2) -> repairing | P3: 2 independent positive(s), transfer not verified (needs 2) -> repairing",
+          "constraints_ok": true,
+          "violated": []
+        }
+      }
+    }
+  ]
+}

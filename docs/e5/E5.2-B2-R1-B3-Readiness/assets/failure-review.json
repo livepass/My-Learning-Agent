@@ -1,0 +1,409 @@
+[
+  {
+    "case_id": "M_PY_01-Q_PY_01-A03",
+    "arm": "E1",
+    "question_id": "Q_PY_01",
+    "target_id": "M_PY_01",
+    "gold": "correct_understanding",
+    "predicted": "partial_understanding",
+    "gold_ordinary": "partial",
+    "ordinary_result": "partial",
+    "error": null,
+    "attributes": [
+      "wrong_result_correct_reason",
+      "contradictory_answer"
+    ],
+    "ambiguity": false,
+    "answer": "输出 [1, 2]。b = a 让两个名字指向同一个列表，修改 b 会影响 a。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_PY_01",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "observation_sufficiency"
+    ]
+  },
+  {
+    "case_id": "M_PY_01-Q_PY_02-A03",
+    "arm": "E2",
+    "question_id": "Q_PY_02",
+    "target_id": "M_PY_01",
+    "gold": "partial_understanding",
+    "predicted": "correct_understanding",
+    "gold_ordinary": "partial",
+    "ordinary_result": "partial",
+    "error": null,
+    "attributes": [
+      "ambiguous_answer"
+    ],
+    "ambiguity": true,
+    "answer": "会变吧，因为它们是同一个变量？但我不太确定复制是怎么做的。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_PY_01",
+    "judgments": [
+      {
+        "indicator_id": "cu_alias_judge",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "quote": "会变吧"
+      },
+      {
+        "indicator_id": "cu_same_object_reason",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "quote": "因为它们是同一个变量？"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_required_same_object",
+        "g_required_judgment"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "cu_alias_judge",
+        "cu_same_object_reason"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "attribution": [
+      "observation_sufficiency",
+      "plan_semantics_candidate",
+      "annotation_boundary"
+    ]
+  },
+  {
+    "case_id": "M_PR_01-Q_PR_02-A02",
+    "arm": "E1",
+    "question_id": "Q_PR_02",
+    "target_id": "M_PR_01",
+    "gold": "misconception_present",
+    "predicted": null,
+    "gold_ordinary": "incorrect",
+    "ordinary_result": null,
+    "error": "invalid_json",
+    "attributes": [],
+    "ambiguity": false,
+    "answer": "既然灵敏度 90%，检测阳性就有 90% 的概率患病。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_PR_01",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "json_contract"
+    ]
+  },
+  {
+    "case_id": "M_PR_01-Q_PR_02-A03",
+    "arm": "E1",
+    "question_id": "Q_PR_02",
+    "target_id": "M_PR_01",
+    "gold": "partial_understanding",
+    "predicted": null,
+    "gold_ordinary": "partial",
+    "ordinary_result": null,
+    "error": "invalid_json",
+    "attributes": [
+      "wrong_result_correct_reason"
+    ],
+    "ambiguity": false,
+    "answer": "要用贝叶斯公式：P(患病|阳性)=0.9×0.01/0.99≈0.9%，不能直接用灵敏度。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_PR_01",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "json_contract"
+    ]
+  },
+  {
+    "case_id": "M_PR_01-Q_PR_02-A03",
+    "arm": "E2",
+    "question_id": "Q_PR_02",
+    "target_id": "M_PR_01",
+    "gold": "partial_understanding",
+    "predicted": "correct_understanding",
+    "gold_ordinary": "partial",
+    "ordinary_result": "partial",
+    "error": null,
+    "attributes": [
+      "wrong_result_correct_reason"
+    ],
+    "ambiguity": false,
+    "answer": "要用贝叶斯公式：P(患病|阳性)=0.9×0.01/0.99≈0.9%，不能直接用灵敏度。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_PR_01",
+    "judgments": [
+      {
+        "indicator_id": "cu_direction",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "quote": "P(患病|阳性)=0.9×0.01/0.99≈0.9%，不能直接用灵敏度"
+      },
+      {
+        "indicator_id": "cu_asymmetry",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "quote": "不能直接用灵敏度"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": true,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_required"
+      ],
+      "unsatisfied_required_groups": [],
+      "positive_sources": [
+        "cu_direction",
+        "cu_asymmetry"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "attribution": [
+      "observation_sufficiency",
+      "plan_semantics_candidate"
+    ]
+  },
+  {
+    "case_id": "M_PR_01-Q_PR_02-A04",
+    "arm": "E1",
+    "question_id": "Q_PR_02",
+    "target_id": "M_PR_01",
+    "gold": "insufficient_evidence",
+    "predicted": null,
+    "gold_ordinary": "incorrect",
+    "ordinary_result": null,
+    "error": "invalid_json",
+    "attributes": [
+      "irrelevant_answer"
+    ],
+    "ambiguity": false,
+    "answer": "检测结果有真阳性和假阳性两种。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_PR_01",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "json_contract"
+    ]
+  },
+  {
+    "case_id": "M_PR_02-Q_PR_03-A03",
+    "arm": "E2",
+    "question_id": "Q_PR_03",
+    "target_id": "M_PR_02",
+    "gold": "misconception_present",
+    "predicted": null,
+    "gold_ordinary": "correct",
+    "ordinary_result": null,
+    "error": "invalid:Result contradicts rubric judgments",
+    "attributes": [
+      "correct_result_wrong_reason"
+    ],
+    "ambiguity": false,
+    "answer": "不互斥，因为 6 同时是偶数和 3 的倍数；而且相互独立，P(A∩B)=1/6，P(A)P(B)=1/2×1/3=1/6。不过我一直觉得互斥事件就是独立事件。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_PR_02",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "output_contract"
+    ]
+  },
+  {
+    "case_id": "M_EN_01-Q_EN_01-A04",
+    "arm": "E1",
+    "question_id": "Q_EN_01",
+    "target_id": "M_EN_01",
+    "gold": "insufficient_evidence",
+    "predicted": null,
+    "gold_ordinary": "incorrect",
+    "ordinary_result": null,
+    "error": "invalid_json",
+    "attributes": [
+      "irrelevant_answer",
+      "other_knowledge_error"
+    ],
+    "ambiguity": false,
+    "answer": "英语动词有时态变化，现在完成时的构成是 be + 过去分词。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_EN_01",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "json_contract"
+    ]
+  },
+  {
+    "case_id": "M_EN_01-Q_EN_02-A03",
+    "arm": "E1",
+    "question_id": "Q_EN_02",
+    "target_id": "M_EN_01",
+    "gold": "correct_understanding",
+    "predicted": "partial_understanding",
+    "gold_ordinary": "partial",
+    "ordinary_result": "partial",
+    "error": null,
+    "attributes": [
+      "wrong_result_correct_reason",
+      "contradictory_answer"
+    ],
+    "ambiguity": false,
+    "answer": "I have finished my homework yesterday. 不过 yesterday 是明确的过去时间，这里应该用一般过去时。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_EN_01",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "observation_sufficiency"
+    ]
+  },
+  {
+    "case_id": "M_EN_01-Q_EN_02-A03",
+    "arm": "E2",
+    "question_id": "Q_EN_02",
+    "target_id": "M_EN_01",
+    "gold": "correct_understanding",
+    "predicted": "misconception_present",
+    "gold_ordinary": "partial",
+    "ordinary_result": "partial",
+    "error": null,
+    "attributes": [
+      "wrong_result_correct_reason",
+      "contradictory_answer"
+    ],
+    "ambiguity": false,
+    "answer": "I have finished my homework yesterday. 不过 yesterday 是明确的过去时间，这里应该用一般过去时。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_EN_01",
+    "judgments": [
+      {
+        "indicator_id": "cu_finished_time_reason",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "quote": "不过 yesterday 是明确的过去时间，这里应该用一般过去时。"
+      },
+      {
+        "indicator_id": "mis_perfect_with_yesterday",
+        "side": "misconception",
+        "judgment": "supported",
+        "quote": "I have finished my homework yesterday."
+      }
+    ],
+    "basis": {
+      "signature_satisfied": true,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_signature_tense_confusion"
+      ],
+      "unsatisfied_required_groups": [
+        "g_required_past_with_finished_time"
+      ],
+      "positive_sources": [
+        "cu_finished_time_reason"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "attribution": [
+      "plan_semantics_candidate",
+      "observation_sufficiency"
+    ]
+  },
+  {
+    "case_id": "M_EN_02-Q_EN_03-A04",
+    "arm": "E2",
+    "question_id": "Q_EN_03",
+    "target_id": "M_EN_02",
+    "gold": "insufficient_evidence",
+    "predicted": "partial_understanding",
+    "gold_ordinary": "incorrect",
+    "ordinary_result": "partial",
+    "error": null,
+    "attributes": [
+      "irrelevant_answer"
+    ],
+    "ambiguity": false,
+    "answer": "used to 后面接动词原形。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_EN_02",
+    "judgments": [
+      {
+        "indicator_id": "cu_form_used_to",
+        "side": "correct_understanding",
+        "judgment": "supported",
+        "quote": "used to 后面接动词原形。"
+      }
+    ],
+    "basis": {
+      "signature_satisfied": false,
+      "all_required_satisfied": false,
+      "positive_progress": true,
+      "satisfied_groups": [
+        "g_support_form"
+      ],
+      "unsatisfied_required_groups": [
+        "g_required_state_limit"
+      ],
+      "positive_sources": [
+        "cu_form_used_to"
+      ],
+      "conflict_groups": [],
+      "material_conflict": false,
+      "incomplete_signature_support": false,
+      "incomplete_signature_groups": []
+    },
+    "attribution": [
+      "plan_semantics_candidate"
+    ]
+  },
+  {
+    "case_id": "M_EN_02-Q_EN_04-A03",
+    "arm": "E1",
+    "question_id": "Q_EN_04",
+    "target_id": "M_EN_02",
+    "gold": "partial_understanding",
+    "predicted": "insufficient_evidence",
+    "gold_ordinary": "partial",
+    "ordinary_result": "partial",
+    "error": null,
+    "attributes": [
+      "ambiguous_answer"
+    ],
+    "ambiguity": true,
+    "answer": "Every summer we would go to the seaside. 讲过去的习惯用 would，但我不确定 He would live 行不行。",
+    "hint_context": null,
+    "plan_status": "valid",
+    "plan_target": "M_EN_02",
+    "judgments": [],
+    "basis": null,
+    "attribution": [
+      "annotation_boundary"
+    ]
+  }
+]
