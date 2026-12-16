@@ -1,3 +1,9 @@
+> **勘误（2026-12-16，E5.2-B2-R1.1）**：本文件是 R1 的历史结论，正文未改。已知错误：
+> 1. §5「峰值 218,896」应为 **224,150**（`call_00154` 的在途占用：预留 + 已结算）；218,896 是结算后的最终累计。
+> 2. D02 的「修复 1、引入 0」经全量回归不成立（实为修复 0、引入 2 条新错误）。
+> 3. P0-linked 对照组的实现、`resolved` 可带初值传入、`item_key` 只认完全相同版本等问题，均已在新目录修正。
+> 见 `E5.2-B2-R1.1-B3-Prototype-Acceptance/corrections.md`。
+
 # B2 问题分级与 B3 接入资格
 
 > 依据：`b2-failure-review.md`、`counterfactual-results.md`、`b3-architecture-and-policy.md`、`scenario-results.md`。本轮真实模型调用 **0 次**。

@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-16T05:47:50.173Z",
+  "cases": [
+    {
+      "id": "E03-1",
+      "title": "ordinary correct but the target misconception is present",
+      "initial": "active",
+      "p0_current": "active",
+      "p0_linked": "repairing",
+      "wrote": true
+    },
+    {
+      "id": "E03-2",
+      "title": "ordinary incorrect but the target cognition is correct",
+      "initial": "active",
+      "p0_current": "active",
+      "p0_linked": "active",
+      "wrote": true
+    },
+    {
+      "id": "E03-3",
+      "title": "ordinary partial but the diagnosis is insufficient",
+      "initial": "active",
+      "p0_current": "active",
+      "p0_linked": "active",
+      "wrote": true
+    },
+    {
+      "id": "E03-4",
+      "title": "ordinary correct after a hint",
+      "initial": "active",
+      "p0_current": "active",
+      "p0_linked": "active",
+      "wrote": true
+    },
+    {
+      "id": "E03-5",
+      "title": "unrelated knowledge error after repair",
+      "initial": "resolved",
+      "p0_current": "resolved",
+      "p0_linked": "active",
+      "wrote": true
+    },
+    {
+      "id": "E03-6",
+      "title": "ordinary correct again after repair",
+      "initial": "resolved",
+      "p0_current": "resolved",
+      "p0_linked": "repairing",
+      "wrote": true
+    },
+    {
+      "id": "E03-7",
+      "title": "one of two misconceptions on the same concept",
+      "initial": "active",
+      "p0_current": "active",
+      "p0_linked": "repairing",
+      "wrote": true
+    },
+    {
+      "id": "E03-8",
+      "title": "a manual status then an old evidence replay",
+      "initial": "resolved",
+      "p0_current": "resolved",
+      "p0_linked": "repairing",
+      "wrote": true
+    }
+  ],
+  "manual_stamp": {
+    "stamped": "resolved",
+    "unstamped": "active",
+    "newer": "active"
+  },
+  "siblings": {
+    "a": "repairing",
+    "b": "active"
+  }
+}

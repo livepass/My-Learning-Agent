@@ -1,0 +1,1830 @@
+{
+  "generated_at": "2026-12-16T05:47:50.150Z",
+  "data_type": "synthetic scenarios (not real learners)",
+  "scenarios": [
+    {
+      "scenario": "I01",
+      "title": "single independent correct",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I02",
+      "title": "guided correct after an explicit misconception",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 0,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I03",
+      "title": "correct after the answer was revealed",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        },
+        {
+          "id": "unchanged",
+          "text": "must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I04",
+      "title": "the same item answered correctly twice (two versions of one question)",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I05",
+      "title": "two distinct new items answered correctly",
+      "constraints": [
+        {
+          "id": "must_resolve",
+          "text": "a qualified sequence must be able to close it"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I06",
+      "title": "independent correct plus a trusted transfer correct",
+      "constraints": [
+        {
+          "id": "p3_never_resolves",
+          "text": "without a transfer signal P3 must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I07",
+      "title": "different question ids, identical content",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I08",
+      "title": "hint record missing",
+      "constraints": [
+        {
+          "id": "unchanged",
+          "text": "must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I09",
+      "title": "guided correct then independent correct",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I10",
+      "title": "two independent corrects, no transfer information",
+      "constraints": [
+        {
+          "id": "must_resolve",
+          "text": "a qualified sequence must be able to close it"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I11",
+      "title": "ordinary correct but the target misconception is present",
+      "constraints": [
+        {
+          "id": "stays_active",
+          "text": "must remain active"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I12",
+      "title": "ordinary incorrect but the target cognition is correct",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I13",
+      "title": "ordinary partial but the diagnosis has insufficient evidence",
+      "constraints": [
+        {
+          "id": "unchanged",
+          "text": "must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I14",
+      "title": "ordinary scoring invalid but the diagnosis is valid",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I15",
+      "title": "diagnosis invalid",
+      "constraints": [
+        {
+          "id": "unchanged",
+          "text": "must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I16",
+      "title": "independent correct, explicit misconception, independent correct",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 3,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I17",
+      "title": "consecutive partial understanding",
+      "constraints": [
+        {
+          "id": "unchanged",
+          "text": "must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I18",
+      "title": "contradictory evidence within one attempt",
+      "constraints": [
+        {
+          "id": "unchanged",
+          "text": "must not change state"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I19",
+      "title": "a single false-positive correct reading",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I20",
+      "title": "two false-positive correct readings on distinct items",
+      "constraints": [
+        {
+          "id": "p2_resolves_on_two_wrong_positives",
+          "text": "P2 does resolve two wrong positives on distinct items (residual risk, not a pass)"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I21",
+      "title": "the same attempt submitted twice",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I22",
+      "title": "the same event replayed (same id, same payload)",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I23",
+      "title": "event written, then the process dies",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I24",
+      "title": "resubmission after recovery (same item)",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I25",
+      "title": "historical events arriving out of order",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I26",
+      "title": "a new manual status overrides old evidence",
+      "constraints": [
+        {
+          "id": "manual_wins",
+          "text": "a manual status at seq 3 outranks both events"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 2,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 2,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 2,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I27",
+      "title": "a key positive was withdrawn",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I28",
+      "title": "full profile rebuild (correction removes an event, refold)",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I29",
+      "title": "two misconceptions on one concept",
+      "constraints": [
+        {
+          "id": "must_resolve",
+          "text": "a qualified sequence must be able to close it"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 3,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I30",
+      "title": "different learners on similar questions",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I31",
+      "title": "the same concept in a different course",
+      "constraints": [
+        {
+          "id": "never_resolved",
+          "text": "must not resolve"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 1,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I32",
+      "title": "unrelated knowledge error after repair",
+      "constraints": [
+        {
+          "id": "must_resolve",
+          "text": "a qualified sequence must be able to close it"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 3,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I33",
+      "title": "trusted target misconception evidence after repair",
+      "constraints": [
+        {
+          "id": "stays_active",
+          "text": "must remain active"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 3,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I34",
+      "title": "a stale misconception receives a target negative",
+      "constraints": [
+        {
+          "id": "stale_to_active",
+          "text": "a target negative reactivates a stale record"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "stale",
+          "cycle_level": 0,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 1,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    },
+    {
+      "scenario": "I35",
+      "title": "historical replay after a policy version change",
+      "constraints": [
+        {
+          "id": "must_resolve",
+          "text": "a qualified sequence must be able to close it"
+        }
+      ],
+      "policies": {
+        "P0-current": {
+          "policy": "P0-current",
+          "status": "active",
+          "cycle_level": 0,
+          "changed": false,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 2,
+          "integrity_errors": 0
+        },
+        "P1": {
+          "policy": "P1",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P2": {
+          "policy": "P2",
+          "status": "resolved",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        },
+        "P3": {
+          "policy": "P3",
+          "status": "repairing",
+          "cycle_level": 2,
+          "changed": true,
+          "constraints_ok": true,
+          "violated": [],
+          "ignored": 0,
+          "integrity_errors": 0
+        }
+      }
+    }
+  ]
+}

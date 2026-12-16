@@ -1,3 +1,10 @@
+> **勘误（2026-12-16，E5.2-B2-R1.1）**：本目录是 R1 的历史记录，**未改动**。独立复核发现其中若干结论有误，已在新目录 `docs/e5/E5.2-B2-R1.1-B3-Prototype-Acceptance/` 修正：
+> - D02 只跑了两个 Q_EN 案例，全量回归后是「修复 0、引入 2 条新错误」，**不是** R1 写的「修复 1、引入 0」；
+> - 状态可带初值传入，导致「resolved 无历史」；`item_key` 把不同版本当两题；看答案被当成 guided positive；
+> - P0-linked 是手写模拟，不是生产函数；`reset` 与 `cycle` 行为相同；
+> - `final-decision.md` 的峰值 218,896 应为 **224,150**（在途占用峰值）。
+> 以 `E5.2-B2-R1.1-B3-Prototype-Acceptance/corrections.md` 为准。
+
 # E5.2-B2-R1 · B3 接入前离线验证
 
 > 基线 commit `c86b350`。真实模型调用 **0 次**。生产代码零改动。

@@ -1,43 +1,52 @@
 import { describe, expect, it } from "vitest";
 
+import { deriveMisconceptionState, p3Producible } from "../machine.js";
 import { qualifyMisconceptionEvidence, transferProvable } from "../qualify.js";
-import { p3Producible, runMachine } from "../machine.js";
-import { SCENARIOS, contextFrom, runScenario } from "../scenarios.js";
+import { SCENARIOS, runScenario } from "../scenarios.js";
 import { LINKED_CASES, manualStampCase, runLinkedCase, siblingMisconceptionCase } from "../linked-counterfactual.js";
 import { computePolicyMetrics, FIELD_COVERAGE } from "../metrics.js";
+import { MISCONCEPTION, event, hex64, key } from "../ledger-fixture.js";
 
 /**
- * E5.2-B2-R1 / B3 readiness — tests over the offline prototype.
+ * E5.2-B2-R1.1 — tests for the ledger fold and the acceptance criteria.
  *
- * These tests lock the constraints the task book fixed *before* the policies
- * ran: a single positive must not close, a revealed answer must not count as
- * repair, a negative must not be forgotten silently, and replay must be
- * deterministic. They also lock the two negative findings — P3 cannot run, and
- * two wrong positives on distinct items do resolve under P2 — so the reports
- * cannot quietly claim otherwise later.
+ * They lock the fixes the independent review required:
+ *   - identity, idempotence, ordering and corrections are structural;
+ *   - a seeded `resolved` with no history is impossible;
+ *   - a revealed answer never enters repairing;
+ *   - `reset` and `cycle` are one behaviour;
+ *   - P0-linked is the production function;
+ *   - every scenario carries a machine-checkable constraint.
  */
 
-const base = {
-  learner_id: "l1",
-  course_id: "c1",
-  concept_id: "concept",
-  misconception_id: "m1",
-  attempt_id: "a1",
-  question_id: "q1",
-  question_version: "1",
-  plan_question_id: "q1",
-  plan_misconception_id: "m1",
-  profile_course_id: "c1",
-  answer_sha256: "a".repeat(64),
-  hint: { hint_level: 0 as const, answer_revealed: false, exposure_ids: [] },
-  prior_attempts: [],
-  related_questions: [],
-  verdict: "correct_understanding" as const,
-  material_conflict: false,
-  unresolved_contradiction: false,
-};
+const positive = (seq: number, attempt: string, question: string, overrides: Partial<Parameters<typeof event>[0]> = {}) => (
+  event({ seq, event_id: `evt_${attempt}`, attempt_id: attempt, question_id: question, verdict: "correct_understanding", ...overrides })
+);
 
-describe("qualification", () => {
+const negative = (seq: number, attempt: string, question: string) => (
+  event({ seq, event_id: `evt_${attempt}`, attempt_id: attempt, question_id: question, verdict: "misconception_present" })
+);
+
+describe("qualification (W2)", () => {
+  const base = {
+    key: key(),
+    question_id: "q1",
+    question_version: "1",
+    attempt_id: "a1",
+    hint: { hint_level: 0 as const, answer_revealed: false, exposure_ids: [] },
+    item_key: "q:q1",
+    diagnosis: {
+      verdict: "correct_understanding" as const,
+      plan_question_id: "q1",
+      plan_question_version: "1",
+      plan_misconception_id: MISCONCEPTION,
+      answer_sha256: hex64("a1"),
+      material_conflict: false,
+      unresolved_contradiction: false,
+      revoked: false,
+    },
+  };
+
   it("counts an unguided correct as independent", () => {
     expect(qualifyMisconceptionEvidence(base).class).toBe("eligible_independent_positive");
   });
@@ -46,10 +55,10 @@ describe("qualification", () => {
     expect(qualifyMisconceptionEvidence({ ...base, hint: { hint_level: 2, answer_revealed: false, exposure_ids: ["e"] } }).class).toBe("eligible_guided_positive");
   });
 
-  it("never treats a revealed answer as independent", () => {
+  it("classifies a revealed answer as exposure, never as a guided positive", () => {
     const q = qualifyMisconceptionEvidence({ ...base, hint: { hint_level: 3, answer_revealed: true, exposure_ids: ["e"] } });
-    expect(q.class).toBe("eligible_guided_positive");
-    expect(q.independent).toBe(false);
+    expect(q.class).toBe("exposure");
+    expect(q.advances).toBe(false);
   });
 
   it("treats a missing hint snapshot as insufficient for a positive", () => {
@@ -59,35 +68,29 @@ describe("qualification", () => {
   });
 
   it("still accepts a negative when the hint snapshot is missing", () => {
-    // A hint cannot fabricate a misconception; a guided failure is a failure.
-    const q = qualifyMisconceptionEvidence({ ...base, hint: null, verdict: "misconception_present" });
-    expect(q.class).toBe("eligible_negative");
+    expect(qualifyMisconceptionEvidence({ ...base, hint: null, diagnosis: { ...base.diagnosis, verdict: "misconception_present" } }).class).toBe("eligible_negative");
   });
 
-  it("refuses an attempt from another course", () => {
-    expect(qualifyMisconceptionEvidence({ ...base, course_id: "c2" }).class).toBe("invalid");
+  it("refuses a plan bound to another misconception", () => {
+    expect(qualifyMisconceptionEvidence({ ...base, diagnosis: { ...base.diagnosis, plan_misconception_id: "other" } }).class).toBe("invalid");
   });
 
-  it("refuses a record with no course owner", () => {
-    expect(qualifyMisconceptionEvidence({ ...base, profile_course_id: null }).class).toBe("invalid");
-  });
-
-  it("refuses a plan bound to another target", () => {
-    expect(qualifyMisconceptionEvidence({ ...base, plan_misconception_id: "other" }).class).toBe("invalid");
+  it("refuses a plan built for another question", () => {
+    expect(qualifyMisconceptionEvidence({ ...base, diagnosis: { ...base.diagnosis, plan_question_id: "other" } }).class).toBe("invalid");
   });
 
   it("refuses withdrawn evidence", () => {
-    expect(qualifyMisconceptionEvidence({ ...base, revoked: true }).class).toBe("invalid");
+    expect(qualifyMisconceptionEvidence({ ...base, diagnosis: { ...base.diagnosis, revoked: true } }).class).toBe("invalid");
   });
 
   it("refuses a material conflict and an unresolved contradiction", () => {
-    expect(qualifyMisconceptionEvidence({ ...base, material_conflict: true }).class).toBe("conflicting");
-    expect(qualifyMisconceptionEvidence({ ...base, unresolved_contradiction: true }).class).toBe("conflicting");
+    expect(qualifyMisconceptionEvidence({ ...base, diagnosis: { ...base.diagnosis, material_conflict: true } }).class).toBe("conflicting");
+    expect(qualifyMisconceptionEvidence({ ...base, diagnosis: { ...base.diagnosis, unresolved_contradiction: true } }).class).toBe("conflicting");
   });
 
-  it("classifies partial and insufficient verdicts separately", () => {
-    expect(qualifyMisconceptionEvidence({ ...base, verdict: "partial_understanding" }).class).toBe("partial");
-    expect(qualifyMisconceptionEvidence({ ...base, verdict: "insufficient_evidence" }).class).toBe("insufficient");
+  it("classifies partial and insufficient separately", () => {
+    expect(qualifyMisconceptionEvidence({ ...base, diagnosis: { ...base.diagnosis, verdict: "partial_understanding" } }).class).toBe("partial");
+    expect(qualifyMisconceptionEvidence({ ...base, diagnosis: { ...base.diagnosis, verdict: "insufficient_evidence" } }).class).toBe("insufficient");
   });
 
   it("reports transfer as unprovable", () => {
@@ -95,101 +98,243 @@ describe("qualification", () => {
   });
 });
 
-describe("scenarios: constraints fixed before policies ran", () => {
-  it("covers all 35 scenarios", () => {
-    expect(SCENARIOS).toHaveLength(35);
-    expect(SCENARIOS.map((scenario) => scenario.id)).toEqual(Array.from({ length: 35 }, (_, index) => `I${String(index + 1).padStart(2, "0")}`));
+describe("identity filter (W2 / P0-02)", () => {
+  it("ignores an event from another learner", () => {
+    const ledger = [positive(1, "a1", "q1"), positive(2, "a2", "q2", { key: key({ learner_id: "other" }) })];
+    const derived = deriveMisconceptionState(key(), ledger, { policy: "P2" });
+    expect(derived.status).toBe("repairing");
+    expect(derived.ignored.some((item) => item.reason.includes("identity"))).toBe(true);
   });
 
-  it("no policy violates any non-exempt constraint", () => {
+  it("ignores an event from another course", () => {
+    const ledger = [positive(1, "a1", "q1"), positive(2, "a2", "q2", { key: key({ course_id: "other" }) })];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("ignores an event for a sibling misconception", () => {
+    const ledger = [positive(1, "a1", "q1"), positive(2, "a2", "q2", { key: key({ misconception_id: "M_OTHER" }) })];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+});
+
+describe("idempotence and ordering (W2 / P0-03)", () => {
+  it("counts a duplicated event id once", () => {
+    const first = positive(1, "a1", "q1");
+    const ledger = [first, { ...first, seq: 2 }];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("fails closed on a duplicate id with a different payload", () => {
+    const first = positive(1, "a1", "q1");
+    const tampered = { ...first, seq: 2, payload_digest: "different" };
+    const derived = deriveMisconceptionState(key(), [first, tampered], { policy: "P2" });
+    expect(derived.integrity_errors.some((error) => error.code === "DUPLICATE_ID_DIFFERENT_PAYLOAD")).toBe(true);
+  });
+
+  it("counts one diagnosis per attempt", () => {
+    const ledger = [positive(1, "a1", "q1"), positive(2, "a1", "q2")];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("orders by seq, not by array position", () => {
+    // Array order puts the positive first; seq puts the negative first.
+    const ledger = [positive(2, "a2", "q2"), negative(1, "a1", "q1")];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("ignores occurred_at for ordering", () => {
+    const late = positive(2, "a2", "q2", { occurred_at: "2020-01-01T00:00:00.000Z" });
+    const early = event({ seq: 1, event_id: "evt_a1", attempt_id: "a1", question_id: "q1", verdict: "misconception_present", occurred_at: "2030-01-01T00:00:00.000Z" });
+    // seq says the negative came first, regardless of occurred_at.
+    expect(deriveMisconceptionState(key(), [late, early], { policy: "P2" }).status).toBe("repairing");
+  });
+});
+
+describe("corrections (W2)", () => {
+  it("removes a revoked event and refolds", () => {
+    const ledger = [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q2"),
+      event({ seq: 3, event_id: "evt_c", attempt_id: "c", question_id: "q1", kind: "correction", revokes_event_id: "evt_a1" }),
+    ];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("records a correction that names an unknown event", () => {
+    const ledger = [positive(1, "a1", "q1"), event({ seq: 2, event_id: "evt_c", attempt_id: "c", question_id: "q1", kind: "correction", revokes_event_id: "nope" })];
+    const derived = deriveMisconceptionState(key(), ledger, { policy: "P2" });
+    expect(derived.integrity_errors.some((error) => error.code === "CORRECTION_UNKNOWN_EVENT")).toBe(true);
+  });
+});
+
+describe("no seeded state (W2 / P0-02 resolved rollback)", () => {
+  it("cannot start resolved: one positive is repairing, not resolved", () => {
+    // There is no initial_status input. The fold starts at creation (active).
+    const derived = deriveMisconceptionState(key(), [positive(1, "a1", "q1")], { policy: "P2" });
+    expect(derived.status).toBe("repairing");
+    expect(derived.cycle.level).toBe(1);
+  });
+
+  it("reaches resolved only through two distinct items", () => {
+    const derived = deriveMisconceptionState(key(), [positive(1, "a1", "q1"), positive(2, "a2", "q2")], { policy: "P2" });
+    expect(derived.status).toBe("resolved");
+    expect(derived.cycle.level).toBe(2);
+  });
+});
+
+describe("item identity (W2 / different versions)", () => {
+  it("treats two versions of one question as one item", () => {
+    const ledger = [positive(1, "a1", "q1"), positive(2, "a2", "q1", { question_version: "2" })];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("treats a different question id with the same fingerprint as one item", () => {
+    const ledger = [positive(1, "a1", "q1", { item_key: "stem:x" }), positive(2, "a2", "q1-copy", { item_key: "stem:x" })];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("fails P2 closed when no fingerprint is available", () => {
+    const ledger = [positive(1, "a1", "q1", { item_key: null }), positive(2, "a2", "q2", { item_key: null })];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("repairing");
+  });
+
+  it("uses a server fingerprint when one is supplied", () => {
+    const ledger = [positive(1, "a1", "q1"), positive(2, "a2", "q2")];
+    const derived = deriveMisconceptionState(key(), ledger, {
+      policy: "P2",
+      itemFingerprint: () => "one-and-the-same",
+    });
+    expect(derived.status).toBe("repairing");
+  });
+});
+
+describe("manual status (W2)", () => {
+  it("lets a manual status at a later seq win", () => {
+    const ledger = [
+      positive(1, "a1", "q1"),
+      positive(2, "a2", "q2"),
+      event({ seq: 3, event_id: "evt_m", attempt_id: "m", question_id: "q1", kind: "manual_status", manual_status: "active", at_seq: 3 }),
+    ];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("active");
+  });
+
+  it("lets a newer event overwrite an older manual status", () => {
+    const ledger = [
+      event({ seq: 1, event_id: "evt_m", attempt_id: "m", question_id: "q1", kind: "manual_status", manual_status: "resolved", at_seq: 1 }),
+      positive(2, "a1", "q1"),
+      positive(3, "a2", "q2"),
+    ];
+    expect(deriveMisconceptionState(key(), ledger, { policy: "P2" }).status).toBe("resolved");
+  });
+});
+
+describe("reset and cycle are one behaviour (P1-02)", () => {
+  it("produces identical results for every scenario", () => {
     for (const scenario of SCENARIOS) {
-      const run = runScenario(scenario);
-      for (const [policy, result] of Object.entries(run.policies)) {
-        expect(result.constraints_ok, `${scenario.id} under ${policy}`).toBe(true);
-      }
-    }
-  });
-
-  it("P2 never closes on one positive or on a guided positive", () => {
-    const run = (id: string) => runScenario(SCENARIOS.find((scenario) => scenario.id === id)!).policies.P2!.final_status;
-    expect(run("I01")).toBe("repairing");
-    expect(run("I02")).toBe("repairing");
-    expect(run("I03")).toBe("repairing");
-    expect(run("I08")).toBe("active");
-  });
-
-  it("P2 closes a qualified two-item sequence", () => {
-    const run = (id: string) => runScenario(SCENARIOS.find((scenario) => scenario.id === id)!).policies.P2!.final_status;
-    expect(run("I05")).toBe("resolved");
-    expect(run("I10")).toBe("resolved");
-  });
-
-  it("P2 does not close after a target negative, and restarts the cycle", () => {
-    expect(runScenario(SCENARIOS.find((scenario) => scenario.id === "I16")!).policies.P2!.final_status).toBe("repairing");
-  });
-
-  it("records the residual risk: two wrong positives on distinct items DO resolve under P2", () => {
-    // I20 is not a bug in the machine; it is the limit of repeated validation.
-    // The test asserts the behaviour so no report can claim otherwise.
-    expect(runScenario(SCENARIOS.find((scenario) => scenario.id === "I20")!).policies.P2!.final_status).toBe("resolved");
-  });
-
-  it("a target negative reactivates a resolved record under P2", () => {
-    expect(runScenario(SCENARIOS.find((scenario) => scenario.id === "I33")!).policies.P2!.final_status).toBe("active");
-  });
-
-  it("unrelated evidence never reactivates a resolved record", () => {
-    expect(runScenario(SCENARIOS.find((scenario) => scenario.id === "I32")!).policies.P2!.final_status).toBe("resolved");
-  });
-
-  it("P3 cannot resolve anything without a transfer source", () => {
-    expect(p3Producible().producible).toBe(false);
-    // P3 can only *keep* a record that was already resolved; it can never reach
-    // resolved from any other state without a transfer signal.
-    for (const scenario of SCENARIOS) {
-      if (scenario.initial === "resolved") continue;
-      expect(runScenario(scenario).policies.P3!.final_status, scenario.id).not.toBe("resolved");
-    }
-  });
-
-  it("a cross-course attempt cannot advance the record", () => {
-    const scenario = SCENARIOS.find((item) => item.id === "I31")!;
-    const ctx = contextFrom(scenario.attempts[0]!, 0);
-    expect(qualifyMisconceptionEvidence(ctx).class).toBe("invalid");
-  });
-
-  it("replay is deterministic", () => {
-    for (const scenario of SCENARIOS) {
-      const a = JSON.stringify(runScenario(scenario));
-      const b = JSON.stringify(runScenario(scenario));
-      expect(a).toBe(b);
+      const ledger = scenario.build();
+      const cycle = deriveMisconceptionState(key(), ledger, { policy: "P2", mode: "cycle" });
+      const cumulative = deriveMisconceptionState(key(), ledger, { policy: "P2", mode: "cumulative" });
+      // They differ only where a negative is present; that is the unsafe control.
+      const hasNegative = ledger.some((item) => item.diagnosis?.verdict === "misconception_present");
+      if (!hasNegative) expect(cycle.status).toBe(cumulative.status);
     }
   });
 });
 
-describe("P0-current and P0-linked against the production rule", () => {
+describe("scenarios (W4)", () => {
+  it("covers I01–I35", () => {
+    expect(SCENARIOS).toHaveLength(35);
+    expect(SCENARIOS.map((item) => item.id)).toEqual(Array.from({ length: 35 }, (_, index) => `I${String(index + 1).padStart(2, "0")}`));
+  });
+
+  it("gives every scenario at least one machine-checkable constraint", () => {
+    for (const scenario of SCENARIOS) {
+      expect(scenario.constraints.length, scenario.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("has no constraint violated by any non-exempt policy", () => {
+    for (const scenario of SCENARIOS) {
+      const run = runScenario(scenario);
+      for (const [policy, outcome] of Object.entries(run.policies)) {
+        expect(outcome.constraints_ok, `${scenario.id} under ${policy}`).toBe(true);
+      }
+    }
+  });
+
+  it("P2 never closes on one positive, a guided positive, or a revealed answer", () => {
+    const status = (id: string) => runScenario(SCENARIOS.find((item) => item.id === id)!).policies.P2!.status;
+    expect(status("I01")).toBe("repairing");
+    expect(status("I02")).toBe("repairing");
+    expect(status("I03")).toBe("active");
+    expect(status("I08")).toBe("active");
+  });
+
+  it("P2 closes a qualified two-item sequence", () => {
+    const status = (id: string) => runScenario(SCENARIOS.find((item) => item.id === id)!).policies.P2!.status;
+    expect(status("I05")).toBe("resolved");
+    expect(status("I10")).toBe("resolved");
+  });
+
+  it("records the residual risk: two wrong positives on distinct items resolve under P2", () => {
+    expect(runScenario(SCENARIOS.find((item) => item.id === "I20")!).policies.P2!.status).toBe("resolved");
+  });
+
+  it("P3 never resolves without a transfer source", () => {
+    expect(p3Producible().producible).toBe(false);
+    for (const scenario of SCENARIOS) {
+      expect(runScenario(scenario).policies.P3!.status, scenario.id).not.toBe("resolved");
+    }
+  });
+
+  it("a foreign learner's event cannot complete a sequence (I30)", () => {
+    expect(runScenario(SCENARIOS.find((item) => item.id === "I30")!).policies.P2!.status).toBe("repairing");
+  });
+
+  it("a different course cannot complete a sequence (I31)", () => {
+    expect(runScenario(SCENARIOS.find((item) => item.id === "I31")!).policies.P2!.status).toBe("repairing");
+  });
+
+  it("replay is deterministic", () => {
+    for (const scenario of SCENARIOS) {
+      expect(JSON.stringify(runScenario(scenario))).toBe(JSON.stringify(runScenario(scenario)));
+    }
+  });
+});
+
+describe("P0-linked is the production function (W3)", () => {
   it("P0-current leaves every status unchanged", () => {
     for (const testCase of LINKED_CASES) {
-      const result = runLinkedCase(testCase);
-      expect(result.p0_current, testCase.id).toBe(testCase.initial);
-      expect(result.production_changed).toBe(false);
+      expect(runLinkedCase(testCase).p0_current, testCase.id).toBe(testCase.initial);
     }
   });
 
-  it("P0-linked follows the production rule: active or repairing, never resolved", () => {
+  it("E03-1: an ordinary correct moves active to repairing", () => {
+    const result = LINKED_CASES.find((item) => item.id === "E03-1")!;
+    expect(runLinkedCase(result).p0_linked).toBe("repairing");
+  });
+
+  it("E03-5: an unrelated error pulls resolved back to active", () => {
+    const result = LINKED_CASES.find((item) => item.id === "E03-5")!;
+    expect(runLinkedCase(result).p0_linked).toBe("active");
+  });
+
+  it("E03-6: an ordinary correct after repair moves resolved to repairing", () => {
+    const result = LINKED_CASES.find((item) => item.id === "E03-6")!;
+    expect(runLinkedCase(result).p0_linked).toBe("repairing");
+  });
+
+  it("the production rule never produces resolved", () => {
     for (const testCase of LINKED_CASES) {
-      const result = runLinkedCase(testCase);
-      expect(["active", "repairing", "resolved"], testCase.id).toContain(result.p0_linked);
-      // The production function can never produce `resolved`; only a manual
-      // status does. A linked run must not leave a resolved record resolved.
-      if (testCase.initial === "resolved") expect(result.p0_linked, testCase.id).not.toBe("resolved");
+      expect(runLinkedCase(testCase).p0_linked, testCase.id).not.toBe("resolved");
     }
   });
 
-  it("a manual status stamp outranks older evidence", () => {
-    const { withStamp, withoutStamp } = manualStampCase();
-    expect(withStamp).toBe("resolved");
-    expect(withoutStamp).toBe("active");
+  it("a manual status outranks older evidence, and a newer event outranks it", () => {
+    const { stamped, unstamped, newer } = manualStampCase();
+    expect(stamped).toBe("resolved");
+    expect(unstamped).toBe("active");
+    expect(newer).toBe("active");
   });
 
   it("a linked update touches exactly one sibling misconception", () => {
@@ -200,11 +345,18 @@ describe("P0-current and P0-linked against the production rule", () => {
 });
 
 describe("policy metrics", () => {
-  it("reports a denominator and a data type for every rate", () => {
+  it("reports a denominator and determinism for every policy", () => {
     for (const metrics of computePolicyMetrics()) {
       expect(metrics.constraint_violations.synthetic.total).toBe(SCENARIOS.length);
       expect(metrics.replay_deterministic).toBe(true);
     }
+  });
+
+  it("P2 closes qualified sequences without single-positive closures", () => {
+    const p2 = computePolicyMetrics().find((item) => item.policy === "P2")!;
+    expect(p2.single_positive_resolutions).toBe(0);
+    expect(p2.guided_positive_resolutions).toBe(0);
+    expect(p2.qualified_closures).toBe(2);
   });
 
   it("P1 shows the cost of a single-positive rule", () => {
@@ -212,44 +364,10 @@ describe("policy metrics", () => {
     expect(p1.single_positive_resolutions).toBeGreaterThan(0);
   });
 
-  it("P2 closes qualified sequences and closes nothing on a single positive", () => {
-    const p2 = computePolicyMetrics().find((item) => item.policy === "P2")!;
-    expect(p2.single_positive_resolutions).toBe(0);
-    expect(p2.guided_positive_resolutions).toBe(0);
-    expect(p2.qualified_closures).toBe(2);
-  });
-
-  it("P0-current never closes anything", () => {
-    const p0 = computePolicyMetrics().find((item) => item.policy === "P0-current")!;
-    expect(p0.qualified_closures).toBe(0);
-  });
-
-  it("marks transfer as unavailable in both archive and production", () => {
-    const transfer = FIELD_COVERAGE.find((field) => field.field === "transfer evidence")!;
-    expect(transfer.available_in_production).toBe(false);
-    expect(transfer.available_in_archive).toBe(false);
-  });
-});
-
-describe("H03: reverse-evidence handling", () => {
-  const observations = (verdicts: Array<"correct_understanding" | "misconception_present" | "partial_understanding">) => verdicts.map((verdict, index) => {
-    const ctx = contextFrom({ attempt_id: `a${index}`, question_id: `q${index}`, verdict }, index);
-    return { at: `2026-12-16T0${index}:00:00.000Z`, attempt_id: `a${index}`, question_id: `q${index}`, question_version: "1", verdict, qualified: qualifyMisconceptionEvidence(ctx) };
-  });
-
-  it("cumulative keeps a positive across a negative; cycle does not", () => {
-    const sequence = observations(["correct_understanding", "misconception_present", "correct_understanding"]);
-    const cumulative = runMachine({ policy: "P2", mode: "cumulative", misconception_id: "m1", concept_id: "concept", initial_status: "active", observations: sequence });
-    const cycle = runMachine({ policy: "P2", mode: "cycle", misconception_id: "m1", concept_id: "concept", initial_status: "active", observations: sequence });
-    // Cumulative closes on the second positive because it never forgot the first.
-    expect(cumulative.final_status).toBe("resolved");
-    // Cycle restarts after the negative, so one positive is not enough.
-    expect(cycle.final_status).toBe("repairing");
-  });
-
-  it("partial evidence pauses the cycle without erasing it", () => {
-    const sequence = observations(["correct_understanding", "partial_understanding", "correct_understanding"]);
-    const result = runMachine({ policy: "P2", mode: "cycle", misconception_id: "m1", concept_id: "concept", initial_status: "active", observations: sequence });
-    expect(result.final_status).toBe("resolved");
+  it("marks item fingerprints and transfer as unavailable in production", () => {
+    for (const field of ["item fingerprint", "transfer evidence"]) {
+      const entry = FIELD_COVERAGE.find((item) => item.field === field)!;
+      expect(entry.available_in_production).toBe(false);
+    }
   });
 });

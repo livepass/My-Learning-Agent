@@ -8,7 +8,7 @@
  */
 
 import type { LearnerProfile, LearningEvidence, Misconception } from "../../apps/learning-agent/src/memory/learner/types.js";
-import type { MisconceptionStatus } from "./types.js";
+import type { MisconceptionStatus } from "./machine.js";
 
 const NOW = "2026-12-16T00:00:00.000Z";
 
