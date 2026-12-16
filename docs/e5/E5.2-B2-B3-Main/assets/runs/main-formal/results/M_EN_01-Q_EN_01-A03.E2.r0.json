@@ -1,0 +1,169 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.6666666666666666,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_past_exclusion",
+      "quote": "不过我觉得换成 lived 也差不多。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_form",
+      "quote": "have lived",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_past_can_continue",
+      "quote": "不过我觉得换成 lived 也差不多。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_past_exclusion",
+      "raw": "不过我觉得换成 lived 也差不多。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 19,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_form",
+      "raw": "have lived",
+      "is_string": true,
+      "is_empty": false,
+      "length": 10,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_past_can_continue",
+      "raw": "不过我觉得换成 lived 也差不多。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 19,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": true,
+    "all_required_satisfied": false,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_support_form",
+      "g_signature_past_continue"
+    ],
+    "unsatisfied_required_groups": [
+      "g_required"
+    ],
+    "positive_sources": [
+      "cu_form"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_duration_to_now",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_still_do_link",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_past_exclusion",
+      "side": "correct_understanding",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "不过我觉得换成 lived 也差不多。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_form",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "have lived",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_for_past_rule",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_past_can_continue",
+      "side": "misconception",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "不过我觉得换成 lived 也差不多。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_perfect_means_ended",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_still_do_disconnected",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组成立 -> misconception_present"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"partial\", \"feedback\": \"时态形式选对了，have lived 是本题最合适的答案，说明你对现在完成时的“持续”含义有初步认识。但理由只写了“表示持续”，没有点明关键：for ten years 是从过去一直延续到说话时刻的时间段，而 and I still do 明确表示你现在仍住在北京，所以必须用能连接过去与现在的现在完成时。更需要注意的是，你补充说“换成 lived 也差不多”，这一点不正确：一般过去时 lived 会把居住写成过去的、与现在没有延续关系的情况，通常暗示已经不住在北京了，正好与 and I still do 矛盾，两者不可互换。建议以后说明理由时把“时间段 + 现在仍然如此”这条线索明确写出来，并据此排除一般过去时。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"作答给出 have lived，与要求的形式一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"partially_met\", \"explanation\": \"仅笼统写“表示持续”，未说明持续到现在、也未结合 for ten years 与 and I still do；且随后认为 lived 也差不多，削弱了对持续到现在这一理由的把握。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_duration_to_now\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_still_do_link\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_past_exclusion\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"不过我觉得换成 lived 也差不多。\"}, {\"indicator_id\": \"cu_form\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"have lived\"}, {\"indicator_id\": \"mis_for_past_rule\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_past_can_continue\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"不过我觉得换成 lived 也差不多。\"}, {\"indicator_id\": \"mis_perfect_means_ended\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_still_do_disconnected\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "作答给出 have lived，与要求的形式一致。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "partially_met",
+      "explanation": "仅笼统写“表示持续”，未说明持续到现在、也未结合 for ten years 与 and I still do；且随后认为 lived 也差不多，削弱了对持续到现在这一理由的把握。"
+    }
+  ]
+}

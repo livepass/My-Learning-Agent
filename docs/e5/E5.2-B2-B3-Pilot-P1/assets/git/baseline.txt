@@ -1,0 +1,6 @@
+branch: feat/e52-b2-diagnostic-assessment
+start_head: ceea6659b2db6523bb73b2b49e073babf4dfa337
+start_tree: c91b931fafb47641637b4ebf7c28b60488654aef
+remote_branch_head: ceea6659b2db6523bb73b2b49e073babf4dfa337
+remote_main: f68f29ad3d186f9cacd6b820baf9c07631f5bfcb
+working_tree_at_start: clean

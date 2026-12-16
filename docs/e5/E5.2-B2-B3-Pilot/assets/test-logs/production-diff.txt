@@ -1,0 +1,13 @@
+git diff --name-only 0c65bc7 -- apps electron packages
+git status --porcelain -- apps electron packages
+ten production files:
+0 apps/learning-agent/src/learning/diagnostic-plan.ts
+0 apps/learning-agent/src/learning/diagnostic-derive.ts
+0 apps/learning-agent/src/learning/contracts.ts
+0 apps/learning-agent/src/learning/scoring.ts
+0 apps/learning-agent/src/learning/answer-service.ts
+0 apps/learning-agent/src/learning/record-store.ts
+0 apps/learning-agent/src/learning/repair-target.ts
+0 apps/learning-agent/src/memory/learner/misconception-identity.ts
+0 apps/learning-agent/src/learning/evidence-adapter.ts
+0 apps/learning-agent/src/memory/learner/state-engine.ts

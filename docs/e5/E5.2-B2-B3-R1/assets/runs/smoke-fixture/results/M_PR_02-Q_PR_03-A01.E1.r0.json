@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "不互斥，因为 6 同时是偶数和 3 的倍",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "不互斥，因为 6 同时是偶数和 3 的倍",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_exclusive\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_independent\",\"judgment\":\"met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"correct_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"不互斥，因为 6 同时是偶数和 3 的倍\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "604b59807fd5acaed06200b258876ee504aa8e6230b2f0bb321cdca0ac8a7236"
+}

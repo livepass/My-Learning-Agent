@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00128",
+  "logical_task_id": "score:M_EN_01-Q_EN_02-A03:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"你的语法分析很到位：明确指出 yesterday 是确定的过去时间状语，因此应使用一般过去时，这一点完全正确。但你的英文句子却写成了 \\\"I have finished my homework yesterday.\\\"，现在完成时不能与 yesterday 这类明确结束的过去时间连用，与你自己的说明相矛盾。应改为 \\\"I finished my homework yesterday.\\\"。另外，中文原句中的「已经」在英语里不必用完成时体现，一般过去时即可表达；若想强调完成，可说 \\\"I already finished my homework yesterday.\\\"。下次请让译文与自己的语法判断保持一致。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"句子使用了现在完成时 \\\"I have finished ... yesterday\\\"，未使用要求的一般过去时，形式错误。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"学生明确指出 yesterday 是明确的过去时间，应与一般过去时搭配，符合 finished time 与过去时的搭配理由。\"}]}",
+  "input_tokens": 331,
+  "output_tokens": 286,
+  "latency_ms": 4281,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n用英语表达「我昨天已经完成作业了」，并说明为什么用这个时态。\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：使用一般过去时（权重 2）\n- c_reason：说明 finished time 与过去时搭配（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nI finished my homework yesterday. 明确结束的过去时间状语与一般过去时搭配。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nI have finished my homework yesterday. 不过 yesterday 是明确的过去时间，这里应该用一般过去时。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "81debcbf644a42b708fdf275645656b36e3e09ef88639cc0d80cb248876ee34c"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-8a35f804-8666-9683-bb22-7a20019902c2\",\"object\":\"chat.completion\",\"created\":1797323520,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student sentence uses present perfect incorrectly, but the explanation correctly notes that yesterday requires simple past. So c_form not met, c_reason met (partially? They say yesterday is definite past time, should use simple past — that's the reason). Result: partial.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"你的语法分析很到位：明确指出 yesterday 是确定的过去时间状语，因此应使用一般过去时，这一点完全正确。但你的英文句子却写成了 \\\\\\\"I have finished my homework yesterday.\\\\\\\"，现在完成时不能与 yesterday 这类明确结束的过去时间连用，与你自己的说明相矛盾。应改为 \\\\\\\"I finished my homework yesterday.\\\\\\\"。另外，中文原句中的「已经」在英语里不必用完成时体现，一般过去时即可表达；若想强调完成，可说 \\\\\\\"I already finished my homework yesterday.\\\\\\\"。下次请让译文与自己的语法判断保持一致。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"句子使用了现在完成时 \\\\\\\"I have finished ... yesterday\\\\\\\"，未使用要求的一般过去时，形式错误。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"学生明确指出 yesterday 是明确的过去时间，应与一般过去时搭配，符合 finished time 与过去时的搭配理由。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":331,\"total_tokens\":617,\"completion_tokens\":286,\"prompt_tokens_details\":{\"cached_tokens\":256,\"text_tokens\":331},\"completion_tokens_details\":{\"reasoning_tokens\":53}}}",
+      "body_sha256": "a4f9c61eb1eafb69613f8760c58dc526381b0e9e7865f1141a6c5a745f6fac34",
+      "headers": {
+        "x-request-id": "8a35f804-8666-9683-bb22-7a20019902c2",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:32:04 GMT"
+      }
+    },
+    "request_id": "8a35f804-8666-9683-bb22-7a20019902c2",
+    "usage": {
+      "prompt_tokens": 331,
+      "total_tokens": 617,
+      "completion_tokens": 286,
+      "prompt_tokens_details": {
+        "cached_tokens": 256,
+        "text_tokens": 331
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 53
+      }
+    },
+    "reasoning_tokens": 53,
+    "received_at": "2026-12-15T08:32:03.951Z"
+  },
+  "saved_at": "2026-12-15T08:32:03.953Z"
+}

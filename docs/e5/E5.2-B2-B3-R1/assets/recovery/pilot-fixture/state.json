@@ -1,0 +1,32 @@
+{
+  "run_id": "pilot-fixture",
+  "binding": {
+    "run_id": "pilot-fixture",
+    "stage": "pilot",
+    "provider": "fixture",
+    "source_commit": "0c65bc730bc903f362ec2eb4f322ef0a58790684",
+    "source_tree": "75435ccf520a1da705ce90e62adaf0d23e4e21be",
+    "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+    "config_sha256": "82a500716795c687e3ade462e371b388003c3efb4f8607683a5af6e9b67f54b1",
+    "plan_hashes": {
+      "P_Q_PY_01": "239f3f4ea2668c0de034fa9c1fa490956390866fab7e44b0646f3a2adeeea792",
+      "P_Q_PR_01": "1262d505dc3d5e59ef8cde5c4d89067d0fbd97770851086013926dc0dc424014",
+      "P_Q_EN_01": "589adca28b0ed13e19cdb16931b49fc69134fa4cdd9b9e27b657b184c70516a0"
+    },
+    "created_at": "2026-12-11T05:23:38.406Z"
+  },
+  "completed_arms": 9,
+  "result_files": 9,
+  "result_hashes": {
+    "P_EN_01.E0.r0.json": "9d72b1fb94f4502c0ba0f0f2268f7ffba4a15988090b15ad599c75cc971251db",
+    "P_EN_01.E1.r0.json": "aae4fd4776249bc775cb1ff0923c3b5a092afd3bdf5e66c654e9c6ec9ebd3650",
+    "P_EN_01.E2.r0.json": "e770450b3d9b910b76ef8d1bf0d68d4b7b0b785d3fd47f68284ae6fbb13cf2de",
+    "P_PR_01.E0.r0.json": "ea0012d8babeba835384bc1e4b9e0207b1c2fa0359024c69315644b7a59ba7e2",
+    "P_PR_01.E1.r0.json": "5c3a7f1ad21a4c5f0810e0504f1ecc552947e84092ff0447db770fe76c1535bd",
+    "P_PR_01.E2.r0.json": "ddd619ed858d9dffbdb6331deca8faafee5f76de96b4c8aba7675cede6f0f8a1",
+    "P_PY_01.E0.r0.json": "f8407241d3b6d937ab56d3bc03c702bb7f4f0a9de46c52b684f160dba5950274",
+    "P_PY_01.E1.r0.json": "e127792ca5ba03bc870a40adbeeb9e879a2c27ad1a03eb2ac718ce29a3cc5fe5",
+    "P_PY_01.E2.r0.json": "2752ebadd89c1122fc1a869f092ec44876054ee7d49cb3ecb84ca2b65c576e5d"
+  },
+  "note": "结果文件写入后不再覆盖；恢复时以 run.json 的完成清单为准。"
+}

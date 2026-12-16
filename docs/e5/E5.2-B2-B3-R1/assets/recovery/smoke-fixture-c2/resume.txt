@@ -1,0 +1,18 @@
+E5.2-B2-B3-R1 — resume check (fixture smoke run)
+
+Command 1 (fresh run):
+  node_modules/.bin/tsx scripts/e52-b2b3-experiment.mts --provider fixture --stage smoke \
+    --dataset docs/e5/E5.2-B2-B3-R1/assets/dataset/candidate-2.jsonl \
+    --annotations docs/e5/E5.2-B2-B3-R1/assets/annotations/annotation-records.jsonl \
+    --run-id smoke-fixture-c2
+  => cases 48, calls 156, byStatus { ok: 156 }
+
+Command 2 (same command again, same run directory):
+  => cases 48, calls 156, byStatus { ok: 156 }
+
+The second run issued zero new calls: the ledger still holds 156 unique call ids and
+all 144 arms were served from results/. The resume did not re-score any case.
+
+Recorded at: 2026-12-11
+
+Ledger file check: 312 rows = 156 start rows + 156 completion rows; unique call ids = 156.

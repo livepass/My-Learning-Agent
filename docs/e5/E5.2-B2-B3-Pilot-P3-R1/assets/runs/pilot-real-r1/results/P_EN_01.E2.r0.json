@@ -1,0 +1,156 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_not_unconditional_swap",
+      "quote": "不过 would 应该也说得通",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_would_ok_here",
+      "quote": "used to 吧，因为讲的是过去的事，不过 would 应该也说得通。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_not_unconditional_swap",
+      "raw": "不过 would 应该也说得通",
+      "is_string": true,
+      "is_empty": false,
+      "length": 15,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_would_ok_here",
+      "raw": "used to 吧，因为讲的是过去的事，不过 would 应该也说得通。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 36,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": true,
+    "all_required_satisfied": false,
+    "positive_progress": false,
+    "satisfied_groups": [
+      "g_signature_state_sentence_swap"
+    ],
+    "unsatisfied_required_groups": [
+      "g_required_core"
+    ],
+    "positive_sources": [],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_would_action_only",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_have_is_state",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_not_unconditional_swap",
+      "side": "correct_understanding",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "不过 would 应该也说得通",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_used_to_fits_state",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_boundary_contrast",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_always_swappable",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_would_covers_states",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_would_ok_here",
+      "side": "misconception",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "used to 吧，因为讲的是过去的事，不过 would 应该也说得通。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_style_only_difference",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组成立 -> misconception_present"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"partial\", \"feedback\": \"你选对了形式 used to（used to have），这一点是正确的。但理由没有说到关键处：本题的判断依据不是“讲的是过去的事”（used to 和 would 都能指过去），而是 have a small shop 中的 have 表示“拥有”，属于过去的状态/长期情况。would 表过去习惯时只用于反复发生的动作或行为（如 went fishing、told stories），不能陈述过去的状态，所以这里不能说 would have a small shop。你说“would 应该也说得通”正是不成立的地方，需要纠正：两者并非可以无条件互换，动作类语境两者都行，状态类（have/own/be/live 等表状态时）只能用 used to。建议把理由改写成“have 表拥有，是状态，would 不用于过去状态，故用 used to have”。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"作答开头选择 used to，形式与参考答案一致（尽管语气不确定，但选择明确）。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"理由仅为“讲的是过去的事”，未指出 have 表拥有属状态、would 只用于过去重复动作这一限制；且认为 would 也说得通，与状态动词限制相违背。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_have_is_state\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_not_unconditional_swap\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"不过 would 应该也说得通\"}, {\"indicator_id\": \"cu_used_to_fits_state\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_boundary_contrast\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_always_swappable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_covers_states\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_ok_here\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"used to 吧，因为讲的是过去的事，不过 would 应该也说得通。\"}, {\"indicator_id\": \"mis_style_only_difference\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "作答开头选择 used to，形式与参考答案一致（尽管语气不确定，但选择明确）。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "理由仅为“讲的是过去的事”，未指出 have 表拥有属状态、would 只用于过去重复动作这一限制；且认为 would 也说得通，与状态动词限制相违背。"
+    }
+  ]
+}

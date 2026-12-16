@@ -1,0 +1,22 @@
+ M docs/e5/E5.2-B2-B3-Main/acceptance-matrix.md
+ M docs/e5/E5.2-B2-B3-Main/assets/authorization/main-authorization.pending.json
+ M docs/e5/E5.2-B2-B3-Main/assets/budget/main-cost-verification.json
+ M docs/e5/E5.2-B2-B3-Main/assets/test-logs/build.txt
+ M docs/e5/E5.2-B2-B3-Main/assets/test-logs/experiment-tests.txt
+ M docs/e5/E5.2-B2-B3-Main/assets/test-logs/git-diff-check.txt
+ M docs/e5/E5.2-B2-B3-Main/final-report.md
+ M docs/e5/E5.2-B2-B3-Main/main-authorization-request.md
+ M docs/e5/E5.2-B2-B3-Main/main-budget.md
+ M docs/e5/E5.2-B2-B3-Main/main-protocol.md
+ M scripts/b2b3/budget-estimate.ts
+ M scripts/b2b3/ledger.ts
+ M scripts/b2b3/run-state.ts
+ M scripts/b2b3/runner.ts
+ M scripts/b2b3/source-manifest.ts
+ M scripts/e52-b2b3-experiment.mts
+ M scripts/e52-b2b3-main-cost.mts
+ M scripts/e52-b2b3-pilot-preflight.mts
+?? docs/e5/E5.2-B2-B3-Main/assets/preflight/
+?? docs/e5/E5.2-B2-B3-Main/final-gate-fixes.md
+?? scripts/b2b3/__tests__/main-gate.test.ts
+?? scripts/b2b3/cost-verification.ts

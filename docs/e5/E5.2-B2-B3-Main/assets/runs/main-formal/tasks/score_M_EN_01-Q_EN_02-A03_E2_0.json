@@ -1,0 +1,42 @@
+{
+  "task_id": "score:M_EN_01-Q_EN_02-A03:E2:0",
+  "kind": "scoring",
+  "question_id": null,
+  "case_id": "M_EN_01-Q_EN_02-A03",
+  "arm": "E2",
+  "repeat_index": 0,
+  "state": "result_committed",
+  "call_id": "call_00127",
+  "prompt_sha256": "075a367ad2f844d28e1d2e35fe4785a922b8898b3201b84a1503ef7629410d64",
+  "raw_response_sha256": "147a9a26aa02a2c6a2c7674a00f588fe8055a8ffe2f9b04f8971740005f8eaa4",
+  "response_sha256": "d91eec8cf86f34d6ef96f4f0292bc9f68d35b38d9a491d67586ed0938cce2ede",
+  "result_sha256": "5471e890064992ed047d15ee9debe16cc1c3fd7130497cb2b02470c02bb65bc8",
+  "updated_at": "2026-12-15T08:31:59.647Z",
+  "history": [
+    {
+      "state": "reserved",
+      "at": "2026-12-15T08:25:29.052Z"
+    },
+    {
+      "state": "not_issued",
+      "at": "2026-12-15T08:25:29.059Z",
+      "note": "not issued: run stopped before the next request: authorization file is missing"
+    },
+    {
+      "state": "reserved",
+      "at": "2026-12-15T08:31:44.375Z"
+    },
+    {
+      "state": "request_issued",
+      "at": "2026-12-15T08:31:44.386Z"
+    },
+    {
+      "state": "raw_response_saved",
+      "at": "2026-12-15T08:31:59.634Z"
+    },
+    {
+      "state": "result_committed",
+      "at": "2026-12-15T08:31:59.647Z"
+    }
+  ]
+}

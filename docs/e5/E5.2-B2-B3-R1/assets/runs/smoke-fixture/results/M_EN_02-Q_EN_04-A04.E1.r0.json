@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "insufficient_evidence",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "seaside 是海边的意思。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "seaside 是海边的意思。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 15,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"insufficient_evidence\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"seaside 是海边的意思。\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "10ed1cee3ee85a00eb352a6bd2a45c470ae5b4949bce1d304450255fd5f8bc74"
+}

@@ -1,0 +1,78 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "CU1",
+      "side": "correct_understanding",
+      "description": "明确写出所用公式为条件概率/贝叶斯形式 P(A|B)=P(B|A)P(A)/P(B)（或等价的 P(A|B)=P(AB)/P(B) 且 P(AB)=P(B|A)P(A)），并指出分母是条件事件 B 的概率 P(B)=0.4。"
+    },
+    {
+      "indicator_id": "CU2",
+      "side": "correct_understanding",
+      "description": "先求交事件概率 P(AB)=P(B|A)P(A)=0.5×0.2=0.1，体现联合概率 P(AB)=P(BA) 对称、而条件概率需各自除以对应条件事件概率的推理链条。"
+    },
+    {
+      "indicator_id": "CU3",
+      "side": "correct_understanding",
+      "description": "代入数值 0.5×0.2/0.4 得到最终结果 P(A|B)=0.25（或 1/4），数值与单位区间合法（0≤P≤1）。"
+    },
+    {
+      "indicator_id": "CU4",
+      "side": "correct_understanding",
+      "description": "用文字说明条件概率的方向性：P(B|A) 以 A 为条件（除以 P(A)=0.2），P(A|B) 以 B 为条件（除以 P(B)=0.4），二者样本空间不同，故本题 0.25≠0.5，不能互换。"
+    },
+    {
+      "indicator_id": "CU5",
+      "side": "correct_understanding",
+      "description": "指出 P(A|B)=P(B|A) 只在特殊情形成立（如 P(A)=P(B)，或 P(AB)=0 等退化情形），一般情况下不相等，从而说明本题必须用公式换算而非直接照搬 0.5。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "MI1",
+      "side": "misconception",
+      "description": "直接断言 P(A|B)=P(B|A)=0.5，把条件概率当作对称量，未做任何换算即给出答案 0.5。"
+    },
+    {
+      "indicator_id": "MI2",
+      "side": "misconception",
+      "description": "公式方向颠倒或分母错配：写成 P(A|B)=P(B|A)P(B)/P(A)=0.5×0.4/0.2=1，或用 P(AB)/P(A)=0.5，即在求 P(A|B) 时除以 P(A) 而非 P(B)。"
+    },
+    {
+      "indicator_id": "MI3",
+      "side": "misconception",
+      "description": "文字层面主张“条件概率与条件方向无关”“P(A|B) 与 P(B|A) 总是相等/可以互换”，或声称题目条件多余、无需贝叶斯公式即可互换得到答案。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "G1",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["CU1", "CU3"],
+      "matching": "all"
+    },
+    {
+      "group_id": "G2",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["CU2", "CU4"],
+      "matching": "any"
+    },
+    {
+      "group_id": "G3",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["CU5"],
+      "matching": "any"
+    },
+    {
+      "group_id": "G4",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["MI1", "MI3"],
+      "matching": "any"
+    },
+    {
+      "group_id": "G5",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["MI2"],
+      "matching": "any"
+    }
+  ]
+}

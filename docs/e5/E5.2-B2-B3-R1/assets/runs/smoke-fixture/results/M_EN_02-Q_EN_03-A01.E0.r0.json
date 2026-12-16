@@ -1,0 +1,20 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "reply": {
+    "text": "{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"met\",\"explanation\":\"fixture\"}]}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "6b2b96c9ad4cf88a15c36bae6c2ccb95c9c953ce47541af6995c4a1d7a999611"
+}

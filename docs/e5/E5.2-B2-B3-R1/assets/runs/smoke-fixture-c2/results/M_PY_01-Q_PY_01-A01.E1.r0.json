@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "输出 [1, 2, 3]。b = a 只",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "输出 [1, 2, 3]。b = a 只",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_output\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"correct_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"输出 [1, 2, 3]。b = a 只\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 1
+  },
+  "prompt_sha256": "4544fc2c8c714eae79bb292052fdc2d390f2f4d512e0d9eb6e119e694cdd70d3"
+}

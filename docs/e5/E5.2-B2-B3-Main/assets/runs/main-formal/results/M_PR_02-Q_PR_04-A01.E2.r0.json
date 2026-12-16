@@ -1,0 +1,181 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_judge_not_necessary",
+      "quote": "不一定。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_two_definitions",
+      "quote": "互斥只说明 P(A∩B)=0。用独立性定义 P(A∩B)=P(A)P(B)",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_reason_by_definition",
+      "quote": "当 P(A)、P(B) 都大于 0 时，0 不等于 P(A)P(B)，所以反而不独立。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_positive_probability_premise",
+      "quote": "当 P(A)、P(B) 都大于 0 时",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_judge_not_necessary",
+      "raw": "不一定。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 4,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_two_definitions",
+      "raw": "互斥只说明 P(A∩B)=0。用独立性定义 P(A∩B)=P(A)P(B)",
+      "is_string": true,
+      "is_empty": false,
+      "length": 37,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_reason_by_definition",
+      "raw": "当 P(A)、P(B) 都大于 0 时，0 不等于 P(A)P(B)，所以反而不独立。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 43,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_positive_probability_premise",
+      "raw": "当 P(A)、P(B) 都大于 0 时",
+      "is_string": true,
+      "is_empty": false,
+      "length": 19,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": true,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_required",
+      "g_supporting_premise"
+    ],
+    "unsatisfied_required_groups": [],
+    "positive_sources": [
+      "cu_judge_not_necessary",
+      "cu_two_definitions",
+      "cu_reason_by_definition",
+      "cu_positive_probability_premise"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_judge_not_necessary",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "不一定。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_two_definitions",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "互斥只说明 P(A∩B)=0。用独立性定义 P(A∩B)=P(A)P(B)",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_reason_by_definition",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "当 P(A)、P(B) 都大于 0 时，0 不等于 P(A)P(B)，所以反而不独立。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_positive_probability_premise",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "当 P(A)、P(B) 都大于 0 时",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_claims_equivalence",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_exclusive_as_independence_test",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_affirm_with_exclusive_reason",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"判断准确，明确回答「不一定」，没有把互斥与独立混为一谈。解释也很到位：分别写出互斥的条件 P(A∩B)=0 与独立性定义 P(A∩B)=P(A)P(B)，并指出当两事件概率都大于 0 时 0≠P(A)P(B)，因此反而不独立，同时点明了概率大于 0 这一前提。若想更完整，可再补充一句退化情形：若某事件概率为 0，则互斥与独立可以同时成立，需另行讨论；也可用条件概率 P(A|B)=0≠P(A) 作为等价说明。\", \"criteria\": [{\"criterion_id\": \"c_judge\", \"judgment\": \"met\", \"explanation\": \"作答开头即给出「不一定」，与要求的否定性判断一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"用独立性定义 P(A∩B)=P(A)P(B) 与互斥条件 P(A∩B)=0 对比，明确在 P(A)、P(B) 都大于 0 的前提下得出不独立，前提条件已说明。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_judge_not_necessary\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"不一定。\"}, {\"indicator_id\": \"cu_two_definitions\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"互斥只说明 P(A∩B)=0。用独立性定义 P(A∩B)=P(A)P(B)\"}, {\"indicator_id\": \"cu_reason_by_definition\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"当 P(A)、P(B) 都大于 0 时，0 不等于 P(A)P(B)，所以反而不独立。\"}, {\"indicator_id\": \"cu_positive_probability_premise\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"当 P(A)、P(B) 都大于 0 时\"}, {\"indicator_id\": \"mis_claims_equivalence\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_exclusive_as_independence_test\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_affirm_with_exclusive_reason\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_judge",
+      "judgment": "met",
+      "explanation": "作答开头即给出「不一定」，与要求的否定性判断一致。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "用独立性定义 P(A∩B)=P(A)P(B) 与互斥条件 P(A∩B)=0 对比，明确在 P(A)、P(B) 都大于 0 的前提下得出不独立，前提条件已说明。"
+    }
+  ]
+}

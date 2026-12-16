@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "insufficient_evidence",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "used to 后面接动词原形。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "used to 后面接动词原形。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 16,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"insufficient_evidence\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"used to 后面接动词原形。\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "6d562d80a069312849db7a618c404d7ad62f25d818c62a94da19043d34715979"
+}

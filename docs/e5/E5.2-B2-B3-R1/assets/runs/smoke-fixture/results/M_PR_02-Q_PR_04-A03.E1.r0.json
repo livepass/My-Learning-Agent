@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "partial_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "两者不一样吧，互斥是不能同时发生，独立是",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "两者不一样吧，互斥是不能同时发生，独立是",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_judge\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"partial_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"两者不一样吧，互斥是不能同时发生，独立是\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "2b4da76b5275d6ac79fc1bc1a642d10135b3a0ce2707bd5939e608a781f62dc3"
+}

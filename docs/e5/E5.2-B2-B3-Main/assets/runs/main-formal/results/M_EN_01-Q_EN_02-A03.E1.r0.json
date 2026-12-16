@@ -1,0 +1,58 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "partial_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "I have finished my homework yesterday.",
+      "in_answer": true
+    },
+    {
+      "quote": "不过 yesterday 是明确的过去时间，这里应该用一般过去时。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "I have finished my homework yesterday.",
+      "is_string": true,
+      "is_empty": false,
+      "length": 38,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    },
+    {
+      "indicator_id": null,
+      "raw": "不过 yesterday 是明确的过去时间，这里应该用一般过去时。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 33,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "本次作答同时包含正负两类证据。正向证据：学生明确陈述了 finished time 与一般过去时的搭配条件，说明其已具备区分两种时态使用条件的陈述性知识，因此不能判定为误区仍然完整存在。负向证据：学生实际生成的句子仍是 \"I have finished my homework yesterday.\"，即把现在完成时与明确过去时间状语连用，且只是补充说明而未回头改正句子形式，表明该规则尚未稳定地转化为产出中的自动化运用。故属于存在正向认知证据但不足以确认完整、稳定理解的 partial_understanding。",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "not_met",
+      "explanation": "学生产出的英文句子为 \"I have finished my homework yesterday.\"，使用现在完成时而非一般过去时，未按要求给出正确形式（应为 I finished my homework yesterday.），虽然文字中指出应用一般过去时，但未写出正确的过去时句子。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "学生明确指出 \"yesterday 是明确的过去时间，这里应该用一般过去时\"，准确说明了 finished time 状语与一般过去时搭配的规则，与参考答案的理由一致。"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"你的时态判断说明是正确的：yesterday 是明确结束的过去时间状语，必须与一般过去时搭配。但你实际写出的句子仍然用了现在完成时（I have finished my homework yesterday.），形式与你自己陈述的规则相矛盾，且未加以改正。正确表达应为：I finished my homework yesterday.（或 I did my homework yesterday.）请把口头规则落实到句子形式上：有 yesterday / last night / in 2010 等明确过去时间时，不能用 have/has + 过去分词。\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"not_met\",\"explanation\":\"学生产出的英文句子为 \\\"I have finished my homework yesterday.\\\"，使用现在完成时而非一般过去时，未按要求给出正确形式（应为 I finished my homework yesterday.），虽然文字中指出应用一般过去时，但未写出正确的过去时句子。\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"met\",\"explanation\":\"学生明确指出 \\\"yesterday 是明确的过去时间，这里应该用一般过去时\\\"，准确说明了 finished time 状语与一般过去时搭配的规则，与参考答案的理由一致。\"}]},\"diagnosis\":{\"verdict\":\"partial_understanding\",\"explanation\":\"本次作答同时包含正负两类证据。正向证据：学生明确陈述了 finished time 与一般过去时的搭配条件，说明其已具备区分两种时态使用条件的陈述性知识，因此不能判定为误区仍然完整存在。负向证据：学生实际生成的句子仍是 \\\"I have finished my homework yesterday.\\\"，即把现在完成时与明确过去时间状语连用，且只是补充说明而未回头改正句子形式，表明该规则尚未稳定地转化为产出中的自动化运用。故属于存在正向认知证据但不足以确认完整、稳定理解的 partial_understanding。\",\"evidence_quotes\":[\"I have finished my homework yesterday.\",\"不过 yesterday 是明确的过去时间，这里应该用一般过去时。\"]}}"
+}

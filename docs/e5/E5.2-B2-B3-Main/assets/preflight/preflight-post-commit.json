@@ -1,0 +1,114 @@
+{
+  "generated_at": "2026-12-15T03:05:17.900Z",
+  "stage": "main",
+  "sends_requests": false,
+  "paths": {
+    "dataset": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P1\\assets\\dataset\\gold-v1.jsonl",
+    "annotations": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P1\\assets\\annotations\\annotation-records.jsonl",
+    "config": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\configurations\\main-execution-config.json",
+    "authorization": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\authorization\\main-authorization.pending.json",
+    "cost_verification": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\budget\\main-cost-verification.json",
+    "phase_zero": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\semantic-isolation\\isolation.json",
+    "run_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\runs\\main-formal",
+    "ledger_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Main\\assets\\call-ledger\\main-formal",
+    "run_id": "main-formal"
+  },
+  "source": {
+    "commit": "25c5e7753f3d305cd70ede0705e523b0e06dca6e",
+    "tree": "38934f800f262fcd3f69a519cfec09987109f19b",
+    "manifest_sha256": "aab4807ecb4ed7322eba895c1d9ac6d619982f2b0d91d22adaa86b9521baea38",
+    "dirty_files": []
+  },
+  "dataset_sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
+  "annotations_sha256": "b23f3d8e651f4ce6258af3925f92f78d8ff64a61a8d4a9f11d5c694b1a41fc5b",
+  "config_sha256": "7b5bff26d2ffb298f9a6e816daa4e21ea092f5c48c72297bb641df5e123213f8",
+  "authorization_sha256": "d16e48e76ef32b320d94c87da53c1f37c08fc1d9a048f1e0581edc2d95e9eda7",
+  "cost_verification_sha256": "08f470ec35f4e41208d3fc09e8ae6c02d86e5ab9ec8cf7cd76349e92709ad0e1",
+  "checks": [
+    {
+      "condition": "EXPERIMENT_SOURCE_CLEAN",
+      "ok": true,
+      "detail": "working tree clean for all manifest files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_MANIFEST",
+      "ok": true,
+      "detail": "aab4807ecb4ed7322eba895c1d9ac6d619982f2b0d91d22adaa86b9521baea38 over all files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_COMMIT",
+      "ok": true,
+      "detail": "25c5e7753f3d305cd70ede0705e523b0e06dca6e / 38934f800f262fcd3f69a519cfec09987109f19b"
+    },
+    {
+      "condition": "DATASET_PRESENT",
+      "ok": true,
+      "detail": "48 samples / 12 questions / sha256 f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76"
+    },
+    {
+      "condition": "DATASET_VALID",
+      "ok": true,
+      "detail": "no errors"
+    },
+    {
+      "condition": "DATASET_COVERAGE",
+      "ok": true,
+      "detail": "48 samples, main expects 48"
+    },
+    {
+      "condition": "FORMAL_ANNOTATIONS_HUMAN_CONFIRMED",
+      "ok": true,
+      "detail": "48/48 human-confirmed records (48 samples expected), 0 pilot reference labels"
+    },
+    {
+      "condition": "PROVIDER_CONFIGURATION_READY",
+      "ok": true,
+      "detail": "bailian / qwen4-max / max_completion_tokens 3000"
+    },
+    {
+      "condition": "PROVIDER_CREDENTIAL_PRESENT",
+      "ok": false,
+      "detail": "env B2B3_MODEL_API_KEY absent"
+    },
+    {
+      "condition": "COST_VERIFICATION_PRESENT",
+      "ok": true,
+      "detail": "sha256 08f470ec35f4e41208d3fc09e8ae6c02d86e5ab9ec8cf7cd76349e92709ad0e1 cost ceiling 28.16 token ceiling 1876692"
+    },
+    {
+      "condition": "EXECUTION_AUTHORIZED",
+      "ok": false,
+      "detail": "authorization_status=pending"
+    },
+    {
+      "condition": "COST_LIMIT_VERIFIED",
+      "ok": false,
+      "detail": "approved_cost_limit=null enforcement=none bound=no"
+    },
+    {
+      "condition": "EXECUTION_GATE",
+      "ok": false,
+      "detail": "STAGE_AUTHORIZED: authorization_status is \"pending\" | STAGE_AUTHORIZED: approved_by/approved_at missing | STAGE_AUTHORIZED: authorization_id missing | STAGE_AUTHORIZED: run_id \"main-formal\" does not match the authorization (none) | STAGE_AUTHORIZED: run directory does not match the authorization | STAGE_AUTHORIZED: ledger directory does not match the authorization | PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization | DATASET_FROZEN: dataset hash does not match the authorization | HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization | EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization | EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization | PROVIDER_CONFIG_READY: no credential in the environment | PROVIDER_CONFIG_READY: provider does not match the authorization | PROVIDER_CONFIG_READY: model does not match the authorization | STAGE_AUTHORIZED: stage \"main\" is not approved | CALL_BUDGET_APPROVED: approved_max_calls missing"
+    }
+  ],
+  "gate_reasons": [
+    "STAGE_AUTHORIZED: authorization_status is \"pending\"",
+    "STAGE_AUTHORIZED: approved_by/approved_at missing",
+    "STAGE_AUTHORIZED: authorization_id missing",
+    "STAGE_AUTHORIZED: run_id \"main-formal\" does not match the authorization (none)",
+    "STAGE_AUTHORIZED: run directory does not match the authorization",
+    "STAGE_AUTHORIZED: ledger directory does not match the authorization",
+    "PHASE_ZERO_EVIDENCE_PASS: phase-zero evidence hash does not match the authorization",
+    "DATASET_FROZEN: dataset hash does not match the authorization",
+    "HUMAN_ANNOTATION_CONFIRMED: annotation records hash does not match the authorization",
+    "EXPERIMENT_CONFIG_FROZEN: experiment config hash does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: source commit/tree does not match the authorization",
+    "EXPERIMENT_SOURCE_FROZEN: source manifest hash does not match the authorization",
+    "PROVIDER_CONFIG_READY: no credential in the environment",
+    "PROVIDER_CONFIG_READY: provider does not match the authorization",
+    "PROVIDER_CONFIG_READY: model does not match the authorization",
+    "STAGE_AUTHORIZED: stage \"main\" is not approved",
+    "CALL_BUDGET_APPROVED: approved_max_calls missing"
+  ],
+  "ready_for_real_calls": false
+}

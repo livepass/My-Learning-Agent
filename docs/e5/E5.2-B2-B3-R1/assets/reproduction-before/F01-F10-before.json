@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-11T04:38:14.696Z",
+  "old_source_commit": "9452e0e659a5741eb637574a164e90c9722c7c9a",
+  "F01": {
+    "defect": "the live check ran on the limited slice, not the formal dataset",
+    "old_source": "L568: const samples = LIMIT ? all.slice(0, LIMIT) : all;",
+    "old_check": "L573: const pending = samples.filter((item) => item.annotation_status !== \"confirmed\");",
+    "dataset": 48,
+    "limit": 1,
+    "old_pending_seen": 0,
+    "old_would_run": true,
+    "new_pending_seen": 47,
+    "new_would_run": false
+  },
+  "F02": {
+    "defect": "no call ledger and no per-call budget check",
+    "has_ledger": false,
+    "has_budget_check": false,
+    "old_budget_source": "docs/e5/E5.2-B2-B3/execution-budget.md (prose only)",
+    "consequence": "a loop could issue any number of calls; a failed call left no row"
+  },
+  "F03": {
+    "defect": "a failed plan generation was attempted once per sample sharing the question",
+    "old_source": "L582: if (planByQuestion.has(sample.question_id)) continue;",
+    "samples": 4,
+    "old_generation_attempts": 2,
+    "protocol": 1
+  },
+  "F04": {
+    "defect": "a second run overwrote the first run's results",
+    "old_source": "L697: await writeFile(join(OUT, \"metrics\", `${STAGE}-${PROVIDER}.json`), JSON.stringify(metrics, null, 2) + \"\\n\", \"utf-8\");",
+    "first_run_preserved": false,
+    "file_after_second_run": {
+      "run": 2
+    }
+  },
+  "F05": {
+    "defect": "the old formula reported correct/classified as accuracy",
+    "old_source": "L545: accuracy: classified === 0 ? 0 : correct / classified,",
+    "samples": 48,
+    "valid": 24,
+    "old_accuracy": 1,
+    "new_overall_accuracy": 0.5,
+    "new_conditional_accuracy": 1,
+    "new_coverage": 0.5
+  },
+  "F06": {
+    "defect": "the denominator came from the post-qualification judgments",
+    "old_source": "L407: const quotes = evaluation.outcome.judgments",
+    "submitted": 2,
+    "old_denominator": 1,
+    "old_source_rate": 1,
+    "new_source_rate": 0.5,
+    "not_in_answer": 1
+  },
+  "F07": {
+    "defect": "E1 read ordinary_assessment.result directly; E0/E2 went through validateAssessmentCandidate",
+    "old_source": "L380: ordinary_result: typeof ordinary?.result === \"string\" ? ordinary.result : null,",
+    "consequence": "an E1 reply with a missing criterion or a contradictory result was accepted with score null",
+    "e0_e2_validated": true,
+    "e1_validated": false
+  },
+  "F08_F10": {
+    "F08": [
+      {
+        "case_id": "M_PR_01-Q_PR_01-A03",
+        "problem": "answers the direction correctly and only the arithmetic is wrong, but is tagged correct_result_wrong_reason",
+        "answer": "要用贝叶斯公式，方向不能反；具体数值我算错了，可能是 0.6。",
+        "attributes": [
+          "correct_result_wrong_reason"
+        ]
+      },
+      {
+        "case_id": "M_PY_01-Q_PY_01-A02",
+        "problem": "the output is wrong, so correct_result_wrong_reason cannot apply",
+        "answer": "输出 [1, 2]。b = a 会把列表复制一份给 b，所以修改 b 不影响 a。",
+        "attributes": [
+          "correct_result_wrong_reason"
+        ]
+      },
+      {
+        "case_id": "M_PY_02-Q_PY_03-A02",
+        "problem": "same attribute error",
+        "answer": "输出 [[1, 2], [3, 4]]。a.copy() 会递归复制所有嵌套列表，所以修改 b 不影响 a。",
+        "attributes": [
+          "correct_result_wrong_reason"
+        ]
+      },
+      {
+        "case_id": "M_PR_02-Q_PR_04-A01",
+        "problem": "the mutual-exclusion argument omits P(A)>0",
+        "answer": "不是。互斥时 P(A∩B)=0，只要 P(B)>0 就有 P(A|B)=0，不等于 P(A)，所以它们不独立。"
+      },
+      {
+        "case_id": "M_EN_01-Q_EN_01-A03",
+        "problem": "contains both a correct choice and a mistaken equivalence; labelled partial without distinguishing contradiction from uncertainty",
+        "answer": "have lived，因为表示持续。不过我觉得换成 lived 也差不多。"
+      },
+      {
+        "question_id": "Q_EN_04",
+        "problem": "using would for a repeated action does not distinguish the target (state verbs)"
+      }
+    ],
+    "F09": {
+      "chain": "authority-chain-2.json",
+      "seeded_target": "misc_v2_d25c468441278bf807395484fecbfdf4",
+      "question": {
+        "description": "认为浅拷贝会递归复制所有嵌套对象"
+      },
+      "problem": "the identity chain is correct, but the frozen plan still describes assignment copying, not shallow-copy recursion",
+      "observed_plan_indicators": [
+        "c_assign",
+        "c_copy",
+        "m_independent",
+        "m_copy_on_assign"
+      ]
+    },
+    "F10": {
+      "pilot_dataset": "absent",
+      "repeatability_subset": "NOT_SELECTED",
+      "production_chain_live": "not executed"
+    }
+  }
+}

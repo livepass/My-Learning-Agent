@@ -1,0 +1,111 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "c_main",
+      "quote": "输出 [1, 2, 3]。b = a 只",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "c_reason",
+      "quote": "输出 [1, 2, 3]。b = a 只",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "c_main",
+      "raw": "输出 [1, 2, 3]。b = a 只",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "c_reason",
+      "raw": "输出 [1, 2, 3]。b = a 只",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": true,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_main",
+      "g_reason"
+    ],
+    "unsatisfied_required_groups": [],
+    "positive_sources": [
+      "c_main",
+      "c_reason"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "c_main",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "输出 [1, 2, 3]。b = a 只",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "c_reason",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "输出 [1, 2, 3]。b = a 只",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "m_target",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\":\"correct\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_output\",\"judgment\":\"met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"met\",\"explanation\":\"fixture\"}],\"diagnostic_observations\":{\"judgments\":[{\"indicator_id\":\"c_main\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"输出 [1, 2, 3]。b = a 只\"},{\"indicator_id\":\"c_reason\",\"judgment\":\"supported\",\"form\":\"verbatim_quote\",\"quote\":\"输出 [1, 2, 3]。b = a 只\"},{\"indicator_id\":\"m_target\",\"judgment\":\"not_observed\",\"form\":\"not_observed\"}]}}",
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_output",
+      "judgment": "met",
+      "explanation": "fixture"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "fixture"
+    }
+  ]
+}

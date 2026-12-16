@@ -1,0 +1,58 @@
+{
+  "config_version": "main-v1",
+  "experiment_id": "E52-B2B3-MAIN",
+  "provider_id": "bailian",
+  "model_id": "qwen4-max",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "api_key_env": "B2B3_MODEL_API_KEY",
+  "temperature": null,
+  "top_p": null,
+  "seed": null,
+  "max_completion_tokens": 3000,
+  "thinking_budget": 1024,
+  "output_limit_tolerance": 10,
+  "timeout_ms": 60000,
+  "stream": false,
+  "message_overhead_tokens": 64,
+  "parameter_status": {
+    "temperature": "not_sent",
+    "top_p": "not_sent",
+    "seed": "not_sent",
+    "max_completion_tokens": "sent",
+    "thinking_budget": "sent",
+    "enable_thinking": "not_sent",
+    "reasoning_effort": "not_sent",
+    "timeout_ms": "client_side_only",
+    "stream": "false_not_streamed"
+  },
+  "parameter_notes": {
+    "max_completion_tokens": "唯一的输出上限，官方语义含思维链与模型回答。3000 足以容纳 1024 思考预算 + 约 2000 回复。",
+    "thinking_budget": "显式 1024。qwen4-max 默认 131072，远高于 3000 输出上限，思考会吃满预算导致 content 为空；显式压低到 1024 才能保证有可解析输出。",
+    "enable_thinking": "不发送。qwen4-max 默认开启思考；不关闭是为了保持项目真实调用条件，也不为通过 Pilot 调整模型行为。",
+    "reasoning_effort": "不发送。官方文档：与 thinking_budget 同时设置会报错；本轮只用 thinking_budget。",
+    "max_tokens": "不发送。qwen4-max 上它等价于 max_completion_tokens，同时发送会产生两个含义相同的上限。",
+    "temperature": "不发送；使用 Provider 默认值。",
+    "top_p": "不发送；使用 Provider 默认值。",
+    "seed": "不发送；未假定支持可复现固定种子。",
+    "message_overhead_tokens": "chat 消息封装的保守预留，加入字节数上界后作为输入 token 上界。",
+    "timeout_ms": "仅客户端超时，不随请求发送。",
+    "stream": "固定 false。"
+  },
+  "pricing": {
+    "currency": "CNY",
+    "unit": "per_1m_tokens",
+    "input_price": 10,
+    "output_price": 30,
+    "source_url": "https://help.aliyun.com/zh/model-studio/qwen4-max",
+    "retrieved_at": "2026-12-14",
+    "other_billable_items": "思维链按普通输出 token 计费，无独立计价项",
+    "region_note": "华北2（北京）。免费额度仅华北2（北京）地域模型享有；不切换 Endpoint。"
+  },
+  "free_quota": {
+    "total_tokens": 1000000,
+    "reserved_budget_tokens": 900000,
+    "safety_margin_tokens": 100000,
+    "note": "Pilot + Main 合计本地预留不超过 90 万 Token，为 100 万免费额度保留至少 10 万安全余量。"
+  },
+  "config_note": "正式 Main 配置：模型与推理参数与 P3/P3-R1 完全一致；仅实验阶段与数据不同。"
+}

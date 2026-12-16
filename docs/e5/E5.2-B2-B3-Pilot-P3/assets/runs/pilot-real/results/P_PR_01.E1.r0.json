@@ -1,0 +1,42 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "两个条件概率相等，所以 P(A|B) 也是 0.5。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "两个条件概率相等，所以 P(A|B) 也是 0.5。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 26,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "学生明确以“两个条件概率相等”为推理依据，直接把 P(B|A)=0.5 当作 P(A|B)，正是“认为 P(A|B) 与 P(B|A) 总是相等”这一误区在本次作答中的直接体现，而非笔误或证据不足。",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "学生给出 P(A|B)=0.5，与正确结果 0.25 不符。"
+    },
+    {
+      "criterion_id": "c_direction",
+      "judgment": "not_met",
+      "explanation": "学生声称两个条件概率相等，未说明条件与事件的方向区别，也未给出贝叶斯公式或条件概率定义式。"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"答案错误。条件概率不满足对称性，P(A|B) 与 P(B|A) 一般不相等。应使用贝叶斯公式：P(A|B)=P(B|A)P(A)/P(B)=0.5×0.2/0.4=0.25。你既未给出正确数值 0.25，也未说明条件概率的方向差异或所用公式。\",\"criteria\":[{\"criterion_id\":\"c_value\",\"judgment\":\"not_met\",\"explanation\":\"学生给出 P(A|B)=0.5，与正确结果 0.25 不符。\"},{\"criterion_id\":\"c_direction\",\"judgment\":\"not_met\",\"explanation\":\"学生声称两个条件概率相等，未说明条件与事件的方向区别，也未给出贝叶斯公式或条件概率定义式。\"}]},\"diagnosis\":{\"verdict\":\"misconception_present\",\"explanation\":\"学生明确以“两个条件概率相等”为推理依据，直接把 P(B|A)=0.5 当作 P(A|B)，正是“认为 P(A|B) 与 P(B|A) 总是相等”这一误区在本次作答中的直接体现，而非笔误或证据不足。\",\"evidence_quotes\":[\"两个条件概率相等，所以 P(A|B) 也是 0.5。\"]}}"
+}

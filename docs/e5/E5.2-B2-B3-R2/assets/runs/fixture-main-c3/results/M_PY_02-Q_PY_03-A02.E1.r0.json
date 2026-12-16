@@ -1,0 +1,42 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "输出 [[1, 2], [3, 4]]。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "输出 [[1, 2], [3, 4]]。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_output",
+      "judgment": "not_met",
+      "explanation": "fixture"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "fixture"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_output\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"misconception_present\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"输出 [[1, 2], [3, 4]]。\"]}}"
+}

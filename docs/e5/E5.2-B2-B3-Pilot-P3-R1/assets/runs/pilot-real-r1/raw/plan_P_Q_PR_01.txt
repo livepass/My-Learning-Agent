@@ -1,0 +1,67 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "cu_direction_formula",
+      "side": "correct_understanding",
+      "description": "作答中把所求量的条件事件正确定位为 B：写出 P(A|B)=P(A∩B)/P(B) 或等价的贝叶斯形式 P(A|B)=P(B|A)P(A)/P(B)，即以 P(B)=0.4 作分母、把已知的 P(B|A)=0.5 与 P(A)=0.2 放在分子位置。允许用先求交事件再除以 P(B) 的两步写法，只要分母是 P(B) 即视为具备方向意识；不要求必须写出“贝叶斯”这一名称。"
+    },
+    {
+      "indicator_id": "cu_asymmetry_statement",
+      "side": "correct_understanding",
+      "description": "在公式说明或文字解释中明确指出条件概率有方向性：P(A|B) 与 P(B|A) 的条件事件不同，一般不相等，二者需通过 P(A)/P(B) 这一比例（本题为 0.2/0.4=0.5 倍）换算；或明确说明只有当 P(A)=P(B) 时两者才会相等。只要出现这类“方向不可随意互换”的表述即可，不要求使用特定术语。"
+    },
+    {
+      "indicator_id": "cu_joint_bridge",
+      "side": "correct_understanding",
+      "description": "作答显式使用同一个交事件作为桥梁：先由 P(A∩B)=P(B|A)P(A)=0.5×0.2=0.1，再用 P(A|B)=P(A∩B)/P(B)=0.1/0.4；或在说明中指出两个条件概率共享同一 P(A∩B)，只是分别除以 P(A) 与 P(B)。体现“分子相同、分母不同”的结构认识。"
+    },
+    {
+      "indicator_id": "cu_value_025",
+      "side": "correct_understanding",
+      "description": "最终给出 P(A|B)=0.25（或 1/4、25%），且该数值来自 0.5×0.2/0.4 或 0.1/0.4 之类含 P(A)/P(B) 换算的过程，而不是直接照抄 0.5。此项只作为方向处理正确的辅助佐证，单纯的算术失误不据此否定方向认知。"
+    },
+    {
+      "indicator_id": "cu_distinct_values",
+      "side": "correct_understanding",
+      "description": "作答中把所求的 P(A|B) 与已知的 P(B|A)=0.5 明确当作两个不同的量并列呈现，例如写出 P(A|B)=0.25≠P(B|A)=0.5，或指出结果比 0.5 小是因为 P(A)<P(B)，说明二者数值不可互换使用。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "mis_direct_equate",
+      "side": "misconception",
+      "description": "作答把 P(A|B) 直接等同于已知的 P(B|A)：写出 P(A|B)=P(B|A)=0.5、或直接以 0.5 作为 P(A|B) 的答案且全程不含任何 P(A)/P(B) 的换算或交事件除以 P(B) 的步骤，表现为把两个方向的条件概率当成同一个数值使用。"
+    },
+    {
+      "indicator_id": "mis_symmetry_claim",
+      "side": "misconception",
+      "description": "在公式说明或理由中出现一般性的对称性断言，如“条件概率是对称的”“P(A|B) 与 P(B|A) 总是相等”“交换条件与结果不影响概率”“条件概率与顺序无关，所以直接用 0.5”，即明确主张两个方向的条件概率可以无条件互换。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "g_required_direction",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["cu_direction_formula", "cu_asymmetry_statement"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_supporting_joint",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_joint_bridge"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_supporting_result",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["cu_value_025", "cu_distinct_values"],
+      "matching": "any"
+    },
+    {
+      "group_id": "g_signature_symmetry",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["mis_direct_equate", "mis_symmetry_claim"],
+      "matching": "any"
+    }
+  ]
+}

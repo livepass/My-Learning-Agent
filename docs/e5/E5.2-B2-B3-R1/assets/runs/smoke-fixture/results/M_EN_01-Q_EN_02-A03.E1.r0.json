@@ -1,0 +1,39 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "partial_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "I finished my homewo",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "I finished my homewo",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "reply": {
+    "text": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"partial_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"I finished my homewo\"]}}",
+    "status": "ok",
+    "finish_reason": "stop",
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "latency_ms": 0
+  },
+  "prompt_sha256": "21a9bba8f1f1b133f25f331f8248aa7ab43c62bb44e5dd88fd45807194581c11"
+}

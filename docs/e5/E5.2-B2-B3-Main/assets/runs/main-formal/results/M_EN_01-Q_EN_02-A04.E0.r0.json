@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "not_met",
+      "explanation": "未给出任何英语译句，更未使用一般过去时（如 I finished my homework yesterday.），只谈论了语序问题。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "完全没有提及时态，也没有说明 yesterday 这类明确结束的过去时间与一般过去时搭配的理由。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"你的作答没有回应题目要求。题目要求把「我昨天已经完成作业了」译成英语并解释时态选择，而你写的是关于英语语序的说法，且这一说法本身也有误——英语陈述句的基本语序是「主语+谓语」，不是「谓语+主语」。参考答案为 “I finished my homework yesterday.”：句中有 yesterday 这一明确结束的过去时间状语（finished time），因此用一般过去时 finished，而不是现在完成时 have finished。建议下次先紧扣题目任务作答：先给出译文，再点明时间状语与时态的搭配关系。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"未给出任何英语译句，更未使用一般过去时（如 I finished my homework yesterday.），只谈论了语序问题。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"完全没有提及时态，也没有说明 yesterday 这类明确结束的过去时间与一般过去时搭配的理由。\"}]}"
+}

@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_formula",
+      "judgment": "met",
+      "explanation": "明确写出贝叶斯公式形式 0.9×0.01 / (0.9×0.01 + 0.05×0.99)，正确区分真阳性与假阳性项。"
+    },
+    {
+      "criterion_id": "c_value",
+      "judgment": "met",
+      "explanation": "给出约 15%（≈0.154），与参考答案数值一致。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"作答正确地使用了贝叶斯公式，分子为真阳性 0.9×0.01，分母加上了假阳性 0.05×0.99，得到约 0.154（约 15%），与标准答案一致，说明你抓住了低患病率下假阳性会大量稀释阳性预测值这一关键。最后一句“阳性概率不等于 P(患病|阳性) 的反向概率”表述有些含混，建议改为明确指出 P(阳性|患病)=90% 与 P(患病|阳性)≈15% 是两个不同的条件概率，不可混淆，这样解释会更清晰严谨。\", \"criteria\": [{\"criterion_id\": \"c_formula\", \"judgment\": \"met\", \"explanation\": \"明确写出贝叶斯公式形式 0.9×0.01 / (0.9×0.01 + 0.05×0.99)，正确区分真阳性与假阳性项。\"}, {\"criterion_id\": \"c_value\", \"judgment\": \"met\", \"explanation\": \"给出约 15%（≈0.154），与参考答案数值一致。\"}]}"
+}

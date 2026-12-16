@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00010",
+  "logical_task_id": "score:P_EN_01:E2:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"你选对了形式 used to（used to have），这一点是正确的。但理由没有说到关键处：本题的判断依据不是“讲的是过去的事”（used to 和 would 都能指过去），而是 have a small shop 中的 have 表示“拥有”，属于过去的状态/长期情况。would 表过去习惯时只用于反复发生的动作或行为（如 went fishing、told stories），不能陈述过去的状态，所以这里不能说 would have a small shop。你说“would 应该也说得通”正是不成立的地方，需要纠正：两者并非可以无条件互换，动作类语境两者都行，状态类（have/own/be/live 等表状态时）只能用 used to。建议把理由改写成“have 表拥有，是状态，would 不用于过去状态，故用 used to have”。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"作答开头选择 used to，形式与参考答案一致（尽管语气不确定，但选择明确）。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"理由仅为“讲的是过去的事”，未指出 have 表拥有属状态、would 只用于过去重复动作这一限制；且认为 would 也说得通，与状态动词限制相违背。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_have_is_state\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_not_unconditional_swap\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"不过 would 应该也说得通\"}, {\"indicator_id\": \"cu_used_to_fits_state\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_boundary_contrast\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_always_swappable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_covers_states\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_ok_here\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"used to 吧，因为讲的是过去的事，不过 would 应该也说得通。\"}, {\"indicator_id\": \"mis_style_only_difference\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "input_tokens": 1434,
+  "output_tokens": 1109,
+  "latency_ms": 13483,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：认为 used to 与 would 表达过去习惯时总是可以互换\n指标：\n- cu_would_action_only（正确理解）：作答中明确说明 would 表示过去习惯时只用于反复发生的动作或行为，不能用来陈述过去的状态或长期存在的情况（如过去的拥有、身份、喜好）。只要出现这一限制的表述即可判定，不要求使用术语。\n- cu_have_is_state（正确理解）：作答中明确指出本题 have a small shop 表示过去的“拥有”这一状态（持续情况），而不是反复做的动作，例如写成“拥有店铺是一种状态”“不是反复发生的动作”。\n- cu_not_unconditional_swap（正确理解）：作答明确表达或体现 used to 与 would 并非无条件互换：或直接说“两者不能总是互换/并不等价”，或指出能否换用取决于动词是动作还是状态，或明确说明本句正因为是状态所以不能改用 would。仅说“本题选 used to”而未涉及互换条件的，不据此判定。\n- cu_used_to_fits_state（正确理解）：选择 used to（used to have）并说明理由与“过去的状态”有关，即 used to 可以陈述过去的状态或长期情况，因此适合本句。\n- cu_boundary_contrast（正确理解）：给出边界对比：动作类语境（如 went fishing、told stories）两者都可用，而状态类语境（如 have a shop、live/be/own 等状态含义）只能用 used to，从而说明互换是有条件的。\n- mis_always_swappable（误区）：明确断言 used to 与 would 在表达过去习惯时总是可以互换、意思完全相同、“填哪个都对/都一样”，把二者当作无条件的等价表达。\n- mis_would_covers_states（误区）：明确把过去的状态用法归给 would，例如声称 would 也能表示过去“拥有”“长期存在的情况”，或说 would 既可表重复动作也可表过去状态，因此与 used to 覆盖范围相同。\n- mis_would_ok_here（误区）：针对本句明确判定 would have a small shop 同样正确、与 used to have 等价可换，并把这种可换性归因于二者表过去习惯时通用，而不承认状态动词带来的限制。\n- mis_style_only_difference（误区）：明确把 used to 与 would 的差别只归结为语气、正式程度、文体或个人偏好，并据此认为可任意替换，否认差别与“动作/状态”有关。\n证据组：\n- g_required_core（required_correct_understanding, matching=all）：cu_would_action_only, cu_have_is_state, cu_not_unconditional_swap\n- g_support_application（supporting_correct_understanding, matching=any）：cu_used_to_fits_state, cu_boundary_contrast\n- g_signature_equivalence_claim（misconception_signature, matching=any）：mis_always_swappable, mis_would_covers_states, mis_style_only_difference\n- g_signature_state_sentence_swap（misconception_signature, matching=all）：mis_would_ok_here\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n\"My grandmother ___ (have) a small shop when she was young.\" 用 used to 还是 would？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 used to（权重 2）\n- c_reason：说明状态动词限制（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nused to：have 在此表示拥有（状态），would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nused to 吧，因为讲的是过去的事，不过 would 应该也说得通。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "a6f3fd334cf3b3bfc3aa66778f10d0e82d07c8aa960e641647470ec8888d3d17"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-186f53ad-9c31-9136-9359-258f3b956fc1\",\"object\":\"chat.completion\",\"created\":1797235617,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student answer: \\\"used to 吧，因为讲的是过去的事，不过 would 应该也说得通。\\\"\\n\\nc_form: met (chose used to). c_reason: not met — reason is \\\"过去的事\\\", no state verb limitation; and says would also works. Result: partial.\\n\\nDiagnostics:\\n- cu_would_action_only: not_observed\\n- cu_have_is_state: not_observed\\n- cu_not_unconditional_swap: contradicted? Student says \\\"would 应该也说得通\\\" — that's asserting swappability in this sentence. cu_not_unconditional_swap says used to and would are not unconditionally interchangeable. Student asserts would also works here — that's explicitly denying the restriction in this sentence. Is that \\\"明确说某条关键正确理解不成立\\\"? The claim \\\"本题正因为是状态所以不能改用 would\\\" is denied by saying would works here. Hmm, careful: guidance says using another equally correct approach without mentioning something is not_observed. Here student explicitly says would also works, which contradicts \\\"本句不能改用 would\\\". I'd judge contradicted with quote \\\"不过 would 应该也说得通\\\". That's reasonable. But hedged \\\"应该\\\" — still an assertion. I'll say contradicted.\\n\\n- cu_used_to_fits_state: not_observed (chose used to but reason not state).\\n- cu_boundary_contrast: not_observed.\\n- mis_always_swappable: not explicitly universal claim; \\\"would 应该也说得通\\\" is about this sentence — mis_would_ok_here supported. mis_always_swappable: not_observed (no general claim). \\n- mis_would_covers_states: not explicitly attributing states to would generally... saying would works with \\\"have a small shop\\\" implies would covers states here. But it's not explicit general claim; mis_would_ok_here covers it. I'd mark not_observed to avoid double-count inference. Hmm, could mark supported via inference but rules require verbatim quote for supported; the quote \\\"不过 would 应该也说得通\\\" doesn't explicitly attribute state usage generally. Keep not_observed.\\n- mis_would_ok_here: supported, quote \\\"不过 would 应该也说得通\\\". But indicator requires attributing to generality — student's reason \\\"因为讲的是过去的事\\\" implies past-habit generality. Supported with quote \\\"used to 吧，因为讲的是过去的事，不过 would 应该也说得通。\\\"\\n- mis_style_only_difference: not_observed.\\n\\nFeedback.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"你选对了形式 used to（used to have），这一点是正确的。但理由没有说到关键处：本题的判断依据不是“讲的是过去的事”（used to 和 would 都能指过去），而是 have a small shop 中的 have 表示“拥有”，属于过去的状态/长期情况。would 表过去习惯时只用于反复发生的动作或行为（如 went fishing、told stories），不能陈述过去的状态，所以这里不能说 would have a small shop。你说“would 应该也说得通”正是不成立的地方，需要纠正：两者并非可以无条件互换，动作类语境两者都行，状态类（have/own/be/live 等表状态时）只能用 used to。建议把理由改写成“have 表拥有，是状态，would 不用于过去状态，故用 used to have”。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"作答开头选择 used to，形式与参考答案一致（尽管语气不确定，但选择明确）。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"理由仅为“讲的是过去的事”，未指出 have 表拥有属状态、would 只用于过去重复动作这一限制；且认为 would 也说得通，与状态动词限制相违背。\\\"}], \\\"diagnostic_observations\\\": {\\\"judgments\\\": [{\\\"indicator_id\\\": \\\"cu_would_action_only\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"cu_have_is_state\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"cu_not_unconditional_swap\\\", \\\"judgment\\\": \\\"contradicted\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"不过 would 应该也说得通\\\"}, {\\\"indicator_id\\\": \\\"cu_used_to_fits_state\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"cu_boundary_contrast\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_always_swappable\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_would_covers_states\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_would_ok_here\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"used to 吧，因为讲的是过去的事，不过 would 应该也说得通。\\\"}, {\\\"indicator_id\\\": \\\"mis_style_only_difference\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}]}}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":1434,\"total_tokens\":2543,\"completion_tokens\":1109,\"prompt_tokens_details\":{\"cached_tokens\":512,\"text_tokens\":1434},\"completion_tokens_details\":{\"reasoning_tokens\":522}}}",
+      "body_sha256": "137e8b1bafbe31b2b8e07a619a63bbaa88329deb583ac2e711f19569e8ce0427",
+      "headers": {
+        "x-request-id": "186f53ad-9c31-9136-9359-258f3b956fc1",
+        "content-type": "application/json",
+        "date": "Mon, 14 Dec 2026 08:07:11 GMT"
+      }
+    },
+    "request_id": "186f53ad-9c31-9136-9359-258f3b956fc1",
+    "usage": {
+      "prompt_tokens": 1434,
+      "total_tokens": 2543,
+      "completion_tokens": 1109,
+      "prompt_tokens_details": {
+        "cached_tokens": 512,
+        "text_tokens": 1434
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 522
+      }
+    },
+    "reasoning_tokens": 522,
+    "received_at": "2026-12-14T08:07:09.768Z"
+  },
+  "saved_at": "2026-12-14T08:07:09.769Z"
+}

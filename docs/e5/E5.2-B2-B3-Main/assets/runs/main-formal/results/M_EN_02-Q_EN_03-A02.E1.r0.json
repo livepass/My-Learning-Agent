@@ -1,0 +1,58 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "would。",
+      "in_answer": true
+    },
+    {
+      "quote": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "would。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 6,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    },
+    {
+      "indicator_id": null,
+      "raw": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 33,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "学生明确写出 used to 与 would 表达过去习惯时可以互换，并在状态动词 live 的语境中选择 would，直接体现了忽略状态动词限制、认为两者总是可互换的历史误区。",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "not_met",
+      "explanation": "学生选择了 would，而正确形式为 used to，未满足形式要求。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "学生未说明状态动词限制，反而断言 used to 与 would 表达过去习惯时可以互换、此处都行，与 would 不用于过去状态的规则相违背。"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"incorrect\",\"feedback\":\"本题应填 used to。句中 live in the countryside 描述的是过去的居住状态（长期状况），而非反复发生的动作。表示过去习惯时，would 通常只用于重复性动作（如 Every summer he would visit us），不能用于表示过去的状态；used to 则既可表示过去习惯动作，也可表示过去状态。因此这里只能用 used to，不能用 would，两者并非总能互换。\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"not_met\",\"explanation\":\"学生选择了 would，而正确形式为 used to，未满足形式要求。\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"学生未说明状态动词限制，反而断言 used to 与 would 表达过去习惯时可以互换、此处都行，与 would 不用于过去状态的规则相违背。\"}]},\"diagnosis\":{\"verdict\":\"misconception_present\",\"explanation\":\"学生明确写出 used to 与 would 表达过去习惯时可以互换，并在状态动词 live 的语境中选择 would，直接体现了忽略状态动词限制、认为两者总是可互换的历史误区。\",\"evidence_quotes\":[\"would。\",\"used to 和 would 表达过去习惯时可以互换，这里都行。\"]}}"
+}

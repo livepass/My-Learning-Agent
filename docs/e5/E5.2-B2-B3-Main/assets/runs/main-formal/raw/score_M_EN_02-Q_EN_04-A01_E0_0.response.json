@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00146",
+  "logical_task_id": "score:M_EN_02-Q_EN_04-A01:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"correct\", \"feedback\": \"英文句子「Every summer we would go to the seaside.」准确自然，正确使用了 would 表示过去的重复动作，并说明了这是习惯性行为。第二问也抓住了关键：live 表示状态，因此要用 used to live。若能再明确一句「would 只用于过去的重复动作，不能用于过去的状态」，逻辑会更完整清晰。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并指出这是过去重复发生的习惯性动作。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"指出「他年轻时住在乡下」应用 used to live，理由是 live 表示状态，隐含了 would 不适用于过去状态；虽未直接写出「would 不用于过去状态」，但对比与理由已表达清楚。\"}]}",
+  "input_tokens": 400,
+  "output_tokens": 340,
+  "latency_ms": 5020,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n请用英语描述「小时候每年暑假我们都会去海边」，并回答：如果要表达「他年轻时住在乡下」这种过去的状态，还能用 would 吗？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：用 would 或 used to 描述过去的重复动作（权重 2）\n- c_reason：说明 would 不用于过去状态（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nEvery summer we would go to the seaside.（也可用 used to。）但「他年轻时住在乡下」通常要用 used to live：live 表示状态，would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nEvery summer we would go to the seaside. 这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "c65716bb99630e12721b77cbd9a9653578c95954a1360633a324e661d3855df8"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-22f61de7-819e-987d-9952-cfdf108406fd\",\"object\":\"chat.completion\",\"created\":1797323680,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student answer: correct English sentence, explains would for repeated actions, says live is a state so use used to. Does it explicitly say would not used for past states? It implies by saying \\\"但...通常要用 used to live，因为 live 表示状态\\\". Reasonably met, maybe partially. I'd say met since it explains live is state hence used to; the contrast implied. Could mark partially_met for not explicitly stating would cannot express states. I'll give met with slight note, result correct. Hmm, rigorous: the explanation is implicit but clear enough. I'll mark c_reason met, feedback noting could state explicitly.\",\"content\":\"{\\\"result\\\": \\\"correct\\\", \\\"feedback\\\": \\\"英文句子「Every summer we would go to the seaside.」准确自然，正确使用了 would 表示过去的重复动作，并说明了这是习惯性行为。第二问也抓住了关键：live 表示状态，因此要用 used to live。若能再明确一句「would 只用于过去的重复动作，不能用于过去的状态」，逻辑会更完整清晰。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并指出这是过去重复发生的习惯性动作。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"指出「他年轻时住在乡下」应用 used to live，理由是 live 表示状态，隐含了 would 不适用于过去状态；虽未直接写出「would 不用于过去状态」，但对比与理由已表达清楚。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":400,\"total_tokens\":740,\"completion_tokens\":340,\"prompt_tokens_details\":{\"cached_tokens\":0,\"text_tokens\":400},\"completion_tokens_details\":{\"reasoning_tokens\":127}}}",
+      "body_sha256": "743bc2df5261573aa54d8aab0f7f82d59e12e4f948e04f5e5ff7ab470ed35579",
+      "headers": {
+        "x-request-id": "22f61de7-819e-987d-9952-cfdf108406fd",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:34:45 GMT"
+      }
+    },
+    "request_id": "22f61de7-819e-987d-9952-cfdf108406fd",
+    "usage": {
+      "prompt_tokens": 400,
+      "total_tokens": 740,
+      "completion_tokens": 340,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 400
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 127
+      }
+    },
+    "reasoning_tokens": 127,
+    "received_at": "2026-12-15T08:34:44.415Z"
+  },
+  "saved_at": "2026-12-15T08:34:44.417Z"
+}

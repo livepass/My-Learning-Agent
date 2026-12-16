@@ -1,0 +1,58 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "would 和 used to 完全一样，任何情况下都能互换",
+      "in_answer": true
+    },
+    {
+      "quote": "所以 He would live in the countryside 也可以",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "would 和 used to 完全一样，任何情况下都能互换",
+      "is_string": true,
+      "is_empty": false,
+      "length": 30,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    },
+    {
+      "indicator_id": null,
+      "raw": "所以 He would live in the countryside 也可以",
+      "is_string": true,
+      "is_empty": false,
+      "length": 39,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "学生明确断言 would 与 used to 完全等同、任何情况下可互换，并据此把 would 用于表状态的 live，直接体现「忽略状态动词限制、认为两者总是可互换」的目标误区。这不是表述含糊或证据不足，而是本次作答中的明确错误主张。",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "用「Every summer we would go to the seaside.」正确表达过去的重复动作，句式与时间状语搭配得当。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "未说明 would 不用于过去状态，反而声称两者任何情况下都能互换，并接受 He would live in the countryside，与要求相反。"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"第一部分句子「Every summer we would go to the seaside.」形式正确，用 would 表达过去反复发生的动作，值得肯定。但第二部分判断错误：would 与 used to 并非在任何情况下都能互换。would 只用于过去的重复性动作或典型行为，不能表示过去的状态；live（居住）在此表示持续状态，因此应说 He used to live in the countryside (when he was young)，而 He would live in the countryside 不成立。类似的状态动词如 be、have（拥有）、like、love、know、believe 等也只能用 used to。建议补充区分：used to 既可表过去习惯动作也可表过去状态，would 仅限动作，且通常需要明确的过去时间背景。\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"met\",\"explanation\":\"用「Every summer we would go to the seaside.」正确表达过去的重复动作，句式与时间状语搭配得当。\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"not_met\",\"explanation\":\"未说明 would 不用于过去状态，反而声称两者任何情况下都能互换，并接受 He would live in the countryside，与要求相反。\"}]},\"diagnosis\":{\"verdict\":\"misconception_present\",\"explanation\":\"学生明确断言 would 与 used to 完全等同、任何情况下可互换，并据此把 would 用于表状态的 live，直接体现「忽略状态动词限制、认为两者总是可互换」的目标误区。这不是表述含糊或证据不足，而是本次作答中的明确错误主张。\",\"evidence_quotes\":[\"would 和 used to 完全一样，任何情况下都能互换\",\"所以 He would live in the countryside 也可以\"]}}"
+}

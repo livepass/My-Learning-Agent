@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00155",
+  "logical_task_id": "score:M_EN_02-Q_EN_04-A04:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"incorrect\", \"feedback\": \"你正确指出了 seaside 意为「海边」，说明词汇理解没有问题，但本题的核心任务尚未完成：一是没有用英语写出「小时候每年暑假我们都会去海边」这句话（可用 Every summer we would go to the seaside. 或 We used to go to the seaside every summer.）；二是没有回答「他年轻时住在乡下」能否用 would，也没有给出理由。建议补上完整句子，并说明 would 只表示过去的重复性动作，而 live 属于状态动词，表示过去的状态需用 used to live。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"学生仅解释了 seaside 的词义，没有写出任何含 would 或 used to 的英语句子来描述过去每年暑假去海边的重复动作。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"学生完全未回应第二问，既未判断「他年轻时住在乡下」能否用 would，也未说明 would 不用于过去状态、状态动词需用 used to 的原因。\"}]}",
+  "input_tokens": 366,
+  "output_tokens": 263,
+  "latency_ms": 4162,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n请用英语描述「小时候每年暑假我们都会去海边」，并回答：如果要表达「他年轻时住在乡下」这种过去的状态，还能用 would 吗？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：用 would 或 used to 描述过去的重复动作（权重 2）\n- c_reason：说明 would 不用于过去状态（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nEvery summer we would go to the seaside.（也可用 used to。）但「他年轻时住在乡下」通常要用 used to live：live 表示状态，would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nseaside 是海边的意思。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "509373889e4a38fb729140889c224069d17644af8c8363b46ad50f389ac602be"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-539f2bba-e378-9299-a364-4156dc5affa2\",\"object\":\"chat.completion\",\"created\":1797323741,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student only defines \\\"seaside\\\", no sentence, no reasoning. Both criteria not met. Result incorrect.\",\"content\":\"{\\\"result\\\": \\\"incorrect\\\", \\\"feedback\\\": \\\"你正确指出了 seaside 意为「海边」，说明词汇理解没有问题，但本题的核心任务尚未完成：一是没有用英语写出「小时候每年暑假我们都会去海边」这句话（可用 Every summer we would go to the seaside. 或 We used to go to the seaside every summer.）；二是没有回答「他年轻时住在乡下」能否用 would，也没有给出理由。建议补上完整句子，并说明 would 只表示过去的重复性动作，而 live 属于状态动词，表示过去的状态需用 used to live。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"学生仅解释了 seaside 的词义，没有写出任何含 would 或 used to 的英语句子来描述过去每年暑假去海边的重复动作。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"学生完全未回应第二问，既未判断「他年轻时住在乡下」能否用 would，也未说明 would 不用于过去状态、状态动词需用 used to 的原因。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":366,\"total_tokens\":629,\"completion_tokens\":263,\"prompt_tokens_details\":{\"cached_tokens\":256,\"text_tokens\":366},\"completion_tokens_details\":{\"reasoning_tokens\":21}}}",
+      "body_sha256": "296a8e592cc867f85abe4bd62b08899e2b38f41ebcb4d47042785c9c51eb53c1",
+      "headers": {
+        "x-request-id": "539f2bba-e378-9299-a364-4156dc5affa2",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:35:45 GMT"
+      }
+    },
+    "request_id": "539f2bba-e378-9299-a364-4156dc5affa2",
+    "usage": {
+      "prompt_tokens": 366,
+      "total_tokens": 629,
+      "completion_tokens": 263,
+      "prompt_tokens_details": {
+        "cached_tokens": 256,
+        "text_tokens": 366
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 21
+      }
+    },
+    "reasoning_tokens": 21,
+    "received_at": "2026-12-15T08:35:45.021Z"
+  },
+  "saved_at": "2026-12-15T08:35:45.024Z"
+}

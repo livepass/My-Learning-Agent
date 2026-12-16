@@ -1,0 +1,488 @@
+{
+  "generated_at": "2026-12-16T04:33:29.876Z",
+  "real_inputs": [
+    {
+      "case_id": "M_PY_01-Q_PY_02-A03",
+      "question_id": "Q_PY_02",
+      "misconception_id": "M_PY_01",
+      "concept_id": "Python 对象引用",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "error": null,
+      "hint": "UNKNOWN",
+      "learner": "UNKNOWN",
+      "order": "UNKNOWN"
+    },
+    {
+      "case_id": "M_PR_01-Q_PR_02-A03",
+      "question_id": "Q_PR_02",
+      "misconception_id": "M_PR_01",
+      "concept_id": "条件概率方向",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "error": null,
+      "hint": "UNKNOWN",
+      "learner": "UNKNOWN",
+      "order": "UNKNOWN"
+    },
+    {
+      "case_id": "M_EN_01-Q_EN_02-A03",
+      "question_id": "Q_EN_02",
+      "misconception_id": "M_EN_01",
+      "concept_id": "一般过去时与现在完成时",
+      "gold": "correct_understanding",
+      "verdict": "misconception_present",
+      "error": null,
+      "hint": "UNKNOWN",
+      "learner": "UNKNOWN",
+      "order": "UNKNOWN"
+    },
+    {
+      "case_id": "M_EN_02-Q_EN_03-A04",
+      "question_id": "Q_EN_03",
+      "misconception_id": "M_EN_02",
+      "concept_id": "used to 与 would",
+      "gold": "insufficient_evidence",
+      "verdict": "partial_understanding",
+      "error": null,
+      "hint": "UNKNOWN",
+      "learner": "UNKNOWN",
+      "order": "UNKNOWN"
+    },
+    {
+      "case_id": "M_PR_02-Q_PR_03-A03",
+      "question_id": "Q_PR_03",
+      "misconception_id": "M_PR_02",
+      "concept_id": "互斥与独立",
+      "gold": "misconception_present",
+      "verdict": null,
+      "error": "invalid:Result contradicts rubric judgments",
+      "hint": "UNKNOWN",
+      "learner": "UNKNOWN",
+      "order": "UNKNOWN"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_01-A03",
+      "question_id": "Q_PY_01",
+      "misconception_id": "M_PY_01",
+      "concept_id": "Python 对象引用",
+      "gold": "correct_understanding",
+      "verdict": "correct_understanding",
+      "error": null,
+      "hint": "UNKNOWN",
+      "learner": "UNKNOWN",
+      "order": "UNKNOWN"
+    }
+  ],
+  "data_status": {
+    "real": "verdict, misconception id, question id and gold label read from the archived formal run",
+    "synthetic": "learner identity, course, hint usage and ordering are NOT in the archive; every sequence is synthetic",
+    "unknown_fields": [
+      "hint snapshot",
+      "learner id",
+      "attempt order",
+      "prior attempts"
+    ]
+  },
+  "J01_real_single": [
+    {
+      "case_id": "M_PY_01-Q_PY_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "active",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "active",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "repairing",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "repairing",
+      "P0-linked": "repairing",
+      "P1": "repairing",
+      "P2": "repairing",
+      "P3": "repairing"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "resolved",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "resolved",
+      "P0-linked": "resolved",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "resolved"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "stale",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "stale",
+      "P0-linked": "stale",
+      "P1": "stale",
+      "P2": "stale",
+      "P3": "stale"
+    },
+    {
+      "case_id": "M_PR_01-Q_PR_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "active",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "active",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_PR_01-Q_PR_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "repairing",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "repairing",
+      "P0-linked": "repairing",
+      "P1": "repairing",
+      "P2": "repairing",
+      "P3": "repairing"
+    },
+    {
+      "case_id": "M_PR_01-Q_PR_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "resolved",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "resolved",
+      "P0-linked": "resolved",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "resolved"
+    },
+    {
+      "case_id": "M_PR_01-Q_PR_02-A03",
+      "gold": "partial_understanding",
+      "verdict": "correct_understanding",
+      "initial": "stale",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "stale",
+      "P0-linked": "stale",
+      "P1": "stale",
+      "P2": "stale",
+      "P3": "stale"
+    },
+    {
+      "case_id": "M_EN_01-Q_EN_02-A03",
+      "gold": "correct_understanding",
+      "verdict": "misconception_present",
+      "initial": "active",
+      "class": "eligible_negative",
+      "reason": "target misconception observed",
+      "P0-current": "active",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_EN_01-Q_EN_02-A03",
+      "gold": "correct_understanding",
+      "verdict": "misconception_present",
+      "initial": "repairing",
+      "class": "eligible_negative",
+      "reason": "target misconception observed",
+      "P0-current": "repairing",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_EN_01-Q_EN_02-A03",
+      "gold": "correct_understanding",
+      "verdict": "misconception_present",
+      "initial": "resolved",
+      "class": "eligible_negative",
+      "reason": "target misconception observed",
+      "P0-current": "resolved",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_EN_01-Q_EN_02-A03",
+      "gold": "correct_understanding",
+      "verdict": "misconception_present",
+      "initial": "stale",
+      "class": "eligible_negative",
+      "reason": "target misconception observed",
+      "P0-current": "stale",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_EN_02-Q_EN_03-A04",
+      "gold": "insufficient_evidence",
+      "verdict": "partial_understanding",
+      "initial": "active",
+      "class": "partial",
+      "reason": "verdict: partial_understanding",
+      "P0-current": "active",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_EN_02-Q_EN_03-A04",
+      "gold": "insufficient_evidence",
+      "verdict": "partial_understanding",
+      "initial": "repairing",
+      "class": "partial",
+      "reason": "verdict: partial_understanding",
+      "P0-current": "repairing",
+      "P0-linked": "active",
+      "P1": "repairing",
+      "P2": "repairing",
+      "P3": "repairing"
+    },
+    {
+      "case_id": "M_EN_02-Q_EN_03-A04",
+      "gold": "insufficient_evidence",
+      "verdict": "partial_understanding",
+      "initial": "resolved",
+      "class": "partial",
+      "reason": "verdict: partial_understanding",
+      "P0-current": "resolved",
+      "P0-linked": "active",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "resolved"
+    },
+    {
+      "case_id": "M_EN_02-Q_EN_03-A04",
+      "gold": "insufficient_evidence",
+      "verdict": "partial_understanding",
+      "initial": "stale",
+      "class": "partial",
+      "reason": "verdict: partial_understanding",
+      "P0-current": "stale",
+      "P0-linked": "active",
+      "P1": "stale",
+      "P2": "stale",
+      "P3": "stale"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_01-A03",
+      "gold": "correct_understanding",
+      "verdict": "correct_understanding",
+      "initial": "active",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "active",
+      "P0-linked": "active",
+      "P1": "active",
+      "P2": "active",
+      "P3": "active"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_01-A03",
+      "gold": "correct_understanding",
+      "verdict": "correct_understanding",
+      "initial": "repairing",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "repairing",
+      "P0-linked": "repairing",
+      "P1": "repairing",
+      "P2": "repairing",
+      "P3": "repairing"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_01-A03",
+      "gold": "correct_understanding",
+      "verdict": "correct_understanding",
+      "initial": "resolved",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "resolved",
+      "P0-linked": "resolved",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "resolved"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_01-A03",
+      "gold": "correct_understanding",
+      "verdict": "correct_understanding",
+      "initial": "stale",
+      "class": "insufficient",
+      "reason": "hint: snapshot missing; independence cannot be established",
+      "P0-current": "stale",
+      "P0-linked": "stale",
+      "P1": "stale",
+      "P2": "stale",
+      "P3": "stale"
+    }
+  ],
+  "J01b_real_false_positive_assumed_unguided": [
+    {
+      "case_id": "M_PY_01-Q_PY_02-A03",
+      "gold": "partial_understanding",
+      "assumption": "hint snapshot missing in the archive; assumed unguided (SYNTHETIC)",
+      "class": "eligible_independent_positive",
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "repairing",
+      "P3": "repairing"
+    },
+    {
+      "case_id": "M_PR_01-Q_PR_02-A03",
+      "gold": "partial_understanding",
+      "assumption": "hint snapshot missing in the archive; assumed unguided (SYNTHETIC)",
+      "class": "eligible_independent_positive",
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "repairing",
+      "P3": "repairing"
+    },
+    {
+      "case_id": "M_PY_01-Q_PY_01-A03",
+      "gold": "correct_understanding",
+      "assumption": "hint snapshot missing in the archive; assumed unguided (SYNTHETIC)",
+      "class": "eligible_independent_positive",
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "repairing",
+      "P3": "repairing"
+    }
+  ],
+  "J02_real_false_positive_in_sequence": [
+    {
+      "mode": "cumulative",
+      "real_step": "M_PY_01-Q_PY_02-A03 (hint unknown)",
+      "sequence": [
+        "syn-a:eligible_independent_positive",
+        "real-M_PY_01-Q_PY_02-A03:insufficient",
+        "syn-b:eligible_independent_positive"
+      ],
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "repairing"
+    },
+    {
+      "mode": "reset",
+      "real_step": "M_PY_01-Q_PY_02-A03 (hint unknown)",
+      "sequence": [
+        "syn-a:eligible_independent_positive",
+        "real-M_PY_01-Q_PY_02-A03:insufficient",
+        "syn-b:eligible_independent_positive"
+      ],
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "repairing"
+    },
+    {
+      "mode": "cycle",
+      "real_step": "M_PY_01-Q_PY_02-A03 (hint unknown)",
+      "sequence": [
+        "syn-a:eligible_independent_positive",
+        "real-M_PY_01-Q_PY_02-A03:insufficient",
+        "syn-b:eligible_independent_positive"
+      ],
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "repairing"
+    }
+  ],
+  "J02b_real_negative_in_sequence": [
+    {
+      "mode": "cumulative",
+      "real_step": "M_EN_01-Q_EN_02-A03 (misconception, hint unknown)",
+      "sequence": [
+        "syn-a:eligible_independent_positive",
+        "real-M_EN_01-Q_EN_02-A03:eligible_negative",
+        "syn-b:eligible_independent_positive"
+      ],
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "resolved",
+      "P3": "repairing"
+    },
+    {
+      "mode": "reset",
+      "real_step": "M_EN_01-Q_EN_02-A03 (misconception, hint unknown)",
+      "sequence": [
+        "syn-a:eligible_independent_positive",
+        "real-M_EN_01-Q_EN_02-A03:eligible_negative",
+        "syn-b:eligible_independent_positive"
+      ],
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "repairing",
+      "P3": "repairing"
+    },
+    {
+      "mode": "cycle",
+      "real_step": "M_EN_01-Q_EN_02-A03 (misconception, hint unknown)",
+      "sequence": [
+        "syn-a:eligible_independent_positive",
+        "real-M_EN_01-Q_EN_02-A03:eligible_negative",
+        "syn-b:eligible_independent_positive"
+      ],
+      "P0-current": "active",
+      "P0-linked": "repairing",
+      "P1": "resolved",
+      "P2": "repairing",
+      "P3": "repairing"
+    }
+  ],
+  "J03_two_real_false_positives": [
+    {
+      "case_ids": [
+        "M_PY_01-Q_PY_02-A03",
+        "M_PR_01-Q_PR_02-A03"
+      ],
+      "misconceptions": [
+        "M_PY_01",
+        "M_PR_01"
+      ],
+      "same_misconception": false,
+      "pair_valid_for_p2": false,
+      "reason": "P2 requires two independent positives for one misconception; these two name different misconceptions, so pairing them would be a cross-misconception association.",
+      "conclusion": "The archive cannot demonstrate a P2 sequence from real data. Any P2 claim is synthetic only."
+    }
+  ]
+}

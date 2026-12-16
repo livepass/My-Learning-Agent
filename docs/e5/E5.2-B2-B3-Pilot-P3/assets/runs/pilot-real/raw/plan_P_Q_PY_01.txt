@@ -1,0 +1,67 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "CU1",
+      "side": "correct_understanding",
+      "description": "明确给出 print(d) 的输出为 {'a': 1, 'b': 2}（含新增键 'b': 2，而非仅 {'a': 1}）。"
+    },
+    {
+      "indicator_id": "CU2",
+      "side": "correct_understanding",
+      "description": "说明 e = d 只是把名字 e 绑定到 d 所引用的同一个字典对象，赋值语句不创建新字典、不复制内容（可用 id(e) is id(d)/引用、别名等表述）。"
+    },
+    {
+      "indicator_id": "CU3",
+      "side": "correct_understanding",
+      "description": "指出 e['b'] = 2 是对该共享字典对象的原地修改（mutating），因此这一改动通过任何一个指向它的名字（d 或 e）都能看到。"
+    },
+    {
+      "indicator_id": "CU4",
+      "side": "correct_understanding",
+      "description": "指出若希望 e 的修改不影响 d，必须显式复制，如 e = d.copy() 或 e = dict(d)，并说明此时两者才是独立对象。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "M1",
+      "side": "misconception",
+      "description": "断言输出为 {'a': 1}（或 {}、{'b': 2} 等不含 'b' 的 d），认为对 e 的修改不会反映到 d 上。"
+    },
+    {
+      "indicator_id": "M2",
+      "side": "misconception",
+      "description": "声称 e = d 会自动复制/拷贝字典（浅拷贝或深拷贝），e 与 d 是两份互不影响的数据。"
+    },
+    {
+      "indicator_id": "M3",
+      "side": "misconception",
+      "description": "输出结论正确但机制解释错误：认为赋值先复制字典、再由 Python 自动同步/回写两个字典，或认为需要额外操作才能让 d 同步。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "G1",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["CU1", "CU2"],
+      "matching": "all"
+    },
+    {
+      "group_id": "G2",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["CU3", "CU4"],
+      "matching": "any"
+    },
+    {
+      "group_id": "G3",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["M1", "M2"],
+      "matching": "any"
+    },
+    {
+      "group_id": "G4",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["M3"],
+      "matching": "all"
+    }
+  ]
+}

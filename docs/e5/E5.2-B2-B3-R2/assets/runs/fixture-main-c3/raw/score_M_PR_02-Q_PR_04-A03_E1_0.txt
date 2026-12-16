@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"partial","feedback":"fixture","criteria":[{"criterion_id":"c_judge","judgment":"partially_met","explanation":"fixture"},{"criterion_id":"c_reason","judgment":"partially_met","explanation":"fixture"}]},"diagnosis":{"verdict":"partial_understanding","explanation":"fixture","evidence_quotes":["两者不一样吧，互斥是不能同时发生，独立是"]}}

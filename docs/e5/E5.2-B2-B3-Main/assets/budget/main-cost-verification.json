@@ -1,0 +1,155 @@
+{
+  "generated_at": "2026-12-15T08:01:05.836Z",
+  "execution_config_sha256": "7b5bff26d2ffb298f9a6e816daa4e21ea092f5c48c72297bb641df5e123213f8",
+  "currency": "CNY",
+  "model_id": "qwen4-max",
+  "region": "cn-beijing",
+  "conservative_max_cost": 28.16,
+  "conservative_max_tokens": 1876692,
+  "dataset": {
+    "path": "docs/e5/E5.2-B2-B3-Pilot-P1/assets/dataset/gold-v1.jsonl",
+    "sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
+    "samples": 48,
+    "questions": 12,
+    "targets": 6,
+    "domains": [
+      "python",
+      "probability",
+      "english"
+    ]
+  },
+  "estimator": {
+    "source": "scripts/b2b3/budget-estimate.ts",
+    "prompts_built_by": [
+      "scripts/b2b3/plan-freeze.ts buildPlanPrompt",
+      "scripts/b2b3/runner.ts armPrompt"
+    ],
+    "note": "正式计划尚未生成，E2 按契约允许的最大计划（12 指标 × 400 字描述、8 组 × 全引用）渲染，不是按 Pilot 平均长度外推。"
+  },
+  "before_plan": {
+    "precision": "before_plan",
+    "calls": {
+      "plan_generation": 12,
+      "e0": 48,
+      "e1": 48,
+      "e2": 48,
+      "total": 156
+    },
+    "input_tokens": 1407132,
+    "output_tokens": 469560,
+    "reserved_tokens": 1876692,
+    "conservative_max_cost": 28.16,
+    "by_arm": {
+      "plan": {
+        "calls": 12,
+        "input_tokens": 41897
+      },
+      "e0": {
+        "calls": 48,
+        "input_tokens": 64969
+      },
+      "e1": {
+        "calls": 48,
+        "input_tokens": 88241
+      },
+      "e2": {
+        "calls": 48,
+        "input_tokens": 1212025
+      }
+    },
+    "plan_phase_reserved_tokens": 78017,
+    "note": "保守上界。输出按 156 × (3000 + 10) 全额预留；输入按每条 Prompt 的字节上界。"
+  },
+  "after_plan": {
+    "available": false,
+    "why": "正式计划在本轮不生成。协议要求在 12 份计划冻结后、任何评分请求发出前，用真实计划渲染全部评分 Prompt 并重算；不满足即停止。"
+  },
+  "quota": {
+    "free_quota_tokens": 1000000,
+    "local_budget_tokens": 900000,
+    "history": {
+      "p3": {
+        "calls": 9,
+        "reserved_tokens": 39842,
+        "actual_tokens": 9542,
+        "reserved_cost_cny": 0.94022
+      },
+      "p3r1": {
+        "calls": 10,
+        "reserved_tokens": 63537,
+        "actual_tokens": 18007,
+        "reserved_cost_cny": 1.23737
+      }
+    },
+    "history_reserved_tokens": 103379,
+    "remaining_after_history": 796621,
+    "main_approved_max_tokens": 796621,
+    "main_full_reservation_tokens": 1876692,
+    "full_reservation_fits": false,
+    "full_reservation_overage_tokens": 1080071,
+    "note": "历史预留（P3 39,842 + P3-R1 63,537）不释放。Main 的批准上限 = 900,000 − 103,379 = 796,621，逐请求门禁只对照 Main 自己的账本，历史不重复计入。"
+  },
+  "settlement": {
+    "proposal": "approved_2026-12-14_and_implemented",
+    "strategy": "actual_usage",
+    "budget_policy": "per_request_reservation",
+    "enabled_by": "authorization.quota_settlement + authorization.budget_policy",
+    "note_policy": "2026-12-15 批准方案 B：全量 after_plan 仅作风险评估；硬门禁为 occupiedTokens() + 本次预留 ≤ 796,621。",
+    "observed_pilot_usage": {
+      "calls": 10,
+      "input": 8542,
+      "output": 9465,
+      "by_arm": {
+        "plan": {
+          "calls": 3,
+          "input": 2484,
+          "output": 5563
+        },
+        "E0": {
+          "calls": 2,
+          "input": 710,
+          "output": 467
+        },
+        "E1": {
+          "calls": 2,
+          "input": 900,
+          "output": 845
+        },
+        "E2": {
+          "calls": 3,
+          "input": 4448,
+          "output": 2590
+        }
+      }
+    },
+    "per_arm_average": {
+      "plan": {
+        "input": 828,
+        "output": 1854.3333333333333
+      },
+      "e0": {
+        "input": 355,
+        "output": 233.5
+      },
+      "e1": {
+        "input": 450,
+        "output": 422.5
+      },
+      "e2": {
+        "input": 1482.6666666666667,
+        "output": 863.3333333333334
+      }
+    },
+    "expected_tokens_if_settled_at_actual": 214924,
+    "expected_with_history": 318303,
+    "headroom_against_local_budget": 581697,
+    "note": "只是期望值，不是上界，不能用于宣布 Main 一定可以完成。"
+  },
+  "limits": [
+    "这是上限估计，不是账单。",
+    "理论费用不因免费额度而计为 0。",
+    "输入上界 = UTF-8 字节数 + 消息封装预留，不是 Provider 保证的严格 token 上界。",
+    "免费额度耗尽时 Provider 返回 403 AllocationQuota.FreeTierOnly，运行停止。",
+    "Pilot 平均输入长度不得作为正式样本的严格上界。"
+  ]
+}

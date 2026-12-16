@@ -1,0 +1,41 @@
+{
+  "config_version": "p1-v1",
+  "experiment_id": "E52-B2B3-PILOT",
+  "provider_id": "bailian",
+  "model_id": "qwen3.8-flash",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "api_key_env": "B2B3_MODEL_API_KEY",
+  "temperature": null,
+  "top_p": null,
+  "seed": null,
+  "max_tokens": 2000,
+  "timeout_ms": 60000,
+  "stream": false,
+  "parameter_status": {
+    "temperature": "not_sent",
+    "top_p": "not_sent",
+    "seed": "not_sent",
+    "max_tokens": "sent",
+    "timeout_ms": "client_side_only",
+    "stream": "false_not_streamed"
+  },
+  "parameter_notes": {
+    "temperature": "不发送；使用 Provider 默认值。官方文档支持 [0,2)，但未假定本实验需要固定温度。",
+    "top_p": "不发送；使用 Provider 默认值。",
+    "seed": "不发送；未假定模型支持可复现的固定种子。",
+    "max_tokens": "输出上限 2000；含义为最大生成 token 数（输出侧），不是上下文窗口。",
+    "timeout_ms": "仅客户端超时，不随请求发送。",
+    "stream": "固定 false；本轮不发送流式请求。"
+  },
+  "pricing": {
+    "source_url": "https://www.alibabacloud.com/help/en/model-studio/billing-for-model-studio",
+    "retrieved_at": "2026-12-13",
+    "currency": "USD",
+    "unit": "per_1m_tokens",
+    "region_note": "以 Singapore — International 部署价作为保守上限（最高档）",
+    "input_price": 0.15,
+    "output_price": 0.47,
+    "other_billable_items": "thinking/reasoning 按普通输出 token 计费，无独立计价项",
+    "tier_note": "该模型按请求输入 token 分档；本轮请求远小于 1M，适用最高单价档，采用 0.15 / 0.47 作为保守估计"
+  }
+}

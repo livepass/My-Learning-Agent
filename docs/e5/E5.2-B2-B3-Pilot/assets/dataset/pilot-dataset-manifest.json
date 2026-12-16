@@ -1,0 +1,15 @@
+{
+  "dataset_version": "pilot-1-frozen",
+  "source": "docs/e5/E5.2-B2-B3-R1/assets/pilot-dataset/pilot.jsonl",
+  "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+  "sample_count": 3,
+  "question_count": 3,
+  "planned_calls": 12,
+  "label_source": "PILOT_REFERENCE_LABEL",
+  "annotation_records": "docs/e5/E5.2-B2-B3-Pilot/assets/annotations/pilot-annotations.jsonl",
+  "annotation_records_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",
+  "qualification": "PILOT_REFERENCE_LABELS_REVIEWED — research-side labels, not human confirmation",
+  "formal_dataset_relation": "independent of candidate-3 / gold-v1; not used for the formal 48-sample experiment",
+  "frozen_at": "2026-12-11",
+  "note": "3 道独立题、3 条作答；3 次计划生成 + 9 次评分 = 12 次调用上限。"
+}

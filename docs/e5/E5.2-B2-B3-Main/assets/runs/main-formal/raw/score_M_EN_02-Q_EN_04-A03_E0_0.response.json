@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00153",
+  "logical_task_id": "score:M_EN_02-Q_EN_04-A03:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"英文句子「Every summer we would go to the seaside.」写得准确自然，正确用 would 表达了过去反复发生的动作，也点明了 would 用于讲过去的习惯，这一部分很好。不足的是第二问没有给出结论：你只是说「不确定 He would live 行不行」。需要明确回答——不能这样用。因为 would 只表示过去重复的动作，不表示过去的状态；live（居住）属于状态动词，所以「他年轻时住在乡下」应说 He used to live in the countryside when he was young.（used to 既可表动作也可表状态）。建议记住这条区分：过去习惯动作 would / used to 都可以，过去状态只能用 used to。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"写出了 Every summer we would go to the seaside.，正确使用 would 描述过去的重复动作，并说明 would 用于讲过去的习惯。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"对「He would live」是否正确仅表示不确定，未给出否定结论，也未说明 would 不用于过去状态（状态动词需用 used to）的原因。\"}]}",
+  "input_tokens": 384,
+  "output_tokens": 287,
+  "latency_ms": 6889,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n请用英语描述「小时候每年暑假我们都会去海边」，并回答：如果要表达「他年轻时住在乡下」这种过去的状态，还能用 would 吗？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：用 would 或 used to 描述过去的重复动作（权重 2）\n- c_reason：说明 would 不用于过去状态（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nEvery summer we would go to the seaside.（也可用 used to。）但「他年轻时住在乡下」通常要用 used to live：live 表示状态，would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nEvery summer we would go to the seaside. 讲过去的习惯用 would，但我不确定 He would live 行不行。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "0016c7806e1e87291bdc234f592916a3fb8d906eac4e4ea646f2bfbe06756dec"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-0db832e2-0ed5-9066-a595-3e884f460270\",\"object\":\"chat.completion\",\"created\":1797323729,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student got c_form met. c_reason not met (unsure, no explanation). Result partial.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"英文句子「Every summer we would go to the seaside.」写得准确自然，正确用 would 表达了过去反复发生的动作，也点明了 would 用于讲过去的习惯，这一部分很好。不足的是第二问没有给出结论：你只是说「不确定 He would live 行不行」。需要明确回答——不能这样用。因为 would 只表示过去重复的动作，不表示过去的状态；live（居住）属于状态动词，所以「他年轻时住在乡下」应说 He used to live in the countryside when he was young.（used to 既可表动作也可表状态）。建议记住这条区分：过去习惯动作 would / used to 都可以，过去状态只能用 used to。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"写出了 Every summer we would go to the seaside.，正确使用 would 描述过去的重复动作，并说明 would 用于讲过去的习惯。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"对「He would live」是否正确仅表示不确定，未给出否定结论，也未说明 would 不用于过去状态（状态动词需用 used to）的原因。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":384,\"total_tokens\":671,\"completion_tokens\":287,\"prompt_tokens_details\":{\"cached_tokens\":256,\"text_tokens\":384},\"completion_tokens_details\":{\"reasoning_tokens\":20}}}",
+      "body_sha256": "cc66e715be763798e284f2fdf460292139d45c8872aa7214c699a4d572a06f91",
+      "headers": {
+        "x-request-id": "0db832e2-0ed5-9066-a595-3e884f460270",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:35:33 GMT"
+      }
+    },
+    "request_id": "0db832e2-0ed5-9066-a595-3e884f460270",
+    "usage": {
+      "prompt_tokens": 384,
+      "total_tokens": 671,
+      "completion_tokens": 287,
+      "prompt_tokens_details": {
+        "cached_tokens": 256,
+        "text_tokens": 384
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 20
+      }
+    },
+    "reasoning_tokens": 20,
+    "received_at": "2026-12-15T08:35:35.087Z"
+  },
+  "saved_at": "2026-12-15T08:35:35.089Z"
+}

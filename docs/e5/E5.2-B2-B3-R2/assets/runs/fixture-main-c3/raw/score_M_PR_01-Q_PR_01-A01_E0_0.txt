@@ -1,0 +1,1 @@
+{"result":"correct","feedback":"fixture","criteria":[{"criterion_id":"c_value","judgment":"met","explanation":"fixture"},{"criterion_id":"c_direction","judgment":"met","explanation":"fixture"}]}

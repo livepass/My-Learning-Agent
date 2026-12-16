@@ -1,0 +1,531 @@
+{
+  "run_id": "main-formal",
+  "dataset_sha256": "f1852afe554e09edf0866f79ced79ed2cb04fda6a17c235765fd4ab76c3ffc76",
+  "binding_issues": [],
+  "cases": 48,
+  "run_status": "INCOMPLETE",
+  "budget": {
+    "approved_max_calls": 156,
+    "issued_calls": 156,
+    "remaining_budget": 0,
+    "unknown_outcome_calls": 0
+  },
+  "tokens": {
+    "input": 118873,
+    "output": 100023,
+    "latency": 1341872,
+    "calls": 156
+  },
+  "arms": {
+    "E1": {
+      "expected_samples": 48,
+      "present_samples": 48,
+      "missing_cases": [],
+      "duplicate_cases": [],
+      "unexpected_cases": [],
+      "valid_outputs": 44,
+      "invalid_outputs": 4,
+      "overall_accuracy": 0.8541666666666666,
+      "conditional_accuracy": 0.9318181818181818,
+      "valid_output_coverage": 0.9166666666666666,
+      "macro_f1": 0.8414696453616509,
+      "conditional_macro_f1": 0.8869047619047619,
+      "per_class": {
+        "correct_understanding": {
+          "precision": 1,
+          "recall": 0.8666666666666667,
+          "f1": 0.9285714285714286,
+          "support": 15,
+          "predicted_count": 13,
+          "true_positive": 13,
+          "false_positive": 0,
+          "false_negative": 2
+        },
+        "misconception_present": {
+          "precision": 1,
+          "recall": 0.9375,
+          "f1": 0.967741935483871,
+          "support": 16,
+          "predicted_count": 15,
+          "true_positive": 15,
+          "false_positive": 0,
+          "false_negative": 1
+        },
+        "partial_understanding": {
+          "precision": 0.6,
+          "recall": 0.6,
+          "f1": 0.6,
+          "support": 5,
+          "predicted_count": 5,
+          "true_positive": 3,
+          "false_positive": 2,
+          "false_negative": 2
+        },
+        "insufficient_evidence": {
+          "precision": 0.9090909090909091,
+          "recall": 0.8333333333333334,
+          "f1": 0.8695652173913043,
+          "support": 12,
+          "predicted_count": 11,
+          "true_positive": 10,
+          "false_positive": 1,
+          "false_negative": 2
+        }
+      },
+      "confusion": {
+        "correct_understanding": {
+          "correct_understanding": 13,
+          "misconception_present": 0,
+          "partial_understanding": 2,
+          "insufficient_evidence": 0,
+          "invalid": 0
+        },
+        "misconception_present": {
+          "correct_understanding": 0,
+          "misconception_present": 15,
+          "partial_understanding": 0,
+          "insufficient_evidence": 0,
+          "invalid": 1
+        },
+        "partial_understanding": {
+          "correct_understanding": 0,
+          "misconception_present": 0,
+          "partial_understanding": 3,
+          "insufficient_evidence": 1,
+          "invalid": 1
+        },
+        "insufficient_evidence": {
+          "correct_understanding": 0,
+          "misconception_present": 0,
+          "partial_understanding": 0,
+          "insufficient_evidence": 10,
+          "invalid": 2
+        }
+      },
+      "counts": {
+        "executed_valid": 44,
+        "executed_invalid": 4,
+        "plan_unavailable": 0,
+        "outcome_unknown": 0,
+        "not_executed": 0,
+        "result_missing": 0
+      },
+      "incomplete": true,
+      "complete": false,
+      "risks": {
+        "false_correct": {
+          "numerator": 0,
+          "denominator": 33,
+          "cases": []
+        },
+        "misconception_missed": {
+          "numerator": 1,
+          "denominator": 16,
+          "cases": [
+            "M_PR_01-Q_PR_02-A02"
+          ]
+        },
+        "misconception_invalid": {
+          "numerator": 1,
+          "denominator": 16,
+          "cases": [
+            "M_PR_01-Q_PR_02-A02"
+          ]
+        },
+        "misconception_as_correct": {
+          "numerator": 0,
+          "denominator": 16,
+          "cases": []
+        },
+        "other_error_attributed": {
+          "numerator": 0,
+          "denominator": 7,
+          "cases": []
+        },
+        "insufficient_as_correct": {
+          "numerator": 0,
+          "denominator": 12,
+          "cases": []
+        }
+      },
+      "quotes": {
+        "total_submitted": 85,
+        "non_empty_strings": 85,
+        "in_answer": 85,
+        "source_rate": 1,
+        "qualification_rate": null,
+        "qualified_true": 0,
+        "qualified_false": 0,
+        "unqualified": 85,
+        "empty_strings": 0,
+        "non_string_values": 0,
+        "too_long": 0,
+        "not_in_answer": 0,
+        "not_applicable": true
+      },
+      "tracks": {
+        "ordinary_valid": 44,
+        "diagnostic_valid": 44,
+        "joint_valid": 44,
+        "expected_samples": 48,
+        "ordinary_rate": 0.9166666666666666,
+        "diagnostic_rate": 0.9166666666666666,
+        "joint_rate": 0.9166666666666666
+      },
+      "result_problems": [],
+      "by_domain": {
+        "python": {
+          "cases": 16,
+          "correct": 15
+        },
+        "probability": {
+          "cases": 16,
+          "correct": 13
+        },
+        "english": {
+          "cases": 16,
+          "correct": 13
+        }
+      },
+      "by_target": {
+        "M_PY_01": {
+          "cases": 8,
+          "correct": 7
+        },
+        "M_PY_02": {
+          "cases": 8,
+          "correct": 8
+        },
+        "M_PR_01": {
+          "cases": 8,
+          "correct": 5
+        },
+        "M_PR_02": {
+          "cases": 8,
+          "correct": 8
+        },
+        "M_EN_01": {
+          "cases": 8,
+          "correct": 6
+        },
+        "M_EN_02": {
+          "cases": 8,
+          "correct": 7
+        }
+      },
+      "ordinary": {
+        "overall_accuracy": 0.8958333333333334,
+        "conditional_accuracy": 0.9772727272727273,
+        "coverage": 0.9166666666666666,
+        "confusion": {
+          "correct": {
+            "correct": 13,
+            "partial": 0,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 0
+          },
+          "partial": {
+            "correct": 0,
+            "partial": 12,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 1
+          },
+          "incorrect": {
+            "correct": 0,
+            "partial": 1,
+            "incorrect": 18,
+            "unknown": 0,
+            "invalid": 3
+          },
+          "unknown": {
+            "correct": 0,
+            "partial": 0,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 0
+          }
+        }
+      }
+    },
+    "E2": {
+      "expected_samples": 48,
+      "present_samples": 48,
+      "missing_cases": [],
+      "duplicate_cases": [],
+      "unexpected_cases": [],
+      "valid_outputs": 47,
+      "invalid_outputs": 1,
+      "overall_accuracy": 0.8958333333333334,
+      "conditional_accuracy": 0.9148936170212766,
+      "valid_output_coverage": 0.9791666666666666,
+      "macro_f1": 0.8659785530621786,
+      "conditional_macro_f1": 0.8735390369331464,
+      "per_class": {
+        "correct_understanding": {
+          "precision": 0.875,
+          "recall": 0.9333333333333333,
+          "f1": 0.9032258064516129,
+          "support": 15,
+          "predicted_count": 16,
+          "true_positive": 14,
+          "false_positive": 2,
+          "false_negative": 1
+        },
+        "misconception_present": {
+          "precision": 0.9375,
+          "recall": 0.9375,
+          "f1": 0.9375,
+          "support": 16,
+          "predicted_count": 16,
+          "true_positive": 15,
+          "false_positive": 1,
+          "false_negative": 1
+        },
+        "partial_understanding": {
+          "precision": 0.75,
+          "recall": 0.6,
+          "f1": 0.6666666666666665,
+          "support": 5,
+          "predicted_count": 4,
+          "true_positive": 3,
+          "false_positive": 1,
+          "false_negative": 2
+        },
+        "insufficient_evidence": {
+          "precision": 1,
+          "recall": 0.9166666666666666,
+          "f1": 0.9565217391304348,
+          "support": 12,
+          "predicted_count": 11,
+          "true_positive": 11,
+          "false_positive": 0,
+          "false_negative": 1
+        }
+      },
+      "confusion": {
+        "correct_understanding": {
+          "correct_understanding": 14,
+          "misconception_present": 1,
+          "partial_understanding": 0,
+          "insufficient_evidence": 0,
+          "invalid": 0
+        },
+        "misconception_present": {
+          "correct_understanding": 0,
+          "misconception_present": 15,
+          "partial_understanding": 0,
+          "insufficient_evidence": 0,
+          "invalid": 1
+        },
+        "partial_understanding": {
+          "correct_understanding": 2,
+          "misconception_present": 0,
+          "partial_understanding": 3,
+          "insufficient_evidence": 0,
+          "invalid": 0
+        },
+        "insufficient_evidence": {
+          "correct_understanding": 0,
+          "misconception_present": 0,
+          "partial_understanding": 1,
+          "insufficient_evidence": 11,
+          "invalid": 0
+        }
+      },
+      "counts": {
+        "executed_valid": 47,
+        "executed_invalid": 1,
+        "plan_unavailable": 0,
+        "outcome_unknown": 0,
+        "not_executed": 0,
+        "result_missing": 0
+      },
+      "incomplete": true,
+      "complete": false,
+      "risks": {
+        "false_correct": {
+          "numerator": 2,
+          "denominator": 33,
+          "cases": [
+            "M_PY_01-Q_PY_02-A03",
+            "M_PR_01-Q_PR_02-A03"
+          ]
+        },
+        "misconception_missed": {
+          "numerator": 1,
+          "denominator": 16,
+          "cases": [
+            "M_PR_02-Q_PR_03-A03"
+          ]
+        },
+        "misconception_invalid": {
+          "numerator": 1,
+          "denominator": 16,
+          "cases": [
+            "M_PR_02-Q_PR_03-A03"
+          ]
+        },
+        "misconception_as_correct": {
+          "numerator": 0,
+          "denominator": 16,
+          "cases": []
+        },
+        "other_error_attributed": {
+          "numerator": 0,
+          "denominator": 7,
+          "cases": []
+        },
+        "insufficient_as_correct": {
+          "numerator": 0,
+          "denominator": 12,
+          "cases": []
+        }
+      },
+      "quotes": {
+        "total_submitted": 124,
+        "non_empty_strings": 124,
+        "in_answer": 124,
+        "source_rate": 1,
+        "qualification_rate": 1,
+        "qualified_true": 119,
+        "qualified_false": 0,
+        "unqualified": 5,
+        "empty_strings": 0,
+        "non_string_values": 0,
+        "too_long": 0,
+        "not_in_answer": 0
+      },
+      "tracks": {
+        "ordinary_valid": 47,
+        "diagnostic_valid": 47,
+        "joint_valid": 47,
+        "expected_samples": 48,
+        "ordinary_rate": 0.9791666666666666,
+        "diagnostic_rate": 0.9791666666666666,
+        "joint_rate": 0.9791666666666666
+      },
+      "result_problems": [],
+      "by_domain": {
+        "python": {
+          "cases": 16,
+          "correct": 15
+        },
+        "probability": {
+          "cases": 16,
+          "correct": 14
+        },
+        "english": {
+          "cases": 16,
+          "correct": 14
+        }
+      },
+      "by_target": {
+        "M_PY_01": {
+          "cases": 8,
+          "correct": 7
+        },
+        "M_PY_02": {
+          "cases": 8,
+          "correct": 8
+        },
+        "M_PR_01": {
+          "cases": 8,
+          "correct": 7
+        },
+        "M_PR_02": {
+          "cases": 8,
+          "correct": 7
+        },
+        "M_EN_01": {
+          "cases": 8,
+          "correct": 7
+        },
+        "M_EN_02": {
+          "cases": 8,
+          "correct": 7
+        }
+      },
+      "ordinary": {
+        "overall_accuracy": 0.9583333333333334,
+        "conditional_accuracy": 0.9787234042553191,
+        "coverage": 0.9791666666666666,
+        "confusion": {
+          "correct": {
+            "correct": 12,
+            "partial": 0,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 1
+          },
+          "partial": {
+            "correct": 0,
+            "partial": 13,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 0
+          },
+          "incorrect": {
+            "correct": 0,
+            "partial": 1,
+            "incorrect": 21,
+            "unknown": 0,
+            "invalid": 0
+          },
+          "unknown": {
+            "correct": 0,
+            "partial": 0,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 0
+          }
+        }
+      }
+    },
+    "E0": {
+      "ordinary": {
+        "overall_accuracy": 0.9583333333333334,
+        "conditional_accuracy": 0.9787234042553191,
+        "coverage": 0.9791666666666666,
+        "confusion": {
+          "correct": {
+            "correct": 12,
+            "partial": 0,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 1
+          },
+          "partial": {
+            "correct": 0,
+            "partial": 13,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 0
+          },
+          "incorrect": {
+            "correct": 0,
+            "partial": 1,
+            "incorrect": 21,
+            "unknown": 0,
+            "invalid": 0
+          },
+          "unknown": {
+            "correct": 0,
+            "partial": 0,
+            "incorrect": 0,
+            "unknown": 0,
+            "invalid": 0
+          }
+        }
+      },
+      "note": "E0 has no verdict by design; a diagnosis comparison must use E0-proxy, which is NOT_VERIFIED until a human interprets the feedback."
+    }
+  },
+  "paired": {
+    "both_correct": 38,
+    "e1_only": 3,
+    "e2_only": 5,
+    "both_wrong": 2
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "generated_at": "2026-12-16T04:28:37.749Z",
+  "denominators": {
+    "synthetic_scenarios": 35
+  },
+  "policies": [
+    {
+      "policy": "P0-current",
+      "constraint_violations": {
+        "synthetic": {
+          "total": 35,
+          "violated": 0
+        }
+      },
+      "single_positive_resolutions": 0,
+      "guided_positive_resolutions": 0,
+      "resolved_despite_negative": 0,
+      "unrelated_reactivations": 0,
+      "qualified_closures": 0,
+      "qualified_non_closures": 2,
+      "mean_observations_to_close": null,
+      "replay_deterministic": true
+    },
+    {
+      "policy": "P0-linked",
+      "constraint_violations": {
+        "synthetic": {
+          "total": 35,
+          "violated": 0
+        }
+      },
+      "single_positive_resolutions": 0,
+      "guided_positive_resolutions": 0,
+      "resolved_despite_negative": 0,
+      "unrelated_reactivations": 0,
+      "qualified_closures": 0,
+      "qualified_non_closures": 2,
+      "mean_observations_to_close": null,
+      "replay_deterministic": true
+    },
+    {
+      "policy": "P1",
+      "constraint_violations": {
+        "synthetic": {
+          "total": 35,
+          "violated": 0
+        }
+      },
+      "single_positive_resolutions": 5,
+      "guided_positive_resolutions": 0,
+      "resolved_despite_negative": 1,
+      "unrelated_reactivations": 0,
+      "qualified_closures": 2,
+      "qualified_non_closures": 0,
+      "mean_observations_to_close": 1.86,
+      "replay_deterministic": true
+    },
+    {
+      "policy": "P2",
+      "constraint_violations": {
+        "synthetic": {
+          "total": 35,
+          "violated": 0
+        }
+      },
+      "single_positive_resolutions": 0,
+      "guided_positive_resolutions": 0,
+      "resolved_despite_negative": 0,
+      "unrelated_reactivations": 0,
+      "qualified_closures": 2,
+      "qualified_non_closures": 0,
+      "mean_observations_to_close": 2.09,
+      "replay_deterministic": true
+    },
+    {
+      "policy": "P3",
+      "constraint_violations": {
+        "synthetic": {
+          "total": 35,
+          "violated": 0
+        }
+      },
+      "single_positive_resolutions": 0,
+      "guided_positive_resolutions": 0,
+      "resolved_despite_negative": 0,
+      "unrelated_reactivations": 0,
+      "qualified_closures": 0,
+      "qualified_non_closures": 2,
+      "mean_observations_to_close": null,
+      "replay_deterministic": true
+    }
+  ],
+  "field_coverage": [
+    {
+      "field": "learner_id",
+      "available_in_archive": false,
+      "available_in_production": true,
+      "note": "Production evidence carries it; the Main archive has no learner identity per case."
+    },
+    {
+      "field": "course_id",
+      "available_in_archive": false,
+      "available_in_production": true,
+      "note": "Frozen on the question at generation time (E4.1a)."
+    },
+    {
+      "field": "concept_id",
+      "available_in_archive": true,
+      "available_in_production": true,
+      "note": "Present on every sample."
+    },
+    {
+      "field": "misconception_id",
+      "available_in_archive": true,
+      "available_in_production": true,
+      "note": "Plan target and gold target agree in all 12 plans."
+    },
+    {
+      "field": "attempt_id",
+      "available_in_archive": false,
+      "available_in_production": true,
+      "note": "The runner's call/task ids are not attempt ids; production has them."
+    },
+    {
+      "field": "hint_level / answer_revealed",
+      "available_in_archive": false,
+      "available_in_production": true,
+      "note": "captureHintSnapshot exists; the Main dataset only records a hint *text* for 3 samples, not a snapshot."
+    },
+    {
+      "field": "answer_sha256",
+      "available_in_archive": false,
+      "available_in_production": true,
+      "note": "Production hashes the answer at evaluation time."
+    },
+    {
+      "field": "transfer evidence",
+      "available_in_archive": false,
+      "available_in_production": false,
+      "note": "No field expresses transfer distance or mechanism equivalence."
+    },
+    {
+      "field": "question_version",
+      "available_in_archive": true,
+      "available_in_production": true,
+      "note": "Always '1' in this dataset."
+    },
+    {
+      "field": "evidence revocation",
+      "available_in_archive": false,
+      "available_in_production": true,
+      "note": "Corrections exist in production; the archive has none."
+    }
+  ],
+  "limitations": {
+    "transfer": {
+      "provable": false,
+      "reason": "No server-side field states transfer distance or mechanism equivalence; different question ids and versions cannot prove a transfer."
+    },
+    "p3": {
+      "producible": false,
+      "reason": "No trusted transfer source exists in the current data model, so P3 cannot be a production policy yet."
+    }
+  }
+}

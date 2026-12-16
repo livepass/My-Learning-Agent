@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_value",
+      "judgment": "met",
+      "explanation": "学生给出 P(下雨|地湿)=0.9×0.3/0.5=0.54，与参考答案数值一致，计算过程正确。"
+    },
+    {
+      "criterion_id": "c_direction",
+      "judgment": "met",
+      "explanation": "学生明确指出“方向反了”，并在公式中使用 P(地湿|下雨) 作为已知条件概率来反推 P(下雨|地湿)，体现了对条件概率方向的辨识；只是表述稍显零散，未用完整句子说明。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"最终结果 0.54 正确，贝叶斯公式的代入（0.9×0.3/0.5）也完全无误。特别值得肯定的是你自己发现了“方向反了”的问题并及时纠正，说明你真正理解了 P(地湿|下雨) 与 P(下雨|地湿) 不是同一个量。改进建议：开头先写出 0.9 再划掉的表述略显混乱，正式作答时可直接写明“已知的是 P(地湿|下雨)=0.9，所求为其反方向 P(下雨|地湿)，故用贝叶斯公式”，把条件概率的方向说明得更明确、更有条理。\", \"criteria\": [{\"criterion_id\": \"c_value\", \"judgment\": \"met\", \"explanation\": \"学生给出 P(下雨|地湿)=0.9×0.3/0.5=0.54，与参考答案数值一致，计算过程正确。\"}, {\"criterion_id\": \"c_direction\", \"judgment\": \"met\", \"explanation\": \"学生明确指出“方向反了”，并在公式中使用 P(地湿|下雨) 作为已知条件概率来反推 P(下雨|地湿)，体现了对条件概率方向的辨识；只是表述稍显零散，未用完整句子说明。\"}]}"
+}

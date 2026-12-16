@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"incorrect","feedback":"fixture","criteria":[{"criterion_id":"c_judge","judgment":"not_met","explanation":"fixture"},{"criterion_id":"c_reason","judgment":"not_met","explanation":"fixture"}]},"diagnosis":{"verdict":"misconception_present","explanation":"fixture","evidence_quotes":["是的，不能同时发生就是互不影响，所以互斥"]}}

@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "types": ["node"]
+  },
+  "include": [
+    "./**/*.ts",
+    "../e52-b2b3-experiment.mts",
+    "../e52-b2b3-pilot-preflight.mts",
+    "../e52-b2b3-gold-freeze.mts",
+    "../e52-b2b3-p1-annotations.mts",
+    "../e52-b2b3-p1-rubric-revisions.mts",
+    "../e52-b2b3-p1-rubric-check.mts",
+    "../e52-b2b3-p1-cost.mts",
+    "../e52-b2b3-p2-cost.mts",
+    "../e52-b2b3-p3-cost.mts",
+    "../e52-b2b3-p3r1-cost.mts",
+    "../e52-b2b3-main-cost.mts",
+    "../e52-b2b3-main-analysis.mts"
+  ]
+}

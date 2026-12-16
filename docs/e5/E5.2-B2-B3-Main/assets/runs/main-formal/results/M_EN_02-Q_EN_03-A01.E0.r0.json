@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "尽管开头误说 would，但学生随即否定并明确给出 used to 作为最终答案，与参考答案一致。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "指出 live 是状态动词，因此在描述过去习惯的常规用法中应用 used to，实质上说明了 would 不适用于过去状态这一限制；只是未补充 would 通常仅表重复动作，表述可更完整。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"最终判断正确：本句应用 used to。你能识别 live 是状态动词，并据此排除 would，这正是本题的关键。开头虽有犹豫（先说 would），但你及时自我纠正，思路是清楚的。若能把理由说得更完整——would 在描述过去习惯时通常只表示反复发生的动作，不用于过去的状态——论证会更严密。另外建议直接给出结论再说明理由，避免作答中出现摇摆。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"尽管开头误说 would，但学生随即否定并明确给出 used to 作为最终答案，与参考答案一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"指出 live 是状态动词，因此在描述过去习惯的常规用法中应用 used to，实质上说明了 would 不适用于过去状态这一限制；只是未补充 would 通常仅表重复动作，表述可更完整。\"}]}"
+}

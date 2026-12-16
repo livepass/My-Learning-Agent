@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00121",
+  "logical_task_id": "score:M_EN_01-Q_EN_02-A01:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"correct\", \"feedback\": \"句子表达准确，\\\"I finished my homework yesterday.\\\" 使用了一般过去时，时间状语 yesterday 位置恰当。解释也到位，指出 yesterday 是明确结束的过去时间，因此搭配一般过去时，符合英语时态使用规则。若想更进一步，可以补充说明现在完成时通常不与明确结束的过去时间状语连用，以突出对比。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"作答使用 \\\"I finished my homework yesterday.\\\"，动词 finished 为一般过去时，形式正确。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"明确指出 yesterday 是明确结束的过去时间，故使用一般过去时，说明了 finished time 与过去时的搭配关系。\"}]}",
+  "input_tokens": 327,
+  "output_tokens": 187,
+  "latency_ms": 3861,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n用英语表达「我昨天已经完成作业了」，并说明为什么用这个时态。\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：使用一般过去时（权重 2）\n- c_reason：说明 finished time 与过去时搭配（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nI finished my homework yesterday. 明确结束的过去时间状语与一般过去时搭配。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nI finished my homework yesterday. yesterday 是明确结束的过去时间，用一般过去时。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "d1f2106fb3b525ea3d49dd741676d0b869ec2c9bd568578e31160d1ffe94efbc"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-8461ed18-a608-92a3-9535-ba5b1574d85e\",\"object\":\"chat.completion\",\"created\":1797323092,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student matches both criteria.\",\"content\":\"{\\\"result\\\": \\\"correct\\\", \\\"feedback\\\": \\\"句子表达准确，\\\\\\\"I finished my homework yesterday.\\\\\\\" 使用了一般过去时，时间状语 yesterday 位置恰当。解释也到位，指出 yesterday 是明确结束的过去时间，因此搭配一般过去时，符合英语时态使用规则。若想更进一步，可以补充说明现在完成时通常不与明确结束的过去时间状语连用，以突出对比。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"作答使用 \\\\\\\"I finished my homework yesterday.\\\\\\\"，动词 finished 为一般过去时，形式正确。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"明确指出 yesterday 是明确结束的过去时间，故使用一般过去时，说明了 finished time 与过去时的搭配关系。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":327,\"total_tokens\":514,\"completion_tokens\":187,\"prompt_tokens_details\":{\"cached_tokens\":0,\"text_tokens\":327},\"completion_tokens_details\":{\"reasoning_tokens\":5}}}",
+      "body_sha256": "2acf80df39a54b283d0b6bd561ee1e2ca113af61cbff1855ca1df748e50d7656",
+      "headers": {
+        "x-request-id": "8461ed18-a608-92a3-9535-ba5b1574d85e",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:24:55 GMT"
+      }
+    },
+    "request_id": "8461ed18-a608-92a3-9535-ba5b1574d85e",
+    "usage": {
+      "prompt_tokens": 327,
+      "total_tokens": 514,
+      "completion_tokens": 187,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 327
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5
+      }
+    },
+    "reasoning_tokens": 5,
+    "received_at": "2026-12-15T08:24:55.720Z"
+  },
+  "saved_at": "2026-12-15T08:24:55.722Z"
+}

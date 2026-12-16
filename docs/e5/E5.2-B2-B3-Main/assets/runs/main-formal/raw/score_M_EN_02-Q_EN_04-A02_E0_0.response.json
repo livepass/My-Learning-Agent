@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00148",
+  "logical_task_id": "score:M_EN_02-Q_EN_04-A02:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"第一句英文表达完全正确：\\\"Every summer we would go to the seaside.\\\" 用 would 描述过去每年重复发生的动作非常地道（用 used to go 也可以）。但第二部分的语法判断有误：would 和 used to 并不可以任意互换。would 只能表示过去反复发生的动作或习惯性行为，不能表示过去持续的状态；而 live（以及 be、have、like、know 等状态动词）描述的是状态，因此「他年轻时住在乡下」应说 He used to live in the countryside when he was young，不能用 would live。建议记住这条区分：过去重复动作 would / used to 都行，过去状态只能用 used to。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"学生写出 \\\"Every summer we would go to the seaside.\\\"，正确使用 would 表达过去的重复动作，与参考答案一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"学生称 would 与 used to 在任何情况下都可互换，并认可 \\\"He would live in the countryside\\\"，未说明 would 不用于过去状态，判断与解释均错误。\"}]}",
+  "input_tokens": 391,
+  "output_tokens": 285,
+  "latency_ms": 4651,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n请用英语描述「小时候每年暑假我们都会去海边」，并回答：如果要表达「他年轻时住在乡下」这种过去的状态，还能用 would 吗？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：用 would 或 used to 描述过去的重复动作（权重 2）\n- c_reason：说明 would 不用于过去状态（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nEvery summer we would go to the seaside.（也可用 used to。）但「他年轻时住在乡下」通常要用 used to live：live 表示状态，would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nEvery summer we would go to the seaside. would 和 used to 完全一样，任何情况下都能互换，所以 He would live in the countryside 也可以。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "8417babb4b7e21ecd01ca4bac2d99726cf3253592d6a9dc92d3162854a46c112"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-f5a33808-154a-9f6b-9454-f568b7e98e8c\",\"object\":\"chat.completion\",\"created\":1797323695,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student's sentence correct (c_form met), but reason wrong (c_reason not_met). Partial.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"第一句英文表达完全正确：\\\\\\\"Every summer we would go to the seaside.\\\\\\\" 用 would 描述过去每年重复发生的动作非常地道（用 used to go 也可以）。但第二部分的语法判断有误：would 和 used to 并不可以任意互换。would 只能表示过去反复发生的动作或习惯性行为，不能表示过去持续的状态；而 live（以及 be、have、like、know 等状态动词）描述的是状态，因此「他年轻时住在乡下」应说 He used to live in the countryside when he was young，不能用 would live。建议记住这条区分：过去重复动作 would / used to 都行，过去状态只能用 used to。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"学生写出 \\\\\\\"Every summer we would go to the seaside.\\\\\\\"，正确使用 would 表达过去的重复动作，与参考答案一致。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"学生称 would 与 used to 在任何情况下都可互换，并认可 \\\\\\\"He would live in the countryside\\\\\\\"，未说明 would 不用于过去状态，判断与解释均错误。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":391,\"total_tokens\":676,\"completion_tokens\":285,\"prompt_tokens_details\":{\"cached_tokens\":256,\"text_tokens\":391},\"completion_tokens_details\":{\"reasoning_tokens\":20}}}",
+      "body_sha256": "cc17932779c7b14044ed41dde31f90e526ded56ce82b60834ee4833d3c7c0f58",
+      "headers": {
+        "x-request-id": "f5a33808-154a-9f6b-9454-f568b7e98e8c",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:34:59 GMT"
+      }
+    },
+    "request_id": "f5a33808-154a-9f6b-9454-f568b7e98e8c",
+    "usage": {
+      "prompt_tokens": 391,
+      "total_tokens": 676,
+      "completion_tokens": 285,
+      "prompt_tokens_details": {
+        "cached_tokens": 256,
+        "text_tokens": 391
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 20
+      }
+    },
+    "reasoning_tokens": 20,
+    "received_at": "2026-12-15T08:34:58.815Z"
+  },
+  "saved_at": "2026-12-15T08:34:58.817Z"
+}

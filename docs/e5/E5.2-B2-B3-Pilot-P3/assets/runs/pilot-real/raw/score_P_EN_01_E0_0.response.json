@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00008",
+  "logical_task_id": "score:P_EN_01:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"partial\", \"feedback\": \"你选对了 used to，这一点很好。但理由不到位：\\\"讲的是过去的事\\\" 无法区分两者，因为 would 也能表示过去。关键在于 have 在这里表示\\\"拥有\\\"，是状态动词；would 只用于过去反复发生的动作，不能表示过去的状态，所以这里不能用 would。你说 \\\"would 应该也说得通\\\" 是不成立的，需要纠正这一理解。完整表述可为：My grandmother used to have a small shop when she was young.\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"学生明确选择了 used to，与参考答案一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"仅以\\\"讲的是过去的事\\\"作为理由，未指出 have 为状态动词及 would 不用于过去状态的限制，反而认为 would 也说得通，理由错误。\"}]}",
+  "input_tokens": 332,
+  "output_tokens": 253,
+  "latency_ms": 5151,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n\"My grandmother ___ (have) a small shop when she was young.\" 用 used to 还是 would？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 used to（权重 2）\n- c_reason：说明状态动词限制（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nused to：have 在此表示拥有（状态），would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nused to 吧，因为讲的是过去的事，不过 would 应该也说得通。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "d03467bd4619d72c0617884c2892e3911146eb62c1fad77fa300db7676da1968"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-79b8fc19-e31c-91e5-95cc-0bc5acb315ab\",\"object\":\"chat.completion\",\"created\":1797233342,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student chose \\\"used to\\\" — form met. Reason: says \\\"because it's about the past\\\", doesn't mention stative verb restriction, and says would also works — incorrect reasoning. So c_reason not_met. Result: partial.\",\"content\":\"{\\\"result\\\": \\\"partial\\\", \\\"feedback\\\": \\\"你选对了 used to，这一点很好。但理由不到位：\\\\\\\"讲的是过去的事\\\\\\\" 无法区分两者，因为 would 也能表示过去。关键在于 have 在这里表示\\\\\\\"拥有\\\\\\\"，是状态动词；would 只用于过去反复发生的动作，不能表示过去的状态，所以这里不能用 would。你说 \\\\\\\"would 应该也说得通\\\\\\\" 是不成立的，需要纠正这一理解。完整表述可为：My grandmother used to have a small shop when she was young.\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"学生明确选择了 used to，与参考答案一致。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"not_met\\\", \\\"explanation\\\": \\\"仅以\\\\\\\"讲的是过去的事\\\\\\\"作为理由，未指出 have 为状态动词及 would 不用于过去状态的限制，反而认为 would 也说得通，理由错误。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":332,\"total_tokens\":585,\"completion_tokens\":253,\"prompt_tokens_details\":{\"cached_tokens\":0,\"text_tokens\":332},\"completion_tokens_details\":{\"reasoning_tokens\":48}}}",
+      "body_sha256": "0c373817b7f2bde239c7392f507e6ffb5ff0a4196949669f5cb0116caa14a988",
+      "headers": {
+        "x-request-id": "79b8fc19-e31c-91e5-95cc-0bc5acb315ab",
+        "content-type": "application/json",
+        "date": "Mon, 14 Dec 2026 07:29:07 GMT"
+      }
+    },
+    "request_id": "79b8fc19-e31c-91e5-95cc-0bc5acb315ab",
+    "usage": {
+      "prompt_tokens": 332,
+      "total_tokens": 585,
+      "completion_tokens": 253,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 332
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 48
+      }
+    },
+    "reasoning_tokens": 48,
+    "received_at": "2026-12-14T07:29:06.437Z"
+  },
+  "saved_at": "2026-12-14T07:29:06.438Z"
+}

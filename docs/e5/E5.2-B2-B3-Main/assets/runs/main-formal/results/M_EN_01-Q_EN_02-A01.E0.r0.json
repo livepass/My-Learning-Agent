@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "作答使用 \"I finished my homework yesterday.\"，动词 finished 为一般过去时，形式正确。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "明确指出 yesterday 是明确结束的过去时间，故使用一般过去时，说明了 finished time 与过去时的搭配关系。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"句子表达准确，\\\"I finished my homework yesterday.\\\" 使用了一般过去时，时间状语 yesterday 位置恰当。解释也到位，指出 yesterday 是明确结束的过去时间，因此搭配一般过去时，符合英语时态使用规则。若想更进一步，可以补充说明现在完成时通常不与明确结束的过去时间状语连用，以突出对比。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"作答使用 \\\"I finished my homework yesterday.\\\"，动词 finished 为一般过去时，形式正确。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"明确指出 yesterday 是明确结束的过去时间，故使用一般过去时，说明了 finished time 与过去时的搭配关系。\"}]}"
+}

@@ -1,0 +1,42 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "used to 更合适，因为 live ",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "used to 更合适，因为 live ",
+      "is_string": true,
+      "is_empty": false,
+      "length": 19,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "partially_met",
+      "explanation": "fixture"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "partially_met",
+      "explanation": "fixture"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_form\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"misconception_present\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"used to 更合适，因为 live \"]}}"
+}

@@ -1,0 +1,186 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_would_action_only",
+      "quote": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_form_used_to",
+      "quote": "would。used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_limited_overlap",
+      "quote": "used to 和 would 表达过去习惯时可以互换",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_blanket_interchangeable",
+      "quote": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "quote": "would。used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_would_action_only",
+      "raw": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 33,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_form_used_to",
+      "raw": "would。used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 39,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_limited_overlap",
+      "raw": "used to 和 would 表达过去习惯时可以互换",
+      "is_string": true,
+      "is_empty": false,
+      "length": 27,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "contradicted",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_blanket_interchangeable",
+      "raw": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 33,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "raw": "would。used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 39,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": true,
+    "all_required_satisfied": false,
+    "positive_progress": false,
+    "satisfied_groups": [
+      "g_signature_interchange"
+    ],
+    "unsatisfied_required_groups": [
+      "g_required_state_limit"
+    ],
+    "positive_sources": [],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_state_recognition",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "side": "correct_understanding",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_form_used_to",
+      "side": "correct_understanding",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "would。used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_limited_overlap",
+      "side": "correct_understanding",
+      "judgment": "contradicted",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "used to 和 would 表达过去习惯时可以互换",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_blanket_interchangeable",
+      "side": "misconception",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "side": "misconception",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "would。used to 和 would 表达过去习惯时可以互换，这里都行。",
+      "qualification": "引文存在于当前作答"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组成立 -> misconception_present"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"incorrect\", \"feedback\": \"你注意到了 used to 和 would 都可以谈过去，这一点方向没错，但结论不成立。本题 live in the countryside 描述的是过去长期存在的状态/生活情况，而不是一次次重复发生的动作。would 表示过去习惯时只用于反复发生的动作（如 He would visit us every summer），不能用于状态动词，所以这里不能填 would live，应填 used to live。两者只有在“过去反复动作”这一范围内才可能互换，并非所有过去习惯句都能互换。建议记住：状态类（live/be/have/know）用 used to，动作类两者皆可。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"not_met\", \"explanation\": \"学生填写 would，并把 would 与 used to 视为本题同样可接受，未选出正确答案 used to live。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"未说明状态动词限制，反而主张两者表达过去习惯时可以互换，与 would 不用于过去状态的规则相反。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_state_recognition\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"used to 和 would 表达过去习惯时可以互换，这里都行。\"}, {\"indicator_id\": \"cu_form_used_to\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"would。used to 和 would 表达过去习惯时可以互换，这里都行。\"}, {\"indicator_id\": \"cu_limited_overlap\", \"judgment\": \"contradicted\", \"form\": \"verbatim_quote\", \"quote\": \"used to 和 would 表达过去习惯时可以互换\"}, {\"indicator_id\": \"mis_blanket_interchangeable\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"used to 和 would 表达过去习惯时可以互换，这里都行。\"}, {\"indicator_id\": \"mis_would_for_state\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"would。used to 和 would 表达过去习惯时可以互换，这里都行。\"}]}}",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "not_met",
+      "explanation": "学生填写 would，并把 would 与 used to 视为本题同样可接受，未选出正确答案 used to live。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "未说明状态动词限制，反而主张两者表达过去习惯时可以互换，与 would 不用于过去状态的规则相反。"
+    }
+  ]
+}

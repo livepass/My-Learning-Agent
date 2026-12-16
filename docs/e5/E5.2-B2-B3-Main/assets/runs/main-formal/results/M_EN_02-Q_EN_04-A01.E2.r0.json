@@ -1,0 +1,154 @@
+{
+  "ordinary_result": "correct",
+  "ordinary_score": 1,
+  "ordinary_error": null,
+  "verdict": "correct_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "indicator_id": "cu_repeat_form",
+      "quote": "Every summer we would go to the seaside.",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_state_used_to",
+      "quote": "「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态",
+      "in_answer": true
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "quote": "这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": "cu_repeat_form",
+      "raw": "Every summer we would go to the seaside.",
+      "is_string": true,
+      "is_empty": false,
+      "length": 40,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_state_used_to",
+      "raw": "「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态",
+      "is_string": true,
+      "is_empty": false,
+      "length": 40,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "raw": "这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 69,
+      "in_answer": true,
+      "qualified": true,
+      "downgrade_reason": null,
+      "judgment": "supported",
+      "form": "verbatim_quote"
+    }
+  ],
+  "basis": {
+    "signature_satisfied": false,
+    "all_required_satisfied": true,
+    "positive_progress": true,
+    "satisfied_groups": [
+      "g_required_state_rule",
+      "g_support_action_form"
+    ],
+    "unsatisfied_required_groups": [],
+    "positive_sources": [
+      "cu_repeat_form",
+      "cu_state_used_to",
+      "cu_would_action_only"
+    ],
+    "conflict_groups": [],
+    "material_conflict": false,
+    "incomplete_signature_support": false,
+    "incomplete_signature_groups": []
+  },
+  "judgments": [
+    {
+      "indicator_id": "cu_repeat_form",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "Every summer we would go to the seaside.",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_state_used_to",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_would_action_only",
+      "side": "correct_understanding",
+      "judgment": "supported",
+      "form": "verbatim_quote",
+      "provenance": "qualified",
+      "quote": "这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。",
+      "qualification": "引文存在于当前作答"
+    },
+    {
+      "indicator_id": "cu_not_always_swappable",
+      "side": "correct_understanding",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_always_interchangeable",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    },
+    {
+      "indicator_id": "mis_would_for_state",
+      "side": "misconception",
+      "judgment": "not_observed",
+      "form": "not_observed",
+      "provenance": "none",
+      "qualification": "未观察到"
+    }
+  ],
+  "path": [
+    "R1: 计划与作答有效",
+    "R2: 指定误区关键证据组未成立",
+    "R3: 必要正确理解组全部满足、无实质矛盾且无未完整的关键证据 -> correct_understanding"
+  ],
+  "prompt": null,
+  "raw_reply": "{\"result\": \"correct\", \"feedback\": \"句子写得准确：Every summer we would go to the seaside.  correctly 用 would 表达过去的重复动作，并明确指出这是「过去重复发生的动作」。第二部分也判断正确：过去的状态要用 used to live，并抓住了关键理由——live 表示状态。若再补一句「would 只用于过去的重复动作，不用于过去的状态；因此两者并非任何场合都能互换」，理由会更完整、更明确。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并说明其为过去重复发生的动作。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"指出该状态句「通常要用 used to live，因为 live 表示状态」，与前句 would 表重复动作形成对比，实质说明了 would 不适用于过去状态；只是未把「would 不用于过去状态」写成一句显式规则。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_repeat_form\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"Every summer we would go to the seaside.\"}, {\"indicator_id\": \"cu_state_used_to\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态\"}, {\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\"}, {\"indicator_id\": \"cu_not_always_swappable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_always_interchangeable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_for_state\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "candidate_result": "correct",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并说明其为过去重复发生的动作。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "met",
+      "explanation": "指出该状态句「通常要用 used to live，因为 live 表示状态」，与前句 would 表重复动作形成对比，实质说明了 would 不适用于过去状态；只是未把「would 不用于过去状态」写成一句显式规则。"
+    }
+  ]
+}

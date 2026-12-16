@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00110",
+  "logical_task_id": "score:M_EN_01-Q_EN_01-A01:E0:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"correct\", \"feedback\": \"作答完全正确。你选择了 have lived，并准确指出现在完成时表示动作从过去持续到现在，还与 and I still do 这一关键线索相呼应，说明理由充分。若能再补充一句现在完成时常与 for + 时间段搭配，会更加完善。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"学生明确给出 have lived，与参考答案一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"学生说明现在完成时表示从过去持续到现在，并结合 and I still do 佐证，理由完整准确。\"}]}",
+  "input_tokens": 328,
+  "output_tokens": 153,
+  "latency_ms": 2582,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n<<<QUESTION\n\"I ___ (live) in Beijing for ten years, and I still do.\" 选择最合适的时态并说明理由。\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：选择 have lived（权重 1）\n- c_reason：说明持续到现在（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nhave lived：现在完成时表示从过去持续到现在，与 and I still do 一致。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nhave lived。现在完成时表示从过去持续到现在，和 and I still do 一致。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "a9798028c09d04f26cb9e0e04fc3c635625ead5c0e05d14a7eae4696812faa8e"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-b86cca75-f5da-90b8-a9e6-87b8490a6e21\",\"object\":\"chat.completion\",\"created\":1797323023,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Simple: both met, correct.\",\"content\":\"{\\\"result\\\": \\\"correct\\\", \\\"feedback\\\": \\\"作答完全正确。你选择了 have lived，并准确指出现在完成时表示动作从过去持续到现在，还与 and I still do 这一关键线索相呼应，说明理由充分。若能再补充一句现在完成时常与 for + 时间段搭配，会更加完善。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"学生明确给出 have lived，与参考答案一致。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"学生说明现在完成时表示从过去持续到现在，并结合 and I still do 佐证，理由完整准确。\\\"}]}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":328,\"total_tokens\":481,\"completion_tokens\":153,\"prompt_tokens_details\":{\"cached_tokens\":0,\"text_tokens\":328},\"completion_tokens_details\":{\"reasoning_tokens\":7}}}",
+      "body_sha256": "707f2b9dd0689b4ea8abca4c5716b1411633abb254126bc0e9b06b5769b77fbf",
+      "headers": {
+        "x-request-id": "b86cca75-f5da-90b8-a9e6-87b8490a6e21",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:23:46 GMT"
+      }
+    },
+    "request_id": "b86cca75-f5da-90b8-a9e6-87b8490a6e21",
+    "usage": {
+      "prompt_tokens": 328,
+      "total_tokens": 481,
+      "completion_tokens": 153,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 328
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 7
+      }
+    },
+    "reasoning_tokens": 7,
+    "received_at": "2026-12-15T08:23:45.686Z"
+  },
+  "saved_at": "2026-12-15T08:23:45.687Z"
+}

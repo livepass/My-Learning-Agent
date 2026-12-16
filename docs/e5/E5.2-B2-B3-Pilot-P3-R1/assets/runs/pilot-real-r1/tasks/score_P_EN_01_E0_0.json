@@ -1,0 +1,21 @@
+{
+  "task_id": "score:P_EN_01:E0:0",
+  "kind": "scoring",
+  "question_id": null,
+  "case_id": "P_EN_01",
+  "arm": "E0",
+  "repeat_index": 0,
+  "state": "reserved",
+  "call_id": null,
+  "prompt_sha256": "2f003992313f23cc0d59ad02d1ea5d0f004e05349e5d2b5ec9165be2de86bbf6",
+  "raw_response_sha256": null,
+  "response_sha256": null,
+  "result_sha256": null,
+  "updated_at": "2026-12-14T08:07:09.788Z",
+  "history": [
+    {
+      "state": "reserved",
+      "at": "2026-12-14T08:07:09.788Z"
+    }
+  ]
+}

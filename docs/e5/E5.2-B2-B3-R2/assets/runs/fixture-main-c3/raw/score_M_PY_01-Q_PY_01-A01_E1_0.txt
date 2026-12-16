@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"correct","feedback":"fixture","criteria":[{"criterion_id":"c_output","judgment":"met","explanation":"fixture"},{"criterion_id":"c_reason","judgment":"met","explanation":"fixture"}]},"diagnosis":{"verdict":"correct_understanding","explanation":"fixture","evidence_quotes":["输出 [1, 2, 3]。b = a 只"]}}

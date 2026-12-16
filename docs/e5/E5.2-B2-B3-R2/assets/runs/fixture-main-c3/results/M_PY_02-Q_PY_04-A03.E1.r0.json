@@ -1,0 +1,42 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": "partial_understanding",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "应该用 copy 模块里的方法，data",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "应该用 copy 模块里的方法，data",
+      "is_string": true,
+      "is_empty": false,
+      "length": 20,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "fixture",
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_method",
+      "judgment": "partially_met",
+      "explanation": "fixture"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "partially_met",
+      "explanation": "fixture"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\":{\"result\":\"partial\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_method\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_reason\",\"judgment\":\"partially_met\",\"explanation\":\"fixture\"}]},\"diagnosis\":{\"verdict\":\"partial_understanding\",\"explanation\":\"fixture\",\"evidence_quotes\":[\"应该用 copy 模块里的方法，data\"]}}"
+}

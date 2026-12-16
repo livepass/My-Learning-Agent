@@ -1,0 +1,77 @@
+{
+  "correct_understanding_indicators": [
+    {
+      "indicator_id": "CU1",
+      "side": "correct_understanding",
+      "description": "在空格处给出 used to have（或明确选择 used to），且未把 would have 作为同等可接受的答案。"
+    },
+    {
+      "indicator_id": "CU2",
+      "side": "correct_understanding",
+      "description": "指出本句 have 表示“拥有/经营着一家店”的持续状态（状态动词），而不是可反复发生的动作。"
+    },
+    {
+      "indicator_id": "CU3",
+      "side": "correct_understanding",
+      "description": "说明 would 表过去习惯时只适用于重复性动作，不能用于过去的状态，因此此处不可用 would。"
+    },
+    {
+      "indicator_id": "CU4",
+      "side": "correct_understanding",
+      "description": "补充说明 used to 兼容过去状态与过去重复动作，并常隐含“现在已不再如此”的对比含义。"
+    },
+    {
+      "indicator_id": "CU5",
+      "side": "correct_understanding",
+      "description": "给出可检验的对比例证或替换验证，如 would visit/would sit 等动作句成立，而 would have a shop 不成立；或指出改为动作动词后 would 才可用。"
+    }
+  ],
+  "misconception_indicators": [
+    {
+      "indicator_id": "MC1",
+      "side": "misconception",
+      "description": "断言 used to 与 would 在表达过去习惯时总是可以互换，或直接判定本句两者皆正确、只是语体差异。"
+    },
+    {
+      "indicator_id": "MC2",
+      "side": "misconception",
+      "description": "仅凭“when she was young 是过去时间”“would 更委婉/更书面/更强调重复”等时间或语体理由选择 would，回避状态与动作的区分。"
+    },
+    {
+      "indicator_id": "MC3",
+      "side": "misconception",
+      "description": "把 have a shop 误读为反复发生的动作（如“每天开店、进货”），据此论证 would have 成立。"
+    },
+    {
+      "indicator_id": "MC4",
+      "side": "misconception",
+      "description": "理由中显示只用“频率/次数”标准判断可否用 would，未识别动词的状态性这一决定性限制条件。"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "group_id": "G1",
+      "purpose": "required_correct_understanding",
+      "indicator_ids": ["CU1", "CU2", "CU3"],
+      "matching": "all"
+    },
+    {
+      "group_id": "G2",
+      "purpose": "supporting_correct_understanding",
+      "indicator_ids": ["CU4", "CU5"],
+      "matching": "any"
+    },
+    {
+      "group_id": "G3",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["MC1", "MC2"],
+      "matching": "any"
+    },
+    {
+      "group_id": "G4",
+      "purpose": "misconception_signature",
+      "indicator_ids": ["MC3", "MC4"],
+      "matching": "any"
+    }
+  ]
+}

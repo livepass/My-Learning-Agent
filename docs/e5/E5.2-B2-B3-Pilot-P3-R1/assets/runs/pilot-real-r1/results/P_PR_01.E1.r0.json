@@ -1,0 +1,58 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": "misconception_present",
+  "error": null,
+  "quotes": [
+    {
+      "quote": "两个条件概率相等",
+      "in_answer": true
+    },
+    {
+      "quote": "所以 P(A|B) 也是 0.5。",
+      "in_answer": true
+    }
+  ],
+  "raw_quotes": [
+    {
+      "indicator_id": null,
+      "raw": "两个条件概率相等",
+      "is_string": true,
+      "is_empty": false,
+      "length": 8,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    },
+    {
+      "indicator_id": null,
+      "raw": "所以 P(A|B) 也是 0.5。",
+      "is_string": true,
+      "is_empty": false,
+      "length": 17,
+      "in_answer": true,
+      "qualified": null,
+      "downgrade_reason": null,
+      "judgment": null,
+      "form": null
+    }
+  ],
+  "explanation": "学生在本次作答中明确以“两个条件概率相等”作为推理前提，直接由 P(B|A)=0.5 得出 P(A|B)=0.5，未考虑 P(A) 与 P(B) 不相等的事实，也未使用任何公式。这直接、明确地体现了“认为 P(A|B) 与 P(B|A) 总是相等”的目标误区，而非仅仅是证据不足或表述含糊。",
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_value",
+      "judgment": "not_met",
+      "explanation": "学生给出 P(A|B)=0.5，与正确结果 0.25 不符，且未展示任何计算过程。"
+    },
+    {
+      "criterion_id": "c_direction",
+      "judgment": "not_met",
+      "explanation": "学生未说明条件概率的方向性，也未写出贝叶斯公式或条件概率定义，反而断言两个方向的条件概率相等，与要求相反。"
+    }
+  ],
+  "raw_reply": "{\"ordinary_assessment\": {\"result\": \"incorrect\", \"feedback\": \"答案不正确。条件概率一般不具有对称性，P(A|B) 与 P(B|A) 并不相等。应使用贝叶斯公式（条件概率定义的变形）：P(A|B)=P(B|A)P(A)/P(B)=0.5×0.2/0.4=0.25。你的作答既未给出正确数值，也未说明所用公式或条件概率的方向性，而是直接假设两个条件概率相等，这正是本题要考查的关键错误。建议记住 P(A|B)=P(AB)/P(B)、P(B|A)=P(AB)/P(A)，两者分母不同，只有当 P(A)=P(B) 时才会相等。\", \"criteria\": [{\"criterion_id\": \"c_value\", \"judgment\": \"not_met\", \"explanation\": \"学生给出 P(A|B)=0.5，与正确结果 0.25 不符，且未展示任何计算过程。\"}, {\"criterion_id\": \"c_direction\", \"judgment\": \"not_met\", \"explanation\": \"学生未说明条件概率的方向性，也未写出贝叶斯公式或条件概率定义，反而断言两个方向的条件概率相等，与要求相反。\"}]}, \"diagnosis\": {\"verdict\": \"misconception_present\", \"explanation\": \"学生在本次作答中明确以“两个条件概率相等”作为推理前提，直接由 P(B|A)=0.5 得出 P(A|B)=0.5，未考虑 P(A) 与 P(B) 不相等的事实，也未使用任何公式。这直接、明确地体现了“认为 P(A|B) 与 P(B|A) 总是相等”的目标误区，而非仅仅是证据不足或表述含糊。\", \"evidence_quotes\": [\"两个条件概率相等\", \"所以 P(A|B) 也是 0.5。\"]}}"
+}

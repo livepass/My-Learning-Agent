@@ -1,0 +1,30 @@
+{
+  "authorization_version": "v2",
+  "authorization_id": "E52-B2B3-PILOT-P3-2026-12-14",
+  "experiment_id": "E52-B2B3-PILOT-P3",
+  "authorization_status": "approved",
+  "approved_by": "project_owner",
+  "approved_at": "2026-12-14T00:00:00.000Z",
+  "approved_stages": [
+    "pilot"
+  ],
+  "run_id": "pilot-real",
+  "canonical_run_directory": "d:/wo/code/my-learning-agent/docs/e5/e5.2-b2-b3-pilot-p3/assets/runs/pilot-real",
+  "canonical_ledger_directory": "d:/wo/code/my-learning-agent/docs/e5/e5.2-b2-b3-pilot-p3/assets/call-ledger/pilot-real",
+  "phase_zero_evidence_sha256": "afcac82780a026e1b57b64d8bc441c3f90681d0acdff95d87c3e59121f1f9101",
+  "experiment_source_commit": "54d28f032743e1f8dee5c7a177f166df790851bf",
+  "experiment_source_tree": "9ca8eaad6b3e8d200cf62b3780ef08af818ec5db",
+  "experiment_source_manifest_sha256": "8e569be5b61eb6f975f9b5c4c9f2a7a184909ebc2ab0dd91ff796a1a33df91e1",
+  "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+  "annotation_records_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",
+  "experiment_config_sha256": "3f2ffe8a828291498693d83544a60585ea0773a807a1fbdd394525a301bc2139",
+  "provider_id": "bailian",
+  "model_id": "qwen4-max",
+  "approved_max_calls": 12,
+  "approved_cost_limit": 1.32,
+  "approved_max_tokens": 59701,
+  "cost_limit_enforcement": "per-request token and cost reservation from the real prompt, cumulative ledger check before each request, reservations never released",
+  "cost_verification_sha256": "6021cc743ae3d99f1b750ecfba25e6827f7626a9b9ce8385d6239acc95fd2687",
+  "approval_note": "用户于 2026-12-14 明确批准：qwen4-max / 华北2 / max_completion_tokens 3000 / thinking_budget 1024 / 12 次 / Token 预留 59701 / 理论费用上限 1.32 元 / 实际允许付费 0 元 / 仅 Pilot。approved_by 为项目所有者角色标识，非真实姓名。",
+  "rebinding_note": "按用户指示将 commit/tree 重新绑定到实际执行 checkout；authorization_id、调用次数、费用与 Token 预算均未改变；清单哈希 8e569be… 未变。"
+}

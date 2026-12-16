@@ -1,0 +1,16 @@
+{
+  "precision": "after_plan",
+  "advisory": true,
+  "required_tokens": 181295,
+  "occupied_tokens": 180058,
+  "available_tokens": 616563,
+  "ceiling_tokens": 796621,
+  "pending_calls": 30,
+  "by_arm": {
+    "E0": 44145,
+    "E1": 49345,
+    "E2": 87805
+  },
+  "fits": true,
+  "detail": "30 scoring calls reserve 181295; 180058 occupied + 181295 ≤ 796621"
+}

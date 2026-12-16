@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "partial",
+  "ordinary_score": 0.5,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "partial",
+  "criteria": [
+    {
+      "criterion_id": "c_form",
+      "judgment": "met",
+      "explanation": "作答明确指向 used to，与参考答案的正确选项一致。"
+    },
+    {
+      "criterion_id": "c_reason",
+      "judgment": "not_met",
+      "explanation": "只提到 used to 后接动词原形这一形式特点，未说明 live 表示过去状态、would 通常仅表重复动作而不用于过去状态这一关键理由。"
+    }
+  ],
+  "raw_reply": "{\"result\": \"partial\", \"feedback\": \"你选对了 used to，这一点很好；补充的“used to 后接动词原形”在语法形式上也没错。但题目问的是“为什么”，需要解释关键原因：live 在此表示过去的状态（长期居住的情况），而 would 在描述过去习惯时通常只用于反复发生的动作，不能用于过去的状态，所以这里只能用 used to。建议以后回答此类辨析题时，先指出动词属于状态动词还是动作动词，再说明 would 的使用限制。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"作答明确指向 used to，与参考答案的正确选项一致。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"not_met\", \"explanation\": \"只提到 used to 后接动词原形这一形式特点，未说明 live 表示过去状态、would 通常仅表重复动作而不用于过去状态这一关键理由。\"}]}"
+}

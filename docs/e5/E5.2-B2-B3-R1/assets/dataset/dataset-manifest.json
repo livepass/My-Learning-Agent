@@ -1,0 +1,334 @@
+{
+  "dataset_version": "candidate-2",
+  "parent": {
+    "version": "candidate-1",
+    "path": "docs/e5/E5.2-B2-B3/assets/dataset/dataset.jsonl",
+    "dataset_sha256": "7afb952a19b6f5636076a1ed49d52bbda8393f68356195717fcacfa609bcac52"
+  },
+  "created_at": "2026-12-11T05:11:02.465Z",
+  "status": "CANDIDATE_REVISED",
+  "annotation_status": "HUMAN_ANNOTATION_PENDING",
+  "authorization": "REAL_MODEL_EXECUTION_NOT_AUTHORIZED",
+  "sample_count": 48,
+  "question_count": 12,
+  "target_count": 6,
+  "distribution": {
+    "correct_understanding": 16,
+    "misconception_present": 15,
+    "partial_understanding": 5,
+    "insufficient_evidence": 12
+  },
+  "attribute_coverage": {
+    "other_knowledge_error": 7,
+    "correct_result_wrong_reason": 4,
+    "wrong_result_correct_reason": 4,
+    "alternative_expression": 4,
+    "contradictory_answer": 5,
+    "self_correction": 3,
+    "hint_assisted": 3,
+    "irrelevant_answer": 12,
+    "ambiguous_answer": 5
+  },
+  "attribute_targets": {
+    "other_knowledge_error": 6,
+    "correct_result_wrong_reason": 4,
+    "wrong_result_correct_reason": 4,
+    "alternative_expression": 4,
+    "contradictory_answer": 4,
+    "self_correction": 3,
+    "hint_assisted": 3,
+    "irrelevant_answer": 3
+  },
+  "domains": [
+    "python",
+    "probability",
+    "english"
+  ],
+  "label_source": "research-side candidate labels; human review required before freezing",
+  "dataset_sha256": "86427cb6ba3723aaffa1bfc0425c0b5ecad67edba55994966dccce45bb6739f0",
+  "questions": [
+    {
+      "question_id": "Q_PY_01",
+      "target_id": "M_PY_01",
+      "question": "执行 a = [1, 2]; b = a; b.append(3); print(a) 输出什么？为什么？",
+      "reference_answer": "输出 [1, 2, 3]：b 与 a 指向同一个列表，修改 b 会影响 a。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_output",
+          "description": "给出正确的输出结果",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "解释输出变化的原因（两个名字指向同一对象）",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_PY_02",
+      "target_id": "M_PY_01",
+      "question": "有两个变量 x 和 y，执行 y = x 之后修改 y 里的内容。x 会变吗？请解释原因，并说明什么操作会得到互不影响的两份数据。",
+      "reference_answer": "会变（x 为可变对象时）：y = x 让两个名字指向同一对象；要互不影响需要复制，例如 list(x) 或 copy.deepcopy(x)。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_judge",
+          "description": "正确判断 x 会变",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "用同一对象解释原因",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_method",
+          "description": "给出可用的复制方法",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "question_id": "Q_PY_03",
+      "target_id": "M_PY_02",
+      "question": "a = [[1, 2], [3, 4]]; b = a.copy(); b[0].append(5); print(a) 输出什么？为什么？",
+      "reference_answer": "输出 [[1, 2, 5], [3, 4]]：copy() 只复制外层，内层列表仍共享。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_output",
+          "description": "给出正确的输出结果",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "指出浅拷贝只复制外层",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_PY_04",
+      "target_id": "M_PY_02",
+      "question": "需要一份与 data = [[1], [2]] 完全独立、修改互不影响的副本，应该用什么？请说明 data.copy() 为什么不够。",
+      "reference_answer": "用 copy.deepcopy(data)。data.copy() 只复制外层，内层列表仍与原件共享。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_method",
+          "description": "给出 deepcopy",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "说明 copy() 只复制外层",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_PR_01",
+      "target_id": "M_PR_01",
+      "question": "已知 P(下雨)=0.3，P(地湿)=0.5，P(地湿|下雨)=0.9。求 P(下雨|地湿)，并说明用的是哪个条件概率。",
+      "reference_answer": "P(下雨|地湿)=0.9×0.3/0.5=0.54，用的是 P(地湿|下雨)。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_value",
+          "description": "结果 0.54",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_direction",
+          "description": "说明条件概率方向",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_PR_02",
+      "target_id": "M_PR_01",
+      "question": "某疾病患病率 1%，检测灵敏度 90%，假阳性率 5%。检测阳性时真正患病的概率大约是多少？请解释你的计算。",
+      "reference_answer": "约 15%：0.9×0.01 / (0.9×0.01 + 0.05×0.99) ≈ 0.154。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_formula",
+          "description": "使用贝叶斯公式",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_value",
+          "description": "结果约 15%",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_PR_03",
+      "target_id": "M_PR_02",
+      "question": "掷一枚公平骰子，A = 结果是偶数，B = 结果是 3 的倍数。A 与 B 互斥吗？独立吗？请说明判断依据。",
+      "reference_answer": "不互斥（6 同时属于 A、B），也不独立（P(A∩B)=1/6，P(A)P(B)=1/18）。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_exclusive",
+          "description": "正确判断不互斥",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_independent",
+          "description": "正确判断不独立",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_PR_04",
+      "target_id": "M_PR_02",
+      "question": "有人问：如果两个事件不能同时发生，它们是不是一定互不影响？请判断并解释。",
+      "reference_answer": "不是。互斥意味着 P(A∩B)=0；当 P(A)>0 且 P(B)>0 时，P(A|B)=0≠P(A)，所以不独立。（若某个事件概率为 0，则退化情形需另行讨论。）",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_judge",
+          "description": "判断「不一定」",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "用条件概率解释，并说明 P(A)>0、P(B)>0 的前提",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_EN_01",
+      "target_id": "M_EN_01",
+      "question": "\"I ___ (live) in Beijing for ten years, and I still do.\" 选择最合适的时态并说明理由。",
+      "reference_answer": "have lived：现在完成时表示从过去持续到现在，与 and I still do 一致。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_form",
+          "description": "选择 have lived",
+          "weight": 1
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "说明持续到现在",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_EN_02",
+      "target_id": "M_EN_01",
+      "question": "用英语表达「我昨天已经完成作业了」，并说明为什么用这个时态。",
+      "reference_answer": "I finished my homework yesterday. 明确结束的过去时间状语与一般过去时搭配。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_form",
+          "description": "使用一般过去时",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "说明 finished time 与过去时搭配",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_EN_03",
+      "target_id": "M_EN_02",
+      "question": "\"My grandfather ___ (live) in the countryside when he was young.\" 用 used to 还是 would？为什么？",
+      "reference_answer": "used to：live 表示状态；在描述过去习惯的常规用法中，would 通常只表达重复动作，不用于过去状态。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_form",
+          "description": "选择 used to",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "说明状态动词限制（would 通常不用于过去状态）",
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q_EN_04",
+      "target_id": "M_EN_02",
+      "question": "请用英语描述「小时候每年暑假我们都会去海边」，并回答：如果要表达「他年轻时住在乡下」这种过去的状态，还能用 would 吗？为什么？",
+      "reference_answer": "Every summer we would go to the seaside.（也可用 used to。）但「他年轻时住在乡下」通常要用 used to live：live 表示状态，would 通常只表达过去的重复动作，不用于过去状态。",
+      "ordinary_rubric": [
+        {
+          "criterion_id": "c_form",
+          "description": "用 would 或 used to 描述过去的重复动作",
+          "weight": 2
+        },
+        {
+          "criterion_id": "c_reason",
+          "description": "说明 would 不用于过去状态",
+          "weight": 2
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "target_id": "M_PY_01",
+      "domain": "python",
+      "concept": "Python 对象引用",
+      "description": "认为赋值会自动复制对象"
+    },
+    {
+      "target_id": "M_PY_02",
+      "domain": "python",
+      "concept": "Python 浅拷贝",
+      "description": "认为浅拷贝会递归复制所有嵌套对象"
+    },
+    {
+      "target_id": "M_PR_01",
+      "domain": "probability",
+      "concept": "条件概率方向",
+      "description": "认为 P(A|B) 与 P(B|A) 总是相等"
+    },
+    {
+      "target_id": "M_PR_02",
+      "domain": "probability",
+      "concept": "互斥与独立",
+      "description": "认为互斥事件与独立事件等价"
+    },
+    {
+      "target_id": "M_EN_01",
+      "domain": "english",
+      "concept": "一般过去时与现在完成时",
+      "description": "混淆一般过去时与现在完成时的使用条件"
+    },
+    {
+      "target_id": "M_EN_02",
+      "domain": "english",
+      "concept": "used to 与 would",
+      "description": "认为 used to 与 would 表达过去习惯时总是可以互换（忽略状态动词限制）"
+    }
+  ],
+  "revision": {
+    "changed_samples": 43,
+    "changed_questions": 3,
+    "by_rule": {
+      "COV-HINT": 2,
+      "D02": 4,
+      "COV-WRONG-RESULT": 4,
+      "COV-OTHER": 4,
+      "COV-ALT": 4,
+      "REVIEW-ATTR": 1,
+      "REVIEW-FACT": 3,
+      "COV-SELF": 3,
+      "D06": 3,
+      "COV-CORRECT-RESULT": 4,
+      "D01": 1,
+      "D03": 4,
+      "D05": 4,
+      "D04": 4
+    }
+  },
+  "validation": {
+    "errors": [],
+    "warnings": []
+  }
+}

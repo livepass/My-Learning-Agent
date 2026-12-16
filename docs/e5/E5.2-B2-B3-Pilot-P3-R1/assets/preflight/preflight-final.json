@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-14T08:04:51.056Z",
+  "sends_requests": false,
+  "paths": {
+    "dataset": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\pilot-dataset\\pilot.jsonl",
+    "annotations": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot\\assets\\annotations\\pilot-annotations.jsonl",
+    "config": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3-R1\\assets\\configurations\\pilot-execution-config.json",
+    "authorization": "C:\\Users\\焦嘉鑫\\b2b3-p3r1-exec\\pilot-authorization.json",
+    "cost_verification": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3-R1\\assets\\authorization\\pilot-cost-verification.json",
+    "phase_zero": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-R1\\assets\\semantic-isolation\\isolation.json",
+    "run_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3-R1\\assets\\runs\\pilot-real-r1",
+    "ledger_dir": "D:\\wo\\code\\My-Learning-Agent\\docs\\e5\\E5.2-B2-B3-Pilot-P3-R1\\assets\\call-ledger\\pilot-real-r1",
+    "run_id": "pilot-real-r1"
+  },
+  "source": {
+    "commit": "569a88a5fd2a3736ebd0818e5be06e42fd2e1d33",
+    "tree": "71cded11b2ec19b60c25b1ba0e63a472b1df4a61",
+    "manifest_sha256": "fa0d5299edf264bb9bc1b63ec346ae2f42eec866f662aa48b11bbfa5cd1c28fe",
+    "dirty_files": []
+  },
+  "dataset_sha256": "1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2",
+  "annotations_sha256": "06c04bacc6b1aa574ff115e3173d5d0593757ef2c504ad433db0c9eb741c1ad2",
+  "config_sha256": "0ff23c9f0d834a60c69c5a7e1ed8170c87b8d072a975af94777504961347f304",
+  "authorization_sha256": "250e917dbd1f2625c9c11297655b28cd5e252e509f05c506b2297303b4ee696f",
+  "cost_verification_sha256": "c14c70db0e55722bb06ef641277de1bdc14dc6c6a1dadb2fa223eee67fc0499a",
+  "checks": [
+    {
+      "condition": "EXPERIMENT_SOURCE_CLEAN",
+      "ok": true,
+      "detail": "working tree clean for all manifest files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_MANIFEST",
+      "ok": true,
+      "detail": "fa0d5299edf264bb9bc1b63ec346ae2f42eec866f662aa48b11bbfa5cd1c28fe over all files"
+    },
+    {
+      "condition": "EXPERIMENT_SOURCE_COMMIT",
+      "ok": true,
+      "detail": "569a88a5fd2a3736ebd0818e5be06e42fd2e1d33 / 71cded11b2ec19b60c25b1ba0e63a472b1df4a61"
+    },
+    {
+      "condition": "PILOT_DATASET_PRESENT",
+      "ok": true,
+      "detail": "3 samples / 3 questions / sha256 1a0e1b22cecc58fa343001ee3aa04bb93ab739ec611693189beef3e72f0ac7c2"
+    },
+    {
+      "condition": "PILOT_DATASET_VALID",
+      "ok": true,
+      "detail": "no errors"
+    },
+    {
+      "condition": "PILOT_REFERENCE_LABELS_REVIEWED",
+      "ok": true,
+      "detail": "3/3 records registered as PILOT_REFERENCE_LABEL"
+    },
+    {
+      "condition": "PROVIDER_CONFIGURATION_READY",
+      "ok": true,
+      "detail": "bailian / qwen4-max / max_completion_tokens 3000"
+    },
+    {
+      "condition": "PROVIDER_CREDENTIAL_PRESENT",
+      "ok": true,
+      "detail": "env B2B3_MODEL_API_KEY present"
+    },
+    {
+      "condition": "PILOT_COST_VERIFICATION_PRESENT",
+      "ok": true,
+      "detail": "sha256 c14c70db0e55722bb06ef641277de1bdc14dc6c6a1dadb2fa223eee67fc0499a cost ceiling 1.39 token ceiling 65905"
+    },
+    {
+      "condition": "PILOT_EXECUTION_AUTHORIZED",
+      "ok": true,
+      "detail": "authorization_status=approved"
+    },
+    {
+      "condition": "PILOT_COST_LIMIT_VERIFIED",
+      "ok": true,
+      "detail": "approved_cost_limit=1.39 enforcement=stated bound=yes"
+    },
+    {
+      "condition": "PILOT_GATE",
+      "ok": true,
+      "detail": "all conditions hold"
+    }
+  ],
+  "gate_reasons": [],
+  "ready_for_real_calls": true
+}

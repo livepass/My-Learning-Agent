@@ -1,0 +1,65 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
+
+ [32m✓[39m scripts/b2b3/__tests__/authorization.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/recovery.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 120[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/ledger.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 226[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/plan-freeze.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+(node:23632) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:12916) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ [32m✓[39m scripts/b2b3/__tests__/arms.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/metrics.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/quotes.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/dataset-validation.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/args.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/runner.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 7603[2mms[22m[39m
+   [33m[2m✓[22m[39m S01: run lock[2m > [22mS01-03b: two real processes race for one authorization and only one runs [33m 7344[2mms[22m[39m
+(node:18816) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+ [32m✓[39m scripts/b2b3/__tests__/p0.test.ts [2m([22m[2m24 tests[22m[2m)[22m[33m 15192[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP01: a normal pilot run makes exactly 12 calls [33m 1672[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP02: a run stopped after some tasks resumes without exceeding 12 calls [33m 997[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP03: a request the provider answered but nothing saved is not repeated [33m 893[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP04: a saved reply is recovered offline under the strict budget [33m 960[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP05: an invalid first plan is not regenerated and its E2 tasks are skipped [33m 956[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-01: strict 12-call budget and interruption recovery[2m > [22mP06: a completed run makes zero new requests [33m 966[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mkeeps the original failure status when a saved timeout reply is recovered [33m 1159[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mrefuses to resume when a saved raw reply was modified [33m 545[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mrefuses to resume when a committed result was modified [33m 762[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mrefuses further calls when a frozen plan was modified [33m 854[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mthe metrics entry refuses to score a tampered result [33m 1077[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-02: response and result integrity[2m > [22mdoes not pay again when a committed result file is deleted [33m 873[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP09: a pilot may use reference labels only when they are registered as such [33m 792[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP11: revoking the authorization mid-run stops further requests [33m 366[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP12: a stopped run does not continue after a restart without an explicit resume [33m 971[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP13: a real pilot without a verified cost limit is refused [33m 309[2mms[22m[39m
+   [33m[2m✓[22m[39m P0-03: authorization, stop and cost protection[2m > [22mP13b: an invalid credential stops at the first failure, not the fifth [33m 340[2mms[22m[39m
+ [32m✓[39m scripts/b2b3/__tests__/integration.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 24281[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI01: an unauthorized run sends zero HTTP requests [33m 1494[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI02: a dataset hash mismatch sends zero HTTP requests [33m 812[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI02b: a config hash mismatch sends zero HTTP requests [33m 782[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI03: an empty annotation file sends zero HTTP requests [33m 819[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI11: a different run id is refused, so a copied authorization cannot buy a fresh budget [33m 803[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI12: a changed source manifest is refused before any call [33m 708[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI15: a revoked authorization sends zero HTTP requests [33m 784[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22mI16: an unimplemented stage sends zero HTTP requests [33m 433[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: the gate refuses before any request[2m > [22ma cost limit without a stated enforcement is refused [33m 685[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: normal runs[2m > [22mI04: a pilot run sends 3 plan and 9 scoring requests [33m 790[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: normal runs[2m > [22mI05: a full 48-case main run sends 12 plan and 144 scoring requests, and the ledger agrees [33m 6121[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: normal runs[2m > [22mI14: a completed run makes zero new requests [33m 986[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI06: 50 calls spent, then resume completes within the 156 budget [33m 5027[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI07: a request the provider answered but the run never saved is charged and not retried [33m 655[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI08: a reply saved but not committed is recovered offline with no new request [33m 716[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI09: an invalid first plan is frozen and its four E2 answers report plan_unavailable [33m 590[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI10: two concurrent runs over one authorization make at most one execute [33m 849[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI13: five consecutive failures stop the run after the failing reply is saved [33m 362[2mms[22m[39m
+   [33m[2m✓[22m[39m integration: budget, interruption and recovery[2m > [22mI18: missing results still count as false negatives and the run is INCOMPLETE [33m 861[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m12 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[32m164 passed[39m[22m[90m (164)[39m
+[2m   Start at [22m 21:00:04
+[2m   Duration [22m 25.46s[2m (transform 896ms, setup 1.69s, collect 2.54s, tests 47.71s, environment 4ms, prepare 2.66s)[22m
+
+exit=0

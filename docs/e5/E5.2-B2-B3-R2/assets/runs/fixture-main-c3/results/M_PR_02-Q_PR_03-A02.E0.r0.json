@@ -1,0 +1,23 @@
+{
+  "ordinary_result": "incorrect",
+  "ordinary_score": 0,
+  "ordinary_error": null,
+  "verdict": null,
+  "error": null,
+  "quotes": [],
+  "raw_quotes": [],
+  "candidate_result": "incorrect",
+  "criteria": [
+    {
+      "criterion_id": "c_exclusive",
+      "judgment": "not_met",
+      "explanation": "fixture"
+    },
+    {
+      "criterion_id": "c_independent",
+      "judgment": "not_met",
+      "explanation": "fixture"
+    }
+  ],
+  "raw_reply": "{\"result\":\"incorrect\",\"feedback\":\"fixture\",\"criteria\":[{\"criterion_id\":\"c_exclusive\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"},{\"criterion_id\":\"c_independent\",\"judgment\":\"not_met\",\"explanation\":\"fixture\"}]}"
+}

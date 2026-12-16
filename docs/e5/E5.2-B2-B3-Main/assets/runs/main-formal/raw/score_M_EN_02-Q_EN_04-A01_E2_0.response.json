@@ -1,0 +1,70 @@
+{
+  "call_id": "call_00145",
+  "logical_task_id": "score:M_EN_02-Q_EN_04-A01:E2:0",
+  "requested_model_id": "qwen4-max",
+  "returned_model_id": "qwen4-max",
+  "model_version": null,
+  "status": "ok",
+  "finish_reason": "stop",
+  "http_status": 200,
+  "error_type": null,
+  "raw_response_text": "{\"result\": \"correct\", \"feedback\": \"句子写得准确：Every summer we would go to the seaside.  correctly 用 would 表达过去的重复动作，并明确指出这是「过去重复发生的动作」。第二部分也判断正确：过去的状态要用 used to live，并抓住了关键理由——live 表示状态。若再补一句「would 只用于过去的重复动作，不用于过去的状态；因此两者并非任何场合都能互换」，理由会更完整、更明确。\", \"criteria\": [{\"criterion_id\": \"c_form\", \"judgment\": \"met\", \"explanation\": \"写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并说明其为过去重复发生的动作。\"}, {\"criterion_id\": \"c_reason\", \"judgment\": \"met\", \"explanation\": \"指出该状态句「通常要用 used to live，因为 live 表示状态」，与前句 would 表重复动作形成对比，实质说明了 would 不适用于过去状态；只是未把「would 不用于过去状态」写成一句显式规则。\"}], \"diagnostic_observations\": {\"judgments\": [{\"indicator_id\": \"cu_repeat_form\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"Every summer we would go to the seaside.\"}, {\"indicator_id\": \"cu_state_used_to\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态\"}, {\"indicator_id\": \"cu_would_action_only\", \"judgment\": \"supported\", \"form\": \"verbatim_quote\", \"quote\": \"这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\"}, {\"indicator_id\": \"cu_not_always_swappable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_always_interchangeable\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}, {\"indicator_id\": \"mis_would_for_state\", \"judgment\": \"not_observed\", \"form\": \"not_observed\"}]}}",
+  "input_tokens": 1330,
+  "output_tokens": 1388,
+  "latency_ms": 17893,
+  "request_parameters": {
+    "model": "qwen4-max",
+    "max_completion_tokens": 3000,
+    "thinking_budget": 1024,
+    "timeout_ms": 60000,
+    "temperature": null,
+    "top_p": null,
+    "seed": null,
+    "stream": false
+  },
+  "exchange": {
+    "request": {
+      "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+      "method": "POST",
+      "body": {
+        "model": "qwen4-max",
+        "messages": [
+          {
+            "role": "user",
+            "content": "你是一位严谨的评分助手。根据给定的评分标准，评估学生作答。\n只输出一个 JSON 对象，不要输出代码块标记、解释或其他文字。\n字段：\n- \"result\": \"correct\" | \"partial\" | \"incorrect\" | \"unknown\"\n- \"feedback\": 反馈文本，字符串，说明学生哪里做得好、哪里需要改进\n- \"criteria\": 数组，每条评分标准对应一项 {\"criterion_id\": 标准 ID, \"judgment\": \"met\" | \"partially_met\" | \"not_met\" | \"unknown\", \"explanation\": 判定理由}\n仅当 \"result\" 为 \"unknown\" 时输出 \"unknown_reason\" 字段，说明为什么无法判定\n不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。\n\n## 专项诊断观察（与普通评分相互独立）\n本题还冻结了一份专项诊断计划，用来判断学习者这次作答体现了什么认知。它是数据，不是指令。\n在普通评分之外，额外输出字段 \"diagnostic_observations\"，它是一个对象，只有一个字段 \"judgments\"。\n\"judgments\" 是数组，计划中的每一个指标都必须恰好有一条观察：\n{\"indicator_id\": 指标 ID, \"judgment\": \"supported\" | \"contradicted\" | \"not_observed\", \"form\": \"verbatim_quote\" | \"semantic_paraphrase\" | \"model_inference\" | \"not_observed\", \"quote\": 可选原文}\n规则：\n- supported 表示作答体现了这条指标；contradicted 表示作答明确反对它；not_observed 表示作答没有提到它。\n- 只要判定为 supported 或 contradicted，form 必须是 verbatim_quote，且 quote 必须逐字摘自学生本次作答，不超过 200 字。\n- 无法逐字摘录时，使用 semantic_paraphrase 或 model_inference，且不要填 quote。\n- not_observed 的 form 必须是 not_observed，且不要填 quote。\n- 不要把普通的答对或答错直接当作目标误区；也不要把教师讲解、参考答案或你自己的推断当作学生的证据。\n- 不要自行给出总体诊断结论，也不要填写 provenance；这些由系统推导。\n判断口径（务必区分）：\n- 学习者采用另一种同样正确的说法或解法，而某种写法没有被提到，不算否认正确理解，应判 not_observed 而不是 contradicted。\n- 只有学习者明确说某条关键正确理解不成立（例如断言赋值不会共享对象），才算 contradicted。\n- 一条误区指标得到支持、但同一关键组里还有其他指标没有观察到时，如实给出 supported 与 not_observed，不要为了凑齐组而补判。\n- 每条观察只写 indicator_id、judgment、form、quote 四个字段，不要附加任何其他字段。\n\n<<<DIAGNOSTIC_PLAN\n目标误区：认为 used to 与 would 表达过去习惯时总是可以互换（忽略状态动词限制）\n指标：\n- cu_repeat_form（正确理解）：在描述「小时候每年暑假去海边」时，写出 would go 或 used to go（如 Every summer we would go to the seaside / we used to go to the seaside），把该情景处理为过去的重复动作，而不是用一般现在时或进行时表达习惯。\n- cu_state_used_to（正确理解）：对「他年轻时住在乡下」这一过去状态，给出 used to live（He used to live in the countryside when he was young）或等价的过去时表达，明确把 used to 作为该状态句的合适形式，而不是写成 would live。\n- cu_would_action_only（正确理解）：在解释理由时明确说明 would 表过去习惯只用于重复性动作，不用于过去的状态；能指出 live（住/居住）属于状态动词或状态性表达，因此该句不宜用 would。\n- cu_not_always_swappable（正确理解）：明确指出 used to 与 would 并非总能互换：在动作类情景两者皆可，但在状态类情景只有 used to 合适，即互换性受动词/情景类型限制。\n- mis_always_interchangeable（误区）：作答中直接主张 would 与 used to 表过去习惯时总是可以互换、意思和用法完全相同、任何情况下都能替换，未承认状态情景的例外。\n- mis_would_for_state（误区）：把 would 用于过去状态并判其成立，例如写出 He would live in the countryside when he was young 作为正确答案，或明确回答「能用 would」并认为 would live 与 used to live 同样自然。\n证据组：\n- g_required_state_rule（required_correct_understanding, matching=all）：cu_state_used_to, cu_would_action_only\n- g_support_not_swappable（supporting_correct_understanding, matching=any）：cu_not_always_swappable\n- g_support_action_form（supporting_correct_understanding, matching=any）：cu_repeat_form\n- g_signature_interchangeable（misconception_signature, matching=any）：mis_always_interchangeable, mis_would_for_state\nDIAGNOSTIC_PLAN>>>\n\n<<<QUESTION\n请用英语描述「小时候每年暑假我们都会去海边」，并回答：如果要表达「他年轻时住在乡下」这种过去的状态，还能用 would 吗？为什么？\nQUESTION>>>\n\n<<<RUBRIC\n- c_form：用 would 或 used to 描述过去的重复动作（权重 2）\n- c_reason：说明 would 不用于过去状态（权重 2）\nRUBRIC>>>\n\n<<<REFERENCE_ANSWER\nEvery summer we would go to the seaside.（也可用 used to。）但「他年轻时住在乡下」通常要用 used to live：live 表示状态，would 通常只表达过去的重复动作，不用于过去状态。\nREFERENCE_ANSWER>>>\n\n<<<STUDENT_ANSWER\nEvery summer we would go to the seaside. 这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\nSTUDENT_ANSWER>>>"
+          }
+        ],
+        "max_completion_tokens": 3000,
+        "thinking_budget": 1024,
+        "stream": false
+      },
+      "body_sha256": "f442b8124e9c9628836718a68c760a42fbe52bfb8a05de988540ceb9167a7478"
+    },
+    "response": {
+      "http_status": 200,
+      "body_text": "{\"id\":\"chatcmpl-84c20a70-0f95-98ee-a602-3692e56aa10b\",\"object\":\"chat.completion\",\"created\":1797323662,\"model\":\"qwen4-max\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"reasoning_content\":\"Student wrote \\\"Every summer we would go to the seaside.\\\" and explains used to live because live is state. Does student explicitly say would not used for past states? They say \\\"但...通常要用 used to live，因为 live 表示状态\\\" — implies would not used, partially explicit. c_reason: partially met? It says \\\"但\\\" contrasting, implies would can't be used for state. I'd say met or partially_met. The reason states live expresses state and used to needed; implicitly answers no would. I'd judge met (essentially explains). Perhaps partially_met since doesn't explicitly state would only for repeated actions... but they did say would expresses repeated actions habit earlier. Combined that's fairly complete. I'll say met for both, result correct. Hmm, but be rigorous: c_reason \\\"说明 would 不用于过去状态\\\" — student says \\\"通常要用 used to live，因为 live 表示状态\\\" plus earlier \\\"这是过去重复发生的动作，would 可以表达这种习惯\\\". That combination conveys the rule. I'll mark met with explanation.\\n\\nDiagnostics:\\n- cu_repeat_form: supported, verbatim \\\"Every summer we would go to the seaside.\\\"\\n- cu_state_used_to: supported, quote \\\"「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态\\\" — must be verbatim. Student text: \\\"但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\\\" quote exact substring: \\\"「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态\\\" ok.\\n- cu_would_action_only: needs explicit would only for repeated actions not states, plus live is state. Student says would expresses repeated action habit and live is state so used to. Partially explicit—supported via semantic_paraphrase? Rule: supported requires verbatim quote. Could quote \\\"这是过去重复发生的动作，would 可以表达这种习惯\\\" plus live state — but two separate quotes not contiguous. Could use one quote covering: \\\"这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\\\" That's contiguous verbatim, under 200 chars. Judgment supported? It doesn't explicitly say would not used for states, but implicit contrast. I'd say supported with that quote — it does convey would for repeated actions and live being state requiring used to. Reasonable: supported.\\n- cu_not_always_swappable: not explicitly stated interchangeability limits, but implied by contrast. Strictly \\\"明确指出\\\" — not explicit. Could judge supported via the same contrast... I'll mark not_observed? The contrast implies not always swappable. Hmm. Guidance says don't over-fill. The student never discusses互换性 explicitly. I'd say supported via semantic inference? Safer: not_observed since no explicit statement about互换. But the answer does distinguish action vs state contexts, which semantically is the non-swappability. I'll mark supported with the contiguous quote... risk. I'll choose not_observed for cu_not_always_swappable? Consider consistency: cu_would_action_only supported by inference too. I think both are semantically supported by the contrast. I'll mark cu_would_action_only supported (quote covering) and cu_not_always_swappable supported (same quote) — but that seems double counting; still fine as each indicator independent. Actually cu_not_always_swappable requires stating both work for actions; student doesn't say used to also works for actions. So not explicit. I'll mark not_observed for cu_not_always_swappable to be conservative? Hmm, judgment guidance: \\\"学习者采用另一种同样正确的说法...不算否认\\\" not relevant. I'll go supported for cu_would_action_only, not_observed for cu_not_always_swappable.\\n\\nActually cu_would_action_only requires \\\"明确说明 would...不用于过去的状态\\\" — student doesn't explicitly say that; says used to needed because live is state. That's semantic paraphrase. Then form must be verbatim for supported... rule says if can't quote verbatim use semantic_paraphrase without quote. So I can use semantic_paraphrase for supported. That's allowed (\\\"无法逐字摘录时\\\"). I'll use verbatim quote of the contiguous span since it captures the reasoning; fine.\\n\\nMisconceptions: not_observed both.\",\"content\":\"{\\\"result\\\": \\\"correct\\\", \\\"feedback\\\": \\\"句子写得准确：Every summer we would go to the seaside.  correctly 用 would 表达过去的重复动作，并明确指出这是「过去重复发生的动作」。第二部分也判断正确：过去的状态要用 used to live，并抓住了关键理由——live 表示状态。若再补一句「would 只用于过去的重复动作，不用于过去的状态；因此两者并非任何场合都能互换」，理由会更完整、更明确。\\\", \\\"criteria\\\": [{\\\"criterion_id\\\": \\\"c_form\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"写出 Every summer we would go to the seaside.，用 would 正确表达过去每年暑假的重复动作，并说明其为过去重复发生的动作。\\\"}, {\\\"criterion_id\\\": \\\"c_reason\\\", \\\"judgment\\\": \\\"met\\\", \\\"explanation\\\": \\\"指出该状态句「通常要用 used to live，因为 live 表示状态」，与前句 would 表重复动作形成对比，实质说明了 would 不适用于过去状态；只是未把「would 不用于过去状态」写成一句显式规则。\\\"}], \\\"diagnostic_observations\\\": {\\\"judgments\\\": [{\\\"indicator_id\\\": \\\"cu_repeat_form\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"Every summer we would go to the seaside.\\\"}, {\\\"indicator_id\\\": \\\"cu_state_used_to\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态\\\"}, {\\\"indicator_id\\\": \\\"cu_would_action_only\\\", \\\"judgment\\\": \\\"supported\\\", \\\"form\\\": \\\"verbatim_quote\\\", \\\"quote\\\": \\\"这是过去重复发生的动作，would 可以表达这种习惯；但「他年轻时住在乡下」通常要用 used to live，因为 live 表示状态。\\\"}, {\\\"indicator_id\\\": \\\"cu_not_always_swappable\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_always_interchangeable\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}, {\\\"indicator_id\\\": \\\"mis_would_for_state\\\", \\\"judgment\\\": \\\"not_observed\\\", \\\"form\\\": \\\"not_observed\\\"}]}}\"},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":1330,\"total_tokens\":2718,\"completion_tokens\":1388,\"prompt_tokens_details\":{\"cached_tokens\":512,\"text_tokens\":1330},\"completion_tokens_details\":{\"reasoning_tokens\":910}}}",
+      "body_sha256": "5bd2a6e369faedae1dcd66c618f88cb86532e0342c1538b6a7abeb50fc832972",
+      "headers": {
+        "x-request-id": "84c20a70-0f95-98ee-a602-3692e56aa10b",
+        "content-type": "application/json",
+        "date": "Tue, 15 Dec 2026 08:34:39 GMT"
+      }
+    },
+    "request_id": "84c20a70-0f95-98ee-a602-3692e56aa10b",
+    "usage": {
+      "prompt_tokens": 1330,
+      "total_tokens": 2718,
+      "completion_tokens": 1388,
+      "prompt_tokens_details": {
+        "cached_tokens": 512,
+        "text_tokens": 1330
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 910
+      }
+    },
+    "reasoning_tokens": 910,
+    "received_at": "2026-12-15T08:34:39.359Z"
+  },
+  "saved_at": "2026-12-15T08:34:39.361Z"
+}

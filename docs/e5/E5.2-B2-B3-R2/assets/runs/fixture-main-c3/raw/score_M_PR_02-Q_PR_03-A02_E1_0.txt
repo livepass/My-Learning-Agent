@@ -1,0 +1,1 @@
+{"ordinary_assessment":{"result":"incorrect","feedback":"fixture","criteria":[{"criterion_id":"c_exclusive","judgment":"not_met","explanation":"fixture"},{"criterion_id":"c_independent","judgment":"not_met","explanation":"fixture"}]},"diagnosis":{"verdict":"misconception_present","explanation":"fixture","evidence_quotes":["互斥事件就是独立事件，A 和 B 互斥，"]}}
