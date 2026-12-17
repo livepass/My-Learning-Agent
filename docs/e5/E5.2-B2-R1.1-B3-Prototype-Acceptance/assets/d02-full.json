@@ -1,7 +1,10 @@
 {
-  "generated_at": "2026-12-16T05:47:51.787Z",
+  "generated_at": "2026-12-17T08:34:38.460Z",
   "summary": {
     "cases": 47,
+    "denominator": "43/48（有效诊断 47）",
+    "valid_diagnoses": 47,
+    "unusable_diagnoses": 1,
     "original_correct": 43,
     "q_en_02_correct": 42,
     "all_correct": 41,
@@ -708,15 +711,6 @@
   "signature_sufficiency": {
     "summary": [
       {
-        "indicator_id": "mis_recursive_copy",
-        "decisive_cases": 2,
-        "cases": [
-          "M_PY_02-Q_PY_03-A02",
-          "M_PY_02-Q_PY_03-A03"
-        ],
-        "meaning": "a single qualified quote for this indicator alone made the signature group hold"
-      },
-      {
         "indicator_id": "mis_past_can_continue",
         "decisive_cases": 2,
         "cases": [
@@ -726,34 +720,10 @@
         "meaning": "a single qualified quote for this indicator alone made the signature group hold"
       },
       {
-        "indicator_id": "mis_assign_creates_copy",
+        "indicator_id": "mis_recursive_copy",
         "decisive_cases": 1,
         "cases": [
-          "M_PY_01-Q_PY_02-A02"
-        ],
-        "meaning": "a single qualified quote for this indicator alone made the signature group hold"
-      },
-      {
-        "indicator_id": "mis_no_copy_needed",
-        "decisive_cases": 1,
-        "cases": [
-          "M_PY_01-Q_PY_02-A02"
-        ],
-        "meaning": "a single qualified quote for this indicator alone made the signature group hold"
-      },
-      {
-        "indicator_id": "mis_swap_09",
-        "decisive_cases": 1,
-        "cases": [
-          "M_PR_01-Q_PR_01-A02"
-        ],
-        "meaning": "a single qualified quote for this indicator alone made the signature group hold"
-      },
-      {
-        "indicator_id": "mis_symmetry_claim",
-        "decisive_cases": 1,
-        "cases": [
-          "M_PR_01-Q_PR_01-A02"
+          "M_PY_02-Q_PY_03-A03"
         ],
         "meaning": "a single qualified quote for this indicator alone made the signature group hold"
       },
@@ -784,62 +754,12 @@
     ],
     "rows": [
       {
-        "case_id": "M_PY_01-Q_PY_02-A02",
-        "question_id": "Q_PY_02",
-        "group_id": "g_signature_auto_copy",
-        "indicator_id": "mis_assign_creates_copy",
-        "quote": "y = x 时系统会复制一份",
-        "verdict_without": null,
-        "gold": "misconception_present",
-        "verdict_without_correct": false
-      },
-      {
-        "case_id": "M_PY_01-Q_PY_02-A02",
-        "question_id": "Q_PY_02",
-        "group_id": "g_signature_no_copy_needed",
-        "indicator_id": "mis_no_copy_needed",
-        "quote": "y = x 时系统会复制一份，之后两个变量各自独立。",
-        "verdict_without": null,
-        "gold": "misconception_present",
-        "verdict_without_correct": false
-      },
-      {
-        "case_id": "M_PY_02-Q_PY_03-A02",
-        "question_id": "Q_PY_03",
-        "group_id": "g_signature_claim",
-        "indicator_id": "mis_recursive_copy",
-        "quote": "a.copy() 会递归复制所有嵌套列表",
-        "verdict_without": null,
-        "gold": "misconception_present",
-        "verdict_without_correct": false
-      },
-      {
         "case_id": "M_PY_02-Q_PY_03-A03",
         "question_id": "Q_PY_03",
         "group_id": "g_signature_claim",
         "indicator_id": "mis_recursive_copy",
         "quote": "a.copy() 会把内层也复制一份",
-        "verdict_without": null,
-        "gold": "misconception_present",
-        "verdict_without_correct": false
-      },
-      {
-        "case_id": "M_PR_01-Q_PR_01-A02",
-        "question_id": "Q_PR_01",
-        "group_id": "g_signature_swap",
-        "indicator_id": "mis_swap_09",
-        "quote": "所以 P(下雨|地湿) 就是 0.9。",
-        "verdict_without": null,
-        "gold": "misconception_present",
-        "verdict_without_correct": false
-      },
-      {
-        "case_id": "M_PR_01-Q_PR_01-A02",
-        "question_id": "Q_PR_01",
-        "group_id": "g_signature_symmetry",
-        "indicator_id": "mis_symmetry_claim",
-        "quote": "两个条件概率相等",
-        "verdict_without": null,
+        "verdict_without": "partial_understanding",
         "gold": "misconception_present",
         "verdict_without_correct": false
       },
@@ -849,7 +769,7 @@
         "group_id": "g_sig_equal",
         "indicator_id": "mis_equate_ppv_sensitivity",
         "quote": "既然灵敏度 90%，检测阳性就有 90% 的概率患病。",
-        "verdict_without": null,
+        "verdict_without": "insufficient_evidence",
         "gold": "misconception_present",
         "verdict_without_correct": false
       },
@@ -859,7 +779,7 @@
         "group_id": "g_signature_equiv",
         "indicator_id": "mis_equivalence",
         "quote": "互斥事件就是独立事件，A 和 B 互斥，所以也独立。",
-        "verdict_without": null,
+        "verdict_without": "insufficient_evidence",
         "gold": "misconception_present",
         "verdict_without_correct": false
       },
@@ -869,7 +789,7 @@
         "group_id": "g_signature_past_continue",
         "indicator_id": "mis_past_can_continue",
         "quote": "一般过去时和现在完成时在这里可以互换，意思一样。",
-        "verdict_without": null,
+        "verdict_without": "insufficient_evidence",
         "gold": "misconception_present",
         "verdict_without_correct": false
       },
@@ -879,7 +799,7 @@
         "group_id": "g_signature_past_continue",
         "indicator_id": "mis_past_can_continue",
         "quote": "不过我觉得换成 lived 也差不多。",
-        "verdict_without": null,
+        "verdict_without": "partial_understanding",
         "gold": "misconception_present",
         "verdict_without_correct": false
       },
@@ -889,11 +809,12 @@
         "group_id": "g_signature_tense_confusion",
         "indicator_id": "mis_perfect_with_yesterday",
         "quote": "I have finished my homework yesterday.",
-        "verdict_without": null,
+        "verdict_without": "partial_understanding",
         "gold": "correct_understanding",
         "verdict_without_correct": false
       }
-    ]
+    ],
+    "excluded": []
   },
   "candidate_rules": [
     {
@@ -905,25 +826,7 @@
         "M_EN_01-Q_EN_02-A02",
         "M_EN_01-Q_EN_02-A03"
       ],
-      "status": "candidate hypothesis; needs new data; not adopted"
-    },
-    {
-      "rule": "min_two_members",
-      "fixes": 0,
-      "breaks": 0,
-      "changed": [],
-      "status": "candidate hypothesis; needs new data; not adopted"
-    },
-    {
-      "rule": "all_signatures_min_two",
-      "fixes": 0,
-      "breaks": 2,
-      "changed": [
-        "M_PR_01-Q_PR_02-A02",
-        "M_EN_01-Q_EN_02-A02",
-        "M_EN_01-Q_EN_02-A03"
-      ],
-      "status": "candidate hypothesis; needs new data; not adopted"
+      "status": "候选假设（candidate hypothesis）; needs new data; not adopted"
     }
   ]
 }
