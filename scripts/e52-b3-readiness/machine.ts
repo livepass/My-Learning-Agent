@@ -190,17 +190,21 @@ function withLevel(cycle: RepairCycle): RepairCycle {
  * Collapse duplicate `event_id`s. The first occurrence by `seq` wins; a later
  * one with a different payload is an integrity error, not a silent overwrite.
  */
-function dedupeByIdentity(events: readonly B3LedgerEvent[]): { kept: B3LedgerEvent[]; errors: IntegrityError[]; duplicates: Set<string> } {
+function dedupeByIdentity(events: readonly B3LedgerEvent[]): {
+  kept: B3LedgerEvent[];
+  errors: IntegrityError[];
+  duplicates: Array<{ event_id: string; seq: number }>;
+} {
   const byId = new Map<string, B3LedgerEvent>();
   const errors: IntegrityError[] = [];
-  const duplicates = new Set<string>();
+  const duplicates: Array<{ event_id: string; seq: number }> = [];
   for (const event of [...events].sort((a, b) => a.seq - b.seq)) {
     const existing = byId.get(event.event_id);
     if (!existing) {
       byId.set(event.event_id, event);
       continue;
     }
-    duplicates.add(event.event_id);
+    duplicates.push({ event_id: event.event_id, seq: event.seq });
     if (existing.payload_digest !== event.payload_digest) {
       errors.push({
         event_id: event.event_id,
@@ -238,12 +242,27 @@ function dedupeByAttempt(events: readonly B3LedgerEvent[]): { kept: B3LedgerEven
   return { kept: [...byAttempt.values(), ...nonDiagnosis].sort((a, b) => a.seq - b.seq), ignored };
 }
 
-/** Remove revoked events; the fold then restarts from creation. */
-function applyCorrections(events: readonly B3LedgerEvent[], errors: IntegrityError[]): B3LedgerEvent[] {
+/**
+ * Remove revoked events; the fold then restarts from creation.
+ *
+ * A correction beyond the fail-closed boundary cannot apply: it would rewrite
+ * the history the fold already refused to advance past (D1). Such corrections
+ * are reported as ignored instead of silently rewriting the frozen state.
+ */
+function applyCorrections(
+  events: readonly B3LedgerEvent[],
+  errors: IntegrityError[],
+  boundary: number,
+  ignored: IgnoredEvent[],
+): B3LedgerEvent[] {
   const known = new Set(events.map((event) => event.event_id));
   const revoked = new Set<string>();
   for (const event of events) {
     if (event.kind !== "correction") continue;
+    if (event.seq > boundary) {
+      ignored.push({ event_id: event.event_id, seq: event.seq, reason: `fail-closed after integrity error at seq ${boundary}` });
+      continue;
+    }
     const target = event.revokes_event_id;
     if (!target || !known.has(target)) {
       errors.push({
@@ -257,6 +276,10 @@ function applyCorrections(events: readonly B3LedgerEvent[], errors: IntegrityErr
     revoked.add(target);
   }
   return events.filter((event) => !revoked.has(event.event_id) || event.kind === "correction");
+}
+
+function firstErrorSeq(errors: readonly IntegrityError[]): number {
+  return errors.length === 0 ? Number.POSITIVE_INFINITY : Math.min(...errors.map((error) => error.seq));
 }
 
 /** Resolve an event's item key, preferring a server fingerprint when supplied. */
@@ -292,9 +315,8 @@ export function deriveMisconceptionState(
   // 2. idempotent dedupe ----------------------------------------------------
   const deduped = dedupeByIdentity(own);
   integrity_errors.push(...deduped.errors);
-  for (const id of deduped.duplicates) {
-    const first = deduped.kept.find((event) => event.event_id === id);
-    ignored.push({ event_id: id, seq: first?.seq ?? -1, reason: "duplicate event id: only the first occurrence is counted" });
+  for (const duplicate of deduped.duplicates) {
+    ignored.push({ event_id: duplicate.event_id, seq: duplicate.seq, reason: "duplicate event id: only the first occurrence is counted" });
   }
 
   // 3. one diagnosis per attempt -------------------------------------------
@@ -302,7 +324,16 @@ export function deriveMisconceptionState(
   ignored.push(...byAttempt.ignored);
 
   // 4. corrections ---------------------------------------------------------
-  const effective = applyCorrections(byAttempt.kept, integrity_errors);
+  // A correction beyond an already-detected error cannot apply (D1): it would
+  // rewrite history the fold has refused to advance past.
+  const boundaryBeforeCorrections = firstErrorSeq(integrity_errors);
+  const effective = applyCorrections(byAttempt.kept, integrity_errors, boundaryBeforeCorrections, ignored);
+
+  // D1: the first integrity error freezes the fold. Status is the value derived
+  // from the events strictly before that seq; everything at or after it is
+  // ignored rather than folded, so a broken record cannot be partly trusted.
+  const boundary = firstErrorSeq(integrity_errors);
+  const failClosed = boundary !== Number.POSITIVE_INFINITY;
 
   // 5. order by seq ---------------------------------------------------------
   const ordered = [...effective].sort((a, b) => a.seq - b.seq);
@@ -311,9 +342,14 @@ export function deriveMisconceptionState(
   let status: MisconceptionStatus = "active";
   let cycle = emptyCycle();
   let manual: { status: MisconceptionStatus; at_seq: number } | null = null;
-  let failClosed = false;
 
   for (const event of ordered) {
+    if (event.seq >= boundary) {
+      if (!ignored.some((item) => item.event_id === event.event_id)) {
+        ignored.push({ event_id: event.event_id, seq: event.seq, reason: `fail-closed after integrity error at seq ${boundary}` });
+      }
+      continue;
+    }
     if (event.kind === "correction") {
       // Corrections were already applied by removal; they never transition.
       continue;
@@ -323,11 +359,16 @@ export function deriveMisconceptionState(
       if (!manual || at >= manual.at_seq) {
         manual = { status: event.manual_status ?? status, at_seq: at };
         const before = status;
+        const cycleBefore = cycle.level;
         status = manual.status;
+        // D2: a manual status is the owner starting over. The old cycle is
+        // discarded and the manual event becomes the cycle's start, so one
+        // correct afterwards cannot complete a sequence the owner just reset.
+        cycle = withLevel({ independent_positives: [], started_by: { event_id: event.event_id, seq: event.seq }, transfer_verified: false, level: 0 });
         steps.push({
           seq: event.seq, event_id: event.event_id, attempt_id: event.attempt_id, class: "invalid",
-          before, after: status, cycle_before: cycle.level, cycle_after: cycle.level,
-          note: `manual status set to ${status} at seq ${at}`,
+          before, after: status, cycle_before: cycleBefore, cycle_after: cycle.level,
+          note: `manual status set to ${status} at seq ${at}; cycle cleared`,
         });
       }
       continue;
@@ -363,7 +404,6 @@ export function deriveMisconceptionState(
       // A broken or contradictory record may not advance, but it also may not be
       // silently dropped: it is recorded as ignored with its reason.
       ignored.push({ event_id: event.event_id, seq: event.seq, reason: qualified.reason });
-      if (integrity_errors.some((error) => error.seq === event.seq)) failClosed = true;
       continue;
     }
 
@@ -390,12 +430,11 @@ export function deriveMisconceptionState(
       // evidence with zero mastery weight, so it cannot even enter repairing.
       note = "answer revealed: exposure, no state change";
     } else if (qualified.class === "eligible_guided_positive") {
-      if (status === "active") {
-        status = "repairing";
-        note = "guided positive: teaching progress -> repairing";
-      } else {
-        note = "guided positive: no further change";
-      }
+      // D4: a guided correct shows teaching is making progress, not that the
+      // learner repaired the misconception unaided. Its entry condition into
+      // `repairing` is the same as everywhere else — a qualified independent
+      // correct — so a guided positive never changes the status.
+      note = "guided positive: teaching progress, no state change";
     } else if (qualified.class === "eligible_independent_positive") {
       if (qualified.counts === false) {
         note = `independent positive not counted: ${qualified.reason}`;
@@ -415,7 +454,12 @@ export function deriveMisconceptionState(
             ...cycle,
             independent_positives: [...cycle.independent_positives, { event_id: event.event_id, attempt_id: event.attempt_id, item_key: unknownItem ? fallback : item, seq: event.seq }],
           });
-          if (options.policy === "P1") {
+          if (status === "resolved") {
+            // D3: once resolved, only a target negative or a manual status may
+            // move the record. A further independent correct is corroboration,
+            // so it is recorded in the cycle but the status stays resolved.
+            note = "confirmation: independent positive after resolution, status unchanged";
+          } else if (options.policy === "P1") {
             status = "resolved";
             note = "one independent positive -> resolved (P1)";
           } else if (options.policy === "P2") {
@@ -428,7 +472,7 @@ export function deriveMisconceptionState(
             }
           } else {
             // P3 never resolves: there is no transfer signal to satisfy it.
-            status = status === "resolved" ? "resolved" : "repairing";
+            status = "repairing";
             note = "P3: transfer not verifiable, cannot resolve";
           }
         }

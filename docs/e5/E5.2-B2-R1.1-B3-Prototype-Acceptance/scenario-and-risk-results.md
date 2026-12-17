@@ -1,6 +1,8 @@
 # 场景、风险回放与策略指标
 
-> 数据：`assets/scenario-results.json`（35 场景）、`assets/policy-metrics.json`、`assets/risk-replay.json`、`assets/linked-counterfactual.json`。测试：`scripts/e52-b3-readiness/__tests__/readiness.test.ts`（51 用例）。
+> 数据：`assets/scenario-results.json`（35 场景）、`assets/policy-metrics.json`、`assets/risk-replay.json`、`assets/linked-counterfactual.json`。测试：`scripts/e52-b3-readiness/__tests__/readiness.test.ts`（51 用例）+ `fold-defects.test.ts`（18）+ `property.test.ts`（9）。
+>
+> **已由 R1.1-F 修正**：§2 的终态分布、§3 的 I02 一行随 D4（有提示的正确不改变状态）更新；§5 指标未变。修正依据见 [fold-closure.md](fold-closure.md)。
 
 ## 1. 约束先固定
 
@@ -20,16 +22,18 @@
 | 策略 | active | repairing | resolved | stale |
 |---|---:|---:|---:|---:|
 | P0-current | 34 | 0 | 0 | 1 |
-| P1 | 10 | 1 | 24 | 0 |
-| P2 | 10 | 18 | 7 | 0 |
-| P3 | 10 | 25 | 0 | 0 |
+| P1 | 11 | 0 | 24 | 0 |
+| P2 | 11 | 17 | 7 | 0 |
+| P3 | 11 | 24 | 0 | 0 |
+
+（R1.1-F / D4 后：I02 从 `repairing` 回到 `active`，P1 因此少一个 `repairing`，P2/P3 各少一个。）
 
 ## 3. 关键场景
 
 | 场景 | 内容 | P0-current | P1 | **P2** | P3 |
 |---|---|---|---|---|---|
 | I01 | 单次独立正确 | active | resolved ❌ | **repairing** | repairing |
-| I02 | 明确误区后提示正确 | active | repairing | **repairing** | repairing |
+| I02 | 明确误区后提示正确 | active | active | **active** | active |
 | I03 | 看完整答案后正确 | active | active | **active** | active |
 | I04 | 同一题两个版本都正确 | active | resolved ❌ | **repairing** | repairing |
 | I05 | 两道不同题独立正确 | active | resolved | **resolved** | repairing |
@@ -50,6 +54,8 @@
 ❌ = P1 违反安全约束（显式豁免）。⚠ = P2 残留风险。
 
 **I03 与旧版的关键差别**：R1 把「看答案后正确」归为 guided positive，`active` 会被改成 `repairing`。本轮归为 `exposure`，状态不变——与生产 `evidence-adapter.ts` 一致。
+
+**I02 与 R1.1 的差别（R1.1-F / D4）**：R1.1 让有提示的正确把 `active` 改成 `repairing`。这把「老师带着做对了」记成了「独立修复」，与 `repairing` 的进入条件（合格独立正确）不一致。本轮起有提示的正确只记教学进展，I02 终态为 `active`。
 
 **I30 / I31 的修复**：R1 的 I30 两次 attempt 都是 `learner_1`，测的不是「不同学习者」。本轮第二个 attempt 用 `learner_2`，事件被身份过滤忽略，P2 停在 `repairing`。
 
