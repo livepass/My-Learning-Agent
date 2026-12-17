@@ -2,6 +2,8 @@
 
 > 基线 `8bfcc70`（origin/main，含 R1）。真实模型调用 **0 次**。生产代码零改动。
 > R1 的历史结论保留在 `docs/e5/E5.2-B2-R1-B3-Readiness/`，**不覆盖**；其中被本轮修正的部分以本文档与 `corrections.md` 为准。
+>
+> **R1.1-F 收尾**：四个折叠缺陷 D1–D4、结构属性测试、D02 充分性重算、精简语义审计、四能力结论与 B3-P1 草案。见 [fold-closure.md](fold-closure.md)、[final-decision.md](final-decision.md)、[semantic-audit.md](semantic-audit.md)、[b3-p1-implementation-plan.md](b3-p1-implementation-plan.md)。本目录只追加与更正，历史段落不删除。
 
 ## 一条命令
 
@@ -38,3 +40,8 @@ npx vitest run --config vitest.b3-readiness.config.ts
 | `assets/policy-metrics.json` | 指标、字段覆盖、P3 不可产生 |
 | `assets/linked-counterfactual.json` | 生产函数 8 组 + 手动状态 + 兄弟误区 |
 | `assets/risk-replay.json` | J01/J01b/J02/J03 |
+| `fold-closure.md` | R1.1-F：D1–D4 前后对比、结构属性（10,500 次）、前缀/重放的语义 |
+| `semantic-audit.md` | R1.1-F：决策关键记录的精简语义审计 |
+| `assets/semantic-audit.json` | 逐条 `semantic_support` 与一句话理由 |
+| `final-decision.md` | R1.1-F：四能力结论与生产前置条件 |
+| `b3-p1-implementation-plan.md` | R1.1-F：B3-P1 生产实现草案 |
