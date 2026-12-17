@@ -1,11 +1,14 @@
 
 [1m[46m RUN [49m[22m [36mv3.2.4 [39m[90mD:/wo/code/My-Learning-Agent[39m
 
- [32m✓[39m scripts/e52-b3-readiness/__tests__/readiness.test.ts [2m([22m[2m51 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m scripts/e52-b3-readiness/__tests__/fold-defects.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m scripts/e52-b3-readiness/__tests__/property.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 316[2mms[22m[39m
+ [32m✓[39m scripts/e52-b3-readiness/__tests__/readiness.test.ts [2m([22m[2m51 tests[22m[2m)[22m[32m 88[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
-[2m      Tests [22m [1m[32m51 passed[39m[22m[90m (51)[39m
-[2m   Start at [22m 13:53:28
-[2m   Duration [22m 946ms[2m (transform 150ms, setup 131ms, collect 344ms, tests 54ms, environment 0ms, prepare 150ms)[22m
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m78 passed[39m[22m[90m (78)[39m
+[2m   Start at [22m 16:42:37
+[2m   Duration [22m 1.12s[2m (transform 266ms, setup 526ms, collect 662ms, tests 414ms, environment 1ms, prepare 531ms)[22m
+
 
 exit=0
