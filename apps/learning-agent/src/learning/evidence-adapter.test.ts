@@ -252,3 +252,83 @@ describe("E4.1a course provenance", () => {
 		expect(event.evidence?.concept_id).toBe("concept_45125622e640");
 	});
 });
+
+describe("diagnosis summary on the evidence", () => {
+	const diagnosis = {
+		diagnostic_version: "d1" as const,
+		misconception_id: "misc_1",
+		question_id: "q_algo_1",
+		question_version: "v1",
+		attempt_id: "att_202",
+		answer_sha256: "a".repeat(64),
+		verdict: "correct_understanding" as const,
+		judgments: [
+			{ indicator_id: "c_sorted", side: "correct_understanding" as const, judgment: "supported" as const, form: "verbatim_quote" as const, provenance: "qualified" as const, quote: "有序", qualification: "ok" },
+		],
+		basis: {
+			signature_satisfied: false,
+			all_required_satisfied: true,
+			positive_progress: true,
+			satisfied_groups: ["g_required"],
+			unsatisfied_required_groups: [],
+			positive_sources: ["c_sorted"],
+			conflict_groups: [],
+			material_conflict: false,
+		},
+		learner_summary: "本次回答提供了支持正确理解的证据。",
+	};
+
+	const withDiagnosis = (fingerprint?: string): LearningAttempt => {
+		const question: LearningQuestion = {
+			...sampleQuestion(),
+			...(fingerprint ? { content_fingerprint: fingerprint } : {}),
+			repair_target: {
+				target_version: 1,
+				misconception_id: "misc_1",
+				concept_id: "cs.algorithms.binary_search",
+				course_id: "course_cs",
+				description: "认为二分查找不需要有序",
+				profile_version: 1,
+				confirmed_at: "2026-11-03T00:00:00.000Z",
+				source: "learner_selected",
+			},
+			diagnostic_plan: {
+				diagnostic_version: "d1",
+				misconception_id: "misc_1",
+				question_id: "q_algo_1",
+				question_version: "v1",
+				question_kind: "application",
+				target_description_snapshot: "认为二分查找不需要有序",
+				indicators: [],
+				evidence_groups: [],
+			} as unknown as LearningQuestion["diagnostic_plan"],
+		};
+		return sampleAttempt(sampleAssessment({ diagnosis }), undefined, question);
+	};
+
+	it("carries a narrow summary and never the judgments or quotes", () => {
+		const event = buildEvidenceFromAssessment(withDiagnosis("stem_hash"), "learner_1");
+		const summary = event.evidence?.diagnosis;
+		expect(summary?.verdict).toBe("correct_understanding");
+		expect(summary?.misconception_id).toBe("misc_1");
+		expect(summary?.item_key).toBe("stem:stem_hash");
+		expect(summary?.plan_question_id).toBe("q_algo_1");
+		expect(summary?.payload_digest).toHaveLength(32);
+		const serialized = JSON.stringify(summary);
+		expect(serialized).not.toContain("有序");
+		expect(serialized).not.toContain("c_sorted");
+		expect(serialized).not.toContain("a".repeat(64));
+	});
+
+	it("leaves the item key null without a content fingerprint", () => {
+		expect(buildEvidenceFromAssessment(withDiagnosis(), "learner_1").evidence?.diagnosis?.item_key).toBeNull();
+	});
+
+	it("does not set misconception_id, so the ordinary rule has no claim on the row", () => {
+		expect(buildEvidenceFromAssessment(withDiagnosis(), "learner_1").evidence?.misconception_id).toBeUndefined();
+	});
+
+	it("omits the summary when the attempt has no diagnosis", () => {
+		expect(buildEvidenceFromAssessment(sampleAttempt(), "learner_1").evidence?.diagnosis).toBeUndefined();
+	});
+});

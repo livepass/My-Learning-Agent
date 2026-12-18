@@ -13,7 +13,7 @@ import { loadConfig, type InnoConfig } from "./config.js";
 import { installFetchLogger } from "./utils/fetch-logger.js";
 import { applyProviderProxyBypass } from "./utils/proxy-bypass.js";
 import { ensureDir, readJson, readText, statFile, writeJson } from "./storage/file-store.js";
-import { initializeLearnerStore } from "./memory/learner/profile-store.js";
+import { initializeLearnerStore, setDiagnosisPolicy } from "./memory/learner/profile-store.js";
 import {
 	getCurrentSessionId,
 	getSession,
@@ -155,6 +155,10 @@ async function ensureBootstrapped(): Promise<void> {
 		if (learnerStore.mode !== "owner") {
 			logger.warn({ mode: learnerStore.mode, code: learnerStore.code }, "L1 learner store is not writable in this process");
 		}
+		// E5.2-B3-P1: the diagnosis fold's reach is a deliberate switch, default
+		// off. Setting it after ownership is acquired means a policy change also
+		// refolds the existing history under the new value.
+		await setDiagnosisPolicy(paths.learnerDataDir, config.memory?.diagnosisState ?? "off");
 
 		workspaceRegistry = new WorkspaceRegistry(paths.workspaceDir, dataDir);
 		workspaceRegistry.ensureBootstrapped();

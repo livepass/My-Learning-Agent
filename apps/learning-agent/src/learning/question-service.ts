@@ -7,6 +7,7 @@ import { adoptableExcerpt, resolveDesignation, retrievalCandidates, type Knowled
 import { generateQuestion, type GeneratedQuestion, type QuestionGenerationFailureCode } from "./question-generator.js";
 import { requestFingerprint, type QuestionGenerationRequest } from "./question-request.js";
 import type { ModelCompletion } from "../shared/model-completion.js";
+import { questionContentFingerprint } from "../shared/question-content.js";
 import type { L2SearchResult } from "../memory/l2/l2-search.js";
 import type { LearningModelIdentity, LearningQuestion, MisconceptionRepairTarget, PublicLearningQuestion } from "../memory/learner/types.js";
 
@@ -494,6 +495,12 @@ function toLearningQuestion(
 		rubric: generated.rubric,
 		hints: generated.hints,
 		reference_answer: generated.reference_answer,
+		// E5.2-B3-P1: content identity, computed here and never accepted from the
+		// model or the client. `generation.fingerprint` is the *request* identity;
+		// two different requests can produce the same exercise, and only this one
+		// can tell the misconception fold whether two correct answers used two
+		// different items.
+		content_fingerprint: questionContentFingerprint(generated.prompt),
 		knowledge: generated.knowledge,
 		// E5.2-B1: the target comes from the server's own resolution — never from
 		// `generated`, whose only contribution is the question text.

@@ -35,6 +35,7 @@ import {
 	saveDedupeIndex,
 	type DedupeIndex,
 } from "./dedupe-index.js";
+import type { DiagnosisStatePolicy } from "../../shared/misconception-fold.js";
 import { MisconceptionIdentityError } from "./misconception-identity.js";
 import {
 	PROJECTION_RULE_VERSION,
@@ -142,6 +143,13 @@ interface StoreState {
 	lastSeq: number;
 	/** In-memory dedupe index, rebuilt on every ownership acquisition. */
 	dedupe?: DedupeIndex;
+	/**
+	 * E5.2-B3-P1: what the diagnosis fold may do in this process. Defaults to
+	 * `off`; the server sets it from config at bootstrap. It lives here because
+	 * every projection commit — write, recovery, rebuild — must use the same
+	 * value, and the store is the one place all of them pass through.
+	 */
+	diagnosisPolicy: DiagnosisStatePolicy;
 }
 
 const stores = new Map<string, StoreState>();
@@ -334,6 +342,7 @@ async function fullRebuildLocked(state: StoreState, profile: LearnerProfile): Pr
 		mode: "full",
 		lastSeq: state.lastSeq,
 		asOf: projectionAsOf(events),
+		diagnosisPolicy: state.diagnosisPolicy,
 	});
 	await saveProfileLocked(state, profile);
 	return { applied: result.applied, appliedSeq: result.lastSeq };
@@ -384,6 +393,7 @@ async function recoverLocked(
 		mode: "incremental",
 		lastSeq: state.lastSeq,
 		asOf: latestAsOf(profile, pending),
+		diagnosisPolicy: state.diagnosisPolicy,
 	});
 	if (persist) await saveProfileLocked(state, profile);
 	return { applied: pending.length, appliedSeq: result.lastSeq };
@@ -397,6 +407,7 @@ async function projectAfterAppend(state: StoreState, profile: LearnerProfile, ev
 			mode: "incremental",
 			lastSeq: event.seq,
 			asOf: latestAsOf(profile, [event], new Date(event.timestamp)),
+			diagnosisPolicy: state.diagnosisPolicy,
 		});
 		await saveProfileLocked(state, profile);
 		return { applied: 1, appliedSeq: result.lastSeq };
@@ -444,6 +455,7 @@ async function bootstrap(state: StoreState): Promise<void> {
 				mode: "full",
 				lastSeq: state.lastSeq,
 				asOf: projectionAsOf(events),
+				diagnosisPolicy: state.diagnosisPolicy,
 			});
 		} else {
 			profile.projection = { applied_seq: 0, rule_version: PROJECTION_RULE_VERSION };
@@ -463,6 +475,7 @@ async function bootstrap(state: StoreState): Promise<void> {
 				mode: "full",
 				lastSeq: state.lastSeq,
 				asOf: projectionAsOf(events),
+				diagnosisPolicy: state.diagnosisPolicy,
 			});
 			await saveProfileLocked(state, profile);
 		} else {
@@ -484,6 +497,7 @@ async function initializeState(canonical: string): Promise<StoreState> {
 		mode: "read_only",
 		mutex: Promise.resolve(),
 		lastSeq: 0,
+		diagnosisPolicy: "off",
 	};
 	try {
 		state.lock = await acquireWriterLock(canonical);
@@ -584,6 +598,31 @@ export async function initializeLearnerStore(dir: string): Promise<LearnerStoreS
 		logger.error({ code: converted.code }, "learner store initialisation failed");
 		return { mode: "unavailable", lastSeq: 0, code: converted.code };
 	}
+}
+
+/**
+ * E5.2-B3-P1: set what the diagnosis fold may do for this data directory.
+ *
+ * A change requires a rebuild, not just a new flag: the fold's cursor is
+ * persisted, so rows already folded under `off` carry a cursor that says "seen,
+ * no transition" — resuming would never apply them. Rebuilding folds the whole
+ * history under the new policy and rewrites the cursor, which is exactly what
+ * the cursor is derived state for.
+ *
+ * Safe to call with the current value (a no-op), and safe on a read-only store
+ * (the flag is remembered for when this process becomes the owner).
+ */
+export async function setDiagnosisPolicy(dir: string, policy: DiagnosisStatePolicy): Promise<void> {
+	const state = await getState(dir);
+	if (state.diagnosisPolicy === policy) return;
+	state.diagnosisPolicy = policy;
+	if (state.mode !== "owner") return;
+	await withMutex(state, async () => {
+		await assertOwner(state);
+		const profile = await readProfileFile(state);
+		if (!profile) return;
+		await fullRebuildLocked(state, profile);
+	});
 }
 
 /** Load the profile, repairing any pending projection first. */
@@ -936,6 +975,7 @@ export async function rebuildLearnerProjection(
 			mode: "full",
 			lastSeq: state.lastSeq,
 			asOf,
+			diagnosisPolicy: state.diagnosisPolicy,
 		});
 		const after = stableStringify({ ...profile, version: 0, updated_at: "" });
 		const changed = before !== after;
@@ -1053,6 +1093,7 @@ export async function recoverMissingProfile(
 				mode: "full",
 				lastSeq: state.lastSeq,
 				asOf: projectionAsOf(events),
+				diagnosisPolicy: state.diagnosisPolicy,
 			});
 		}
 		profile.manual_fields_lost = true;

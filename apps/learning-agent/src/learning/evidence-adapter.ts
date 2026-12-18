@@ -1,6 +1,7 @@
 import { createLearningEvidenceEvent } from "../memory/learner/evidence.js";
 import { isSafeRecordId } from "../courses/types.js";
 import { LearningContractError } from "./contracts.js";
+import { buildDiagnosisSummary } from "./diagnosis-summary.js";
 import type {
 	LearningAttempt,
 	LearningEvent,
@@ -29,6 +30,11 @@ export const RUBRIC_EVALUATION_CONFIDENCE = 0.8;
  * 4. Binds authoritative LearningAttemptProvenance into event.evidence.learning_attempt.
  * 5. Does NOT leak user answer, reference answer, rubric definitions, or raw model response to metadata.
  * 6. Omits delay_seconds, transfer_distance, learner_confidence, misconception_id without verified sources.
+ * 7. E5.2-B3-P1: when the attempt carries a diagnosis, its summary (identity,
+ *    verdict, plan binding, item key, digest — never quotes or indicator ids)
+ *    travels on `evidence.diagnosis`. The summary is what gives the record its
+ *    state owner: the projection advances a diagnosis-bearing record through the
+ *    fold, and the ordinary result-based transition stands aside.
  */
 export function buildEvidenceFromAssessment(
 	attempt: LearningAttempt,
@@ -122,6 +128,15 @@ export function buildEvidenceFromAssessment(
 		// without the field simply stay unclassified.
 		const courseId = question.generation?.course_id;
 		if (isSafeRecordId(courseId)) event.evidence.course_id = courseId;
+		// E5.2-B3-P1: the diagnosis summary is the evidence's state owner. It is
+		// built here, from the saved attempt and its validated diagnosis, so the
+		// ledger row and the attempt record cannot describe different observations.
+		const diagnosis = assessment.diagnosis;
+		if (diagnosis) {
+			// `misconception_id` is deliberately not set: it is the ordinary
+			// result-based link's trigger, and this row must not have two owners.
+			event.evidence.diagnosis = buildDiagnosisSummary(attempt, diagnosis);
+		}
 	}
 
 	return event;

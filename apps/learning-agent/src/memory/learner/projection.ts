@@ -1,10 +1,12 @@
 import { isDerivedConceptId } from "../../shared/concept-id.js";
+import type { DiagnosisStatePolicy } from "../../shared/misconception-fold.js";
 import { applyLearningEventToProfile } from "./auto-profile.js";
 import { buildEffectiveEvidence } from "./corrections.js";
 import { evidenceFromEvent } from "./evidence.js";
 import type { StoredEvent } from "./event-log.js";
 import {
 	applyDerivedKnowledgeState,
+	applyDiagnosisTransition,
 	applyEvidenceToLinkedMisconception,
 	projectKnowledgeState,
 } from "./state-engine.js";
@@ -26,7 +28,16 @@ import type {
  * paths cannot drift apart.
  */
 
-export const PROJECTION_RULE_VERSION = 2;
+/**
+ * Rule version. A bump forces every existing profile through a full rebuild
+ * (`profile-store` compares the stored version and replays the whole ledger).
+ *
+ * 3 — E5.2-B3-P1: a misconception may now carry `diagnosis_state`. A profile
+ * written by rule 2 has diagnosis-bearing evidence but no fold cursor, and an
+ * incremental commit would fold only the newest row and miss the ones before
+ * it. The rebuild folds the whole history once and writes the cursor.
+ */
+export const PROJECTION_RULE_VERSION = 3;
 
 const DEFAULT_DIAGNOSIS = "有学习接触记录，尚未形成稳定掌握度判断。";
 
@@ -170,7 +181,14 @@ export function resetDerivedFields(
 	// Misconception status is derived from linked evidence unless a human owns
 	// it. Resetting it prevents a correction (for example to `unknown`) from
 	// leaving a stale `repairing` transition behind.
+	//
+	// E5.2-B3-P1: the diagnosis cursor is derived too, and must be discarded with
+	// the status. A rebuild that kept the cursor would resume from the end of a
+	// history it just reset and never fold the events again.
 	for (const item of profile.misconceptions) {
+		// The cursor is always derived, even for a human-owned status: the fold
+		// must re-read the whole history, and only the *status* is the human's.
+		delete item.diagnosis_state;
 		if (item.manual?.status) continue;
 		item.status = "active";
 		item.last_seen_at = item.first_seen_at;
@@ -255,13 +273,34 @@ export function projectKnowledge(
 	return changed;
 }
 
-/** Apply linked-evidence transitions to misconceptions in ledger order. */
+/**
+ * Apply misconception transitions to the profile in ledger order.
+ *
+ * Two writers, split by evidence kind, never both on one row:
+ *
+ * - a row carrying a diagnosis summary goes to `applyDiagnosisTransition`, the
+ *   only writer that may move a record through the diagnosis fold;
+ * - every other row keeps the ordinary linked-evidence rule.
+ *
+ * The full history is passed along because the fold is a function of it: an
+ * incremental commit and a full rebuild must reach the same state for the same
+ * prefix, so neither may look at only its own slice.
+ */
 export function applyEvidenceTransitions(
 	profile: LearnerProfile,
 	items: { evidence: LearningEvidence; seq: number }[],
+	options: { diagnosisPolicy?: DiagnosisStatePolicy } = {},
 ): number {
 	let changed = 0;
-	for (const item of [...items].sort((a, b) => a.seq - b.seq)) {
+	const ordered = [...items].sort((a, b) => a.seq - b.seq);
+	for (const item of ordered) {
+		if (item.evidence.diagnosis) {
+			if (applyDiagnosisTransition(profile, item.evidence, ordered, {
+				seq: item.seq,
+				policy: options.diagnosisPolicy ?? "off",
+			})) changed += 1;
+			continue;
+		}
 		if (applyEvidenceToLinkedMisconception(profile, item.evidence, { eventSeq: item.seq })) changed += 1;
 	}
 	return changed;
@@ -285,6 +324,12 @@ export interface ProjectionCommitOptions {
 	 * The caller supplies the latest observed fact time in both cases.
 	 */
 	asOf: Date;
+	/**
+	 * E5.2-B3-P1: what the diagnosis fold may do. Defaults to `off`, which records
+	 * the fold cursor but never changes a status — the shipped default until the
+	 * B3-P1 switch is turned on deliberately.
+	 */
+	diagnosisPolicy?: DiagnosisStatePolicy;
 }
 
 /**
@@ -314,7 +359,7 @@ export function commitProjection(
 		evidence = transitionItems.map((item) => item.evidence);
 	}
 
-	applyEvidenceTransitions(profile, transitionItems);
+	applyEvidenceTransitions(profile, transitionItems, { diagnosisPolicy: options.diagnosisPolicy });
 	const knowledgeChanged = projectKnowledge(profile, evidence, options.asOf);
 
 	profile.derived_summary = options.mode === "full"

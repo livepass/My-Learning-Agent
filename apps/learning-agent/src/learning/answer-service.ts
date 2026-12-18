@@ -24,9 +24,11 @@ import type {
 	LearningAttempt,
 	LearningAttemptProgress,
 	LearningCheckpoint,
+	LearningEvaluationFailure,
 	LearningEvent,
 	LearningQuestion,
 	LearningSessionRecord,
+	MisconceptionDiagnosis,
 	ValidatedLearningAssessment,
 } from "../memory/learner/types.js";
 
@@ -394,53 +396,87 @@ export async function evaluateAttempt(
 	}
 
 	// Validate the model reply and re-derive result/score server-side.
-	let assessment: ValidatedLearningAssessment;
-	try {
-		const candidate = parseAssessmentCandidate(completion.text, scoringQuestion);
-		assessment = validateAssessmentCandidate(
-			{
-				question_id: attempt.question_id,
-				question_version: attempt.question_version,
-				result: candidate.result,
-				feedback: candidate.feedback,
-				...(candidate.unknown_reason ? { unknown_reason: candidate.unknown_reason } : {}),
-				criteria: candidate.criteria,
-			},
-			attempt,
-			completion.model,
-			deps.now ? deps.now() : new Date(),
-		);
-		// E5.2-B2-B1: the diagnosis is derived only from the question's frozen plan
-		// and the saved answer. It never feeds back into `result`/`score`, and a
-		// failure here fails the whole evaluation (see the catch below) rather than
-		// being silently dropped.
-		if (scoringQuestion.diagnostic_plan) {
-			assessment = {
-				...assessment,
-				diagnosis: validateDiagnosis(attempt, answerSha256(attempt.answer), candidate.diagnostic_observations),
-			};
-		}
-	} catch (err) {
-		// The model produced an unparseable / inconsistent assessment. Record it
-		// as an invalid assessment so a manual retry can follow.
-		const failProgress: Extract<LearningAttemptProgress, { stage: "evaluation_failed" }> = {
-			stage: "evaluation_failed",
-			failure: {
-				code: "invalid_assessment",
-				message: err instanceof LearningContractError ? err.message : "模型输出未通过评分校验",
-				failed_at: deps.now ? deps.now().toISOString() : new Date().toISOString(),
-			},
-		};
+	//
+	// E5.2-B3-P1: the diagnosis and the ordinary score are validated in separate
+	// steps. They share one model reply but not one failure domain — the ordinary
+	// track rejects a whole evaluation when its result contradicts its rubric
+	// judgments, and that used to discard a diagnosis that was already valid and
+	// re-derivable (`M_PR_02-Q_PR_03-A03` in the Main run). Each failure is now
+	// recorded with whatever the other step produced, so neither is lost.
+	const failProgress = (failure: LearningEvaluationFailure): Extract<LearningAttemptProgress, { stage: "evaluation_failed" }> => ({
+		stage: "evaluation_failed",
+		failure,
+	});
+	const failAndReport = async (record: LearningEvaluationFailure): Promise<AnswerServiceFailure> => {
 		try {
 			await deps.learningRecordStore.failEvaluation(sessionId, attemptId, {
 				expectedRevision: afterBegin.checkpoint.revision,
 				evaluationRunId,
-				progress: failProgress,
+				progress: failProgress(record),
 			});
 		} catch (recordErr) {
 			if (!(recordErr instanceof LearningRecordError)) throw recordErr;
 		}
 		return failure(422, "invalid_assessment", "模型输出未通过评分校验，请重试。");
+	};
+	const failedAt = () => (deps.now ? deps.now() : new Date()).toISOString();
+
+	let assessment: ValidatedLearningAssessment;
+	try {
+		const candidate = parseAssessmentCandidate(completion.text, scoringQuestion);
+
+		// Step 1: the diagnosis, derived only from the frozen plan and the saved
+		// answer. It never feeds back into `result`/`score`. A diagnosis failure
+		// still fails the evaluation (an unreadable plan must not be served as
+		// "no diagnosis"), but it is recorded as such.
+		let diagnosis: MisconceptionDiagnosis | undefined;
+		if (scoringQuestion.diagnostic_plan) {
+			try {
+				diagnosis = validateDiagnosis(attempt, answerSha256(attempt.answer), candidate.diagnostic_observations);
+			} catch (err) {
+				return await failAndReport({
+					code: "invalid_assessment",
+					message: err instanceof LearningContractError ? err.message : "专项诊断未通过校验",
+					failed_at: failedAt(),
+					diagnosis_error: err instanceof LearningContractError ? err.message : "专项诊断未通过校验",
+				});
+			}
+		}
+
+		// Step 2: the ordinary score. On failure the diagnosis travels with the
+		// failure record, so a retry — or a later state projection — can still see
+		// what the frozen plan established.
+		try {
+			assessment = validateAssessmentCandidate(
+				{
+					question_id: attempt.question_id,
+					question_version: attempt.question_version,
+					result: candidate.result,
+					feedback: candidate.feedback,
+					...(candidate.unknown_reason ? { unknown_reason: candidate.unknown_reason } : {}),
+					criteria: candidate.criteria,
+				},
+				attempt,
+				completion.model,
+				deps.now ? deps.now() : new Date(),
+			);
+		} catch (err) {
+			return await failAndReport({
+				code: "invalid_assessment",
+				message: err instanceof LearningContractError ? err.message : "模型输出未通过评分校验",
+				failed_at: failedAt(),
+				...(diagnosis ? { diagnosis } : {}),
+			});
+		}
+
+		if (diagnosis) assessment = { ...assessment, diagnosis };
+	} catch (err) {
+		// The reply could not even be parsed into a candidate.
+		return await failAndReport({
+			code: "invalid_assessment",
+			message: err instanceof LearningContractError ? err.message : "模型输出未通过评分校验",
+			failed_at: failedAt(),
+		});
 	}
 
 	try {
