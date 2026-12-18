@@ -22,8 +22,16 @@ import type { MisconceptionDiagnosticPlan } from "../../apps/learning-agent/src/
 const ROOT = resolve(process.cwd());
 const MAIN = join(ROOT, "docs", "e5", "E5.2-B2-B3-Main", "assets");
 const RUN = join(MAIN, "runs", "main-formal");
-const OUT = resolve(process.argv[2] ?? join(ROOT, "docs", "e5", "E5.2-B2-R1.1-B3-Prototype-Acceptance", "assets"));
 const DATASET = join(ROOT, "docs", "e5", "E5.2-B2-B3-Pilot-P1", "assets", "dataset", "gold-v1.jsonl");
+
+// F3: the CLI takes `--out <dir>` like every other script here; a bare positional
+// argument silently wrote to a directory nobody expected.
+const args = process.argv.slice(2);
+const argValue = (name: string): string | undefined => {
+  const index = args.indexOf(name);
+  return index >= 0 ? args[index + 1] : undefined;
+};
+const OUT = resolve(argValue("--out") ?? join(ROOT, "docs", "e5", "E5.2-B2-R1.1-B3-Prototype-Acceptance", "assets"));
 
 interface Sample {
   case_id: string;
@@ -61,6 +69,31 @@ function rawFrom(judgments: StoredE2["judgments"]): unknown[] {
     ...(typeof item.quote === "string" ? { quote: item.quote } : {}),
   }));
 }
+
+/**
+ * F3: withdraw one judgment the way a re-observation would.
+ *
+ * R1.1 *removed* the judgment from the array, which `qualifyDiagnosticJudgments`
+ * rejects as MISSING_INDICATOR — so "the verdict without this indicator" was
+ * never actually computed (every row came back null and was silently counted as
+ * decisive). Flipping the judgment to `not_observed` (no form, no quote) is what
+ * "the model did not observe this indicator" looks like in the frozen contract,
+ * and it re-evaluates through the real ladder.
+ */
+function withoutIndicator(judgments: StoredE2["judgments"], indicatorId: string): unknown[] {
+  return (judgments ?? []).map((item) => (
+    item.indicator_id === indicatorId
+      ? { indicator_id: item.indicator_id, judgment: "not_observed", form: "not_observed" }
+      : {
+        indicator_id: item.indicator_id,
+        judgment: item.judgment,
+        form: item.form,
+        ...(typeof item.quote === "string" ? { quote: item.quote } : {}),
+      }
+  ));
+}
+
+type Evaluation = ReturnType<typeof evaluateDiagnosis>;
 
 function verdictOf(plan: MisconceptionDiagnosticPlan, answer: string, raw: unknown[]): string | null {
   const evaluation = evaluateDiagnosis({ plan, answer, raw });
@@ -103,24 +136,39 @@ async function main(): Promise<void> {
   // --- signature sufficiency: which indicators are load-bearing? ----------
   // For each signature group, an indicator is "solely decisive" in a diagnosis
   // when it is the only qualified `supported` member of the group, the group is
-  // `any`, and removing it would flip the verdict away from misconception_present.
+  // `any`, and withdrawing it (→ `not_observed`) would flip the verdict away
+  // from misconception_present.
+  //
+  // F3: the earlier version deleted the judgment instead of flipping it, so the
+  // re-evaluation was rejected as MISSING_INDICATOR, `verdict_without` was null
+  // on every row, and `null !== "misconception_present"` made each such row look
+  // decisive. A row that still fails to re-evaluate is now excluded and its
+  // reason recorded, never counted.
   const sufficiency: Array<Record<string, unknown>> = [];
+  const excluded: Array<Record<string, unknown>> = [];
   const indicatorSolo = new Map<string, number>();
   for (const sample of samples) {
     const plan = plans.get(sample.question_id);
     const stored = JSON.parse(await readFile(join(RUN, "results", `${sample.case_id}.E2.r0.json`), "utf-8")) as StoredE2;
     if (!plan || !stored.judgments || stored.judgments.length === 0) continue;
-    const raw = rawFrom(stored.judgments);
     for (const group of plan.evidence_groups) {
       if (group.purpose !== "misconception_signature" || group.matching !== "any") continue;
       const supported = stored.judgments.filter((item) => group.indicator_ids.includes(item.indicator_id) && item.judgment === "supported");
       if (supported.length !== 1) continue;
       const sole = supported[0]!;
-      // Remove it and see whether the signature group still holds.
-      const without = raw.filter((item) => (item as { indicator_id?: string }).indicator_id !== sole.indicator_id);
-      const after = verdictOf(plan, sample.student_answer, without);
-      const decisive = after !== "misconception_present";
-      if (!decisive) continue;
+      const evaluation: Evaluation = evaluateDiagnosis({ plan, answer: sample.student_answer, raw: withoutIndicator(stored.judgments, sole.indicator_id) });
+      if (!evaluation.ok) {
+        excluded.push({
+          case_id: sample.case_id,
+          question_id: sample.question_id,
+          group_id: group.group_id,
+          indicator_id: sole.indicator_id,
+          reason: `${evaluation.code}: ${evaluation.detail}`,
+        });
+        continue;
+      }
+      const after = evaluation.outcome.verdict;
+      if (after === "misconception_present") continue;
       indicatorSolo.set(sole.indicator_id, (indicatorSolo.get(sole.indicator_id) ?? 0) + 1);
       sufficiency.push({
         case_id: sample.case_id,
@@ -143,11 +191,12 @@ async function main(): Promise<void> {
     }))
     .sort((a, b) => b.decisive_cases - a.decisive_cases);
 
-  // --- up to three candidate rules, net effect measured, none adopted ------
-  // Each rule is a plan-shaping hypothesis. The net effect counts fixes and new
-  // errors over the same 47 cases; none is adopted because the sample is tiny.
+  // --- one candidate rule, net effect measured, none adopted ---------------
+  // F3: `min_two_members` changed nothing on any of the 47 cases — a rule with an
+  // empty effect set is not a finding, so it is dropped rather than reported as
+  // "fixes 0, breaks 0". `all_signatures` stays because its effect is real.
   const candidateRules: Array<Record<string, unknown>> = [];
-  const applyRule = async (rule: "all_signatures" | "min_two_members" | "all_signatures_min_two"): Promise<{ fixes: number; breaks: number; changed: string[] }> => {
+  const applyAllSignatures = async (): Promise<{ fixes: number; breaks: number; changed: string[] }> => {
     let fixes = 0;
     let breaks = 0;
     const changed: string[] = [];
@@ -157,19 +206,7 @@ async function main(): Promise<void> {
       if (!plan || !stored.judgments || stored.judgments.length === 0) continue;
       const raw = rawFrom(stored.judgments);
       const before = verdictOf(plan, sample.student_answer, raw);
-      let shaped = plan;
-      if (rule === "all_signatures" || rule === "all_signatures_min_two") shaped = withAllSignatures(plan);
-      if (rule === "min_two_members" || rule === "all_signatures_min_two") {
-        shaped = {
-          ...shaped,
-          evidence_groups: shaped.evidence_groups.map((group) => (
-            group.purpose === "misconception_signature" && group.indicator_ids.length < 2
-              ? { ...group, matching: "all" as const }
-              : group
-          )),
-        };
-      }
-      const after = verdictOf(shaped, sample.student_answer, raw);
+      const after = verdictOf(withAllSignatures(plan), sample.student_answer, raw);
       if (after === before) continue;
       changed.push(sample.case_id);
       const wasCorrect = before === sample.gold_diagnosis;
@@ -179,16 +216,23 @@ async function main(): Promise<void> {
     }
     return { fixes, breaks, changed };
   };
-  for (const rule of ["all_signatures", "min_two_members", "all_signatures_min_two"] as const) {
-    candidateRules.push({ rule, ...(await applyRule(rule)), status: "candidate hypothesis; needs new data; not adopted" });
-  }
+  candidateRules.push({
+    rule: "all_signatures",
+    ...(await applyAllSignatures()),
+    status: "候选假设（candidate hypothesis）; needs new data; not adopted",
+  });
 
   const total = rows.length;
   const score = (arm: "original_correct" | "q_en_02_correct" | "all_correct") => rows.filter((row) => row[arm] === true).length;
   const changes = (arm: "changed_by_q_en_02" | "changed_by_all") => rows.filter((row) => row[arm] === true);
 
+  // F3: one denominator, stated the same way everywhere. The Main set is 48
+  // cases; one produced no usable E2 diagnosis, so every rate here is over 47.
   const summary = {
     cases: total,
+    denominator: `${score("original_correct")}/48（有效诊断 47）`,
+    valid_diagnoses: total,
+    unusable_diagnoses: 48 - total,
     original_correct: score("original_correct"),
     q_en_02_correct: score("q_en_02_correct"),
     all_correct: score("all_correct"),
@@ -205,7 +249,7 @@ async function main(): Promise<void> {
     generated_at: new Date().toISOString(),
     summary,
     rows,
-    signature_sufficiency: { summary: sufficiencySummary, rows: sufficiency },
+    signature_sufficiency: { summary: sufficiencySummary, rows: sufficiency, excluded },
     candidate_rules: candidateRules,
   }, null, 2) + "\n", "utf-8");
   console.log(JSON.stringify({ ...summary, sufficiency: sufficiencySummary, candidate_rules: candidateRules }, null, 2));

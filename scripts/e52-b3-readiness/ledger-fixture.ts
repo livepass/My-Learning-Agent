@@ -89,7 +89,19 @@ export function event(spec: EventSpec): B3LedgerEvent {
     ...(spec.revokes_event_id ? { revokes_event_id: spec.revokes_event_id } : {}),
     ...(spec.manual_status ? { manual_status: spec.manual_status } : {}),
     ...(spec.at_seq === undefined ? {} : { at_seq: spec.at_seq }),
-    payload_digest: spec.payload_digest ?? hex64(JSON.stringify({ kind, verdict: payload?.verdict ?? null, itemKey, hint })),
+    // D1: the digest must cover every field a fold decision reads. When it only
+    // covered {kind, verdict, itemKey, hint}, a duplicate id whose event pointed
+    // at another question, version, attempt or identity key looked identical.
+    payload_digest: spec.payload_digest ?? hex64(JSON.stringify({
+      kind,
+      key: [identity.learner_id, identity.course_id, identity.concept_id, identity.misconception_id],
+      attempt_id: spec.attempt_id,
+      question_id: spec.question_id,
+      question_version: spec.question_version ?? "1",
+      verdict: payload?.verdict ?? null,
+      hint,
+      item_key: itemKey,
+    })),
   };
 }
 

@@ -1,6 +1,8 @@
 # B3 离线原型：折叠设计、资格契约与迁移表
 
 > 代码：`scripts/e52-b3-readiness/{machine,qualify,ledger-fixture,types}.ts`。不接生产，不改生产代码。
+>
+> **已由 R1.1-F 修正**：§2 的失败处理、§3 的 guided positive 一行、§4 的迁移表随 D1–D4 更新。修正依据见 [fold-closure.md](fold-closure.md)。
 
 ## 1. 核心设计：状态是对账本的纯折叠
 
@@ -29,6 +31,10 @@ deriveMisconceptionState(
 
 每一步都记录，不静默丢弃。
 
+**R1.1-F（D1）失败即冻结**：任一条 `DUPLICATE_ID_DIFFERENT_PAYLOAD` 或 `CORRECTION_UNKNOWN_EVENT` 都让 `fail_closed = true`。状态停在**第一个错误 seq 之前**推导出的值；该 seq 及其后所有事件一律进 `ignored`，理由固定为 `fail-closed after integrity error at seq N`；错误 seq 之后的 correction 也不再应用（否则等于改写已拒绝推进的历史）。`payload_digest` 覆盖 `key / attempt_id / question_id / question_version / verdict / hint / item_key`，此前只覆盖后三项中的三项，指向不同题目或不同身份键的同 id 事件会被误判为同一事件。
+
+**R1.1-F（D2）人工状态重开周期**：任何生效的 `manual_status` 清空周期，并把该人工事件记为 `started_by`。因此 `resolved → stale → 一次正确` 只得到 `repairing`（新周期第 1 条），需要再一条不同 item 才回到 `resolved`；此前旧周期被保留，一次正确就能把它推回 `resolved`。
+
 ## 3. 资格契约
 
 `qualifyMisconceptionEvidence({ key, question_id, question_version, attempt_id, hint, diagnosis, item_key, duplicate_of? })`
@@ -38,7 +44,7 @@ deriveMisconceptionState(
 | 类 | 含义 | 推进周期 |
 |---|---|---|
 | `eligible_independent_positive` | 无提示、未看答案、计划绑定 | 是（第二条不同 item 才 resolved） |
-| `eligible_guided_positive` | 提示 1–2 级 | 只到 `repairing` |
+| `eligible_guided_positive` | 提示 1–2 级 | **否**（只记教学进展；R1.1-F / D4 修正，此前为「只到 repairing」） |
 | `eligible_negative` | 目标误区 | 重启周期 → `active` |
 | `exposure` | 看过答案（`answer_revealed` 或 hint=3） | **否**（生产权重 0） |
 | `partial` | 部分理解 | 否（暂停，不清空） |
@@ -54,13 +60,16 @@ deriveMisconceptionState(
 |---|---|---|
 | `active` | 合格独立正确（hint=0、未看答案、计划绑定） | `repairing`，周期第 1 条 |
 | `repairing` | 本周期另一 `item_key` 的合格独立正确 | `resolved`（P2） |
-| `resolved` | 合格独立正确 | 保持 `resolved`（确认，不倒退） |
+| `resolved` | 合格独立正确 | 保持 `resolved`（**确认**；R1.1-F / D3 起该步的 note 明写 confirmation，周期可追加但状态不动） |
 | 任意 | `eligible_negative` | `active`，关闭周期 |
 | 任意 | `partial` / `insufficient` / `conflicting` / `invalid` | 不变 |
-| 任意 | 有提示的正确 | 不变（只记教学进展） |
+| 任意 | 有提示的正确 | 不变（只记教学进展；R1.1-F / D4） |
 | 任意 | `exposure` | 不变 |
+| 任意 | `manual_status` | 设为该状态，**清空周期**，`started_by` = 该人工事件（R1.1-F / D2） |
 | `stale`（仅人工产生） | `seq > at_seq` 的合格负证据 | `active` |
 | `stale` | 合格独立正确 | `repairing`（新周期） |
+
+`resolved` 只能被 `eligible_negative` 或人工状态改变；其他任何事件（含合格独立正确）都不移动它（R1.1-F / D3）。`repairing` 的进入条件统一为「合格独立正确」，不再包含有提示的正确（R1.1-F / D4）。
 
 `ordinary result` 在任何情况下都不推进误区：资格函数只读诊断，不读普通评分。
 

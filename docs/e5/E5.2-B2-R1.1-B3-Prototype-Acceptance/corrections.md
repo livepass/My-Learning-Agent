@@ -1,6 +1,8 @@
 # 独立复核问题修正
 
 > 基线 `8bfcc70`（= `8a47dd8` 的树）。每条先复述复核结论，再写独立确认与修正。
+>
+> **已由 R1.1-F 修正**：§「签名指标独立充分性」与 §「三条候选规则」中的数字已过时（删除指标而非翻为 `not_observed`、`min_two_members` 空效果）。见 [fold-closure.md](fold-closure.md) §F3。
 
 ## P0-01 D02 回归错误
 
@@ -28,6 +30,8 @@
 
 ### 签名指标独立充分性
 
+> **已由 R1.1-F 修正**：下表把「移除该判定」实现成了从数组里删除，`qualifyDiagnosticJudgments` 会以 `MISSING_INDICATOR` 拒绝整份输出，`verdict_without` 因此全是 `null`；而 `null !== "misconception_present"` 让每一行都被当成「决定性」。正确做法是把该判定翻为 `not_observed` 再重新走阶梯。重算结果见 [fold-closure.md](fold-closure.md) §F3 与 `assets/d02-full.json`：决定性指标从 9 个降到 5 个，`mis_assign_creates_copy`、`mis_no_copy_needed`、`mis_swap_09`、`mis_symmetry_claim` 在正确方法下不再决定性。下表保留为历史记录。
+
 逐签名组统计「该指标是组内唯一 supported 成员，且移除它会让 verdict 不再是 misconception_present」：
 
 | 指标 | 决定性样本数 | 样本 |
@@ -45,6 +49,8 @@
 **认知含义**：这 9 个指标各自都能单条引文触发「明确误区」判定。多数是正确的（如 `mis_recursive_copy` 的 2 条金标确实是 misconception），但 `mis_perfect_with_yesterday` 的那 1 条是**自我纠正作答**，单条触发就是过度判定。
 
 ### 三条候选规则（均未采纳）
+
+> **已由 R1.1-F 修正**：`min_two_members` 与 `all_signatures_min_two` 在 47 条样本上**改变 0 条**（`changed: []`），「修复 0、新错误 0」不是发现，是空规则；F3 已删除。只保留 `all_signatures`。见 [fold-closure.md](fold-closure.md) §F3。下表保留为历史记录。
 
 | 规则 | 修复 | 新错误 | 说明 |
 |---|---:|---:|---|

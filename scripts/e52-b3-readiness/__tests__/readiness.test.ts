@@ -265,7 +265,9 @@ describe("scenarios (W4)", () => {
   it("P2 never closes on one positive, a guided positive, or a revealed answer", () => {
     const status = (id: string) => runScenario(SCENARIOS.find((item) => item.id === id)!).policies.P2!.status;
     expect(status("I01")).toBe("repairing");
-    expect(status("I02")).toBe("repairing");
+    // D4: a guided positive is teaching progress, so the explicit misconception
+    // at seq 1 leaves the record active.
+    expect(status("I02")).toBe("active");
     expect(status("I03")).toBe("active");
     expect(status("I08")).toBe("active");
   });

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-16T05:47:50.150Z",
+  "generated_at": "2026-12-17T08:36:47.603Z",
   "data_type": "synthetic scenarios (not real learners)",
   "scenarios": [
     {
@@ -61,6 +61,10 @@
         {
           "id": "never_resolved",
           "text": "must not resolve"
+        },
+        {
+          "id": "stays_active",
+          "text": "must remain active"
         }
       ],
       "policies": {
@@ -76,9 +80,9 @@
         },
         "P1": {
           "policy": "P1",
-          "status": "repairing",
+          "status": "active",
           "cycle_level": 0,
-          "changed": true,
+          "changed": false,
           "constraints_ok": true,
           "violated": [],
           "ignored": 0,
@@ -86,9 +90,9 @@
         },
         "P2": {
           "policy": "P2",
-          "status": "repairing",
+          "status": "active",
           "cycle_level": 0,
-          "changed": true,
+          "changed": false,
           "constraints_ok": true,
           "violated": [],
           "ignored": 0,
@@ -96,9 +100,9 @@
         },
         "P3": {
           "policy": "P3",
-          "status": "repairing",
+          "status": "active",
           "cycle_level": 0,
-          "changed": true,
+          "changed": false,
           "constraints_ok": true,
           "violated": [],
           "ignored": 0,
@@ -1329,7 +1333,7 @@
         "P1": {
           "policy": "P1",
           "status": "active",
-          "cycle_level": 2,
+          "cycle_level": 0,
           "changed": false,
           "constraints_ok": true,
           "violated": [],
@@ -1339,7 +1343,7 @@
         "P2": {
           "policy": "P2",
           "status": "active",
-          "cycle_level": 2,
+          "cycle_level": 0,
           "changed": false,
           "constraints_ok": true,
           "violated": [],
@@ -1349,7 +1353,7 @@
         "P3": {
           "policy": "P3",
           "status": "active",
-          "cycle_level": 2,
+          "cycle_level": 0,
           "changed": false,
           "constraints_ok": true,
           "violated": [],

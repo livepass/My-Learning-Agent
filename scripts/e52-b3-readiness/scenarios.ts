@@ -82,7 +82,10 @@ export const SCENARIOS: Scenario[] = [
       event({ seq: 1, event_id: "evt_a1", attempt_id: "a1", question_id: "q1", verdict: "misconception_present" }),
       positive(2, "a2", "q1", { hint: { hint_level: 2, answer_revealed: false, exposure_ids: ["e1"] } }),
     ],
-    constraints: [neverResolved],
+    // D4: a guided correct is teaching progress. It never moves the record, so
+    // the explicit misconception at seq 1 leaves it active under every policy.
+    constraints: [neverResolved, staysActive],
+    note: "Repairing's entry condition is a qualified independent correct, not help-assisted progress.",
   },
   {
     id: "I03",
