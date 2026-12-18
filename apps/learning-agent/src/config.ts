@@ -73,11 +73,16 @@ export interface InnoMemoryConfig {
 	 *   `repairing`.
 	 * - `suggest`: the above, plus a proposed `resolved` reported for human
 	 *   confirmation — never written automatically.
+	 * - `reactivate`: the above, plus a target negative may reopen a record that
+	 *   was already closed. Only meaningful now that a closed record can produce
+	 *   a review question (E5.2-B3-P2); without that entry a negative could only
+	 *   come from an ordinary question, which must never reopen anything.
 	 *
 	 * There is deliberately no value that writes `resolved`: that capability
-	 * stays blocked until a review entry exists for a resolved misconception.
+	 * stays blocked until a resolved misconception has a review entry *and* real
+	 * longitudinal data.
 	 */
-	diagnosisState?: "off" | "repairing" | "suggest";
+	diagnosisState?: "off" | "repairing" | "suggest" | "reactivate";
 }
 
 /** What should happen when the desktop window's close button is clicked. */
@@ -202,7 +207,9 @@ export function normalizeMemoryConfig(memory: Partial<InnoMemoryConfig> | undefi
 	// All three memory layers default to ON; only an explicit `false` disables one.
 	// The diagnosis state machine defaults to OFF: it is a new capability, and an
 	// unrecognised value must fall back to "do nothing" rather than to "repair".
-	const diagnosisState = memory?.diagnosisState === "repairing" || memory?.diagnosisState === "suggest"
+	const diagnosisState = memory?.diagnosisState === "repairing"
+		|| memory?.diagnosisState === "suggest"
+		|| memory?.diagnosisState === "reactivate"
 		? memory.diagnosisState
 		: "off";
 	return {

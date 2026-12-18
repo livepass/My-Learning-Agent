@@ -187,3 +187,31 @@ describe("diagnosis transition through the store", () => {
 		expect(rebuilt.diagnosis_state).toEqual(incremental.diagnosis_state);
 	});
 });
+
+describe("reactivation through the store", () => {
+	it("a review negative reopens a resolved record only under reactivate", async () => {
+		await setDiagnosisPolicy(dir, "suggest");
+		await recordEventAndUpdateProfile(dir, diagnosisEvent("r1", "correct_understanding", { item: "stem:one" }));
+		await recordEventAndUpdateProfile(dir, diagnosisEvent("r2", "correct_understanding", { item: "stem:two" }));
+		// `suggest` never writes resolved, so the record is still live here.
+		expect((await record()).status).toBe("repairing");
+
+		// Close it the way a human confirmation does: the status plus a stamp that
+		// names the ledger position the human had already observed.
+		await mutateProfile(dir, (profile) => {
+			const item = profile.misconceptions[0]!;
+			item.status = "resolved";
+			item.manual = { status: { at_seq: 2, edit: 1 } };
+			return true;
+		});
+		await recordEventAndUpdateProfile(dir, diagnosisEvent("r3", "misconception_present", { item: "stem:three" }));
+		expect((await record()).status).toBe("resolved");
+
+		// Flipping the switch refolds the whole history under the new policy. The
+		// human status is preserved; the review negatives now reopen it.
+		await setDiagnosisPolicy(dir, "reactivate");
+		const item = await record();
+		expect(item.status).toBe("active");
+		expect(item.diagnosis_state?.cycle_items).toEqual([]);
+	});
+});

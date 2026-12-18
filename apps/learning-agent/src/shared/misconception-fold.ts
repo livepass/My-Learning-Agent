@@ -41,15 +41,27 @@ export type MisconceptionStateStatus = "active" | "repairing" | "resolved" | "st
  * How much the fold may do.
  *
  * - `off`: record evidence, never change a status (the shipped default);
- * - `repairing`: may move a record to `repairing` / back to `active`;
+ * - `repairing`: may move a live record to `repairing`, and a target negative
+ *   may reset it to `active`;
  * - `suggest`: the same, plus a proposed `resolved` reported for human
- *   confirmation.
+ *   confirmation;
+ * - `reactivate`: the same, plus a target negative may reopen a record that was
+ *   already closed (`resolved` / `stale`). This is the only value under which a
+ *   closed record moves automatically, and it is deliberately separate from
+ *   `suggest`: confirming a closure and reopening one are different decisions.
  *
- * No value writes `resolved`. That capability stays blocked until a resolved
- * misconception has a review entry, so the strongest automatic outcome this
- * fold can produce is "two independent positives — please confirm".
+ * No value writes `resolved`. The review entry (E5.2-B3-P2) removed one of the
+ * two blockers, but a closure still has no real longitudinal data behind it, so
+ * the strongest automatic outcome this fold produces is "two independent
+ * positives — please confirm".
  */
-export type DiagnosisStatePolicy = "off" | "repairing" | "suggest";
+export type DiagnosisStatePolicy = "off" | "repairing" | "suggest" | "reactivate";
+
+/** Whether a policy includes everything a lower one does. */
+function atLeast(policy: DiagnosisStatePolicy, floor: DiagnosisStatePolicy): boolean {
+	const order: DiagnosisStatePolicy[] = ["off", "repairing", "suggest", "reactivate"];
+	return order.indexOf(policy) >= order.indexOf(floor);
+}
 
 export const DIAGNOSIS_STATE_RULE_VERSION = 1;
 
@@ -251,8 +263,18 @@ export function foldMisconceptionState(
 
 		switch (qualified.class) {
 			case "negative":
-				// The target misconception was observed: the period restarts and
-				// earlier positives stop counting toward closure.
+				// The target misconception was observed again. A live record restarts
+				// its period; a closed one only reopens under `reactivate`, because
+				// reopening a conclusion is a separate decision from repairing.
+				if ((status === "resolved" || status === "stale") && !atLeast(policy, "reactivate")) {
+					ignored.push({
+						seq: event.seq,
+						event_id: event.event_id,
+						reason: `a ${status} record is not reopened by the "${policy}" policy`,
+					});
+					cursor = Math.max(cursor, event.seq);
+					continue;
+				}
 				status = "active";
 				cycle = { items: [], started_by_seq: event.seq };
 				break;
@@ -286,7 +308,7 @@ export function foldMisconceptionState(
 					// No policy writes `resolved`: the capability is blocked until a
 					// resolved record has a review entry. `suggest` reports the
 					// closure for human confirmation; `repairing` stops at repairing.
-					if (policy === "suggest") proposed = "resolved";
+					if (atLeast(policy, "suggest")) proposed = "resolved";
 					status = "repairing";
 				} else status = "repairing";
 				break;

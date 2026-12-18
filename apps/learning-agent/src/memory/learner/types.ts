@@ -199,6 +199,19 @@ export interface MisconceptionRepairTarget {
 	confirmed_at: string;
 	/** Who proposed the candidate; the qualification always comes from the server. */
 	source: "learner_selected" | "agent_proposed";
+	/**
+	 * E5.2-B3-P2: what this verification is for.
+	 *
+	 * - absent / `"repair"`: the record is still broken and the question checks
+	 *   whether it was repaired;
+	 * - `"review"`: the record is `resolved` or `stale`, and the question checks
+	 *   whether that conclusion still holds. A review target is the only way a
+	 *   closed record can produce evidence again, so without it an automatic
+	 *   `resolved` could never be re-examined.
+	 *
+	 * Optional so every target frozen before P2 keeps its meaning.
+	 */
+	purpose?: "repair" | "review";
 }
 
 /** A confirmed target plus the opaque handle a later request may echo. */

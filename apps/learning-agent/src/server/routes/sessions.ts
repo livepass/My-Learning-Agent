@@ -79,7 +79,7 @@ import { loadEvents, loadProfile } from "../../memory/learner/profile-store.js";
 import { LearningContractError } from "../../learning/contracts.js";
 import { parseQuestionRequest, type QuestionGenerationRequest } from "../../learning/question-request.js";
 import { generateAndCommitQuestion, type QuestionRequestGate, type QuestionServiceResult } from "../../learning/question-service.js";
-import { revalidateRepairTarget as revalidateRepairTargetOn } from "../../learning/repair-target.js";
+import { resolveRepairTarget, revalidateRepairTarget as revalidateRepairTargetOn, withRepairOffer } from "../../learning/repair-target.js";
 import { reviewableState } from "../../learning/review-eligibility.js";
 import { actionSessionCourseMatches, resolveLearningAction } from "../../learning/action-context.js";
 import { evaluateAttempt, finalizeAttempt, saveAnswer } from "../../learning/answer-service.js";
@@ -979,6 +979,102 @@ export async function handleSessionsRoutes(
 				course_id: pending.course_id,
 				description: pending.description,
 				confirmed_at: pending.confirmed_at,
+				purpose: pending.purpose ?? "repair",
+			},
+		});
+		return true;
+	}
+
+	// --- E5.2-B3-P2: review a misconception that is already closed ---
+	//
+	// A repair target can only be built from a completed teaching turn, and a
+	// closed record has nothing left to teach. Without this entry a `resolved`
+	// record could never produce evidence again — which is exactly why an
+	// automatic closure was blocked. The review path is deliberately narrower
+	// than repair:
+	//
+	//   - only `resolved` / `stale` records are eligible;
+	//   - the learner names the record, and the server re-resolves it through the
+	//     same B0 trust entry as a repair target;
+	//   - the resulting target is frozen with `purpose: "review"`, so a later
+	//     question cannot be committed as a repair of the same record.
+	const reviewTargetMatch = matchRoute("POST", method, url, "/api/sessions/:id/learning/review-target");
+	if (reviewTargetMatch) {
+		const id = decodeURIComponent(reviewTargetMatch.id);
+		const sessionPath = sessionFileFromId(join(dataDir, "sessions"), id);
+		if (!sessionPath || !existsSync(sessionPath)) {
+			json(res, 404, { error: "Session not found" });
+			return true;
+		}
+		let courseContext: ResolvedCourseContext;
+		try {
+			courseContext = await resolveCourseContext(ctx.courseStore, basename(sessionPath));
+		} catch (err) {
+			if (sendCourseContextError(res, err)) return true;
+			throw err;
+		}
+		if (await refusesReadOnlySessionWrite(ctx, basename(sessionPath), res, courseContext)) return true;
+		if (courseContext.status !== "course") {
+			json(res, 409, { error: "course_required", message: "复核需要先确定课程归属。" });
+			return true;
+		}
+		let body: Record<string, unknown>;
+		try {
+			body = await readBody(req) as Record<string, unknown>;
+		} catch {
+			json(res, 400, { error: "invalid_request", message: "请求体无法解析" });
+			return true;
+		}
+		const misconceptionId = typeof body.misconception_id === "string" ? body.misconception_id.trim() : "";
+		const conceptId = typeof body.concept_id === "string" ? body.concept_id.trim() : "";
+		if (!misconceptionId || !conceptId) {
+			json(res, 400, { error: "invalid_request", message: "复核需要指定误区和知识点。" });
+			return true;
+		}
+		let profile;
+		let events;
+		try {
+			[profile, events] = await Promise.all([
+				loadProfile(ctx.paths.learnerDataDir),
+				loadEvents(ctx.paths.learnerDataDir),
+			]);
+		} catch (err) {
+			logger.warn({ err }, "session review target: learner store unavailable");
+			json(res, 503, { error: "learner_unavailable", message: "学习档案暂不可用，无法建立复核目标。" });
+			return true;
+		}
+		const resolved = resolveRepairTarget({
+			profile,
+			events,
+			concept_id: conceptId,
+			course_id: courseContext.courseId,
+			candidate_id: misconceptionId,
+			source: "learner_selected",
+			purpose: "review",
+			now: new Date(),
+		});
+		if (resolved.status === "refused") {
+			json(res, 409, { error: resolved.code, message: resolved.message });
+			return true;
+		}
+		const pending = withRepairOffer(basename(sessionPath), resolved.target);
+		try {
+			await learningRecordStore.setPendingRepairTarget(basename(sessionPath), pending, {
+				sessionExists: () => existsSync(sessionPath) && !sessionLifecycle.isBlocked(basename(sessionPath)),
+			});
+		} catch (err) {
+			if (sendLearningRecordError(res, err)) return true;
+			throw err;
+		}
+		json(res, 200, {
+			offer: {
+				offer_id: pending.offer_id,
+				misconception_id: pending.misconception_id,
+				concept_id: pending.concept_id,
+				course_id: pending.course_id,
+				description: pending.description,
+				confirmed_at: pending.confirmed_at,
+				purpose: "review",
 			},
 		});
 		return true;
@@ -1107,7 +1203,12 @@ export async function handleSessionsRoutes(
 					// The practice target is only valid while the teaching invitation
 					// it was accepted from is still the current one. A later lesson
 					// replaces it, and this check is what makes the old one stale.
-					if (record?.teaching_offer?.offer_id !== offer.offer_id) {
+					//
+					// E5.2-B3-P2: a review target has no teaching invitation behind it —
+					// there is nothing to teach about a record that is already closed.
+					// Its validity is the review entry's own re-resolution below, which
+					// refuses the moment the record stops being closed.
+					if ((offer.purpose ?? "repair") !== "review" && record?.teaching_offer?.offer_id !== offer.offer_id) {
 						return {
 							ok: false,
 							status: 409,
@@ -1289,9 +1390,12 @@ export async function handleSessionsRoutes(
 							// an M1 question.
 							const live = await learningRecordStore.get(basename(sessionPath)).catch(() => null);
 							const expected = request.repair_offer_id;
+							const isReview = (live?.pending_repair_target?.purpose ?? "repair") === "review";
 							if (!live
 								|| live.pending_repair_target?.offer_id !== expected
-								|| live.teaching_offer?.offer_id !== expected) {
+								// A review offer is not tied to a teaching invitation (see the
+								// gate above), so only the pending target has to still match.
+								|| (!isReview && live.teaching_offer?.offer_id !== expected)) {
 								return { ok: false as const, code: "repair_target_changed", message: "验证目标已切换，本次题目未提交。" };
 							}
 							// The course is re-resolved from the persisted binding: an
