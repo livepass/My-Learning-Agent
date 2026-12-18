@@ -40,7 +40,13 @@ function event(seq: number, overrides: Partial<MisconceptionFoldEvent> = {}): Mi
 
 const fold = (
 	events: MisconceptionFoldEvent[],
-	options: { status?: "active" | "repairing" | "resolved" | "stale"; policy?: "off" | "repairing" | "suggest"; manual_at_seq?: number | null; folded_through_seq?: number; cycle?: ReturnType<typeof emptyCycle> } = {},
+	options: {
+		status?: "active" | "repairing" | "resolved" | "stale";
+		policy?: "off" | "repairing" | "suggest" | "reactivate";
+		manual_at_seq?: number | null;
+		folded_through_seq?: number;
+		cycle?: ReturnType<typeof emptyCycle>;
+	} = {},
 ) => foldMisconceptionState(KEY, {
 	status: options.status ?? "active",
 	cycle: options.cycle ?? emptyCycle(),
@@ -119,9 +125,10 @@ describe("P2 folding", () => {
 		expect(result.cycle.items).toContain("stem:q3");
 	});
 
-	it("still lets a target negative move resolved", () => {
-		const result = fold([event(3, { verdict: "misconception_present" })], { status: "resolved" });
-		expect(result.status).toBe("active");
+	it("lets a target negative move resolved only when reactivation is released", () => {
+		const negative = [event(3, { verdict: "misconception_present" })];
+		expect(fold(negative, { status: "resolved" }).status).toBe("resolved");
+		expect(fold(negative, { status: "resolved", policy: "reactivate" }).status).toBe("active");
 	});
 
 	it("moves stale to repairing on an independent positive", () => {
@@ -230,5 +237,49 @@ describe("item key", () => {
 	it("returns null without a fingerprint rather than falling back to the question id", () => {
 		expect(itemKeyOf(undefined)).toBeNull();
 		expect(itemKeyOf("   ")).toBeNull();
+	});
+});
+
+describe("reactivation is a separate release", () => {
+	const closed = { status: "resolved" as const, cycle: emptyCycle(), folded_through_seq: 0 };
+
+	it("repairing and suggest never reopen a closed record", () => {
+		for (const policy of ["repairing", "suggest"] as const) {
+			const result = fold([event(1, { verdict: "misconception_present" })], { ...closed, policy });
+			expect(result.status, policy).toBe("resolved");
+			expect(result.ignored.some((item) => item.reason.includes("not reopened")), policy).toBe(true);
+		}
+	});
+
+	it("reactivate reopens it and restarts the cycle", () => {
+		const result = fold([event(1, { verdict: "misconception_present" })], { ...closed, policy: "reactivate" });
+		expect(result.status).toBe("active");
+		expect(result.cycle).toEqual({ items: [], started_by_seq: 1 });
+	});
+
+	it("reactivate also reopens a stale record", () => {
+		const result = fold([event(1, { verdict: "misconception_present" })], {
+			...closed,
+			status: "stale",
+			policy: "reactivate",
+		});
+		expect(result.status).toBe("active");
+	});
+
+	it("reactivate still includes everything suggest does", () => {
+		const result = fold([event(1), event(2)], { status: "active", cycle: emptyCycle(), folded_through_seq: 0, policy: "reactivate" });
+		expect(result.proposed_status).toBe("resolved");
+	});
+
+	it("a negative on a live record behaves the same under every non-off policy", () => {
+		for (const policy of ["repairing", "suggest", "reactivate"] as const) {
+			const result = fold([event(1, { verdict: "misconception_present" })], {
+				status: "repairing",
+				cycle: { items: ["stem:q1"], started_by_seq: null },
+				folded_through_seq: 0,
+				policy,
+			});
+			expect(result.status, policy).toBe("active");
+		}
 	});
 });

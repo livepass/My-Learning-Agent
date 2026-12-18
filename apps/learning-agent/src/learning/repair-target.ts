@@ -22,8 +22,10 @@ import type {
  * `provenance_policy: "require_trusted"`), and this module only adds the two
  * things B1 needs on top:
  *
- * - the learner lifecycle contract (a `resolved` / `stale` record is no longer
- *   something to repair, so it cannot become a formal target);
+ * - the learner lifecycle contract: a `resolved` / `stale` record is no longer
+ *   something to repair, so it cannot become a *repair* target. Since E5.2-B3-P2
+ *   it can become a *review* target — the only way a closed conclusion is ever
+ *   re-examined;
  * - the frozen, serialisable snapshot plus the opaque offer handle that a later
  *   verification request may echo.
  *
@@ -38,13 +40,21 @@ export type RepairTargetRefusalCode =
 	| Exclude<TrustedMisconceptionTargetStatus, "trusted">
 	/** The caller asked for repair mode without naming a candidate record. */
 	| "no_candidate"
-	/** The record is `resolved` or `stale`: there is nothing left to repair. */
+	/** The record is closed and the caller asked to repair it. */
 	| "not_repairable"
+	/**
+	 * The record is still open and the caller asked to review it. A review only
+	 * re-examines a conclusion; it never substitutes for repairing a live record.
+	 */
+	| "not_reviewable"
 	/** The offer exists but the record changed since it was confirmed. */
 	| "target_changed"
 	/** The request did not carry the offer handle of the pending target. */
 	| "offer_missing"
 	| "offer_mismatch";
+
+/** What the caller intends to verify. */
+export type RepairTargetPurpose = "repair" | "review";
 
 export type RepairTargetResolution =
 	| { status: "ok"; target: MisconceptionRepairTarget }
@@ -59,6 +69,11 @@ export interface ResolveRepairTargetDeps {
 	course_id: string | null;
 	candidate_id: string | undefined;
 	source: MisconceptionRepairTarget["source"];
+	/**
+	 * What the caller wants to verify. Defaults to `repair`, so every existing
+	 * caller keeps the previous rule exactly.
+	 */
+	purpose?: RepairTargetPurpose;
 	now: Date;
 }
 
@@ -74,7 +89,8 @@ const REFUSAL_MESSAGE: Record<RepairTargetRefusalCode, string> = {
 	provenance_unknown: "该误区的历史来源无法核验，暂时不能作为正式验证目标。",
 	unclassified: "未归类的误区不能作为正式验证目标。",
 	context_missing: "缺少学习档案或账本上下文，本次不能建立正式验证目标。",
-	not_repairable: "该误区已经标记为已解决或已过期，不需要再验证修复。",
+	not_repairable: "该误区已经标记为已解决或已过期，不需要再验证修复；如需复查，请走复核。",
+	not_reviewable: "该误区仍在修复中，应先完成修复验证，不需要复核一个尚未得出的结论。",
 	target_changed: "这条误区的描述或归属已经变化，请重新确认验证目标。",
 	offer_missing: "本次请求没有带上已确认的验证目标。",
 	offer_mismatch: "本次验证目标已经更新，请重新确认后再出题。",
@@ -84,9 +100,25 @@ function refusal(code: RepairTargetRefusalCode, message?: string): RepairTargetR
 	return { status: "refused", code, message: message ?? REFUSAL_MESSAGE[code] };
 }
 
-/** Only a record that still needs repair can host a formal verification. */
+/** A record that still needs repair. */
 function repairable(item: Misconception): boolean {
 	return item.status === "active" || item.status === "repairing";
+}
+
+/**
+ * A record whose conclusion can be re-examined.
+ *
+ * `stale` is included: the record was closed (by a human or by a later
+ * correction) and the question is exactly whether that still holds. `active`
+ * and `repairing` are not reviewable — a live record needs repair, and treating
+ * a repair check as a review would let the two purposes be swapped freely.
+ */
+function reviewable(item: Misconception): boolean {
+	return item.status === "resolved" || item.status === "stale";
+}
+
+function admissible(item: Misconception, purpose: RepairTargetPurpose): boolean {
+	return purpose === "review" ? reviewable(item) : repairable(item);
 }
 
 /**
@@ -96,6 +128,7 @@ function repairable(item: Misconception): boolean {
  * candidate id is the only field that may come from a model or client.
  */
 export function resolveRepairTarget(deps: ResolveRepairTargetDeps): RepairTargetResolution {
+	const purpose: RepairTargetPurpose = deps.purpose ?? "repair";
 	const candidateId = typeof deps.candidate_id === "string" ? deps.candidate_id.trim() : "";
 	if (!candidateId) return refusal("no_candidate");
 	const courseId = typeof deps.course_id === "string" ? deps.course_id.trim() : "";
@@ -125,7 +158,7 @@ export function resolveRepairTarget(deps: ResolveRepairTargetDeps): RepairTarget
 	if (resolved.status !== "trusted") return refusal(resolved.status, resolved.detail);
 	const item = resolved.misconception;
 	if (!item) return refusal("not_found");
-	if (!repairable(item)) return refusal("not_repairable");
+	if (!admissible(item, purpose)) return refusal(purpose === "review" ? "not_reviewable" : "not_repairable");
 
 	const description = canonicalizeMisconceptionDescription(item.description);
 	if (!description) return refusal("identity_conflict");
@@ -141,6 +174,7 @@ export function resolveRepairTarget(deps: ResolveRepairTargetDeps): RepairTarget
 			profile_version: deps.profile.version,
 			confirmed_at: deps.now.toISOString(),
 			source: deps.source,
+			purpose,
 		},
 	};
 }
@@ -163,6 +197,9 @@ export function repairOfferId(sessionId: string, target: MisconceptionRepairTarg
 		canonicalizeMisconceptionDescription(target.description),
 		target.profile_version,
 		target.confirmed_at,
+		// A review offer and a repair offer are different invitations even when
+		// they name the same record at the same instant.
+		target.purpose ?? "repair",
 	]);
 	return `rto_${createHash("sha256").update(payload, "utf8").digest("hex").slice(0, 24)}`;
 }
@@ -194,6 +231,7 @@ export function teachingOfferId(
 		canonicalizeMisconceptionDescription(target.description),
 		target.profile_version,
 		target.confirmed_at,
+		target.purpose ?? "repair",
 	]);
 	return `rto_${createHash("sha256").update(payload, "utf8").digest("hex").slice(0, 24)}`;
 }
@@ -217,7 +255,10 @@ export function sameRepairTarget(a: MisconceptionRepairTarget | undefined, b: Mi
 	return a.misconception_id === b.misconception_id
 		&& a.concept_id === b.concept_id
 		&& a.course_id === b.course_id
-		&& canonicalizeMisconceptionDescription(a.description) === canonicalizeMisconceptionDescription(b.description);
+		&& canonicalizeMisconceptionDescription(a.description) === canonicalizeMisconceptionDescription(b.description)
+		// A review offer must not be satisfied by a repair target of the same
+		// record: the two ask different questions of the learner.
+		&& (a.purpose ?? "repair") === (b.purpose ?? "repair");
 }
 
 export interface RevalidateRepairTargetDeps {
@@ -248,6 +289,9 @@ export function revalidateRepairTarget(deps: RevalidateRepairTargetDeps): Repair
 		course_id: courseId,
 		candidate_id: deps.offer.misconception_id,
 		source: deps.offer.source,
+		// The purpose travels with the offer: re-checking a review offer as a
+		// repair (or the reverse) would silently change what the question asks.
+		purpose: deps.offer.purpose ?? "repair",
 		now: deps.now,
 	});
 	if (resolution.status === "refused") return resolution;
