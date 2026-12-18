@@ -154,7 +154,19 @@ export async function updateProfile(dataDir: string, update: ProfileUpdate): Pro
 		}
 
 		if (update.misconceptions) {
-			const incoming = update.misconceptions.map((item) => markMisconceptionManual(profile, item));
+			// E5.2-B3-P1: the fold cursor is derived state. An incoming record that
+			// omits it must not erase the stored one, or the next projection would
+			// refold a history the status already reflects.
+			//
+			// It is also not a field a caller may *set*: a manual edit names a
+			// status, and the fold derives the cursor from the ledger. An incoming
+			// cursor is therefore dropped unless it is the stored one.
+			const withCursor = update.misconceptions.map((item) => {
+				const stored = profile.misconceptions.find((record) => record.misconception_id === item.misconception_id);
+				const { diagnosis_state: _ignored, ...rest } = item;
+				return stored?.diagnosis_state ? { ...rest, diagnosis_state: stored.diagnosis_state } : rest;
+			});
+			const incoming = withCursor.map((item) => markMisconceptionManual(profile, item));
 			// `mergeMisconceptionRecords` replaces by id; the guard validates the
 			// same merge result before anything is assigned, so a rejected batch
 			// leaves the profile untouched (E5.2-B0-Closure C02). A versioned id

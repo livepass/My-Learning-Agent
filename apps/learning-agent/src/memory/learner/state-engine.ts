@@ -1,3 +1,11 @@
+import {
+	DIAGNOSIS_STATE_RULE_VERSION,
+	foldMisconceptionState,
+	emptyCycle,
+	verifyDiagnosisDigest,
+	type DiagnosisStatePolicy,
+	type MisconceptionFoldEvent,
+} from "../../shared/misconception-fold.js";
 import { collectLearningEvidence, evidenceWeight } from "./evidence.js";
 import type {
 	DerivedKnowledgeState,
@@ -5,6 +13,7 @@ import type {
 	LearnerProfile,
 	LearningEvidence,
 	LearningEvent,
+	Misconception,
 } from "./types.js";
 
 const LEARNING_RATE = 0.35;
@@ -276,6 +285,11 @@ export function applyEvidenceToLinkedMisconception(
 	if (!target.evidence_ids.includes(evidence.evidence_id)) {
 		target.evidence_ids.push(evidence.evidence_id);
 	}
+	// E5.2-B3-P1: a record whose evidence carries a diagnosis has exactly one
+	// state owner — the fold. Letting this function also move the status would
+	// give one record two writers, and the ordinary rule cannot tell an unrelated
+	// error from a target misconception error (the E03-5 defect).
+	if (evidence.diagnosis) return JSON.stringify(target) !== before;
 	const eventSeq = options.eventSeq ?? 0;
 	const stamp = target.manual?.status;
 	const canChangeStatus = !stamp || eventSeq > stamp.at_seq;
@@ -293,6 +307,144 @@ export function applyEvidenceToLinkedMisconception(
 		target.status = "repairing";
 	}
 	return JSON.stringify(target) !== before;
+}
+
+export interface ApplyDiagnosisTransitionOptions {
+	/** Ledger position of the evidence that carries the diagnosis. */
+	seq: number;
+	/** What the fold is allowed to do; defaults to the shipped `off`. */
+	policy?: DiagnosisStatePolicy;
+}
+
+/**
+ * E5.2-B3-P1 — advance one misconception from a diagnosis-bearing evidence row.
+ *
+ * This is the only writer that may move a record through the diagnosis fold.
+ * The record's history is the set of evidence rows that carry a summary for the
+ * same misconception and concept; the fold resumes from the cursor the record
+ * itself stores, so an incremental projection and a full rebuild agree.
+ *
+ * A record with no diagnosis cursor starts at its creation (`active`, empty
+ * cycle), which is what makes "resolved with no history" impossible.
+ */
+export function applyDiagnosisTransition(
+	profile: LearnerProfile,
+	evidence: LearningEvidence,
+	history: readonly { evidence: LearningEvidence; seq: number }[],
+	options: ApplyDiagnosisTransitionOptions,
+): boolean {
+	const summary = evidence.diagnosis;
+	if (!summary) return false;
+	const target = profile.misconceptions.find((item) => (
+		item.misconception_id === summary.misconception_id
+		&& item.concept_id === evidence.concept_id
+	));
+	if (!target) return false;
+
+	const before = JSON.stringify(target);
+	if (!target.evidence_ids.includes(evidence.evidence_id)) {
+		target.evidence_ids.push(evidence.evidence_id);
+	}
+
+	const cursor = target.diagnosis_state?.rule_version === DIAGNOSIS_STATE_RULE_VERSION
+		? target.diagnosis_state.applied_seq
+		: 0;
+	if (options.seq <= cursor) return JSON.stringify(target) !== before;
+
+	const cycle = target.diagnosis_state?.rule_version === DIAGNOSIS_STATE_RULE_VERSION
+		? {
+			items: [...target.diagnosis_state.cycle_items],
+			started_by_seq: target.diagnosis_state.cycle_started_by_seq,
+		}
+		: emptyCycle();
+
+	// Fold exactly the prefix this row ends at: a later row in the same commit is
+	// folded by its own call, so each step's `last_seen_at` matches what it saw.
+	const events = foldEventsFor(evidence.concept_id, history, summary.misconception_id, options.seq);
+	const storedBoundary = target.diagnosis_state?.integrity_error_seq;
+	const result = foldMisconceptionState(
+		{ misconception_id: summary.misconception_id },
+		{
+			status: target.status,
+			cycle,
+			folded_through_seq: cursor,
+			manual_at_seq: target.manual?.status?.at_seq ?? null,
+			integrity_error_seq: storedBoundary ?? null,
+			events,
+		},
+		options.policy ?? "off",
+	);
+
+	// The freeze boundary outlives the row that established it: once this record's
+	// history is known to be broken, later rows cannot be folded on top of it.
+	const boundary = storedBoundary ?? (result.fail_closed ? result.folded_through_seq : undefined);
+	const state: NonNullable<Misconception["diagnosis_state"]> = {
+		rule_version: DIAGNOSIS_STATE_RULE_VERSION,
+		applied_seq: result.folded_through_seq,
+		cycle_items: result.cycle.items,
+		cycle_started_by_seq: result.cycle.started_by_seq,
+		...(boundary === undefined ? {} : { integrity_error_seq: boundary }),
+	};
+
+	if (options.policy === "off" || options.policy === undefined) {
+		// `off` still records the cursor: the evidence is observed, the status is
+		// not touched, and a later switch flip does not re-read old rows as new.
+		target.diagnosis_state = state;
+		return JSON.stringify(target) !== before;
+	}
+
+	target.status = result.status;
+	target.last_seen_at = evidence.occurred_at;
+	target.diagnosis_state = {
+		...state,
+		...(result.proposed_status === "resolved" ? { proposed_resolved: true as const } : {}),
+	};
+	return JSON.stringify(target) !== before;
+}
+
+/** The fold's view of every diagnosis row recorded for one record. */
+function foldEventsFor(
+	conceptId: string,
+	history: readonly { evidence: LearningEvidence; seq: number }[],
+	misconceptionId: string,
+	throughSeq: number,
+): MisconceptionFoldEvent[] {
+	const events: MisconceptionFoldEvent[] = [];
+	for (const item of history) {
+		if (item.seq > throughSeq) continue;
+		const summary = item.evidence.diagnosis;
+		if (!summary || item.evidence.concept_id !== conceptId) continue;
+		if (summary.misconception_id !== misconceptionId) continue;
+		events.push({
+			seq: item.seq,
+			event_id: item.evidence.event_id,
+			attempt_id: summary.attempt_id,
+			question_id: summary.question_id,
+			question_version: summary.question_version,
+			item_key: summary.item_key,
+			verdict: summary.verdict,
+			hint: hintOf(item.evidence),
+			plan_misconception_id: summary.plan_misconception_id,
+			plan_question_id: summary.plan_question_id,
+			plan_question_version: summary.plan_question_version,
+			material_conflict: summary.material_conflict,
+			unresolved_contradiction: summary.unresolved_contradiction,
+			revoked: summary.revoked,
+			integrity_error: !verifyDiagnosisDigest(summary),
+		});
+	}
+	return events;
+}
+
+function hintOf(evidence: LearningEvidence): { hint_level: 0 | 1 | 2 | 3; answer_revealed: boolean } | null {
+	// A legacy row has no verified hint snapshot; `null` keeps it from counting as
+	// an independent repair instead of defaulting it to "no help".
+	if (evidence.metadata?.legacy === true) return null;
+	const level = evidence.hint_level;
+	if (level !== 0 && level !== 1 && level !== 2 && level !== 3) return null;
+	// `buildEvidenceFromAssessment` maps a revealed answer to `kind: "exposure"`
+	// and hint level 3, so either signal is authoritative here.
+	return { hint_level: level, answer_revealed: level === 3 || evidence.kind === "exposure" };
 }
 
 export function projectLearnerKnowledge(

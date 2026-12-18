@@ -142,6 +142,36 @@ export interface Misconception {
 	 * profile update can never set or clear it.
 	 */
 	origin_event_id?: string | null;
+	/**
+	 * E5.2-B3-P1: how far the diagnosis fold has advanced for this record, and
+	 * which items the current repair cycle already counted.
+	 *
+	 * Derived state: a full rebuild discards it and refolds from the ledger. It
+	 * exists so an incremental projection can resume instead of replaying the
+	 * whole history on every answer.
+	 */
+	diagnosis_state?: {
+		/** Fold rule version; a bump requires a rebuild, not a reinterpretation. */
+		rule_version: 1;
+		/** Highest event seq folded into `status` by the diagnosis fold. */
+		applied_seq: number;
+		/** Item keys counted in the current cycle. */
+		cycle_items: string[];
+		/** Event that started the current cycle (a negative or a manual edit). */
+		cycle_started_by_seq: number | null;
+		/**
+		 * Set when the fold reached `resolved` but the policy is `suggest`: the
+		 * evidence supports closure, the status is left for a human to confirm.
+		 * Cleared once the status is actually `resolved`.
+		 */
+		proposed_resolved?: true;
+		/**
+		 * The first ledger position at which this record's diagnosis history failed
+		 * an integrity check. Once set, the fold stays frozen there for good: later
+		 * rows are refused instead of being folded on top of a broken history.
+		 */
+		integrity_error_seq?: number;
+	};
 	manual?: Partial<Record<MisconceptionManualField, ManualStamp>>;
 }
 
@@ -261,6 +291,13 @@ export interface LearningEvidence {
 	session_id?: string;
 	/** Explicitly links a repair check to one known misconception. */
 	misconception_id?: string;
+	/**
+	 * E5.2-B3-P1: the diagnosis this attempt produced, when its question carried a
+	 * frozen plan. Present means "this evidence has a diagnostic owner": the fold
+	 * advances the misconception, and ordinary result-based transitions stand
+	 * aside so one record never has two writers.
+	 */
+	diagnosis?: MisconceptionDiagnosisSummary;
 	metadata?: Record<string, unknown>;
 	/** Server-owned provenance; legacy evidence may have no saved attempt. */
 	learning_attempt?: LearningAttemptProvenance;
@@ -309,6 +346,17 @@ export interface LearningQuestion extends LearningQuestionRef {
 	 * generated after B2-B1; ordinary questions and all earlier rows have none.
 	 */
 	diagnostic_plan?: MisconceptionDiagnosticPlan;
+	/**
+	 * E5.2-B3-P1: content identity of the prompt, written once at commit time by
+	 * the question service. Two attempts count as two observations for one
+	 * misconception only when their questions are different items, and only this
+	 * fingerprint can establish that (a question id identifies one rendering).
+	 *
+	 * Absent on every question written before B3-P1 and never backfilled: without
+	 * it the misconception fold refuses to close a record rather than counting two
+	 * possibly-identical items.
+	 */
+	content_fingerprint?: string;
 }
 
 // ============================================================================
@@ -446,6 +494,39 @@ export interface MisconceptionDiagnosis {
 	judgments: DiagnosticJudgmentRecord[];
 	basis: DiagnosisBasisRecord;
 	learner_summary: string;
+}
+
+/**
+ * E5.2-B3-P1 — the part of a diagnosis a state transition reads.
+ *
+ * Stored on the evidence metadata rather than as a second ledger: the learning
+ * event that records the attempt already carries the attempt identity, the hint
+ * snapshot and the course, so a summary here keeps one write path and one
+ * append-only history. It carries no quotes, indicator ids or answer text.
+ */
+export interface MisconceptionDiagnosisSummary {
+	/** Shape version; a bump requires a new reader. */
+	summary_version: 1;
+	misconception_id: string;
+	verdict: MisconceptionDiagnosisVerdict;
+	question_id: string;
+	question_version: string;
+	attempt_id: string;
+	/** Content identity of the question; `null` when it had no fingerprint. */
+	item_key: string | null;
+	/** The plan's own identity, so a mismatched plan is visible in the event. */
+	plan_misconception_id: string;
+	plan_question_id: string;
+	plan_question_version: string;
+	material_conflict: boolean;
+	unresolved_contradiction: boolean;
+	/** A correction withdrew the diagnosis behind this attempt. */
+	revoked: boolean;
+	/**
+	 * Digest over the fields above. Two events sharing an event id but not this
+	 * digest are an integrity problem: the fold freezes instead of trusting one.
+	 */
+	payload_digest: string;
 }
 
 /** Learner-facing projection: the verdict and its wording, nothing internal. */
@@ -595,6 +676,15 @@ export interface LearningEvaluationFailure {
 	/** Sanitized user-facing reason, without credentials, raw provider response or local paths. */
 	message: string;
 	failed_at: string;
+	/**
+	 * E5.2-B3-P1: the diagnosis this attempt produced before the ordinary score
+	 * rejected the reply. Present only when the diagnosis itself was valid, and
+	 * never used to score the attempt — it exists so a correct, re-derivable
+	 * observation is not lost with the failed evaluation.
+	 */
+	diagnosis?: MisconceptionDiagnosis;
+	/** Why the diagnosis step failed, when it did. Never a provider payload. */
+	diagnosis_error?: string;
 }
 
 /** Every transition must be persisted before the subsequent side effect. */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createLearningEvidenceEvent } from "./evidence.js";
+import { diagnosisPayloadDigest } from "../../shared/misconception-fold.js";
 import {
 	applyDerivedKnowledgeState,
 	applyEvidenceToLinkedMisconception,
@@ -252,5 +253,76 @@ describe("learner state engine", () => {
 		expect(applyEvidenceToLinkedMisconception(profile, relapsed)).toBe(true);
 		expect(profile.misconceptions[0].status).toBe("active");
 		expect(profile.misconceptions[0].last_seen_at).toBe("2026-08-12T00:00:00.000Z");
+	});
+});
+
+describe("one state owner per record (E5.2-B3-P1)", () => {
+	const withDiagnosis = (evidence: ReturnType<typeof createLearningEvidenceEvent>) => {
+		const fields = {
+			summary_version: 1 as const,
+			misconception_id: "misc_owner",
+			verdict: "correct_understanding" as const,
+			question_id: "q1",
+			question_version: "1",
+			attempt_id: "att_1",
+			item_key: "stem:x",
+			plan_misconception_id: "misc_owner",
+			plan_question_id: "q1",
+			plan_question_version: "1",
+			material_conflict: false,
+			unresolved_contradiction: false,
+			revoked: false,
+		};
+		evidence.evidence!.diagnosis = { ...fields, payload_digest: diagnosisPayloadDigest(fields) };
+		return evidence;
+	};
+
+	const profileWith = () => {
+		const profile = createDefaultProfile("student");
+		profile.misconceptions.push({
+			misconception_id: "misc_owner",
+			concept_id: conceptId,
+			description: "d",
+			status: "resolved",
+			severity: 0.5,
+			confidence: 0.4,
+			first_seen_at: "2026-08-01T00:00:00.000Z",
+			last_seen_at: "2026-08-01T00:00:00.000Z",
+			evidence_ids: [],
+			origin_event_id: null,
+			repair_strategy: "",
+		});
+		return profile;
+	};
+
+	it("the ordinary linked rule refuses to move a record whose evidence carries a diagnosis", () => {
+		const profile = profileWith();
+		const event = withDiagnosis(createLearningEvidenceEvent("student", {
+			concept_id: conceptId,
+			kind: "application",
+			result: "correct",
+			evaluator: "teacher",
+			evaluator_confidence: 1,
+		}, new Date("2026-08-09T00:00:00.000Z")));
+		// Give the row the ordinary link too, so only the guard can stop it.
+		event.evidence!.misconception_id = "misc_owner";
+		applyEvidenceToLinkedMisconception(profile, event.evidence!, { eventSeq: 5 });
+		// The status is untouched; the reference is still recorded.
+		expect(profile.misconceptions[0].status).toBe("resolved");
+		expect(profile.misconceptions[0].evidence_ids).toContain(event.evidence!.evidence_id);
+	});
+
+	it("the ordinary linked rule still moves a record with no diagnosis", () => {
+		const profile = profileWith();
+		const event = createLearningEvidenceEvent("student", {
+			concept_id: conceptId,
+			kind: "application",
+			result: "correct",
+			evaluator: "teacher",
+			evaluator_confidence: 1,
+		}, new Date("2026-08-09T00:00:00.000Z"));
+		event.evidence!.misconception_id = "misc_owner";
+		applyEvidenceToLinkedMisconception(profile, event.evidence!, { eventSeq: 5 });
+		expect(profile.misconceptions[0].status).toBe("repairing");
 	});
 });

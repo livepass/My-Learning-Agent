@@ -64,6 +64,20 @@ export interface InnoMemoryConfig {
 	 * workspace contents and the current session context.
 	 */
 	l3Enabled: boolean;
+	/**
+	 * E5.2-B3-P1: how far a misconception diagnosis may move the record.
+	 *
+	 * - `off` (default): the diagnosis is recorded, the status is not touched.
+	 *   This is the shipped state until the capability is deliberately released.
+	 * - `repairing`: a qualified independent correct may move the record to
+	 *   `repairing`.
+	 * - `suggest`: the above, plus a proposed `resolved` reported for human
+	 *   confirmation — never written automatically.
+	 *
+	 * There is deliberately no value that writes `resolved`: that capability
+	 * stays blocked until a review entry exists for a resolved misconception.
+	 */
+	diagnosisState?: "off" | "repairing" | "suggest";
 }
 
 /** What should happen when the desktop window's close button is clicked. */
@@ -186,10 +200,16 @@ export function normalizeProviderConfig(provider: Partial<InnoProviderConfig>): 
 
 export function normalizeMemoryConfig(memory: Partial<InnoMemoryConfig> | undefined): InnoMemoryConfig {
 	// All three memory layers default to ON; only an explicit `false` disables one.
+	// The diagnosis state machine defaults to OFF: it is a new capability, and an
+	// unrecognised value must fall back to "do nothing" rather than to "repair".
+	const diagnosisState = memory?.diagnosisState === "repairing" || memory?.diagnosisState === "suggest"
+		? memory.diagnosisState
+		: "off";
 	return {
 		l1Enabled: memory?.l1Enabled !== false,
 		l2Enabled: memory?.l2Enabled !== false,
 		l3Enabled: memory?.l3Enabled !== false,
+		diagnosisState,
 	};
 }
 

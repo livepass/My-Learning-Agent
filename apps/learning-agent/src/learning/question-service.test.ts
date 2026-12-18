@@ -8,6 +8,7 @@ import { generateAndCommitQuestion, type QuestionServiceDeps } from "./question-
 import { evaluateAttempt, finalizeAttempt, saveAnswer, type AnswerServiceDeps } from "./answer-service.js";
 import { loadEvents } from "../memory/learner/profile-store.js";
 import { parseQuestionRequest, type QuestionGenerationRequest } from "./question-request.js";
+import { questionContentFingerprint } from "../shared/question-content.js";
 import type { ModelCompletion, ModelCompletionOutcome } from "../shared/model-completion.js";
 import type { L2SearchResult } from "../memory/l2/l2-search.js";
 import { closeL2Memory, getL2Memory } from "../memory/l2/l2-memory.js";
@@ -91,6 +92,10 @@ describe("model-knowledge generation", () => {
 		expect(result.record.checkpoint.revision).toBe(2);
 		expect(result.record.checkpoint.step).toBe("awaiting_answer");
 		expect(result.record.attempts).toHaveLength(0);
+		// E5.2-B3-P1: the content fingerprint is written once, from the prompt the
+		// model actually produced — not from the request identity.
+		expect(result.question.content_fingerprint).toBe(questionContentFingerprint(validReply.prompt));
+		expect(result.question.content_fingerprint).not.toBe(result.question.generation?.fingerprint);
 	});
 
 	it("exposes only the public question, never the answer material", async () => {
