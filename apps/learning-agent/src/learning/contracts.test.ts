@@ -117,6 +117,17 @@ describe("model assessment validation", () => {
 		const saved = attempt(); saved.question.rubric[0].weight = Number.NaN;
 		expect(() => validateAssessmentCandidate(candidate(), saved, model, now)).toThrow("Invalid saved rubric");
 	});
+	/**
+	 * The derivation the scoring prompt now states, pinned here so prompt and
+	 * validator cannot drift apart. A single `partially_met` makes the result
+	 * `partial`; a model that answers "correct" from its overall impression is
+	 * rejected rather than silently accepted (q_877efa1f49134700).
+	 */
+	it("derives result from judgments: one partially_met forces partial", () => {
+		const mixed = () => { const input = candidate(); input.criteria[1].judgment = "partially_met"; return input; };
+		expect(() => validateAssessmentCandidate(mixed(), attempt(), model, now)).toThrow("Result contradicts rubric judgments");
+		expect(validateAssessmentCandidate({ ...mixed(), result: "partial" }, attempt(), model, now).result).toBe("partial");
+	});
 });
 
 describe("recovery and checkpoint guards", () => {

@@ -95,6 +95,21 @@ export function buildScoringPrompt(input: {
 		'- "criteria": 数组，每条评分标准对应一项 {"criterion_id": 标准 ID, "judgment": "met" | "partially_met" | "not_met" | "unknown", "explanation": 判定理由}',
 		'仅当 "result" 为 "unknown" 时输出 "unknown_reason" 字段，说明为什么无法判定',
 		"不要输出题目 ID、作答 ID、模型名称或任何分数；这些由系统填写。",
+		"",
+		// The server re-derives `result` from the judgments and rejects the whole
+		// evaluation when the two disagree ("Result contradicts rubric
+		// judgments"). The prompt asked for both fields without saying how they
+		// relate, so a model that judged every criterion met except one
+		// `partially_met` answered "correct" from its overall impression and got
+		// a 422 on a correct answer (2026-12-19 local test, q_877efa1f49134700:
+		// 4/4 runs rejected before this rule; 4/4 accepted after it). The rule
+		// below is exactly the derivation in `validateAssessmentCandidate`.
+		'"result" 必须由 "criteria" 的判定推导，不要按整体印象另行概括：',
+		'- 任意一条 judgment 为 "unknown" → "result" 为 "unknown"；',
+		'- 全部 judgment 为 "met" → "result" 为 "correct"；',
+		'- 全部 judgment 为 "not_met" → "result" 为 "incorrect"；',
+		'- 其余任何组合（只要出现 "partially_met"，或 "met" 与 "not_met" 混合）→ "result" 为 "partial"。',
+		"请先逐条判定，再按上面的规则填写 \"result\"，两者必须一致。",
 		...planSection,
 		"",
 		"<<<QUESTION",

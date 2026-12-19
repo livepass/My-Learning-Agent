@@ -45,6 +45,23 @@ describe("scoring prompt", () => {
 		expect(prompt).toContain("不要输出题目 ID");
 		expect(prompt).toContain("不要输出");
 	});
+
+	/**
+	 * The server derives `result` from the judgments and rejects the whole
+	 * evaluation when they disagree, but the prompt used to ask for both fields
+	 * without stating the relation. qwen4-max then answered "correct" while
+	 * judging one criterion "partially_met" — a correct answer rejected with
+	 * "Result contradicts rubric judgments" (q_877efa1f49134700, 4/4 runs).
+	 * The rule stated here must match `validateAssessmentCandidate` exactly.
+	 */
+	it("states the rule the server uses to derive result from judgments", () => {
+		const prompt = buildScoringPrompt({ question, answer: "x" });
+		expect(prompt).toContain('"result" 必须由 "criteria" 的判定推导');
+		expect(prompt).toContain('任意一条 judgment 为 "unknown" → "result" 为 "unknown"');
+		expect(prompt).toContain('全部 judgment 为 "met" → "result" 为 "correct"');
+		expect(prompt).toContain('全部 judgment 为 "not_met" → "result" 为 "incorrect"');
+		expect(prompt).toContain('其余任何组合');
+	});
 });
 
 describe("assessment candidate parsing", () => {
