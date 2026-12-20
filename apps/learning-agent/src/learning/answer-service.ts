@@ -354,8 +354,11 @@ export async function evaluateAttempt(
 	}
 
 	// Model call outside the write boundary.
+	// Raise scoring budget from 2_000 to 4_096 (matching question/plan generation)
+	// so models that still emit reasoning tokens even with thinking disabled do
+	// not truncate structured JSON output.
 	const prompt = buildScoringPrompt({ question: scoringQuestion, answer: attempt.answer });
-	const completion = await deps.complete({ prompt, maxTokens: 2_000, timeoutMs: 60_000 });
+	const completion = await deps.complete({ prompt, maxTokens: 4_096, timeoutMs: 60_000 });
 
 	if (completion.status === "not_ready") {
 		// The probe said ready but the call itself came back not-ready (a race, or
@@ -373,6 +376,21 @@ export async function evaluateAttempt(
 			// best-effort; the next evaluate will recover a stale "evaluating".
 		}
 		return failure(503, "model_not_ready", "模型尚未就绪，请先在系统设置里配置。");
+	}
+	if (completion.status === "truncated") {
+		// Output truncation (`stopReason === "length"`) is a budget/thinking issue,
+		// not a scoring failure against the learner's answer. Roll back with the
+		// same compensating guard as `not_ready` so `evaluation_attempts` is kept.
+		try {
+			await deps.learningRecordStore.rollbackEvaluation(sessionId, attemptId, {
+				expectedRevision: afterBegin.checkpoint.revision,
+				evaluationRunId,
+				progress: previousProgress.stage === "evaluating" ? { stage: "answer_saved" } : previousProgress,
+			});
+		} catch {
+			// best-effort; the next evaluate will recover a stale "evaluating".
+		}
+		return failure(502, "model_truncated", completion.message);
 	}
 	if (completion.status !== "ok") {
 		const code: "provider_error" | "timeout" = completion.status === "timeout" || completion.status === "aborted" ? "timeout" : "provider_error";

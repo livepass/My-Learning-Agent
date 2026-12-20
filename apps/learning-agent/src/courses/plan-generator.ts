@@ -428,6 +428,8 @@ export async function generateStudyPlan(
 			return { ok: false, code: "model_timeout", message: "计划生成超时，请重试。" };
 		case "aborted":
 			return { ok: false, code: "model_aborted", message: "计划生成已取消。" };
+		case "truncated":
+			return { ok: false, code: "model_error", message: completion.message };
 		case "error":
 			return { ok: false, code: "model_error", message: "模型调用失败，请重试。" };
 		case "empty":

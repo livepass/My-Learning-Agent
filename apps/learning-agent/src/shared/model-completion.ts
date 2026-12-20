@@ -18,6 +18,14 @@ export interface ModelCompletionRequest {
 	timeoutMs: number;
 	/** Already-aborted means give up without calling the provider. */
 	signal?: AbortSignal;
+	/**
+	 * Disable provider-side reasoning/thinking when supported.
+	 * Defaults to true for side-channel calls (structured JSON / probes) so
+	 * reasoning tokens do not exhaust `maxTokens` or inflate latency.
+	 * `false` asks for thinking; see `sideChannelThinking` for how each provider
+	 * receives the request.
+	 */
+	disableThinking?: boolean;
 }
 
 export type ModelCompletionOutcome =
@@ -28,6 +36,8 @@ export type ModelCompletionOutcome =
 	| { status: "timeout" }
 	/** The call was aborted (caller cancelled) before producing a complete answer. */
 	| { status: "aborted" }
+	/** The reply hit `maxTokens` (`stopReason === "length"`) and was truncated. */
+	| { status: "truncated"; message: string }
 	| { status: "error"; message: string }
 	/** The provider returned no text at all (empty or whitespace-only). */
 	| { status: "empty" };

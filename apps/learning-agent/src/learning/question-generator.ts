@@ -469,6 +469,8 @@ export async function generateQuestion(
 			return { ok: false, code: "model_timeout", message: "出题超时，请重试。" };
 		case "aborted":
 			return { ok: false, code: "model_aborted", message: "出题已取消。" };
+		case "truncated":
+			return { ok: false, code: "model_error", message: completion.message };
 		case "error":
 			return { ok: false, code: "model_error", message: "模型调用失败，请重试。" };
 		case "empty":

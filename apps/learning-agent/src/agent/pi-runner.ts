@@ -18,12 +18,12 @@ import {
 	type ExtensionFactory,
 	type SessionStartEvent,
 } from "@earendil-works/pi-coding-agent";
-import { complete } from "@earendil-works/pi-ai/compat";
+import { complete, completeSimple } from "@earendil-works/pi-ai/compat";
 import type { AssistantMessage, ImageContent, Model, UserMessage } from "@earendil-works/pi-ai";
 import { basename, join, resolve } from "node:path";
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createInnoExtension, expandInnoSlashCommand, INNO_SLASH_COMMAND_NAMES, type ConfigHolder, type InnoExtensionDeps } from "./inno-extension.js";
-import { manualThinkingLevelMap } from "./thinking-settings.js";
+import { manualThinkingLevelMap, sideChannelThinking } from "./thinking-settings.js";
 import { createObservabilityExtension, createPromptObserver, obsLogger } from "./observability-extension.js";
 import type { InnoConfig } from "../config.js";
 import type { RuntimePaths } from "../runtime.js";
@@ -1749,23 +1749,31 @@ export async function runSideChannelCompletion(request: ModelCompletionRequest):
 	request.signal?.addEventListener("abort", onParentAbort, { once: true });
 	const startedAt = Date.now();
 	try {
-		const response = await complete(
-			model,
-			{
-				messages: [{
-					role: "user" as const,
-					content: [{ type: "text" as const, text: request.prompt }],
-					timestamp: Date.now(),
-				}],
-			},
-			{
-				apiKey: auth.apiKey,
-				headers: auth.headers,
-				maxTokens: request.maxTokens,
-				signal: controller.signal,
-				timeoutMs: request.timeoutMs,
-			},
-		);
+		const context = {
+			messages: [{
+				role: "user" as const,
+				content: [{ type: "text" as const, text: request.prompt }],
+				timestamp: Date.now(),
+			}],
+		};
+		const baseOptions = {
+			apiKey: auth.apiKey,
+			headers: auth.headers,
+			maxTokens: request.maxTokens,
+			signal: controller.signal,
+			timeoutMs: request.timeoutMs,
+		};
+		// Side-channel calls (scoring, question/plan generation) want structured
+		// JSON, not deliberation. See `sideChannelThinking` for why the two
+		// mechanisms are not interchangeable and why a Qwen model on DashScope
+		// needs the raw `enable_thinking: false` parameter.
+		const thinking = sideChannelThinking(model, request.disableThinking);
+		const response = thinking.useSimple
+			? await completeSimple(model, context, { ...baseOptions, reasoning: undefined })
+			: await complete(model, context, {
+				...baseOptions,
+				...(thinking.samplingParams ? { samplingParams: thinking.samplingParams } : {}),
+			});
 		if (response.stopReason === "error") {
 			// Keep the provider's reason (never credentials or the prompt) so a
 			// failed side channel is diagnosable from the server log.
@@ -1792,7 +1800,7 @@ export async function runSideChannelCompletion(request: ModelCompletionRequest):
 				maxTokens: request.maxTokens,
 				elapsedMs: Date.now() - startedAt,
 			}, "side-channel completion hit the token limit and was truncated");
-			return { status: "error", message: "模型回复被截断（达到长度上限），请重试。" };
+			return { status: "truncated", message: "模型回复被截断（达到长度上限），请重试。" };
 		}
 		if (response.stopReason === "aborted") {
 			return { status: "aborted" };

@@ -3,7 +3,7 @@ import { complete, completeSimple } from "@earendil-works/pi-ai/compat";
 import type { Model } from "@earendil-works/pi-ai";
 import { normalizeModelConfig } from "../config.js";
 import { completeWikiLlm } from "../memory/l2/wiki-llm-compat.js";
-import { getConfiguredThinkingLevel, manualThinkingLevelMap, parseThinkingLevel, setThinkingLevelResolver, THINKING_LEVELS } from "./thinking-settings.js";
+import { getConfiguredThinkingLevel, isDashscopeOpenAiCompatible, manualThinkingLevelMap, parseThinkingLevel, setThinkingLevelResolver, sideChannelThinking, THINKING_LEVELS } from "./thinking-settings.js";
 
 afterEach(() => setThinkingLevelResolver(() => undefined));
 const config = { id: "gpt-6.1-sol", name: "GPT", reasoning: true, input: ["text"] as ["text"], contextWindow: 128000, maxTokens: 8192 };
@@ -32,6 +32,44 @@ describe("optional manual thinking preference", () => {
 		expect(manualThinkingLevelMap()).toBeUndefined();
 		expect(manualThinkingLevelMap("low")).toBeUndefined();
 		expect(manualThinkingLevelMap("max")).toEqual({ max: "max" });
+	});
+
+	/**
+	 * 2026-12-20: the first attempt at disabling side-channel thinking gated on
+	 * `model.reasoning`, which config.json declares `false` for qwen4-max. The
+	 * provider-neutral `completeSimple` path then sent nothing and the model kept
+	 * reasoning until its JSON reply was truncated. These cases pin the mechanism
+	 * that actually reaches the provider.
+	 */
+	describe("side-channel thinking", () => {
+		const qwen = { api: "openai-completions", baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", id: "qwen4-max", reasoning: false } as const;
+
+		it("recognises only the DashScope OpenAI-compatible endpoint", () => {
+			expect(isDashscopeOpenAiCompatible(qwen)).toBe(true);
+			expect(isDashscopeOpenAiCompatible({ ...qwen, baseUrl: "https://api.example.com/v1" })).toBe(false);
+			expect(isDashscopeOpenAiCompatible({ ...qwen, api: "anthropic-messages" })).toBe(false);
+		});
+
+		it("sends enable_thinking:false for a Qwen model on DashScope even when reasoning is false", () => {
+			expect(sideChannelThinking(qwen, undefined)).toEqual({ useSimple: false, samplingParams: { enable_thinking: false } });
+			expect(sideChannelThinking({ ...qwen, reasoning: true }, undefined)).toEqual({ useSimple: false, samplingParams: { enable_thinking: false } });
+		});
+
+		it("leaves a non-Qwen model on the same endpoint alone", () => {
+			// enable_thinking is a Qwen parameter; another vendor may reject it.
+			expect(sideChannelThinking({ ...qwen, id: "MiniMax/MiniMax-M4" }, undefined)).toEqual({ useSimple: false });
+		});
+
+		it("honours an explicit request to keep thinking", () => {
+			expect(sideChannelThinking(qwen, false)).toEqual({ useSimple: false });
+			expect(sideChannelThinking({ ...qwen, id: "claude-x", baseUrl: "https://api.anthropic.com", reasoning: true }, false)).toEqual({ useSimple: false });
+		});
+
+		it("falls back to the provider-neutral path only for a model declared reasoning", () => {
+			const anthropic = { api: "anthropic-messages", baseUrl: "https://api.anthropic.com", id: "claude-x", reasoning: true } as const;
+			expect(sideChannelThinking(anthropic, undefined)).toEqual({ useSimple: true });
+			expect(sideChannelThinking({ ...anthropic, reasoning: false }, undefined)).toEqual({ useSimple: false });
+		});
 	});
 	describe("actual SDK chat and Wiki adapters", () => {
 		beforeAll(async () => {

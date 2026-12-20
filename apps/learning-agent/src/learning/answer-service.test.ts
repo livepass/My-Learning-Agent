@@ -494,6 +494,33 @@ describe("P1-3 not-ready does not consume the retry budget", () => {
 		expect(record.attempts[0].evaluation_attempts).toBe(1);
 		expect(record.attempts[0].progress.stage).toBe("evaluation_failed");
 	});
+
+	it("keeps retry attempts unchanged and uses 4096 maxTokens when model output is truncated", async () => {
+		await seedQuestion();
+		await saveAnswer(deps(), "s1.jsonl", submission());
+
+		const complete: ModelCompletion = vi.fn(async () => ({
+			status: "truncated" as const,
+			message: "模型回复被截断（达到长度上限），请重试。",
+		}));
+
+		const result = await evaluateAttempt(
+			deps({ checkModelReady: async () => true, complete }),
+			"s1.jsonl", "attempt_1", 3,
+		);
+
+		expect(result.ok).toBe(false);
+		if (result.ok) return;
+		expect(result.status).toBe(502);
+		expect(result.error).toBe("model_truncated");
+		expect(complete).toHaveBeenCalledTimes(1);
+		expect(complete).toHaveBeenCalledWith(expect.objectContaining({ maxTokens: 4_096 }));
+
+		// Truncation is a budget/thinking issue, not a consumed evaluation retry.
+		const record = (await store.get("s1.jsonl"))!;
+		expect(record.attempts[0].evaluation_attempts).toBe(0);
+		expect(record.attempts[0].progress.stage).toBe("answer_saved");
+	});
 });
 
 describe("P1-4 pause during evaluation does not strand the attempt", () => {
