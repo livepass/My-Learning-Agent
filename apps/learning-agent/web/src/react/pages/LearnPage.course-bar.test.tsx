@@ -437,6 +437,39 @@ describe("learn course bar — binding transitions", () => {
 		fireEvent.click(within(bar).getByRole("button", { name: "课程计划" }));
 		await waitFor(() => expect(window.location.search).toContain("course=course_english"));
 	});
+
+	it("follows the opened conversation when only the session changes", async () => {
+		// Both answers are already cached. Opening s2 changes only the open
+		// conversation, so `coursesStore` emits nothing — the bar must still
+		// follow `currentSessionId` instead of the entry captured at mount.
+		// The old snapshot read `sessionsStore.currentSessionId` inside a
+		// `coursesStore` subscription, so it kept painting s1's course (and the
+		// adopt effect kept its URL), which is the "course A bar over course B
+		// chat" mismatch.
+		sessionsStore.sessions = [session(), englishSession()] as never;
+		sessionsStore.currentSessionId = "s1.jsonl";
+		setUrl("page=learn&course=course_python&session=s1.jsonl");
+		coursesStore.sessionContexts = {
+			"s1.jsonl": { context: context(), warnings: [] },
+			"s2.jsonl": { context: englishContext(), warnings: [] },
+		} as never;
+		coursesApi.getSessionCourseContext.mockResolvedValue(englishContext());
+		coursesApi.getCourse.mockResolvedValue(englishDetail());
+
+		render(<LearnPage />);
+		const bar = await screen.findByLabelText("当前课程任务");
+		await waitFor(() => expect(within(bar).getByText("Python 编程")).toBeTruthy());
+
+		act(() => {
+			sessionsStore.selectSession("s2.jsonl");
+		});
+
+		await waitFor(() => expect(within(bar).getByText("英语学术写作")).toBeTruthy());
+		expect(within(bar).queryByText("Python 编程")).toBeNull();
+		// The URL is corrected by the same answer, so a refresh keeps the pairing.
+		await waitFor(() => expect(window.location.search).toContain("course=course_english"));
+		expect(window.location.search).toContain("session=s2.jsonl");
+	});
 });
 
 /**

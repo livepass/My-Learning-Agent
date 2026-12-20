@@ -71,8 +71,18 @@ export function LearnPage() {
 		isSaving: learningStore.isSaving,
 		error: learningStore.error,
 	}));
-	/** The server's answer for the open conversation (course, task, warnings). */
-	const sessionContext = useStoreSnapshot(coursesStore, () => coursesStore.sessionContext(sessionsStore.currentSessionId));
+	/**
+	 * Every server answer keyed by conversation id.
+	 *
+	 * The entry must not be looked up inside this snapshot: the hook only
+	 * re-reads it when `coursesStore` emits, while the open conversation is
+	 * owned by `sessionsStore`. Reading `sessionsStore.currentSessionId` here
+	 * left the previous conversation's answer in place after a switch (a
+	 * session-only change emits no `coursesStore` event), so the bar and the
+	 * adopt effect kept trusting the old course. The lookup therefore happens
+	 * below, against the already-reactive `currentSessionId`.
+	 */
+	const sessionContexts = useStoreSnapshot(coursesStore, () => coursesStore.sessionContexts);
 
 	const [createOpen, setCreateOpen] = useState(false);
 	const [showHistory, setShowHistory] = useState(false);
@@ -168,6 +178,8 @@ export function LearnPage() {
 	}, [learnAction?.conceptId, learnAction?.action, learnAction?.courseId]);
 
 	const { currentSessionId, sessions, openingSessionId } = sessionState;
+	/** The server's answer for the open conversation (course, task, warnings). */
+	const sessionContext = currentSessionId ? sessionContexts[currentSessionId] : undefined;
 	/** P2-4-1: visible only for the conversation it was opened on. */
 	const contextOpen = Boolean(currentSessionId) && contextSessionId === currentSessionId;
 	const courseId = workbench.courseId;
