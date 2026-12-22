@@ -79,7 +79,7 @@ import { loadEvents, loadProfile } from "../../memory/learner/profile-store.js";
 import { LearningContractError } from "../../learning/contracts.js";
 import { parseQuestionRequest, type QuestionGenerationRequest } from "../../learning/question-request.js";
 import { generateAndCommitQuestion, type QuestionRequestGate, type QuestionServiceResult } from "../../learning/question-service.js";
-import { resolveRepairTarget, revalidateRepairTarget as revalidateRepairTargetOn, withRepairOffer } from "../../learning/repair-target.js";
+import { isCurrentRepairOffer, requiresTeachingInvitation, resolveRepairTarget, revalidateRepairTarget as revalidateRepairTargetOn, withRepairOffer } from "../../learning/repair-target.js";
 import { reviewableState } from "../../learning/review-eligibility.js";
 import { actionSessionCourseMatches, resolveLearningAction } from "../../learning/action-context.js";
 import { evaluateAttempt, finalizeAttempt, saveAnswer } from "../../learning/answer-service.js";
@@ -1208,7 +1208,9 @@ export async function handleSessionsRoutes(
 					// there is nothing to teach about a record that is already closed.
 					// Its validity is the review entry's own re-resolution below, which
 					// refuses the moment the record stops being closed.
-					if ((offer.purpose ?? "repair") !== "review" && record?.teaching_offer?.offer_id !== offer.offer_id) {
+					// The exact rule lives in `requiresTeachingInvitation` so this gate,
+					// the post-generation recheck and the record commit cannot drift apart.
+					if (requiresTeachingInvitation(offer.purpose) && record?.teaching_offer?.offer_id !== offer.offer_id) {
 						return {
 							ok: false,
 							status: 409,
@@ -1390,12 +1392,14 @@ export async function handleSessionsRoutes(
 							// an M1 question.
 							const live = await learningRecordStore.get(basename(sessionPath)).catch(() => null);
 							const expected = request.repair_offer_id;
-							const isReview = (live?.pending_repair_target?.purpose ?? "repair") === "review";
-							if (!live
-								|| live.pending_repair_target?.offer_id !== expected
-								// A review offer is not tied to a teaching invitation (see the
-								// gate above), so only the pending target has to still match.
-								|| (!isReview && live.teaching_offer?.offer_id !== expected)) {
+							// Same rule as the record commit (`isCurrentRepairOffer`): a review
+							// offer has no teaching invitation, so only its pending target has
+							// to still match while the model was writing.
+							if (!live || !isCurrentRepairOffer({
+								pending: live.pending_repair_target,
+								teaching: live.teaching_offer,
+								expectedOfferId: expected,
+							})) {
 								return { ok: false as const, code: "repair_target_changed", message: "验证目标已切换，本次题目未提交。" };
 							}
 							// The course is re-resolved from the persisted binding: an

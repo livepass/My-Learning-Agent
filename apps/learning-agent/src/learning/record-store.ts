@@ -4,7 +4,7 @@ import { FileStoreError, readJsonStrict, removeFile, writeJsonDurable } from "..
 import { WriterLockError, acquireWriterLock, type WriterLockHandle } from "../storage/writer-lock.js";
 import { SessionMetaStore, type SessionLearningProjection } from "../shared/session-meta-store.js";
 import { advanceCheckpointForAttempt, assertSameAttempt, canCommitNextQuestion, LearningContractError, nextQuestionRejectionMessage, publicQuestion, learningRecoveryAction, validateDiagnosisBinding, validateQuestionDiagnosticBinding, type LearningRecoveryAction } from "./contracts.js";
-import { withTeachingOffer } from "./repair-target.js";
+import { isCurrentRepairOffer, withTeachingOffer } from "./repair-target.js";
 import type {
 	LearningAttempt,
 	LearningAttemptProgress,
@@ -972,15 +972,21 @@ export class LearningRecordStore {
 			// the append share one serialized write. A stale generation request
 			// whose target was replaced while the model was running must not
 			// publish a question under the old target.
-			if (input.expectedRepairOfferId !== undefined) {
-				const current = existing.pending_repair_target;
-				const stillCurrent = current?.offer_id === input.expectedRepairOfferId
-					&& existing.teaching_offer?.offer_id === input.expectedRepairOfferId;
-				if (!stillCurrent) {
-					throw new LearningRecordError("RECORD_CONFLICT", "验证目标已切换，本次题目未提交", {
-						sessionId, currentRevision: existing.checkpoint.revision,
-					});
-				}
+			//
+			// E5.2-B3-P2-R1: the exact rule (including "a review target has no
+			// teaching invitation") lives in `isCurrentRepairOffer`, the same
+			// function the server's post-generation recheck reads. Before this, the
+			// commit required both handles unconditionally, so a legal review offer
+			// passed every earlier gate and then failed here with 409.
+			if (input.expectedRepairOfferId !== undefined
+				&& !isCurrentRepairOffer({
+					pending: existing.pending_repair_target,
+					teaching: existing.teaching_offer,
+					expectedOfferId: input.expectedRepairOfferId,
+				})) {
+				throw new LearningRecordError("RECORD_CONFLICT", "验证目标已切换，本次题目未提交", {
+					sessionId, currentRevision: existing.checkpoint.revision,
+				});
 			}
 
 			// The state machine is shared with the service so both refuse the same

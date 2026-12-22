@@ -249,6 +249,42 @@ export function withTeachingOffer(
 	};
 }
 
+/**
+ * E5.2-B3-P2-R1 — whether a target of this purpose is backed by a teaching
+ * invitation.
+ *
+ * A repair target is only accepted from a completed teaching turn, so its
+ * invitation must still be the current one. A review target is built directly
+ * from a closed record — there is nothing left to teach — so it has none.
+ * Targets written before P2 carry no `purpose` and keep the repair rule.
+ *
+ * This is the single source of the purpose branch: the generation gate, the
+ * post-generation recheck and the commit all read it instead of repeating
+ * `purpose === "review"` and drifting apart.
+ */
+export function requiresTeachingInvitation(purpose: MisconceptionRepairTarget["purpose"]): boolean {
+	return (purpose ?? "repair") !== "review";
+}
+
+/**
+ * The one rule for "this request may still publish under this offer".
+ *
+ * Used inside the record's write boundary and by the server's post-generation
+ * recheck: the pending target must be the one the request echoes, and a target
+ * that requires a teaching invitation must still be covered by it.
+ */
+export function isCurrentRepairOffer(input: {
+	pending: MisconceptionRepairOffer | undefined;
+	teaching: { offer_id: string } | undefined;
+	/** The handle the request echoed; absent on a request that carries none. */
+	expectedOfferId: string | undefined;
+}): boolean {
+	if (!input.expectedOfferId) return false;
+	if (!input.pending || input.pending.offer_id !== input.expectedOfferId) return false;
+	if (!requiresTeachingInvitation(input.pending.purpose)) return true;
+	return input.teaching?.offer_id === input.expectedOfferId;
+}
+
 /** The frozen snapshot still describes the same record and the same meaning. */
 export function sameRepairTarget(a: MisconceptionRepairTarget | undefined, b: MisconceptionRepairTarget | undefined): boolean {
 	if (!a || !b) return false;
