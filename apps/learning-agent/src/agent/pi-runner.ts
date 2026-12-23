@@ -1811,6 +1811,22 @@ export async function runSideChannelCompletion(request: ModelCompletionRequest):
 			.join("\n")
 			.trim();
 		if (!text) return { status: "empty" };
+		// E5.2-B3-P4-R1: side-channel calls (question generation, scoring) are
+		// billable turns too, and they left no usage trace — an acceptance ledger
+		// could price the chat turn but not the calls it depends on. Counts only:
+		// never the prompt, the reply, or anything identifying learner content.
+		obsLogger.info({
+			event: "side_channel_usage",
+			provider: identity.provider_id,
+			model: identity.model_id,
+			stopReason: response.stopReason,
+			maxTokens: request.maxTokens,
+			inputTokens: response.usage?.input ?? null,
+			outputTokens: response.usage?.output ?? null,
+			totalTokens: response.usage?.totalTokens ?? null,
+			cacheReadTokens: response.usage?.cacheRead ?? null,
+			elapsedMs: Date.now() - startedAt,
+		});
 		return { status: "ok", text, model: identity };
 	} catch (err) {
 		if (timedOut || controller.signal.aborted) return { status: "timeout" };
