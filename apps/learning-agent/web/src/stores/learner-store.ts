@@ -277,7 +277,7 @@ class LearnerStoreImpl extends EventEmitter<LearnerStoreEvents> {
 	 */
 	async confirmMisconceptionClosure(
 		miscId: string,
-		input: { concept_id: string; description: string },
+		input: { concept_id: string; description: string; proposal_id: string },
 	): Promise<{ ok: true } | { ok: false; message: string }> {
 		this.isSaving = true;
 		this.emit("change", undefined);

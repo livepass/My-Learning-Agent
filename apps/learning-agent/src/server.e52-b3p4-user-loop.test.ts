@@ -519,9 +519,12 @@ describe("E5.2-B3-P4 learner loop", { timeout: 240_000 }, () => {
 
 	it("U08b: confirming an already resolved record reports no change and writes nothing", async () => {
 		const before = await readProfile();
+		// E5.2-B3-P4-R1: the request names a proposal. On an already-resolved
+		// record the answer is idempotent — no second stamp — regardless of which
+		// proposal the page still had on screen.
 		const again = await post(
 			`/api/learner/profile/misconceptions/${encodeURIComponent(misc[CONCEPT_PROPOSAL])}/confirm-closure`,
-			{ concept_id: CONCEPT_PROPOSAL, description: D_PROPOSAL },
+			{ concept_id: CONCEPT_PROPOSAL, description: D_PROPOSAL, proposal_id: "mcp_already_closed" },
 		);
 		expect(again.status).toBe(200);
 		expect(((await again.json()) as { changed: boolean }).changed).toBe(false);
@@ -531,9 +534,11 @@ describe("E5.2-B3-P4 learner loop", { timeout: 240_000 }, () => {
 
 	it("U09: a confirmation without a live proposal is refused and writes nothing", async () => {
 		const before = await readProfile();
+		// A forged handle is the shape a stale page would send; there is no live
+		// proposal to match it against.
 		const refused = await post(
 			`/api/learner/profile/misconceptions/${encodeURIComponent(misc[CONCEPT_LIVE])}/confirm-closure`,
-			{ concept_id: CONCEPT_LIVE, description: D_LIVE },
+			{ concept_id: CONCEPT_LIVE, description: D_LIVE, proposal_id: "mcp_000000000000000000000000" },
 		);
 		expect(refused.status).toBe(409);
 		expect(((await refused.json()) as { error: string }).error).toBe("closure_not_supported");

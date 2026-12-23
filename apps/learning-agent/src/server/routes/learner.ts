@@ -20,7 +20,7 @@ import { nextManualStamp, withoutStaleClosureProposal } from "../../memory/learn
 import { buildEffectiveEvidence } from "../../memory/learner/corrections.js";
 import { canonicalizeMisconceptionDescription } from "../../memory/learner/misconception-identity.js";
 import type { DiagnosisStatePolicy } from "../../shared/misconception-fold.js";
-import { buildMisconceptionEvidenceView } from "../../learning/misconception-evidence.js";
+import { buildMisconceptionEvidenceView, closureProposalId } from "../../learning/misconception-evidence.js";
 import { logger } from "../../logger.js";
 import { buildRecommendationSnapshot } from "../../learning/recommendations.js";
 import {
@@ -368,6 +368,9 @@ export async function handleLearnerRoutes(
 						description: item.description,
 						status: view.status,
 						proposed_resolved: view.proposed_resolved,
+						// F01: the page echoes this back to confirm; without it the server
+						// cannot tell one repair cycle's proposal from another.
+						...(view.proposal_id ? { proposal_id: view.proposal_id } : {}),
 						independent_item_count: view.independent_item_count,
 						...(view.last_evidence_at ? { last_evidence_at: view.last_evidence_at } : {}),
 						...(view.last_verdict ? { last_verdict: view.last_verdict } : {}),
@@ -439,10 +442,16 @@ export async function handleLearnerRoutes(
 		 * The only write this feature adds, and it goes through the existing
 		 * profile owner: `mutateProfile` + `nextManualStamp` is the same manual
 		 * status path the profile editor uses, so there is still one writer and one
-		 * stamping rule. What is new is the *precondition*: a confirmation is only
-		 * accepted while the server's own state still supports it. A stale page
-		 * that posts after a target negative cleared the proposal gets a 409
-		 * instead of closing a record the evidence no longer supports.
+		 * stamping rule.
+		 *
+		 * E5.2-B3-P4-R1 (F01/F02) tightened the precondition: the request must carry
+		 * the identity of the proposal the page was looking at, and the server
+		 * recomputes it from the stored record inside the write boundary. Without
+		 * that, a page opened in cycle 1 could close the record using a proposal
+		 * from cycle 2 — the evidence the learner actually read would no longer be
+		 * the evidence being confirmed. A frozen fold (integrity error) has no
+		 * confirmable proposal at all, so it is refused here too: hiding the button
+		 * in the page is not the guarantee.
 		 */
 		const misconceptionConfirmMatch = matchRoute(
 			"POST",
@@ -451,16 +460,39 @@ export async function handleLearnerRoutes(
 			"/api/learner/profile/misconceptions/:miscId/confirm-closure",
 		);
 		if (misconceptionConfirmMatch) {
-			const body = await readBody(req) as { concept_id?: unknown; description?: unknown };
+			const body = await readBody(req) as {
+				concept_id?: unknown;
+				description?: unknown;
+				proposal_id?: unknown;
+			};
 			const conceptId = typeof body.concept_id === "string" ? body.concept_id.trim() : "";
 			if (!conceptId) {
 				json(res, 400, { error: "invalid_request", message: "确认关闭需要指定知识点。" });
 				return true;
 			}
+			// F01: the proposal the page read is part of the request. Without it the
+			// server could only ask "does a proposal exist right now", which is what
+			// let a page opened in one repair cycle close the record using another
+			// cycle's evidence.
+			const expectedProposalId = typeof body.proposal_id === "string" ? body.proposal_id.trim() : "";
+			if (!expectedProposalId) {
+				json(res, 400, {
+					error: "invalid_request",
+					message: "确认关闭需要当前关闭建议的标识，请刷新页面后重新确认。",
+				});
+				return true;
+			}
 			const expectedDescription = typeof body.description === "string"
 				? canonicalizeMisconceptionDescription(body.description)
 				: "";
-			type Outcome = "ok" | "not_found" | "ambiguous" | "not_proposed" | "identity_changed" | "already_closed";
+			type Outcome =
+				| "ok"
+				| "not_found"
+				| "ambiguous"
+				| "not_proposed"
+				| "stale_proposal"
+				| "identity_changed"
+				| "already_closed";
 			let outcome: Outcome = "not_found";
 			let ambiguousConcepts: string[] = [];
 			let updated: Misconception | undefined;
@@ -487,14 +519,24 @@ export async function handleLearnerRoutes(
 						return false;
 					}
 					if (item.status === "resolved") {
+						// Someone (this page by double click, or another tab) already
+						// closed it. Idempotent, and no second stamp is written.
 						outcome = "already_closed";
 						updated = item;
 						return false;
 					}
-					// The proposal is the server's claim that the evidence supports
-					// closure. No proposal, no confirmation — a client cannot assert it.
-					if (item.status !== "repairing" || item.diagnosis_state?.proposed_resolved !== true) {
+					// F02: a fold frozen on an integrity error has no proposal it can
+					// stand behind, even when one was recorded before the break.
+					const currentProposalId = closureProposalId(item);
+					if (item.status !== "repairing" || currentProposalId === null) {
 						outcome = "not_proposed";
+						return false;
+					}
+					// F01: the identity the page echoed must be the one the stored record
+					// still carries. Recomputed here, inside the write lock, so a proposal
+					// that moved after the page read it is refused.
+					if (currentProposalId !== expectedProposalId) {
+						outcome = "stale_proposal";
 						return false;
 					}
 					const manual = { ...(item.manual ?? {}) };
@@ -529,6 +571,13 @@ export async function handleLearnerRoutes(
 				json(res, 409, {
 					error: "misconception_identity_changed",
 					message: "这条误区的描述已经变化，请刷新后再确认。",
+				});
+				return true;
+			}
+			if (outcome === "stale_proposal") {
+				json(res, 409, {
+					error: "closure_proposal_stale",
+					message: "这条误区的修复建议已经更新，请查看最新证据后重新确认。",
 				});
 				return true;
 			}

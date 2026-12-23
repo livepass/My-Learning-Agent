@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
 import {
 	qualifyFoldEvent,
 	type DiagnosisStatePolicy,
 	type MisconceptionFoldEvent,
 } from "../shared/misconception-fold.js";
+import { canonicalizeMisconceptionDescription } from "../memory/learner/misconception-identity.js";
 import { foldEventsFor } from "../memory/learner/state-engine.js";
 import { buildDiagnosisSummary } from "./diagnosis-summary.js";
 import type {
@@ -66,6 +68,17 @@ export interface MisconceptionEvidenceView {
 	/** The fold's closure suggestion; only ever present on a live record. */
 	proposed_resolved: boolean;
 	/**
+	 * E5.2-B3-P4-R1 (F01) — the identity of *this* closure proposal.
+	 *
+	 * A proposal belongs to one repair cycle: a target negative restarts the
+	 * cycle, so the agreement that justified closing is gone even though a new
+	 * proposal may look identical. `proposed_resolved: true` alone cannot tell
+	 * the two apart, which is why a stale page could confirm a cycle it never
+	 * saw. The page echoes this value; the server recomputes it from the stored
+	 * record and refuses a mismatch.
+	 */
+	proposal_id?: string;
+	/**
 	 * The policy the server is actually running. Under `off` nothing moves
 	 * automatically, and the explanation must say so instead of implying that
 	 * the absence of a change was a judgment about the evidence.
@@ -127,13 +140,19 @@ export function buildMisconceptionEvidenceView(
 
 	const independentItems = state?.rule_version === 2 ? [...state.cycle_items] : [];
 	const newest = [...rows].sort((a, b) => b.seq - a.seq)[0];
+	// F02: a frozen fold has no confirmable proposal. `closureProposalId` returns
+	// `null` there, and the boolean follows the same rule, so the page never shows
+	// a button the server would refuse.
+	const proposalId = closureProposalId(item);
+	const confirmable = proposalId !== null && item.status === "repairing";
 	return {
 		misconception_id: item.misconception_id,
 		concept_id: item.concept_id,
 		status: item.status,
 		// A proposal is only meaningful while the record is still live; a stored
 		// one on a closed record is stale data, not an invitation to confirm.
-		proposed_resolved: state?.proposed_resolved === true && item.status === "repairing",
+		proposed_resolved: confirmable,
+		...(confirmable && proposalId ? { proposal_id: proposalId } : {}),
 		policy,
 		independent_item_count: independentItems.length,
 		independent_items: independentItems,
@@ -144,6 +163,38 @@ export function buildMisconceptionEvidenceView(
 		manual_status: Boolean(item.manual?.status),
 		rows,
 	};
+}
+
+/**
+ * E5.2-B3-P4-R1 (F01) — the server's identity for one closure proposal.
+ *
+ * Derived from the *cycle* the proposal belongs to, not from the record id:
+ * `cycle_started_by_seq` moves when a target negative restarts the period, and
+ * `cycle_items` names the exact questions counted. Two cycles therefore never
+ * share an id, while re-reading the same cycle always yields the same one.
+ *
+ * `null` means "there is no confirmable proposal", and it is deliberately
+ * returned in three cases that a client must not be able to override:
+ *
+ * - the record has no rule-2 fold state;
+ * - the fold did not set `proposed_resolved`;
+ * - the fold froze on an integrity error (F02): a proposal recorded before the
+ *   break cannot be acted on afterwards.
+ */
+export function closureProposalId(item: Misconception): string | null {
+	const state = item.diagnosis_state;
+	if (!state || state.rule_version !== 2) return null;
+	if (state.proposed_resolved !== true) return null;
+	if (state.integrity_error_seq !== undefined) return null;
+	const payload = JSON.stringify([
+		"misconception-closure-proposal-1",
+		item.misconception_id,
+		item.concept_id,
+		canonicalizeMisconceptionDescription(item.description),
+		state.cycle_started_by_seq ?? null,
+		[...state.cycle_items].sort(),
+	]);
+	return `mcp_${createHash("sha256").update(payload).digest("hex").slice(0, 24)}`;
 }
 
 /**

@@ -84,6 +84,8 @@ export interface MisconceptionEvidenceView {
 	description: string;
 	status: MisconceptionStatus;
 	proposed_resolved: boolean;
+	/** E5.2-B3-P4-R1 (F01): the identity of this closure proposal, when any. */
+	proposal_id?: string;
 	/** The policy the server runs; `off` means nothing moves automatically. */
 	policy: "off" | "repairing" | "suggest" | "reactivate";
 	independent_item_count: number;
@@ -119,6 +121,14 @@ export interface MisconceptionEvidenceSummary {
 	description: string;
 	status: MisconceptionStatus;
 	proposed_resolved: boolean;
+	/**
+	 * E5.2-B3-P4-R1 (F01): the identity of *this* closure proposal.
+	 *
+	 * A proposal belongs to one repair cycle. The page must echo this value when
+	 * confirming; `proposed_resolved: true` alone cannot tell a fresh cycle from
+	 * the one the learner actually read, and the server refuses a mismatch.
+	 */
+	proposal_id?: string;
 	independent_item_count: number;
 	last_evidence_at?: string;
 	last_verdict?: MisconceptionDiagnosisVerdict;
@@ -142,10 +152,14 @@ export async function getMisconceptionEvidenceSummary(): Promise<MisconceptionEv
  * a refusal (409) is a real answer — the evidence no longer supports closing
  * the record — and the page must show it instead of retrying or writing the
  * status through the generic editor.
+ *
+ * E5.2-B3-P4-R1 (F01): `proposal_id` is mandatory. It names the proposal the
+ * learner was shown, and the server refuses a stale one, so a page opened in an
+ * older repair cycle cannot close the record on evidence it never displayed.
  */
 export async function confirmMisconceptionClosure(
 	miscId: string,
-	input: { concept_id: string; description: string },
+	input: { concept_id: string; description: string; proposal_id: string },
 ): Promise<{ changed: boolean; misconception: Misconception }> {
 	return apiFetch<{ changed: boolean; misconception: Misconception }>(
 		`/api/learner/profile/misconceptions/${encodeURIComponent(miscId)}/confirm-closure`,

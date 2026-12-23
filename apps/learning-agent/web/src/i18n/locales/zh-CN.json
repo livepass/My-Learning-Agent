@@ -277,6 +277,8 @@
         "confirm": "确认已修复",
         "viewEvidence": "查看相关证据",
         "notNow": "暂不确认",
+        "dismissed": "已暂时收起这条修复建议；它仍然有效。",
+        "reopen": "重新查看",
         "continuePractice": "继续练习"
       },
       "evidence": {

@@ -65,12 +65,27 @@ export function MisconceptionCard({
 	const [confirming, setConfirming] = useState(false);
 	const [confirmError, setConfirmError] = useState<string | null>(null);
 	const [editing, setEditing] = useState(false);
+	/**
+	 * E5.2-B3-P4-R1 (F03) — 「暂不确认」 collapses *this* proposal on *this* page.
+	 *
+	 * Local UI state only: nothing is written, the proposal stays alive on the
+	 * server, and the learner can bring the prompt back. It deliberately does not
+	 * open the manual editor — declining to confirm is not a request to edit the
+	 * record by hand.
+	 *
+	 * Keyed by the proposal id, so a newer proposal (a new repair cycle) is shown
+	 * again without the learner having to undo this dismissal.
+	 */
+	const [dismissedProposalId, setDismissedProposalId] = useState<string | null>(null);
 
+	const proposalId = summary?.proposal_id;
+	const proposalDismissed = Boolean(proposalId) && dismissedProposalId === proposalId;
 	const facts: MisconceptionFacts = {
 		status: item.status,
 		independentItemCount: summary?.independent_item_count ?? 0,
 		...(summary?.last_evidence_at ? { lastEvidenceAt: summary.last_evidence_at } : {}),
 		proposedResolved: summary?.proposed_resolved === true,
+		...(proposalId ? { proposalId } : {}),
 		integrityBlocked: summary?.integrity_error_seq !== undefined,
 		manualStatus: summary?.manual_status === true || Boolean(item.manual?.status),
 		...(policy ? { policy } : {}),
@@ -83,19 +98,25 @@ export function MisconceptionCard({
 	 * already re-read the record by the time the message renders.
 	 */
 	const confirmClosure = async () => {
-		if (!canConfirmClosure(facts) || confirming) return;
+		if (!canConfirmClosure(facts) || confirming || !proposalId) return;
 		setConfirming(true);
 		setConfirmError(null);
 		try {
 			const result = await learnerStore.confirmMisconceptionClosure(item.misconception_id, {
 				concept_id: item.concept_id,
 				description: item.description,
+				// F01: the identity of the proposal this page showed. The server
+				// recomputes it and refuses a mismatch, so a page left open across a
+				// repair cycle cannot close the record on evidence it never displayed.
+				proposal_id: proposalId,
 			});
 			if (!result.ok) setConfirmError(result.message);
 		} finally {
 			setConfirming(false);
 		}
 	};
+
+	const showClosure = canConfirmClosure(facts) && !proposalDismissed;
 
 	return (
 		<div className="mla-misconception-card">
@@ -149,8 +170,11 @@ export function MisconceptionCard({
 			{/*
 			 * The closure box below already states the proposal in full; repeating
 			 * the same sentence above it made the card read as two claims.
+			 *
+			 * Once the learner chooses 「暂不确认」 the box collapses, so the status
+			 * line returns: the card must still say what the record is now.
 			 */}
-			{canConfirmClosure(facts) ? null : (
+			{showClosure ? null : (
 				<p className="mla-misconception-explain">{t(statusExplanationKey(facts))}</p>
 			)}
 			{facts.integrityBlocked && summary?.integrity_error_seq !== undefined ? (
@@ -159,7 +183,7 @@ export function MisconceptionCard({
 				</p>
 			) : null}
 
-			{canConfirmClosure(facts) ? (
+			{showClosure ? (
 				<section className="mla-misconception-closure" aria-labelledby={`${evidenceId}-closure`}>
 					<p id={`${evidenceId}-closure`} className="mla-misconception-closure-text">
 						{t("profile.misconceptions.closure.prompt")}
@@ -179,7 +203,15 @@ export function MisconceptionCard({
 						<Button size="xs" variant="ghost" onClick={() => onContinuePractice(item)}>
 							{t("profile.misconceptions.closure.continuePractice")}
 						</Button>
-						<Button size="xs" variant="ghost" onClick={() => setEditing(true)}>
+						{/*
+						 * F03: declining is not editing. The prompt collapses on this page,
+						 * nothing is written, and the proposal stays alive on the server.
+						 */}
+						<Button
+							size="xs"
+							variant="ghost"
+							onClick={() => setDismissedProposalId(proposalId ?? null)}
+						>
 							{t("profile.misconceptions.closure.notNow")}
 						</Button>
 					</div>
@@ -189,6 +221,20 @@ export function MisconceptionCard({
 						</p>
 					) : null}
 				</section>
+			) : null}
+
+			{/* A dismissed prompt can be brought back while the proposal still exists. */}
+			{canConfirmClosure(facts) && proposalDismissed ? (
+				<p className="mla-small mla-muted mla-inline" style={{ margin: 0, gap: 6, flexWrap: "wrap" }}>
+					{t("profile.misconceptions.closure.dismissed")}
+					<button
+						type="button"
+						className="mla-link-button mla-small"
+						onClick={() => setDismissedProposalId(null)}
+					>
+						{t("profile.misconceptions.closure.reopen")}
+					</button>
+				</p>
 			) : null}
 
 			<div className="mla-inline" style={{ gap: 8, flexWrap: "wrap" }}>

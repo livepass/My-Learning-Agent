@@ -243,6 +243,16 @@ describe("GET /api/learner/misconceptions/evidence", () => {
 	});
 });
 
+/** The proposal identity the page would echo, read from the evidence route. */
+async function proposalIdFor(paths: RuntimePaths): Promise<string | undefined> {
+	const result = await call(
+		paths,
+		"GET",
+		`/api/learner/profile/misconceptions/${MISCONCEPTION}/evidence?concept_id=${CONCEPT}`,
+	);
+	return (result.body as { proposal_id?: string }).proposal_id;
+}
+
 describe("POST /api/learner/profile/misconceptions/:id/confirm-closure", () => {
 	it("confirms a live proposal and writes the manual status", async () => {
 		const paths = await makePaths();
@@ -255,11 +265,14 @@ describe("POST /api/learner/profile/misconceptions/:id/confirm-closure", () => {
 			verdict: "correct_understanding", item: "stem:b",
 		}));
 
+		// E5.2-B3-P4-R1: the confirmation names the proposal the page read.
+		const proposalId = await proposalIdFor(paths);
+		expect(typeof proposalId).toBe("string");
 		const confirmed = await call(
 			paths,
 			"POST",
 			`/api/learner/profile/misconceptions/${MISCONCEPTION}/confirm-closure`,
-			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本" },
+			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本", proposal_id: proposalId },
 		);
 		expect(confirmed.status).toBe(200);
 		expect(confirmed.body.changed).toBe(true);
@@ -282,7 +295,7 @@ describe("POST /api/learner/profile/misconceptions/:id/confirm-closure", () => {
 			paths,
 			"POST",
 			`/api/learner/profile/misconceptions/${MISCONCEPTION}/confirm-closure`,
-			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本" },
+			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本", proposal_id: "mcp_000000000000000000000000" },
 		);
 		expect(refused.status).toBe(409);
 		expect(refused.body.error).toBe("closure_not_supported");
@@ -304,11 +317,12 @@ describe("POST /api/learner/profile/misconceptions/:id/confirm-closure", () => {
 			verdict: "correct_understanding", item: "stem:b",
 		}));
 
+		const proposalId = await proposalIdFor(paths);
 		const refused = await call(
 			paths,
 			"POST",
 			`/api/learner/profile/misconceptions/${MISCONCEPTION}/confirm-closure`,
-			{ concept_id: CONCEPT, description: "另一句描述" },
+			{ concept_id: CONCEPT, description: "另一句描述", proposal_id: proposalId },
 		);
 		expect(refused.status).toBe(409);
 		expect(refused.body.error).toBe("misconception_identity_changed");
@@ -324,6 +338,9 @@ describe("POST /api/learner/profile/misconceptions/:id/confirm-closure", () => {
 		await recordEventAndUpdateProfile(paths.learnerDataDir, evidenceEvent("b", {
 			verdict: "correct_understanding", item: "stem:b",
 		}));
+		// The page read this proposal before the target negative landed.
+		const staleProposalId = await proposalIdFor(paths);
+		expect(typeof staleProposalId).toBe("string");
 		// The learner's next verification sees the misconception again.
 		await recordEventAndUpdateProfile(paths.learnerDataDir, evidenceEvent("c", {
 			verdict: "misconception_present", item: "stem:c",
@@ -338,7 +355,7 @@ describe("POST /api/learner/profile/misconceptions/:id/confirm-closure", () => {
 			paths,
 			"POST",
 			`/api/learner/profile/misconceptions/${MISCONCEPTION}/confirm-closure`,
-			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本" },
+			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本", proposal_id: staleProposalId },
 		);
 		expect(refused.status).toBe(409);
 		expect(refused.body.error).toBe("closure_not_supported");
@@ -355,7 +372,7 @@ describe("POST /api/learner/profile/misconceptions/:id/confirm-closure", () => {
 			paths,
 			"POST",
 			`/api/learner/profile/misconceptions/${MISCONCEPTION}/confirm-closure`,
-			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本" },
+			{ concept_id: CONCEPT, description: "认为赋值会创建独立副本", proposal_id: "mcp_000000000000000000000000" },
 		);
 		expect(again.status).toBe(200);
 		expect(again.body.changed).toBe(false);

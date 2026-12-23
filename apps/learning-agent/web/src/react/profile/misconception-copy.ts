@@ -41,6 +41,14 @@ export interface MisconceptionFacts {
 	lastEvidenceAt?: string;
 	/** The server's suggestion that closure is supported, awaiting a human. */
 	proposedResolved: boolean;
+	/**
+	 * E5.2-B3-P4-R1 (F01): the identity of the proposal the page is showing.
+	 *
+	 * The server binds a confirmation to one repair cycle; without this value
+	 * there is nothing to echo, and `canConfirmClosure` stays false. That is
+	 * deliberate — a button that cannot name what it confirms must not appear.
+	 */
+	proposalId?: string;
 	/** Fold froze on a broken row; nothing after it is trusted. */
 	integrityBlocked: boolean;
 	/** A human owns the status, so the fold cannot move it. */
@@ -58,7 +66,12 @@ export interface MisconceptionFacts {
  * start disagreeing.
  */
 export function canConfirmClosure(facts: MisconceptionFacts): boolean {
-	return facts.status === "repairing" && facts.proposedResolved;
+	// F02: a frozen fold has nothing to confirm. The server's own
+	// `closureProposalId` returns null there, so a summary carrying both a
+	// proposal and an integrity boundary describes stale data — the button must
+	// not appear, and the card states the boundary instead.
+	if (facts.integrityBlocked) return false;
+	return facts.status === "repairing" && facts.proposedResolved && Boolean(facts.proposalId);
 }
 
 /**
@@ -86,6 +99,8 @@ export function statusExplanationKey(facts: MisconceptionFacts): string {
 				? "profile.misconceptions.explain.activePolicyOff"
 				: "profile.misconceptions.explain.active";
 		case "repairing":
+			// A dismissal must not read as "nothing happened": the proposal still
+			// exists, it is only hidden on this page, and the record has not moved.
 			if (facts.proposedResolved) return "profile.misconceptions.explain.repairingProposed";
 			return facts.independentItemCount >= 1
 				? "profile.misconceptions.explain.repairingOne"

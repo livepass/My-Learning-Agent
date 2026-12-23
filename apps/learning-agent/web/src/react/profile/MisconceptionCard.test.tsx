@@ -94,7 +94,10 @@ describe("MisconceptionCard", () => {
 	});
 
 	it("P04 offers the closure prompt only when the server proposed it", () => {
-		const { unmount } = render(card({ summary: summary({ proposed_resolved: true }) }));
+		// E5.2-B3-P4-R1 (F01): a confirmable proposal carries its server identity.
+		const { unmount } = render(card({
+			summary: summary({ proposed_resolved: true, proposal_id: "mcp_cycle1" }),
+		}));
 		// Stated once: the closure box carries the claim, and the status line
 		// above it is suppressed so the card does not say the same thing twice.
 		expect(screen.getAllByText("你已经独立完成两道不同的针对性验证题，目前的证据支持该误区可能已经修复。")).toHaveLength(1);
@@ -105,15 +108,55 @@ describe("MisconceptionCard", () => {
 		expect(document.body.textContent).not.toContain("目前的证据支持该误区可能已经修复");
 	});
 
-	it("P05 confirming goes through the confirmation endpoint and surfaces a refusal", async () => {
-		confirmMock.mockResolvedValue({ ok: false, message: "当前证据不再支持关闭这条误区，本次确认没有写入。" });
-		render(card({ summary: summary({ proposed_resolved: true }) }));
+	it("P05 confirming echoes the proposal identity and surfaces a refusal", async () => {
+		confirmMock.mockResolvedValue({ ok: false, message: "这条误区的修复建议已经更新，请查看最新证据后重新确认。" });
+		render(card({ summary: summary({ proposed_resolved: true, proposal_id: "mcp_cycle1" }) }));
 		fireEvent.click(screen.getByRole("button", { name: "确认已修复" }));
 		await waitFor(() => expect(confirmMock).toHaveBeenCalledWith("misc_1", {
 			concept_id: "concept_a",
 			description: "认为赋值会创建独立副本",
+			proposal_id: "mcp_cycle1",
 		}));
-		expect(await screen.findByText("当前证据不再支持关闭这条误区，本次确认没有写入。")).toBeTruthy();
+		expect(await screen.findByText("这条误区的修复建议已经更新，请查看最新证据后重新确认。")).toBeTruthy();
+	});
+
+	it("F03 「暂不确认」 collapses the prompt without editing or writing", () => {
+		render(card({ summary: summary({ proposed_resolved: true, proposal_id: "mcp_cycle1" }) }));
+		fireEvent.click(screen.getByRole("button", { name: "暂不确认" }));
+
+		// The prompt is gone, but the record still says what it is: the fold's
+		// proposal is unchanged, it is only hidden on this page.
+		expect(screen.queryByRole("button", { name: "确认已修复" })).toBeNull();
+		expect(document.body.textContent).toContain("目前的证据支持该误区可能已经修复");
+		// Declining is not editing: the manual editor must stay closed.
+		expect(document.querySelector(".mla-misconception-editor")).toBeNull();
+		// And nothing was sent to the server.
+		expect(confirmMock).not.toHaveBeenCalled();
+		// It is still there to come back to.
+		expect(screen.getByText("已暂时收起这条修复建议；它仍然有效。")).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "重新查看" }));
+		expect(screen.getByRole("button", { name: "确认已修复" })).toBeTruthy();
+	});
+
+	it("F01 a proposal without a server identity offers no confirm button", () => {
+		render(card({ summary: summary({ proposed_resolved: true }) }));
+		expect(screen.queryByRole("button", { name: "确认已修复" })).toBeNull();
+	});
+
+	it("F02 a frozen fold never offers the confirm button, and says why", () => {
+		// The server refuses this combination: `closureProposalId` returns null for
+		// a frozen fold. The card must agree — no button, and the integrity
+		// boundary stated instead of hidden.
+		render(card({
+			summary: summary({
+				status: "repairing",
+				proposed_resolved: true,
+				proposal_id: "mcp_cycle1",
+				integrity_error_seq: 3,
+			}),
+		}));
+		expect(screen.queryByRole("button", { name: "确认已修复" })).toBeNull();
+		expect(document.body.textContent).toContain("第 3 条记录处未通过完整性校验");
 	});
 
 	it("P06 offers a review only for a closed record", () => {

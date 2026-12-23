@@ -284,6 +284,8 @@
         "confirm": "Confirm repaired",
         "viewEvidence": "View evidence",
         "notNow": "Not now",
+        "dismissed": "This repair suggestion is hidden for now; it is still valid.",
+        "reopen": "Show it again",
         "continuePractice": "Continue practice"
       },
       "evidence": {
