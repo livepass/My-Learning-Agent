@@ -1,0 +1,100 @@
+import type { BadgeTone } from "../ui/index.js";
+import type { MisconceptionStatus } from "../../types/learner.js";
+
+/**
+ * E5.2-B3-P4 — the wording rules for a misconception record.
+ *
+ * Three things this file exists to prevent, each of which a page can otherwise
+ * get wrong by accident:
+ *
+ * 1. **No mastery probability.** A record's `severity`/`confidence` are
+ *    heuristic, and the fold counts items, not probabilities. Nothing here
+ *    turns either into "you have an 82% chance of …".
+ * 2. **One correct answer is not mastery.** The closure rule is *two distinct
+ *    independent items*; the copy states that, and never says "fixed" for one.
+ * 3. **A score is not a diagnosis.** The verdict copy comes from the diagnosis
+ *    the server derived; the ordinary result never appears in this vocabulary.
+ */
+
+export const MISCONCEPTION_STATUS_ORDER: MisconceptionStatus[] = ["active", "repairing", "resolved", "stale"];
+
+/**
+ * Tone per status, using the shared semantic tones rather than raw colours.
+ *
+ * `repairing` is `warning` rather than `success`: progress is not a conclusion.
+ */
+export function misconceptionStatusTone(status: MisconceptionStatus): BadgeTone {
+	switch (status) {
+		case "active": return "danger";
+		case "repairing": return "warning";
+		case "resolved": return "success";
+		case "stale": return "neutral";
+	}
+}
+
+/** The evidence line for one record, in the order a learner reads it. */
+export interface MisconceptionFacts {
+	status: MisconceptionStatus;
+	/** Distinct items the fold counted in the current cycle. */
+	independentItemCount: number;
+	/** `null` when the count is unknown (the evidence read failed). */
+	lastEvidenceAt?: string;
+	/** The server's suggestion that closure is supported, awaiting a human. */
+	proposedResolved: boolean;
+	/** Fold froze on a broken row; nothing after it is trusted. */
+	integrityBlocked: boolean;
+	/** A human owns the status, so the fold cannot move it. */
+	manualStatus: boolean;
+	/** The policy the server runs; `off` means no automatic repair. */
+	policy?: "off" | "repairing" | "suggest" | "reactivate";
+}
+
+/**
+ * Whether the "confirm repaired" action may be offered.
+ *
+ * Exactly the server's precondition: a live record the fold says is supported
+ * for closure. The page does not add a count threshold of its own — two items
+ * is the fold's rule, and re-deriving it here is how the button and the API
+ * start disagreeing.
+ */
+export function canConfirmClosure(facts: MisconceptionFacts): boolean {
+	return facts.status === "repairing" && facts.proposedResolved;
+}
+
+/**
+ * Whether a *review* may be offered.
+ *
+ * `resolved` / `stale` only, matching `resolveRepairTarget(purpose: "review")`.
+ * The server re-checks this; the UI copy simply must not offer a review for a
+ * record that still needs repair.
+ */
+export function canRequestReview(status: MisconceptionStatus): boolean {
+	return status === "resolved" || status === "stale";
+}
+
+/**
+ * The one-line summary of where the record stands, as a translation key.
+ *
+ * Deliberately keyed, not interpolated prose: every branch has its own
+ * sentence in both locales, so a new status cannot inherit another's wording.
+ */
+export function statusExplanationKey(facts: MisconceptionFacts): string {
+	if (facts.integrityBlocked) return "profile.misconceptions.explain.integrityBlocked";
+	switch (facts.status) {
+		case "active":
+			return facts.policy === "off"
+				? "profile.misconceptions.explain.activePolicyOff"
+				: "profile.misconceptions.explain.active";
+		case "repairing":
+			if (facts.proposedResolved) return "profile.misconceptions.explain.repairingProposed";
+			return facts.independentItemCount >= 1
+				? "profile.misconceptions.explain.repairingOne"
+				: "profile.misconceptions.explain.repairingNone";
+		case "resolved":
+			return facts.manualStatus
+				? "profile.misconceptions.explain.resolvedManual"
+				: "profile.misconceptions.explain.resolved";
+		case "stale":
+			return "profile.misconceptions.explain.stale";
+	}
+}

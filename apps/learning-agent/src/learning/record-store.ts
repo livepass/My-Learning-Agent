@@ -5,6 +5,7 @@ import { WriterLockError, acquireWriterLock, type WriterLockHandle } from "../st
 import { SessionMetaStore, type SessionLearningProjection } from "../shared/session-meta-store.js";
 import { advanceCheckpointForAttempt, assertSameAttempt, canCommitNextQuestion, LearningContractError, nextQuestionRejectionMessage, publicQuestion, learningRecoveryAction, validateDiagnosisBinding, validateQuestionDiagnosticBinding, type LearningRecoveryAction } from "./contracts.js";
 import { isCurrentRepairOffer, withTeachingOffer } from "./repair-target.js";
+import { explainAttemptDiagnosis, type EvidenceQualification } from "./misconception-evidence.js";
 import type {
 	LearningAttempt,
 	LearningAttemptProgress,
@@ -157,6 +158,25 @@ export interface PublicAttemptView {
 	 * are exposed — never indicator ids, group structure or the answer hash.
 	 */
 	diagnosis?: PublicMisconceptionDiagnosis;
+	/**
+	 * E5.2-B3-P4: why this answer does or does not count as independent repair
+	 * evidence. Derived from the fold's own classification, never from the score:
+	 * a high score with a revealed answer is still exposure.
+	 */
+	evidence?: {
+		qualification: EvidenceQualification;
+		can_count_as_independent: boolean;
+	};
+	/**
+	 * E5.2-B3-P4: the learner's own hint/answer exposure for this question.
+	 *
+	 * The learner may be told "you used a hint" or "you revealed the answer":
+	 * that is a fact about what they did, and it is what decides whether a
+	 * correct answer counts as independent repair evidence. The hint *text*
+	 * and the reference answer stay private, so this is three flags, not the
+	 * snapshot the server keeps.
+	 */
+	exposure: { hint_used: boolean; answer_revealed: boolean };
 	retryable: boolean;
 	evaluation_attempts: number;
 }
@@ -174,6 +194,10 @@ function publicAttemptView(attempt: LearningAttempt, maxEvaluationAttempts: numb
 		answer: attempt.answer,
 		accepted_at: attempt.accepted_at,
 		stage: attempt.progress.stage,
+		exposure: {
+			hint_used: attempt.hints.hint_level > 0,
+			answer_revealed: attempt.hints.answer_revealed || attempt.hints.hint_level === 3,
+		},
 		retryable: attempt.progress.stage === "evaluation_failed" && attempt.evaluation_attempts < maxEvaluationAttempts,
 		evaluation_attempts: attempt.evaluation_attempts,
 	};
@@ -200,6 +224,16 @@ function publicAttemptView(attempt: LearningAttempt, maxEvaluationAttempts: numb
 				verdict: assessment.diagnosis.verdict,
 				learner_summary: assessment.diagnosis.learner_summary,
 			};
+			// E5.2-B3-P4: the same classification the fold will apply to the
+			// evidence row this attempt produces, so the feedback can say whether
+			// the answer counts without a second rule living in the UI.
+			const explanation = explainAttemptDiagnosis(attempt, assessment.diagnosis);
+			if (explanation) {
+				base.evidence = {
+					qualification: explanation.qualification,
+					can_count_as_independent: explanation.can_count_as_independent,
+				};
+			}
 		}
 	} else if (attempt.progress.stage === "evaluation_failed") {
 		base.failure = { code: attempt.progress.failure.code, message: attempt.progress.failure.message };

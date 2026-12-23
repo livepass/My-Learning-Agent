@@ -185,6 +185,31 @@ export interface RepairTargetOffer {
 	description: string;
 	confirmed_at: string;
 	teaching_completed_at?: string;
+	/**
+	 * E5.2-B3-P2: `repair` needs a completed lesson behind it; `review`
+	 * re-examines a closed record and deliberately has none. The client never
+	 * chooses this value — it is read back from the stored target.
+	 */
+	purpose?: "repair" | "review";
+}
+
+/**
+ * E5.2-B3-P4: ask the server to make a closed misconception this session's
+ * review target.
+ *
+ * Only ids travel. Eligibility (closed record, current course, trusted
+ * provenance) is resolved server-side; a refusal carries the server's own
+ * reason and the page shows it instead of falling back to ordinary practice.
+ */
+export async function requestMisconceptionReviewTarget(
+	sessionId: string,
+	input: { misconception_id: string; concept_id: string },
+): Promise<RepairTargetOffer> {
+	const body = await apiFetch<{ offer: RepairTargetOffer }>(
+		`${base(sessionId)}/review-target`,
+		{ method: "POST", body: JSON.stringify(input) },
+	);
+	return body.offer;
 }
 
 /**
@@ -298,6 +323,31 @@ export interface PublicAttemptView {
 	assessment?: PublicAssessment;
 	/** Separate from the assessment: this answers "what did the answer show", not "how good was it". */
 	diagnosis?: PublicMisconceptionDiagnosis;
+	/**
+	 * E5.2-B3-P4: the fold's classification of this answer, so the feedback can
+	 * say whether it counts as independent repair evidence. Absent on ordinary
+	 * questions and on attempts without a diagnosis.
+	 */
+	evidence?: {
+		qualification:
+			| "independent_positive"
+			| "guided_positive"
+			| "negative"
+			| "exposure"
+			| "partial"
+			| "insufficient"
+			| "conflicting"
+			| "invalid";
+		can_count_as_independent: boolean;
+	};
+	/**
+	 * What the learner did while answering: used a hint, or revealed the answer.
+	 *
+	 * Optional because the store also renders an optimistic local attempt before
+	 * the server has read the exposure back. A missing value means "not known
+	 * yet", and the feedback must say so rather than assume "no hint".
+	 */
+	exposure?: { hint_used: boolean; answer_revealed: boolean };
 	failure?: { code: string; message: string };
 	retryable: boolean;
 	evaluation_attempts: number;

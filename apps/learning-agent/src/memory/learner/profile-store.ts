@@ -634,6 +634,19 @@ export async function setDiagnosisPolicy(dir: string, policy: DiagnosisStatePoli
 	});
 }
 
+/**
+ * E5.2-B3-P4: the policy this data directory is folded under.
+ *
+ * The learner-facing explanation has to state whether automatic repair is even
+ * possible; deriving that from the presence of a status would claim a rule the
+ * server is not running. Read-only: it reports the store's own value and never
+ * triggers a rebuild.
+ */
+export async function getDiagnosisPolicy(dir: string): Promise<DiagnosisStatePolicy> {
+	const state = await getState(dir);
+	return state.diagnosisPolicy;
+}
+
 /** Load the profile, repairing any pending projection first. */
 export async function loadProfile(dir: string): Promise<LearnerProfile> {
 	const state = await getState(dir);

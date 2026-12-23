@@ -407,8 +407,15 @@ export function applyDiagnosisTransition(
 	return JSON.stringify(target) !== before;
 }
 
-/** The fold's view of every diagnosis row recorded for one record. */
-function foldEventsFor(
+/**
+ * The fold's view of every diagnosis row recorded for one record.
+ *
+ * E5.2-B3-P4: exported so the learner-facing evidence view can classify each
+ * row with the *same* `qualifyFoldEvent` the fold uses. Re-implementing "does
+ * this count as an independent item" in the UI layer is how a page starts
+ * disagreeing with the state it explains.
+ */
+export function foldEventsFor(
 	conceptId: string,
 	history: readonly { evidence: LearningEvidence; seq: number }[],
 	misconceptionId: string,
@@ -441,7 +448,7 @@ function foldEventsFor(
 	return events;
 }
 
-function hintOf(evidence: LearningEvidence): { hint_level: 0 | 1 | 2 | 3; answer_revealed: boolean } | null {
+export function hintOf(evidence: LearningEvidence): { hint_level: 0 | 1 | 2 | 3; answer_revealed: boolean } | null {
 	// A legacy row has no verified hint snapshot; `null` keeps it from counting as
 	// an independent repair instead of defaulting it to "no help".
 	if (evidence.metadata?.legacy === true) return null;

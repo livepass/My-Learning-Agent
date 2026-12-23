@@ -26,6 +26,12 @@ export type PracticeAnswerPanelProps = {
 	 */
 	hasAttempt: boolean;
 	reviewActive: boolean;
+	/**
+	 * E5.2-B3-P4: which review this is. A due knowledge-point review and a
+	 * closed-misconception review are different acts, so the recorded copy names
+	 * the right one instead of calling both 「复习」.
+	 */
+	reviewKind?: "review" | "misconception_review";
 	submitting: boolean;
 	evaluating: boolean;
 	finalizing: boolean;
@@ -68,6 +74,7 @@ export function PracticeAnswerPanel({
 	attempt,
 	hasAttempt,
 	reviewActive,
+	reviewKind = "review",
 	submitting,
 	evaluating,
 	finalizing,
@@ -157,10 +164,18 @@ export function PracticeAnswerPanel({
 				<div className="mla-practice-status">
 					<div className="mla-inline" style={{ gap: 10, flexWrap: "wrap" }}>
 						<Badge tone="accent">
-							{reviewActive ? t("practice.answer.recordedReviewBadge") : t("practice.answer.recordedBadge")}
+							{reviewActive
+								? t(reviewKind === "misconception_review"
+									? "practice.answer.recordedMisconceptionReviewBadge"
+									: "practice.answer.recordedReviewBadge")
+								: t("practice.answer.recordedBadge")}
 						</Badge>
 						<span className="mla-small mla-muted">
-							{reviewActive ? t("practice.answer.recordedReview") : t("practice.answer.recorded")}
+							{reviewActive
+								? t(reviewKind === "misconception_review"
+									? "practice.answer.recordedMisconceptionReview"
+									: "practice.answer.recordedReview")
+								: t("practice.answer.recorded")}
 						</span>
 						<Button onClick={onViewProfile}>
 							{t("practice.answer.viewProfile")}

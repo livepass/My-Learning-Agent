@@ -1,8 +1,9 @@
 import { apiFetch } from "./client.js";
 import type {
-	LearnerProfile, LearningGoal, KnowledgeState, Misconception, LearnerPreferences, RecommendationSnapshot,
-	LearningActionContext, LearningActionIntentInput,
+	LearnerProfile, LearningGoal, KnowledgeState, Misconception, MisconceptionStatus, LearnerPreferences,
+	RecommendationSnapshot, LearningActionContext, LearningActionIntentInput,
 } from "../types/learner.js";
+import type { MisconceptionDiagnosisVerdict } from "./learning.js";
 
 export async function getLearnerProfile(): Promise<LearnerProfile> {
 	return apiFetch<LearnerProfile>("/api/learner/profile");
@@ -45,6 +46,111 @@ export async function updateMisconception(miscId: string, patch: Partial<Misconc
 		method: "PATCH",
 		body: JSON.stringify(patch),
 	});
+}
+
+/**
+ * E5.2-B3-P4: one misconception's evidence, as the server classifies it.
+ *
+ * Read-only. Every field comes from the fold, so the page never has to decide
+ * whether an answer "counted" — it renders what the state machine counted.
+ */
+export type MisconceptionEvidenceQualification =
+	| "independent_positive"
+	| "guided_positive"
+	| "negative"
+	| "exposure"
+	| "partial"
+	| "insufficient"
+	| "conflicting"
+	| "invalid";
+
+export interface MisconceptionEvidenceRow {
+	seq: number;
+	event_id: string;
+	attempt_id: string;
+	occurred_at: string;
+	verdict: MisconceptionDiagnosisVerdict;
+	qualification: MisconceptionEvidenceQualification;
+	hint_level: 0 | 1 | 2 | 3;
+	answer_revealed: boolean;
+	hint_known: boolean;
+	item_key: string | null;
+	integrity_error: boolean;
+}
+
+export interface MisconceptionEvidenceView {
+	misconception_id: string;
+	concept_id: string;
+	description: string;
+	status: MisconceptionStatus;
+	proposed_resolved: boolean;
+	/** The policy the server runs; `off` means nothing moves automatically. */
+	policy: "off" | "repairing" | "suggest" | "reactivate";
+	independent_item_count: number;
+	independent_items: string[];
+	last_evidence_at?: string;
+	last_verdict?: MisconceptionDiagnosisVerdict;
+	applied_seq?: number;
+	integrity_error_seq?: number;
+	manual_status: boolean;
+	rows: MisconceptionEvidenceRow[];
+}
+
+export async function getMisconceptionEvidence(
+	miscId: string,
+	conceptId: string,
+): Promise<MisconceptionEvidenceView> {
+	const params = new URLSearchParams({ concept_id: conceptId });
+	return apiFetch<MisconceptionEvidenceView>(
+		`/api/learner/profile/misconceptions/${encodeURIComponent(miscId)}/evidence?${params.toString()}`,
+	);
+}
+
+/**
+ * The same information for every record, for the profile list.
+ *
+ * One read for the section: the list shows the counted items and newest verdict
+ * per row, and opening one row's detail is a separate, on-demand request.
+ */
+export interface MisconceptionEvidenceSummary {
+	misconception_id: string;
+	concept_id: string;
+	/** The record's own description, so a screen can name it without a second read. */
+	description: string;
+	status: MisconceptionStatus;
+	proposed_resolved: boolean;
+	independent_item_count: number;
+	last_evidence_at?: string;
+	last_verdict?: MisconceptionDiagnosisVerdict;
+	integrity_error_seq?: number;
+	manual_status: boolean;
+}
+
+export interface MisconceptionEvidenceSummaryResult {
+	policy: MisconceptionEvidenceView["policy"];
+	items: MisconceptionEvidenceSummary[];
+}
+
+export async function getMisconceptionEvidenceSummary(): Promise<MisconceptionEvidenceSummaryResult> {
+	return apiFetch<MisconceptionEvidenceSummaryResult>("/api/learner/misconceptions/evidence");
+}
+
+/**
+ * E5.2-B3-P4: confirm a closure the fold proposed.
+ *
+ * The server re-validates the proposal and the record identity before writing;
+ * a refusal (409) is a real answer — the evidence no longer supports closing
+ * the record — and the page must show it instead of retrying or writing the
+ * status through the generic editor.
+ */
+export async function confirmMisconceptionClosure(
+	miscId: string,
+	input: { concept_id: string; description: string },
+): Promise<{ changed: boolean; misconception: Misconception }> {
+	return apiFetch<{ changed: boolean; misconception: Misconception }>(
+		`/api/learner/profile/misconceptions/${encodeURIComponent(miscId)}/confirm-closure`,
+		{ method: "POST", body: JSON.stringify(input) },
+	);
 }
 
 /** C4-B: read-only recommendations. Never creates evidence or a checkpoint. */

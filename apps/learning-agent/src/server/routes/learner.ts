@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { IncomingMessage as HttpReq, ServerResponse } from "node:http";
 import {
 	LearnerStoreError,
+	getDiagnosisPolicy,
 	loadEvents,
 	loadProfile,
 	mutateProfile,
@@ -16,6 +17,11 @@ import type {
 } from "../../memory/learner/types.js";
 import type { RuntimePaths } from "../../runtime.js";
 import { nextManualStamp, withoutStaleClosureProposal } from "../../memory/learner/projection.js";
+import { buildEffectiveEvidence } from "../../memory/learner/corrections.js";
+import { canonicalizeMisconceptionDescription } from "../../memory/learner/misconception-identity.js";
+import type { DiagnosisStatePolicy } from "../../shared/misconception-fold.js";
+import { buildMisconceptionEvidenceView } from "../../learning/misconception-evidence.js";
+import { logger } from "../../logger.js";
 import { buildRecommendationSnapshot } from "../../learning/recommendations.js";
 import {
 	LearningActionIntentError,
@@ -325,6 +331,215 @@ export async function handleLearnerRoutes(
 				return true;
 			}
 			json(res, 200, updated);
+			return true;
+		}
+
+		/**
+		 * E5.2-B3-P4 — the compact evidence summary for every misconception.
+		 *
+		 * The profile page lists each record with its counted items and newest
+		 * verdict, so it needs one read for the whole section rather than a request
+		 * per row. Read-only; the detail rows stay behind the per-record route
+		 * below, which is only opened on demand.
+		 */
+		if (method === "GET" && parsedUrl.pathname === "/api/learner/misconceptions/evidence") {
+			let profile;
+			let events;
+			let policy: DiagnosisStatePolicy;
+			try {
+				[profile, events, policy] = await Promise.all([
+					loadProfile(dataDir),
+					loadEvents(dataDir),
+					getDiagnosisPolicy(dataDir),
+				]);
+			} catch (err) {
+				logger.warn({ err }, "misconception evidence summary: learner store unavailable");
+				json(res, 503, { error: "learner_unavailable", message: "学习档案暂不可用，无法读取误区证据。" });
+				return true;
+			}
+			const history = buildEffectiveEvidence(events).items;
+			json(res, 200, {
+				policy,
+				items: profile.misconceptions.map((item) => {
+					const view = buildMisconceptionEvidenceView(item, history, policy);
+					return {
+						misconception_id: view.misconception_id,
+						concept_id: view.concept_id,
+						description: item.description,
+						status: view.status,
+						proposed_resolved: view.proposed_resolved,
+						independent_item_count: view.independent_item_count,
+						...(view.last_evidence_at ? { last_evidence_at: view.last_evidence_at } : {}),
+						...(view.last_verdict ? { last_verdict: view.last_verdict } : {}),
+						...(view.integrity_error_seq !== undefined
+							? { integrity_error_seq: view.integrity_error_seq }
+							: {}),
+						manual_status: view.manual_status,
+					};
+				}),
+			});
+			return true;
+		}
+
+		/**
+		 * E5.2-B3-P4 — the evidence behind one misconception, as the profile page
+		 * explains it.
+		 *
+		 * Read-only and deliberately narrow: the fold's own classification of each
+		 * diagnosis row, the distinct items it counted, the newest verdict, and the
+		 * policy actually in force. It writes nothing and never calls a model, so a
+		 * page can open it on every render.
+		 */
+		const misconceptionEvidenceMatch = matchRoute(
+			"GET",
+			method,
+			url,
+			"/api/learner/profile/misconceptions/:miscId/evidence",
+		);
+		if (misconceptionEvidenceMatch) {
+			const scopeConcept = parsedUrl.searchParams.get("concept_id")?.trim() || undefined;
+			let profile;
+			let events;
+			let policy: DiagnosisStatePolicy;
+			try {
+				[profile, events, policy] = await Promise.all([
+					loadProfile(dataDir),
+					loadEvents(dataDir),
+					getDiagnosisPolicy(dataDir),
+				]);
+			} catch (err) {
+				logger.warn({ err }, "misconception evidence: learner store unavailable");
+				json(res, 503, { error: "learner_unavailable", message: "学习档案暂不可用，无法读取误区证据。" });
+				return true;
+			}
+			const matches = profile.misconceptions.filter((item) => (
+				item.misconception_id === misconceptionEvidenceMatch.miscId
+				&& (!scopeConcept || item.concept_id === scopeConcept)
+			));
+			if (matches.length === 0) {
+				json(res, 404, { error: "misconception_not_found", message: "这条误区已不存在。" });
+				return true;
+			}
+			if (matches.length > 1) {
+				json(res, 409, {
+					error: "misconception_ambiguous",
+					message: "同一编号下有多个误区，请指定知识点后再查看证据。",
+					concept_ids: [...new Set(matches.map((item) => item.concept_id))],
+				});
+				return true;
+			}
+			const view = buildMisconceptionEvidenceView(matches[0], buildEffectiveEvidence(events).items, policy);
+			json(res, 200, { ...view, description: matches[0].description });
+			return true;
+		}
+
+		/**
+		 * E5.2-B3-P4 — the learner confirms a closure the fold proposed.
+		 *
+		 * The only write this feature adds, and it goes through the existing
+		 * profile owner: `mutateProfile` + `nextManualStamp` is the same manual
+		 * status path the profile editor uses, so there is still one writer and one
+		 * stamping rule. What is new is the *precondition*: a confirmation is only
+		 * accepted while the server's own state still supports it. A stale page
+		 * that posts after a target negative cleared the proposal gets a 409
+		 * instead of closing a record the evidence no longer supports.
+		 */
+		const misconceptionConfirmMatch = matchRoute(
+			"POST",
+			method,
+			url,
+			"/api/learner/profile/misconceptions/:miscId/confirm-closure",
+		);
+		if (misconceptionConfirmMatch) {
+			const body = await readBody(req) as { concept_id?: unknown; description?: unknown };
+			const conceptId = typeof body.concept_id === "string" ? body.concept_id.trim() : "";
+			if (!conceptId) {
+				json(res, 400, { error: "invalid_request", message: "确认关闭需要指定知识点。" });
+				return true;
+			}
+			const expectedDescription = typeof body.description === "string"
+				? canonicalizeMisconceptionDescription(body.description)
+				: "";
+			type Outcome = "ok" | "not_found" | "ambiguous" | "not_proposed" | "identity_changed" | "already_closed";
+			let outcome: Outcome = "not_found";
+			let ambiguousConcepts: string[] = [];
+			let updated: Misconception | undefined;
+			let changed = false;
+			try {
+				await mutateProfile(dataDir, (current) => {
+					const candidates = current.misconceptions.filter((item) => (
+						item.misconception_id === misconceptionConfirmMatch.miscId
+						&& item.concept_id === conceptId
+					));
+					if (candidates.length === 0) return false;
+					if (candidates.length > 1) {
+						outcome = "ambiguous";
+						ambiguousConcepts = [...new Set(candidates.map((item) => item.concept_id))];
+						return false;
+					}
+					const item = candidates[0];
+					// The page confirmed a specific record. If the description moved,
+					// the learner was looking at another statement and the click does
+					// not apply to this one.
+					if (expectedDescription
+						&& canonicalizeMisconceptionDescription(item.description) !== expectedDescription) {
+						outcome = "identity_changed";
+						return false;
+					}
+					if (item.status === "resolved") {
+						outcome = "already_closed";
+						updated = item;
+						return false;
+					}
+					// The proposal is the server's claim that the evidence supports
+					// closure. No proposal, no confirmation — a client cannot assert it.
+					if (item.status !== "repairing" || item.diagnosis_state?.proposed_resolved !== true) {
+						outcome = "not_proposed";
+						return false;
+					}
+					const manual = { ...(item.manual ?? {}) };
+					manual.status = nextManualStamp(current);
+					const next = withoutStaleClosureProposal({
+						...item,
+						status: "resolved",
+						manual,
+						// The human's decision is the latest fact about this record; the
+						// timestamp states when it was taken, not when evidence arrived.
+						last_seen_at: new Date().toISOString(),
+					});
+					current.misconceptions[current.misconceptions.indexOf(item)] = next;
+					updated = next;
+					outcome = "ok";
+					changed = true;
+					return true;
+				});
+			} catch (err) {
+				if (sendStoreError(res, err)) return true;
+				throw err;
+			}
+			if (outcome === "not_found") {
+				json(res, 404, { error: "misconception_not_found", message: "这条误区已不存在。" });
+				return true;
+			}
+			if (outcome === "ambiguous") {
+				json(res, 409, { error: "misconception_ambiguous", concept_ids: ambiguousConcepts });
+				return true;
+			}
+			if (outcome === "identity_changed") {
+				json(res, 409, {
+					error: "misconception_identity_changed",
+					message: "这条误区的描述已经变化，请刷新后再确认。",
+				});
+				return true;
+			}
+			if (outcome === "not_proposed") {
+				json(res, 409, {
+					error: "closure_not_supported",
+					message: "当前证据不再支持关闭这条误区，本次确认没有写入。",
+				});
+				return true;
+			}
+			json(res, 200, { changed, misconception: updated });
 			return true;
 		}
 
