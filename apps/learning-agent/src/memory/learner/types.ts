@@ -151,8 +151,13 @@ export interface Misconception {
 	 * whole history on every answer.
 	 */
 	diagnosis_state?: {
-		/** Fold rule version; a bump requires a rebuild, not a reinterpretation. */
-		rule_version: 1;
+		/**
+		 * Fold rule version; a bump requires a rebuild, not a reinterpretation.
+		 * 2 — E5.2-B3-P3: an unknown-fingerprint item never proves a second item,
+		 * the closure proposal is derived from the final state, and the integrity
+		 * boundary is recorded separately from the cursor.
+		 */
+		rule_version: 2;
 		/** Highest event seq folded into `status` by the diagnosis fold. */
 		applied_seq: number;
 		/** Item keys counted in the current cycle. */

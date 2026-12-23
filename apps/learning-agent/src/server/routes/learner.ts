@@ -15,7 +15,7 @@ import type {
 	Misconception,
 } from "../../memory/learner/types.js";
 import type { RuntimePaths } from "../../runtime.js";
-import { nextManualStamp } from "../../memory/learner/projection.js";
+import { nextManualStamp, withoutStaleClosureProposal } from "../../memory/learner/projection.js";
 import { buildRecommendationSnapshot } from "../../learning/recommendations.js";
 import {
 	LearningActionIntentError,
@@ -359,15 +359,19 @@ export async function handleLearnerRoutes(
 				if (body.status !== undefined) manual.status = nextManualStamp(current);
 				if (body.severity !== undefined) manual.severity = nextManualStamp(current);
 				if (body.repair_strategy !== undefined) manual.repair_strategy = nextManualStamp(current);
-				current.misconceptions[index] = {
+				// E5.2-B3-P3 (P02): the human just wrote this record, so a closure the
+				// fold had only proposed is stale. Same helper as the explicit profile
+				// updater, so the two write paths cannot disagree.
+				const next = withoutStaleClosureProposal({
 					...item,
 					status: (body.status as Misconception["status"]) ?? item.status,
 					severity: typeof body.severity === "number" ? clamp01(body.severity) : item.severity,
 					repair_strategy: typeof body.repair_strategy === "string" ? body.repair_strategy : item.repair_strategy,
 					last_seen_at: new Date().toISOString(),
 					manual,
-				};
-				updated = current.misconceptions[index];
+				});
+				current.misconceptions[index] = next;
+				updated = next;
 				outcome = "ok";
 				return true;
 			});

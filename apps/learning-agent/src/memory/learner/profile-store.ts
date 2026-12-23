@@ -469,7 +469,16 @@ async function bootstrap(state: StoreState): Promise<void> {
 		if (needsFull) {
 			// Freeze the current user-visible values before the first rebuild of
 			// data that predates field ownership. Idempotent: existing stamps stay.
-			freezeLegacyManualBaseline(profile, state.lastSeq);
+			//
+			// E5.2-B3-P3: only *pre-ownership* data needs this. A profile that
+			// carries a projection cursor was written by this projection engine,
+			// so its manual stamps are already truthful. Stamping it again on a
+			// rule-version bump would turn every derived misconception status into
+			// a human-owned one at the current watermark, and the rebuild below
+			// would then ignore the very history it exists to re-derive.
+			if (classified.kind === "legacy_upgrade" || !projection) {
+				freezeLegacyManualBaseline(profile, state.lastSeq);
+			}
 			const { events } = await readEvents(state.dir, { verify: true });
 			commitProjection(profile, events, {
 				mode: "full",
