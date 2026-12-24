@@ -52,9 +52,12 @@
     "files": [
       "electron/**/*",
       "!electron/**/*.test.ts",
+      "!electron/desktop-test-doubles.ts",
+      "!electron/tsconfig.json",
       "build/icon.png",
       "apps/learning-agent/package.json",
       "apps/learning-agent/dist/**/*",
+      "!apps/learning-agent/dist/**/*.test.*",
       "apps/learning-agent/web/dist/**/*",
       "node_modules/@earendil-works/pi-coding-agent/node_modules/**/*",
       "node_modules/**/*",
