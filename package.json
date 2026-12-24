@@ -22,6 +22,7 @@
     "electron": "electron .",
     "test:mac-signing": "node --test scripts/check-mac-signing.test.cjs",
     "desktop:doctor": "node scripts/desktop-doctor.mjs",
+    "desktop:smoke": "node scripts/desktop-smoke.mjs",
     "desktop:icon": "node scripts/make-ico.mjs",
     "desktop:dev": "npm run build && electron .",
     "desktop:build": "npm run build && node scripts/desktop-doctor.mjs",

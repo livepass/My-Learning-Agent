@@ -130,20 +130,31 @@ if (signature === "Valid") ok("数字签名：Valid");
 else warn(`数字签名：${signature}（内部 Alpha 包，Windows 可能显示安全提示）`);
 
 // 6. Manifests ---------------------------------------------------------------
-let gitCommit = "unknown";
-let dirty = "unknown";
+// The Git state below is read at *verification* time and is named as such. It
+// must never be presented as the state the installer was built from: a verifier
+// that ran later cannot know that. The installer's own mtime is the only
+// build-time fact this script observes, so it is labelled a proxy.
+let gitCommitAtVerification = "unknown";
+let workingTreeDirtyAtVerification = null;
 try {
-	gitCommit = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf-8" }).trim();
-	dirty = execFileSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf-8" }).trim() ? "true" : "false";
+	gitCommitAtVerification = execFileSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf-8" }).trim();
+	workingTreeDirtyAtVerification = execFileSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf-8" }).trim() !== "";
 } catch { /* a source archive has no git metadata */ }
+
+const verifiedAt = new Date().toISOString();
+const installerMtime = existsSync(installer) ? statSync(installer).mtime.toISOString() : null;
 
 const installerHash = existsSync(installer) ? sha256(installer) : "";
 const manifest = {
 	name: "My Learning Agent",
 	version,
-	builtAt: new Date().toISOString(),
-	gitCommit,
-	workingTreeDirty: dirty,
+	// `installerMtime` is the only build-time fact this script can observe. The
+	// two git fields describe the tree at *verification* time; neither may be
+	// presented as "the commit this installer was built from".
+	installerMtime,
+	verifiedAt,
+	gitCommitAtVerification,
+	workingTreeDirtyAtVerification,
 	node: process.versions.node,
 	npm: process.env.npm_config_user_agent?.split(" ")[0]?.replace("npm/", "") ?? "unknown",
 	electron: (() => {

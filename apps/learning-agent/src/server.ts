@@ -5,7 +5,7 @@ import { disabledRouteCapability } from "./server/capability-policy.js";
 import "source-map-support/register.js";
 
 import { createServer, type IncomingMessage as HttpReq, type ServerResponse } from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { EnvHttpProxyAgent, setGlobalDispatcher } from "undici";
@@ -871,6 +871,25 @@ const server = createServer(async (req, response) => {
 			return;
 		}
 
+		// E5.3-A-R1 (P3): desktop-only graceful shutdown. On Windows child.kill()
+		// is a hard terminate, so the desktop shell asks for a graceful stop over
+		// loopback. Only a request carrying this launch's runtime token is
+		// honoured; without the token (CLI / web deployments) the path does not
+		// exist at all. The request does not trigger the lazy bootstrap.
+		if (method === "POST" && url === "/api/desktop/shutdown") {
+			const expectedToken = process.env.INNO_RUNTIME_TOKEN?.trim() ?? "";
+			const provided = typeof req.headers["x-inno-runtime-token"] === "string"
+				? req.headers["x-inno-runtime-token"]
+				: "";
+			const expected = Buffer.from(expectedToken, "utf-8");
+			const actual = Buffer.from(provided, "utf-8");
+			const authorized = expected.length > 0 && actual.length === expected.length && timingSafeEqual(expected, actual);
+			if (!authorized) { json(res, 404, { error: "Not found" }); return; }
+			res.once("finish", () => { setImmediate(() => gracefulShutdown()); });
+			json(res, 202, { ok: true, shuttingDown: true });
+			return;
+		}
+
 		// --- Lazy bootstrap on first API request ---
 		// Data APIs only need application stores. Agent hooks must not block
 		// history, file previews, settings, search, or terminal access.
@@ -972,6 +991,12 @@ const gracefulShutdown = createGracefulShutdownHandler({
 		const deadline = setTimeout(() => process.exit(code), 1_000);
 		deadline.unref();
 	},
+	// The desktop shell waits a bounded time for a clean exit and then escalates.
+	// Keeping this deadline below that bound lets a stuck stream end with exit 0
+	// before the shell ever reaches its forced-kill path.
+	exitTimeoutMs: Number.parseInt(process.env.INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS ?? "", 10) > 0
+		? Math.max(500, Number.parseInt(process.env.INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS ?? "", 10) - 1000)
+		: undefined,
 });
 process.on("SIGTERM", gracefulShutdown);
 process.on("SIGINT", gracefulShutdown);

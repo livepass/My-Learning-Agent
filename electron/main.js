@@ -15,7 +15,12 @@ import {
   describeReadinessFailure,
   probeOwnedBackend,
 } from "./readiness.js";
-import { resolveSandboxPaths } from "./sandbox.js";
+import {
+  buildSandboxEnvironment,
+  isSandboxRequested,
+  prepareSandboxDirectories,
+  resolveSandboxPaths,
+} from "./sandbox.js";
 import { app, BrowserWindow, Tray, Menu, shell, dialog, nativeImage, nativeTheme, ipcMain, screen } from "electron";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -35,18 +40,26 @@ function normalizePath(value) {
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 
+/**
+ * Read back an Electron path after `app.setPath` and refuse to continue when
+ * the redirect did not take effect.
+ * @param {Parameters<typeof app.getPath>[0]} name
+ * @param {string} expected
+ */
+function assertSandboxPath(name, expected) {
+  const applied = app.getPath(name);
+  if (normalizePath(applied) !== normalizePath(expected)) {
+    throw new Error(`sandbox ${name} did not take effect (${applied})`);
+  }
+}
+
 // sandbox guard (see docs/e5/E5.3-A/test-isolation-incident.md)
 // A packaged-app test must never read or write the operator's real profile.
 // The variables are opt-in, the approved root is mandatory, and every path must
 // resolve (after realpath) inside it. Anything else refuses to start.
 let sandboxPlan = null;
 (() => {
-  const anySandboxEnv = [
-    "INNO_DESKTOP_SANDBOX_ROOT",
-    "INNO_DESKTOP_SANDBOX_USERDATA",
-    "INNO_DESKTOP_SANDBOX_DOCUMENTS",
-  ].some((name) => (process.env[name] ?? "").trim());
-  if (!anySandboxEnv) return;
+  if (!isSandboxRequested(process.env)) return;
   try {
     sandboxPlan = resolveSandboxPaths({
       env: process.env,
@@ -57,14 +70,23 @@ let sandboxPlan = null;
       forbiddenRoots: [homedir(), process.cwd(), dirname(process.execPath)],
     });
     if (!sandboxPlan) throw new Error("sandbox variables are set but no plan was produced");
+    // Every derived directory is created under the proven root and re-checked
+    // (a junction planted at e.g. <root>/temp must fail here, not later).
+    prepareSandboxDirectories(sandboxPlan);
+    const sandboxEnv = buildSandboxEnvironment(sandboxPlan, process.env);
     app.setPath("userData", sandboxPlan.userData);
-    if (sandboxPlan.documents) app.setPath("documents", sandboxPlan.documents);
-    const applied = app.getPath("userData");
-    if (normalizePath(applied) !== normalizePath(sandboxPlan.userData)) {
-      throw new Error("sandbox userData did not take effect (" + applied + ")");
-    }
+    app.setPath("documents", sandboxPlan.documents);
+    app.setPath("sessionData", sandboxPlan.sessionData);
+    app.setPath("temp", sandboxPlan.temp);
+    assertSandboxPath("userData", sandboxPlan.userData);
+    assertSandboxPath("documents", sandboxPlan.documents);
+    assertSandboxPath("sessionData", sandboxPlan.sessionData);
+    assertSandboxPath("temp", sandboxPlan.temp);
+    // The main process itself must not see the operator's writable locations.
+    Object.assign(process.env, sandboxEnv);
     console.log("[sandbox] isolated userData=" + sandboxPlan.userData
-      + (sandboxPlan.documents ? " documents=" + sandboxPlan.documents : ""));
+      + " documents=" + sandboxPlan.documents
+      + " temp=" + sandboxPlan.temp);
   } catch (error) {
     console.error("[sandbox] refusing to start: " + (error && error.message ? error.message : error));
     sandboxPlan = null;
@@ -162,6 +184,38 @@ let hasOpenedMainWindow = false;
 let readyInFlight = false;
 /** Pid the readiness probe confirmed; diagnostics only, never trusted later. */
 let ownedBackendPid = null;
+// E5.3-A-R1 (P2): readiness is an explicit, generation-scoped fact. Every
+// spawn, exit, restart and stop bumps or replaces it, and the window gate
+// re-checks it synchronously right before any localhost URL is loaded.
+let backendGeneration = 0;
+/**
+ * @type {{ state: "idle" | "starting" | "ready" | "failed", generation: number, port: number, pid: number | null, reason: string }}
+ */
+let readiness = { state: "idle", generation: 0, port: DEFAULT_PORT, pid: null, reason: "idle" };
+// Set while the main window is being torn down for a backend restart, so its
+// `close` handler does not read that as the learner quitting the app.
+let tearingDownForRestart = false;
+
+function childHasExited(child) {
+  return !child || child.exitCode !== null || child.signalCode !== null;
+}
+
+/** Is the backend this shell spawned ready *right now* (same generation, child, pid and port)? */
+function isBackendReadyNow() {
+  const child = serverProcess;
+  return readiness.state === "ready"
+    && readiness.generation === backendGeneration
+    && readiness.port === serverPort
+    && Boolean(child)
+    && child.pid === readiness.pid
+    && !childHasExited(child);
+}
+
+/** Readiness of a previous start can never open a window again. */
+function invalidateReadiness(reason) {
+  backendGeneration += 1;
+  readiness = { state: "failed", generation: backendGeneration, port: serverPort, pid: null, reason };
+}
 
 // Native resize borders are very narrow. The renderer's transparent inner
 // hit strip forwards gestures here; it never owns or supplies window bounds.
@@ -359,7 +413,11 @@ function openSearchWindow(theme = "light") {
     searchWindow.focus();
     return;
   }
-  if (!mainWindow || mainWindow.isDestroyed()) openMainWindow();
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    // No main window yet: only the unified readiness gate may create it. If the
+    // backend is not ready the loading screen stays up instead.
+    if (!showMainWindow()) return;
+  }
 
   searchWindow = new BrowserWindow({
     width: 800,
@@ -520,13 +578,23 @@ async function rememberCloseBehavior(closeBehavior) {
     // The backend owns config.json, so the stored value is the proof. A 200 that
     // did not persist the preference would make the next close ask again.
     const saved = readConfigSafe()?.ui?.closeBehavior;
-    if (saved === closeBehavior) return;
+    if (saved === closeBehavior) {
+      // The backend persisted it; a fallback override from an earlier failed
+      // save must not mask it any more.
+      writeUiState({ closeBehavior: undefined, closeBehaviorBase: undefined });
+      return;
+    }
     throw new Error("settings response did not persist the preference");
   } catch (error) {
     // When the backend is already stopping, the preference is kept in the
     // main-owned ui-state file instead of reopening the config file for a
-    // second writer.
-    writeUiState({ closeBehavior });
+    // second writer. `closeBehaviorBase` records the config value this override
+    // replaces, so a later settings-page change in config.json still wins.
+    const current = readConfigSafe()?.ui?.closeBehavior;
+    writeUiState({
+      closeBehavior,
+      closeBehaviorBase: current === "hide" || current === "quit" || current === "ask" ? current : "ask",
+    });
     console.warn("[window] close preference kept in ui-state", error?.message ?? error);
   }
 }
@@ -623,8 +691,36 @@ function restoredWindowBounds() {
   return clampWindowBounds(stored ?? {}, workAreas, fallback);
 }
 
+function showMainWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+    return true;
+  }
+  if (!isBackendReadyNow()) {
+    // E5.3-A-R1 (P2): every entry point (tray, second-instance, activate,
+    // search) goes through here. Before the backend is ready the only window
+    // allowed is the loading screen — never a window pointed at localhost.
+    openLoadingWindow();
+    return false;
+  }
+  return openMainWindow();
+}
+
 function openMainWindow() {
-  if (mainWindow && !mainWindow.isDestroyed()) { mainWindow.focus(); return; }
+  if (mainWindow && !mainWindow.isDestroyed()) { mainWindow.focus(); return true; }
+  if (!isBackendReadyNow()) {
+    // A stale caller from an earlier generation must not load the localhost URL.
+    openLoadingWindow();
+    return false;
+  }
+  const expected = {
+    generation: backendGeneration,
+    port: serverPort,
+    child: serverProcess,
+    pid: serverProcess.pid,
+  };
   hasOpenedMainWindow = true;
 
   const bounds = restoredWindowBounds();
@@ -661,7 +757,21 @@ function openMainWindow() {
     if (!mainWindow?.isDestroyed()) mainWindow?.webContents.send("inno-full-screen-change", false);
   });
 
-  mainWindow.loadURL(`http://127.0.0.1:${serverPort}`);
+  // Final synchronous gate right before the only localhost load in this file:
+  // the same generation, child reference, pid and port must still be current.
+  if (backendGeneration !== expected.generation || serverPort !== expected.port
+    || serverProcess !== expected.child || serverProcess.pid !== expected.pid
+    || childHasExited(serverProcess) || !isBackendReadyNow()) {
+    try {
+      if (typeof mainWindow.destroy === "function") mainWindow.destroy();
+      else mainWindow.close();
+    } catch { /* already gone */ }
+    mainWindow = null;
+    hasOpenedMainWindow = false;
+    openLoadingWindow();
+    return false;
+  }
+  mainWindow.loadURL(`http://127.0.0.1:${expected.port}`);
 
   // Chromium remembers per-origin page zoom. Reset it for the local app so a
   // previous Ctrl +/- does not compound Windows display scaling on restart.
@@ -695,7 +805,7 @@ function openMainWindow() {
 
   // 关闭按钮的行为由跨平台设置决定：询问、隐藏窗口或退出应用。
   mainWindow.on("close", (event) => {
-    if (isQuitting) return;
+    if (isQuitting || tearingDownForRestart) return;
 
     const behavior = getConfiguredCloseBehavior();
     if (behavior === "hide") {
@@ -732,17 +842,6 @@ function openMainWindow() {
   });
 }
 
-function showMainWindow() {
-  if (!mainWindow || mainWindow.isDestroyed()) {
-    openMainWindow();
-    return;
-  }
-
-  if (mainWindow.isMinimized()) mainWindow.restore();
-  mainWindow.show();
-  mainWindow.focus();
-}
-
 // ── 启动后端服务器 ────────────────────────────────────────────────────────────
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -754,45 +853,63 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * shape from /api/settings *and* from the course list, which is the smallest
  * read that exercises the on-disk store rather than just the in-memory config.
  */
-function childIsAlive() {
-  return Boolean(serverProcess) && serverProcess.exitCode === null;
+function childIsAlive(child = serverProcess) {
+  return Boolean(child) && serverProcess === child && !childHasExited(child);
 }
 
-async function probeBackend() {
-  const result = await probeOwnedBackend({
-    port: serverPort,
+/**
+ * Probe the child of one specific startup generation.
+ *
+ * The probe is bound to (generation, child, port) and re-checked by the caller
+ * before and after it resolves, so a delayed answer about a previous child or
+ * a previous port can never mark the current generation ready.
+ */
+async function probeBackend(generation, child, port) {
+  return probeOwnedBackend({
+    port,
     expectedToken: runtimeToken,
-    expectedPid: serverProcess?.pid,
-    // The shorthand `isChildAlive` referenced a binding that does not exist here
-    // (the function is `childIsAlive`), so every probe threw a ReferenceError and
-    // `waitForReady`'s catch turned it into a silent 60-second hang. Name the
-    // value explicitly and let the caller surface real defects.
-    isChildAlive: childIsAlive,
+    expectedPid: child?.pid,
+    // Name the function explicitly (the old shorthand `isChildAlive` was an
+    // undefined binding, TS18004): a ReferenceError here used to be swallowed
+    // by the readiness catch and turned into a silent 60-second hang.
+    isChildAlive: () => childIsAlive(child) && backendGeneration === generation && serverPort === port,
   });
-  if (result.state === "ready" && Number.isInteger(result.backendPid)) {
-    ownedBackendPid = result.backendPid;
-  }
-  return result;
 }
 
-async function waitForReady() {
+async function waitForReady(generation, child, port) {
   const deadline = Date.now() + READY_TIMEOUT_MS;
+  // A previous generation or a previous port invalidates the loop; an exit of
+  // this child is reported as such (a restart also bumps the generation).
+  const stale = () => backendGeneration !== generation || serverPort !== port;
   while (Date.now() < deadline) {
-    if (isQuitting) return { ok: false, reason: "aborted" };
-    if (serverProcess && serverProcess.exitCode !== null) {
-      return { ok: false, reason: "exited", code: serverProcess.exitCode };
+    if (isQuitting || stale()) return { ok: false, reason: "aborted" };
+    if (childHasExited(child)) {
+      return { ok: false, reason: "exited", code: child.exitCode, signal: child.signalCode };
     }
+    if (serverProcess !== child) return { ok: false, reason: "aborted" };
     let result;
     try {
-      result = await probeBackend();
+      result = await probeBackend(generation, child, port);
     } catch (error) {
       // A thrown probe is a defect in this process, not a slow backend. Retrying
       // it for 60s is exactly how a ReferenceError used to hide: surface it.
       console.error("[server] readiness probe failed: " + (error && error.stack ? error.stack : error));
       return { ok: false, reason: "unusable", detail: "probe_threw" };
     }
+    // The probe awaited I/O: re-check identity before trusting its answer.
+    if (stale()) return { ok: false, reason: "aborted" };
+    if (isQuitting) return { ok: false, reason: "aborted" };
+    if (childHasExited(child)) {
+      return { ok: false, reason: "exited", code: child.exitCode, signal: child.signalCode };
+    }
+    if (serverProcess !== child) return { ok: false, reason: "aborted" };
     if (result.state === "ready") {
-      console.log("[server] ready pid=" + ownedBackendPid + " port=" + serverPort);
+      if (result.backendPid !== child.pid) {
+        return { ok: false, reason: "foreign", detail: "pid_mismatch" };
+      }
+      ownedBackendPid = result.backendPid;
+      readiness = { state: "ready", generation, port, pid: child.pid, reason: "ready" };
+      console.log("[server] ready pid=" + ownedBackendPid + " port=" + port + " generation=" + generation);
       return { ok: true };
     }
     if (result.state === "foreign" || result.state === "failed") {
@@ -861,46 +978,149 @@ async function waitForPortRelease(port, timeoutMs) {
   return false;
 }
 
-/**
- * Stop the child this shell spawned.
- *
- * Identity is kept until the exit is confirmed, so a caller can still name the
- * process it stopped. The bound only exists for a wedged child: reaching it is
- * reported as force-killed, never as a clean exit, and the timer is always
- * cleared so it cannot fire after the fact.
- */
-function stopServerProcess() {
-  const child = serverProcess;
-  if (!child || child.exitCode !== null) {
-    serverProcess = null;
-    ownedBackendPid = null;
-    return Promise.resolve({ outcome: "not-running", elapsedMs: 0 });
-  }
-  const startedAt = Date.now();
-  return new Promise((stop) => {
-    let settled = false;
+// E5.3-A-R1 (P3): a stop has to be *graceful* to count as clean. On Windows
+// child.kill() terminates the process immediately (no signal handler runs), so
+// the shell asks the child to shut down through its own graceful path — a
+// token-authenticated loopback request, sent only after /health proved the
+// listener is this exact child — and waits for the real `exit` event. A forced
+// kill is only an escalation, is reported as its own outcome, and is itself
+// followed by waiting for the exit and checking the port.
+const SHUTDOWN_ASK_TIMEOUT_MS = 1500;
+const SHUTDOWN_GRACE_TIMEOUT_MS = 4000;
+const SHUTDOWN_KILL_WAIT_MS = 2000;
+const PORT_RELEASE_WAIT_MS = 1500;
+// Last-resort bound for the whole quit path; reaching it is a defect, not clean.
+const SHUTDOWN_WATCHDOG_MS = SHUTDOWN_TIMEOUT_MS + 6000;
+
+function waitForChildExit(child, timeoutMs) {
+  if (childHasExited(child)) return Promise.resolve(true);
+  return new Promise((resolveExit) => {
+    let done = false;
     let timer = null;
-    const finish = (outcome) => {
-      if (settled) return;
-      settled = true;
+    const finish = (exited) => {
+      if (done) return;
+      done = true;
       if (timer) clearTimeout(timer);
+      try { child.removeListener?.("exit", onExit); } catch { /* ignore */ }
+      resolveExit(exited);
+    };
+    const onExit = () => finish(true);
+    timer = setTimeout(() => finish(childHasExited(child)), timeoutMs);
+    if (typeof timer.unref === "function") timer.unref();
+    child.once("exit", onExit);
+  });
+}
+
+/**
+ * Ask the child to run its own graceful shutdown (stop accepting new work,
+ * close connections, release resources, exit 0). Refuses unless the listener
+ * proves it is this child: matching pid and this launch's runtime token.
+ */
+async function askBackendToShutDown(port, childPid) {
+  const base = `http://127.0.0.1:${port}`;
+  let payload;
+  try {
+    const health = await fetch(`${base}/health`, {
+      signal: AbortSignal.timeout(SHUTDOWN_ASK_TIMEOUT_MS),
+      redirect: "error",
+    });
+    if (!health.ok) return { ok: false, reason: `health_${health.status}` };
+    payload = await health.json();
+  } catch {
+    return { ok: false, reason: "health_unreachable" };
+  }
+  if (!payload || payload.pid !== childPid || payload.runtime_token !== runtimeToken) {
+    return { ok: false, reason: "identity_mismatch" };
+  }
+  try {
+    const response = await fetch(`${base}/api/desktop/shutdown`, {
+      method: "POST",
+      headers: { "x-inno-runtime-token": runtimeToken },
+      signal: AbortSignal.timeout(SHUTDOWN_ASK_TIMEOUT_MS),
+      redirect: "error",
+    });
+    return response.ok
+      ? { ok: true, reason: "accepted" }
+      : { ok: false, reason: `shutdown_${response.status}` };
+  } catch {
+    return { ok: false, reason: "shutdown_unreachable" };
+  }
+}
+
+async function doStopServerProcess(child, port) {
+  const startedAt = Date.now();
+  const pid = child.pid;
+  const finish = (outcome, extra = {}) => {
+    // Identity is kept until exit is confirmed; only then is the reference
+    // released, so a failed kill never pretends the child is gone.
+    if (childHasExited(child)) {
       serverProcess = null;
       ownedBackendPid = null;
-      const elapsedMs = Date.now() - startedAt;
-      console.log("[lifecycle] backend " + outcome + " in " + elapsedMs + "ms");
-      stop({ outcome, elapsedMs });
-    };
-    child.once("exit", () => finish("exited"));
-    try {
-      // A graceful stop lets the child flush its stores and release file locks.
-      child.kill();
-    } catch { /* already gone */ }
-    timer = setTimeout(() => {
-      try { child.kill("SIGKILL"); } catch { /* already gone */ }
-      finish("force-killed");
-    }, SHUTDOWN_TIMEOUT_MS);
-    if (typeof timer.unref === "function") timer.unref();
+    }
+    const elapsedMs = Date.now() - startedAt;
+    const portReleasedText = extra.portReleased === undefined ? "" : (extra.portReleased ? " port=released" : " port=STILL LISTENING");
+    const clean = outcome === "clean" ? " (clean)" : " (NOT clean)";
+    console.log(`[lifecycle] backend stop outcome=${outcome}${clean} elapsed=${elapsedMs}ms${extra.reason ? " reason=" + extra.reason : ""}${portReleasedText}`);
+    return { outcome, elapsedMs, pid, ...extra };
+  };
+
+  if (childHasExited(child)) {
+    const portReleased = await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
+    return finish("not-running", { portReleased, exitCode: child.exitCode, signal: child.signalCode });
+  }
+
+  const asked = await askBackendToShutDown(port, pid);
+  if (!asked.ok) {
+    // The listener could not be proven to be this child (or did not accept the
+    // request), so a graceful stop is impossible. Never signal a listener that
+    // is not ours — the handle we hold is our own child, so only it is killed.
+    try { child.kill(); } catch { /* already gone */ }
+    const exited = await waitForChildExit(child, SHUTDOWN_KILL_WAIT_MS);
+    if (!exited) return finish("kill-failed", { reason: asked.reason, forced: true, portReleased: false });
+    const portReleased = await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
+    return finish("ownership-unknown", {
+      reason: asked.reason, forced: true, portReleased,
+      exitCode: child.exitCode, signal: child.signalCode,
+    });
+  }
+
+  // Graceful request accepted: wait for the real exit event.
+  const exited = await waitForChildExit(child, SHUTDOWN_GRACE_TIMEOUT_MS);
+  if (exited) {
+    const portReleased = await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
+    const clean = child.exitCode === 0 && child.signalCode === null && portReleased;
+    const outcome = clean ? "clean" : (!portReleased ? "port-still-listening" : "exited-abnormal");
+    return finish(outcome, {
+      exitCode: child.exitCode, signal: child.signalCode, portReleased, forced: false,
+    });
+  }
+
+  // No exit within the grace bound: escalate, then still wait for the exit.
+  try { child.kill("SIGKILL"); } catch { /* already gone */ }
+  const killed = await waitForChildExit(child, SHUTDOWN_KILL_WAIT_MS);
+  if (!killed) return finish("kill-failed", { reason: "timeout", forced: true, portReleased: false });
+  const portReleased = await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
+  return finish(portReleased ? "force-killed" : "port-still-listening", {
+    reason: "timeout", forced: true, portReleased,
+    exitCode: child.exitCode, signal: child.signalCode,
   });
+}
+
+let stopInFlight = null;
+
+/** Idempotent: concurrent callers share the one stop attempt. */
+function stopServerProcess() {
+  if (stopInFlight) return stopInFlight;
+  const child = serverProcess;
+  if (!child) return Promise.resolve({ outcome: "not-running", elapsedMs: 0, pid: null });
+  const port = serverPort;
+  stopInFlight = doStopServerProcess(child, port)
+    .catch((error) => {
+      console.error("[lifecycle] stop failed: " + (error && error.stack ? error.stack : error));
+      return { outcome: "stop-error", elapsedMs: 0, pid: child.pid, error: error instanceof Error ? error.message : String(error) };
+    })
+    .finally(() => { stopInFlight = null; });
+  return stopInFlight;
 }
 
 let serverOutput = "";
@@ -908,58 +1128,61 @@ let serverOutput = "";
 async function startServer() {
   if (readyInFlight || isQuitting) return;
   readyInFlight = true;
+  const generation = backendGeneration + 1;
+  backendGeneration = generation;
+  readiness = { state: "starting", generation, port: serverPort, pid: null, reason: "starting" };
 
   const appendServerOutput = (chunk) => {
     serverOutput = `${serverOutput}${chunk.toString()}`.slice(-8000);
   };
 
+  let port;
   try {
-    serverPort = await selectServerPort();
+    port = await selectServerPort();
   } catch (error) {
     readyInFlight = false;
+    if (backendGeneration === generation) readiness = { state: "failed", generation, port: serverPort, pid: null, reason: "port" };
     await reportStartupFailure(`无法为本地服务分配端口：${error instanceof Error ? error.message : String(error)}`);
     return;
   }
-  if (isQuitting) { readyInFlight = false; return; }
+  if (isQuitting || backendGeneration !== generation) { readyInFlight = false; return; }
+  serverPort = port;
+  readiness = { state: "starting", generation, port, pid: null, reason: "starting" };
 
   let script;
   try {
     script = resolveDesktopServerScript({ isDev, appPath: app.getAppPath(), moduleDir: __dirname });
   } catch (error) {
     readyInFlight = false;
+    if (backendGeneration === generation) readiness = { state: "failed", generation, port, pid: null, reason: "script" };
     await reportStartupFailure(error instanceof Error ? error.message : String(error));
     return;
   }
 
   // A sandbox run must not fall back to the operator real Documents folder.
-  let workspaceDir = sandboxPlan ? join(sandboxPlan.userData, "workspace") : innoHome;
+  let workspaceDir = sandboxPlan ? sandboxPlan.workspace : innoHome;
   if (!sandboxPlan) {
     try { workspaceDir = join(app.getPath("documents"), "My Learning Agent"); } catch { /* keep the data home */ }
   }
   process.env.INNO_RUNTIME_TOKEN = runtimeToken;
 
   // A sandbox run gives the child a strict whitelist: no API keys, no proxy
-  // credentials and no model configuration inherited from the operator's shell.
+  // credentials and no model configuration inherited from the operator's shell,
+  // and every writable location (TEMP/TMP/HOME/USERPROFILE/APPDATA/LOCALAPPDATA)
+  // is redirected under the approved root.
   const backendEnv = sandboxPlan
-    ? {
-        PATH: process.env.PATH ?? "",
-        SystemRoot: process.env.SystemRoot ?? "",
-        SystemDrive: process.env.SystemDrive ?? "",
-        windir: process.env.windir ?? "",
-        TEMP: process.env.TEMP ?? "",
-        TMP: process.env.TMP ?? "",
-        COMSPEC: process.env.COMSPEC ?? "",
-        PATHEXT: process.env.PATHEXT ?? "",
-      }
+    ? buildSandboxEnvironment(sandboxPlan, process.env)
     : { ...process.env };
 
+  let child;
   try {
-    serverProcess = spawn(process.execPath, [script, "--server", "--port", String(serverPort)], {
+    child = spawn(process.execPath, [script, "--server", "--port", String(port)], {
       cwd: innoHome,
       // No console window on Windows: the child is a background service.
       windowsHide: true,
       // INNO_DESKTOP marks the desktop (Electron) runtime: gates desktop-only
-      // capabilities like computer-use.
+      // capabilities like computer-use. INNO_RUNTIME_TOKEN authorises the
+      // desktop-only graceful shutdown request.
       env: {
         ...backendEnv,
         ELECTRON_RUN_AS_NODE: "1",
@@ -970,7 +1193,8 @@ async function startServer() {
         INNO_DATA_DIR: dataDir,
         INNO_SKILLS_DIR: skillsDir,
         INNO_WORKSPACE_DIR: workspaceDir,
-        INNO_PORT: String(serverPort),
+        INNO_PORT: String(port),
+        INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS: String(SHUTDOWN_GRACE_TIMEOUT_MS),
         INNO_RUNTIME_TOKEN: runtimeToken,
         ...(app.isPackaged ? { INNO_BUNDLED_TOOLS_DIR: process.resourcesPath } : {}),
       },
@@ -978,26 +1202,40 @@ async function startServer() {
     });
   } catch (error) {
     readyInFlight = false;
+    if (backendGeneration === generation) readiness = { state: "failed", generation, port, pid: null, reason: "spawn" };
     await reportStartupFailure(`无法启动本地服务进程：${error instanceof Error ? error.message : String(error)}`);
     return;
   }
+  serverProcess = child;
 
-  serverProcess.stdout.on("data", (d) => {
-    appendServerOutput(d);
-    console.log("[server]", d.toString());
-  });
-  serverProcess.stderr.on("data", (d) => {
-    appendServerOutput(d);
-    console.error("[server]", d.toString());
-  });
-  serverProcess.on("error", (error) => {
+  if (child.stdout) {
+    child.stdout.on("data", (d) => {
+      appendServerOutput(d);
+      console.log("[server]", d.toString());
+    });
+  }
+  if (child.stderr) {
+    child.stderr.on("data", (d) => {
+      appendServerOutput(d);
+      console.error("[server]", d.toString());
+    });
+  }
+  child.on("error", (error) => {
     appendServerOutput(error.stack || error.message);
   });
-  serverProcess.on("exit", (code, signal) => {
+  child.on("exit", (code, signal) => {
+    // Any exit invalidates readiness for this generation immediately; a stale
+    // probe answer must never mark it ready again.
+    if (readiness.generation === generation && readiness.state !== "failed") {
+      readiness = { state: "failed", generation, port, pid: null, reason: "exited" };
+    }
     if (isQuitting) return;
+    if (serverProcess === child) { serverProcess = null; ownedBackendPid = null; }
     // The readiness loop reports the failure with the accurate reason; an exit
-    // after the window is open is reported here exactly once.
-    if (!readyInFlight) {
+    // after the window is open is reported here exactly once. An exit caused by
+    // our own stop attempt (e.g. after a foreign listener was detected) must
+    // not replace the specific reason with a generic "terminated" dialog.
+    if (!readyInFlight && !stopInFlight) {
       void reportStartupFailure(
         code !== null && code !== 0
           ? `本地服务进程以代码 ${code} 退出。`
@@ -1008,9 +1246,9 @@ async function startServer() {
     }
   });
 
-  const ready = await waitForReady();
+  const ready = await waitForReady(generation, child, port);
   readyInFlight = false;
-  if (isQuitting) return;
+  if (isQuitting || backendGeneration !== generation) return;
   if (ready.ok) {
     openMainWindow();
     return;
@@ -1035,7 +1273,19 @@ async function startServer() {
 
 function restartServer() {
   if (isQuitting) return;
+  // The old readiness is void from this instant: a second-instance / tray click
+  // while restarting must not reopen a window on the old backend or port.
+  invalidateReadiness("restart");
   openLoadingWindow();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    tearingDownForRestart = true;
+    try {
+      if (typeof mainWindow.destroy === "function") mainWindow.destroy();
+      else mainWindow.close();
+    } catch { /* already gone */ }
+    tearingDownForRestart = false;
+    mainWindow = null;
+  }
   void stopServerProcess().then(() => startServer());
 }
 
@@ -1141,34 +1391,48 @@ app.on("window-all-closed", () => {
   // E5.3-A: during startup, or while a startup-failure dialog is open, there is
   // no main window yet. Quitting then killed the process before the learner
   // could see why it failed; only a real window close may quit.
-  if (!hasOpenedMainWindow || readyInFlight || startupFailureVisible) return;
+  if (!hasOpenedMainWindow || readyInFlight || startupFailureVisible || tearingDownForRestart) return;
   app.quit();
 });
 
 app.on("activate", () => {
   if (!app.isReady()) return;
+  // Gated: before the backend is ready only the loading screen may be shown.
   showMainWindow();
 });
+
+let quitShutdown = null;
 
 app.on("before-quit", (event) => {
   if (isQuitting && !serverProcess) return;
   isQuitting = true;
   if (!serverProcess) return;
   // Hold the quit until the child is gone so no orphaned backend keeps the data
-  // directory (and its locks) after the window disappears.
+  // directory (and its locks) after the window disappears. Repeated before-quit
+  // events (window close, tray quit, a second app.quit) share one attempt.
   event.preventDefault();
+  if (quitShutdown) return;
+  // From this instant the old readiness is void.
+  invalidateReadiness("quitting");
   const port = serverPort;
   // Last-resort bound. Reaching it is a defect, not a clean exit: it is logged
   // distinctly so a passing run can never be confused with it.
   const watchdog = setTimeout(() => {
     console.error("[lifecycle] WATCHDOG forced exit: shutdown exceeded its bound (NOT a clean exit)");
     app.exit(1);
-  }, SHUTDOWN_TIMEOUT_MS + 4000);
+  }, SHUTDOWN_WATCHDOG_MS);
   if (typeof watchdog.unref === "function") watchdog.unref();
-  void stopServerProcess().then(async (result) => {
-    const released = await waitForPortRelease(port, 3000);
-    console.log("[lifecycle] shutdown " + result.outcome + " in " + result.elapsedMs
-      + "ms; port " + port + (released ? " released" : " STILL LISTENING"));
+  quitShutdown = stopServerProcess().then(async (result) => {
+    const childGone = result.outcome !== "kill-failed" && result.outcome !== "stop-error";
+    const released = result.portReleased ?? await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
+    console.log("[lifecycle] shutdown outcome=" + result.outcome + (result.outcome === "clean" ? " (clean)" : " (NOT clean)")
+      + " elapsed=" + result.elapsedMs + "ms port=" + port + (released ? " released" : " STILL LISTENING"));
+    if (!childGone) {
+      // The child could not be confirmed gone: do not pretend the quit finished.
+      // The watchdog above stays armed and exits non-zero (NOT a clean exit).
+      console.error("[lifecycle] backend child is still alive after the stop attempt; waiting for the watchdog");
+      return;
+    }
     clearTimeout(watchdog);
     setImmediate(() => app.quit());
   });

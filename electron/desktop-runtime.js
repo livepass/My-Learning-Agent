@@ -134,19 +134,30 @@ function centredOn(area, width, height) {
  * only reads its `ui.closeBehavior`. A preference the learner chooses while the
  * server is already stopping lands in `ui-state.json` (main-owned) instead of
  * reopening the config file for a second writer.
+ *
+ * That fallback must actually win: the first-run config always contains
+ * `closeBehavior: "ask"`, so preferring config unconditionally masked a saved
+ * "quit"/"hide" from ui-state and asked again on the next close. The ui-state
+ * entry therefore records the config value it replaced (`closeBehaviorBase`);
+ * it overrides config only while config still holds that same value. A later
+ * change made from the settings page (written to config by the backend) wins
+ * immediately, and an older ui-state entry can never pin a stale preference.
  */
 /**
  * @param {{
  *   config?: { ui?: { closeBehavior?: unknown } },
- *   uiState?: { closeBehavior?: unknown }
+ *   uiState?: { closeBehavior?: unknown, closeBehaviorBase?: unknown }
  * }} [input]
  * @returns {"ask" | "hide" | "quit"}
  */
 export function readCloseBehavior({ config = {}, uiState = {} } = {}) {
-  const fromConfig = config?.ui?.closeBehavior;
-  if (fromConfig === "hide" || fromConfig === "quit" || fromConfig === "ask") return fromConfig;
-  const fromState = uiState?.closeBehavior;
-  if (fromState === "hide" || fromState === "quit" || fromState === "ask") return fromState;
+  /** @param {unknown} value */
+  const valid = (value) => (value === "hide" || value === "quit" || value === "ask" ? value : null);
+  const fromConfig = valid(config?.ui?.closeBehavior);
+  const fromState = valid(uiState?.closeBehavior);
+  const base = valid(uiState?.closeBehaviorBase) ?? "ask";
+  if (fromState && base === (fromConfig ?? "ask")) return fromState;
+  if (fromConfig) return fromConfig;
   return "ask";
 }
 

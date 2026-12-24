@@ -23,7 +23,12 @@ export interface ProcessFallbackOptions {
 }
 
 export interface GracefulShutdownOptions {
-	server: { close(callback: () => void): unknown };
+	server: {
+		close(callback: () => void): unknown;
+		/** Node http.Server helpers — optional so unit-test doubles need not provide them. */
+		closeIdleConnections?: () => void;
+		closeAllConnections?: () => void;
+	};
 	/** Absent when the process serves no WebSocket upgrade endpoint. */
 	wss?: {
 		clients: Iterable<{ close(code: number, reason: string): void }>;
@@ -33,6 +38,12 @@ export interface GracefulShutdownOptions {
 	cleanup?: () => void;
 	exit: (code: number) => void;
 	exitTimeoutMs?: number;
+	/**
+	 * How long to wait for in-flight requests to drain before sockets are
+	 * forcibly closed. Only scheduled when the server exposes
+	 * closeAllConnections (a real Node http.Server).
+	 */
+	closeAllConnectionsAfterMs?: number;
 }
 
 let installed = false;
@@ -60,6 +71,11 @@ export function createGracefulShutdownHandler(
 		const forceExit = setTimeout(() => options.exit(0), options.exitTimeoutMs ?? 8_000);
 		forceExit.unref();
 
+		// Stop accepting new work: close() stops the listener, and idle
+		// keep-alive sockets are dropped immediately so they cannot hold the
+		// close callback open.
+		try { options.server.closeIdleConnections?.(); } catch { /* best effort */ }
+
 		// ws 8.x does not close clients in noServer mode: send the going-away
 		// frame explicitly before closing the servers, avoiding WS 1006 on exit.
 		for (const ws of options.wss?.clients ?? []) {
@@ -78,10 +94,21 @@ export function createGracefulShutdownHandler(
 			}));
 		}
 
+		// In-flight requests get a short grace period; lingering streams (SSE)
+		// are then cut so shutdown stays bounded and the port is released.
+		let closeAllTimer: ReturnType<typeof setTimeout> | undefined;
+		if (typeof options.server.closeAllConnections === "function") {
+			closeAllTimer = setTimeout(() => {
+				try { options.server.closeAllConnections?.(); } catch { /* best effort */ }
+			}, options.closeAllConnectionsAfterMs ?? 500);
+			closeAllTimer.unref();
+		}
+
 		void Promise.all(closes).then(() => {
 			// HTTP close does not wait for upgraded sockets; let the WS close
 			// handshakes finish too before exiting, unless the deadline wins.
 			clearTimeout(forceExit);
+			if (closeAllTimer) clearTimeout(closeAllTimer);
 			options.exit(0);
 		});
 	};
