@@ -1,9 +1,10 @@
 {
   "name": "my-learning-agent",
-  "version": "0.7.0",
+  "productName": "My Learning Agent",
+  "version": "0.8.0-alpha.1",
   "private": true,
-  "description": "My Learning Agent: learning-only developer preview based on Inno Agent",
-  "author": "Inno Agent Contributors (upstream)",
+  "description": "My Learning Agent: a local-first AI learning desktop application",
+  "author": "My Learning Agent contributors (based on Inno Agent, upstream)",
   "type": "module",
   "workspaces": [
     "apps/learning-agent",
@@ -19,7 +20,14 @@
     "web:dev": "npm --workspace my-learning-agent-web run dev",
     "dev:server": "npm --workspace my-learning-agent run server --",
     "electron": "electron .",
-    "test:mac-signing": "node --test scripts/check-mac-signing.test.cjs"
+    "test:mac-signing": "node --test scripts/check-mac-signing.test.cjs",
+    "desktop:doctor": "node scripts/desktop-doctor.mjs",
+    "desktop:icon": "node scripts/make-ico.mjs",
+    "desktop:dev": "npm run build && electron .",
+    "desktop:build": "npm run build && node scripts/desktop-doctor.mjs",
+    "desktop:pack:win": "npm run desktop:build && electron-builder --win --x64 --dir --publish never",
+    "desktop:dist:win": "npm run desktop:build && electron-builder --win nsis --x64 --publish never",
+    "desktop:verify:win": "node scripts/desktop-verify-win.mjs"
   },
   "engines": {
     "node": ">=20.6.0"
@@ -27,19 +35,66 @@
   "build": {
     "appId": "com.mylearningagent.desktop",
     "productName": "My Learning Agent",
+    "copyright": "Copyright (c) 2026 My Learning Agent contributors. Based on Inno Agent (upstream).",
     "directories": {
-      "output": "dist-electron"
+      "output": "dist-electron",
+      "buildResources": "build"
     },
+    "asar": false,
+    "npmRebuild": false,
+    "extraResources": [
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ],
     "files": [
       "electron/**/*",
+      "!electron/**/*.test.ts",
+      "build/icon.png",
+      "apps/learning-agent/package.json",
       "apps/learning-agent/dist/**/*",
       "apps/learning-agent/web/dist/**/*",
+      "node_modules/@earendil-works/pi-coding-agent/node_modules/**/*",
       "node_modules/**/*",
-      "!node_modules/.cache/**/*"
+      "!node_modules/.cache/**/*",
+      "!node_modules/.bin/**/*",
+      "!node_modules/electron/**/*",
+      "!node_modules/electron-builder/**/*",
+      "!node_modules/electron-winstaller/**/*",
+      "!node_modules/electron-rebuild/**/*",
+      "!node_modules/electron-osx-sign/**/*",
+      "!node_modules/electron-osx-flat/**/*",
+      "!node_modules/app-builder-bin/**/*",
+      "!node_modules/app-builder-lib/**/*",
+      "!node_modules/dmg-builder/**/*",
+      "!node_modules/@electron/**/*",
+      "!node_modules/typescript/**/*",
+      "!node_modules/vite/**/*",
+      "!node_modules/vitest/**/*",
+      "!node_modules/@vitest/**/*",
+      "!node_modules/@vitejs/**/*",
+      "!node_modules/jsdom/**/*",
+      "!node_modules/tailwindcss/**/*",
+      "!node_modules/@tailwindcss/**/*",
+      "!node_modules/concurrently/**/*",
+      "!node_modules/shx/**/*",
+      "!node_modules/tsx/**/*",
+      "!node_modules/@testing-library/**/*",
+      "!node_modules/@types/**/*",
+      "!node_modules/@playwright/**/*",
+      "!node_modules/**/*.md",
+      "!node_modules/**/*.map",
+      "!node_modules/**/*.ts",
+      "!node_modules/**/test/**",
+      "!node_modules/**/tests/**",
+      "!node_modules/**/__tests__/**",
+      "!**/*.map"
     ],
-    "asarUnpack": [],
     "mac": {
       "icon": "build/icon.icns",
+      "category": "public.app-category.education",
+      "darkModeSupport": true,
       "target": [
         {
           "target": "dmg",
@@ -47,9 +102,7 @@
             "arm64"
           ]
         }
-      ],
-      "category": "public.app-category.education",
-      "darkModeSupport": true
+      ]
     },
     "dmg": {
       "title": "My Learning Agent"
@@ -69,16 +122,10 @@
       ]
     },
     "win": {
-      "icon": "build/icon.png",
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "msi",
           "arch": [
             "x64"
           ]
@@ -87,13 +134,23 @@
     },
     "nsis": {
       "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
-      "perMachine": false
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "My Learning Agent",
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "artifactName": "My-Learning-Agent-Setup-${version}-x64.${ext}"
     },
     "msi": {
       "oneClick": false,
       "perMachine": false
-    }
+    },
+    "afterPack": "scripts/after-pack.cjs"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.7",
