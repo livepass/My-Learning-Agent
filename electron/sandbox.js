@@ -120,6 +120,7 @@ function readEnv(env, name) {
 
 /** All directories derived from the approved root / userData. */
 function layoutFor(root, userData, documents) {
+	const data = join(userData, "data");
 	return {
 		sessionData: join(userData, "session"),
 		temp: join(root, "temp"),
@@ -127,11 +128,18 @@ function layoutFor(root, userData, documents) {
 		appData: join(root, "appdata"),
 		localAppData: join(root, "localappdata"),
 		config: join(userData, "config"),
-		data: join(userData, "data"),
-		logs: join(userData, "data", "log"),
-		sessions: join(userData, "data", "sessions"),
+		data,
+		// The backend's real data subdirectories (see apps/learning-agent/src/runtime.ts).
+		learner: join(data, "learner"),
+		l2: join(data, "l2"),
+		l3: join(data, "l3"),
+		logs: join(data, "log"),
+		sessions: join(data, "sessions"),
 		skills: join(userData, "skills"),
 		workspace: join(userData, "workspace"),
+		// Main-process files written directly into userData.
+		configFile: join(userData, "config", "config.json"),
+		uiState: join(userData, "ui-state.json"),
 		documents,
 	};
 }
@@ -139,8 +147,11 @@ function layoutFor(root, userData, documents) {
 /** The derived directories that must not go through a link out of the root. */
 export const SANDBOX_DERIVED_KEYS = [
 	"sessionData", "temp", "home", "appData", "localAppData",
-	"config", "data", "logs", "sessions", "skills", "workspace",
+	"config", "data", "learner", "l2", "l3", "logs", "sessions", "skills", "workspace",
 ];
+
+/** Key files written by the app (config and main-owned UI state). */
+export const SANDBOX_DERIVED_FILE_KEYS = ["configFile", "uiState"];
 
 /**
  * Confirm that `path` (which may not exist yet) is inside `root` and that its
@@ -172,6 +183,33 @@ function assertContainedReal(path, root, label) {
 }
 
 /**
+ * Same containment rule for a file the app writes (config.json, ui-state.json):
+ * the path itself, if present, must be a real regular file (not a link/reparse
+ * point); if absent, its nearest existing ancestor must be a real directory
+ * inside the root.
+ */
+function assertContainedFile(path, root, label) {
+	const target = resolve(path);
+	if (!isInside(target, root)) throw new Error(`${label} must be inside ${SANDBOX_ROOT_ENV}`);
+	let probe = target;
+	while (!existsSync(probe)) {
+		const parent = dirname(probe);
+		if (parent === probe) break;
+		probe = parent;
+	}
+	const probeStat = lstatSync(probe);
+	if (probeStat.isSymbolicLink()) {
+		throw new Error(`${label} must not be a symlink, junction or reparse point`);
+	}
+	const real = realpathSync(probe);
+	if (normalize(real) !== normalize(probe)) {
+		throw new Error(`${label} must not be a symlink, junction or reparse point`);
+	}
+	if (!isInside(probe, root)) throw new Error(`${label} must be inside ${SANDBOX_ROOT_ENV}`);
+	if (probe === target && !probeStat.isFile()) throw new Error(`${label} must be a regular file`);
+}
+
+/**
  * Decide the sandbox, or return null for a normal launch.
  *
  * `forbiddenRoots` are the real locations a sandbox must never touch: the real
@@ -186,8 +224,9 @@ function assertContainedReal(path, root, label) {
  * @returns {{
  *   root: string, userData: string, documents: string, sessionData: string,
  *   temp: string, home: string, appData: string, localAppData: string,
- *   config: string, data: string, logs: string, sessions: string,
- *   skills: string, workspace: string
+ *   config: string, data: string, learner: string, l2: string, l3: string,
+ *   logs: string, sessions: string, skills: string, workspace: string,
+ *   configFile: string, uiState: string
  * } | null}
  */
 export function resolveSandboxPaths({ env = {}, appPath, resourcesPath, forbiddenRoots = [] } = {}) {
@@ -231,6 +270,9 @@ export function resolveSandboxPaths({ env = {}, appPath, resourcesPath, forbidde
 	for (const key of SANDBOX_DERIVED_KEYS) {
 		assertContainedReal(layout[key], root, key);
 	}
+	for (const key of SANDBOX_DERIVED_FILE_KEYS) {
+		assertContainedFile(layout[key], root, key);
+	}
 
 	for (const guarded of [appPath, resourcesPath, ...forbiddenRoots]) {
 		if (!guarded) continue;
@@ -262,6 +304,9 @@ export function prepareSandboxDirectories(plan) {
 	mkdirSync(plan.localAppData, { recursive: true });
 	mkdirSync(plan.config, { recursive: true });
 	mkdirSync(plan.data, { recursive: true });
+	mkdirSync(plan.learner, { recursive: true });
+	mkdirSync(plan.l2, { recursive: true });
+	mkdirSync(plan.l3, { recursive: true });
 	mkdirSync(plan.logs, { recursive: true });
 	mkdirSync(plan.sessions, { recursive: true });
 	mkdirSync(plan.skills, { recursive: true });
@@ -280,6 +325,9 @@ export function verifySandboxLayout(plan) {
 	if (!isInside(plan.documents, plan.root)) throw new Error(`${SANDBOX_DOCUMENTS_ENV} must be inside ${SANDBOX_ROOT_ENV}`);
 	for (const key of SANDBOX_DERIVED_KEYS) {
 		assertContainedReal(plan[key], plan.root, key);
+	}
+	for (const key of SANDBOX_DERIVED_FILE_KEYS) {
+		assertContainedFile(plan[key], plan.root, key);
 	}
 	return plan;
 }
@@ -309,6 +357,22 @@ export function buildSandboxEnvironment(plan, base = process.env) {
 	};
 }
 
+/**
+ * Apply the sandbox whitelist to a process environment object: everything not
+ * on the whitelist (API keys, proxy credentials, operator paths, …) is deleted
+ * and the sandbox locations are written. Used for the Electron main process
+ * itself in a sandbox run; the backend child receives the same whitelist.
+ */
+export function applySandboxEnvironment(plan, target = process.env) {
+	if (!plan) throw new Error("sandbox plan is required");
+	const whitelist = buildSandboxEnvironment(plan, target);
+	for (const key of Object.keys(target)) {
+		if (!Object.hasOwn(whitelist, key)) delete target[key];
+	}
+	Object.assign(target, whitelist);
+	return whitelist;
+}
+
 /** Describe what a sandbox launch would use, without launching it. */
 export function describeSandboxPlan(plan) {
 	if (!plan) return ["sandbox: disabled (normal launch)"];
@@ -323,9 +387,14 @@ export function describeSandboxPlan(plan) {
 		`sandbox localApp   : ${plan.localAppData}`,
 		`sandbox config     : ${plan.config}`,
 		`sandbox data       : ${plan.data}`,
+		`sandbox learner    : ${plan.learner}`,
+		`sandbox l2         : ${plan.l2}`,
+		`sandbox l3         : ${plan.l3}`,
 		`sandbox logs       : ${plan.logs}`,
 		`sandbox sessions   : ${plan.sessions}`,
 		`sandbox skills     : ${plan.skills}`,
 		`sandbox workspace  : ${plan.workspace}`,
+		`sandbox configFile : ${plan.configFile}`,
+		`sandbox uiState    : ${plan.uiState}`,
 	];
 }

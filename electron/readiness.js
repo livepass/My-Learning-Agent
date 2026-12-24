@@ -148,3 +148,49 @@ export function describeReadinessFailure(reason) {
 	if (reason.startsWith("health_")) return `本地健康检查返回了 ${reason.slice("health_".length)}。`;
 	return "本地服务未能就绪。";
 }
+
+/**
+ * E5.3-A-R2 (P0-02) — exit codes of the backend's graceful shutdown handler.
+ * Must stay in sync with SHUTDOWN_EXIT_CODES in
+ * apps/learning-agent/src/utils/process-fallback.ts (asserted by tests).
+ */
+export const BACKEND_SHUTDOWN_EXIT_CODES = {
+	clean: 0,
+	timeout: 70,
+	connectionsForceClosed: 71,
+	closeFailed: 72,
+	drainFailed: 73,
+	cleanupFailed: 74,
+	duplicateSignal: 75,
+};
+
+/**
+ * Classify what the child's exit really means.
+ *
+ * "clean" requires ALL of: the graceful request was accepted, the child exited
+ * with code 0, no signal, and the port is free again. A non-zero exit code means
+ * the backend itself reported an incomplete shutdown (its own timeout, forced
+ * connection close, close/cleanup/drain failure) — never clean, even if the
+ * port happens to be released. `null`/unknown exit codes and signals are
+ * abnormal.
+ *
+ * @param {{ exitCode?: number | null, signalCode?: string | null, portReleased?: boolean }} [input]
+ * @returns {{ outcome: string, clean: boolean, reason: string }}
+ */
+export function classifyBackendShutdown({ exitCode = null, signalCode = null, portReleased = false } = {}) {
+	if (signalCode) {
+		return { outcome: "exited-abnormal", clean: false, reason: `signal_${signalCode}` };
+	}
+	if (exitCode === BACKEND_SHUTDOWN_EXIT_CODES.clean) {
+		return portReleased
+			? { outcome: "clean", clean: true, reason: "graceful" }
+			: { outcome: "port-still-listening", clean: false, reason: "port_in_use" };
+	}
+	if (exitCode === BACKEND_SHUTDOWN_EXIT_CODES.timeout) return { outcome: "shutdown-timeout", clean: false, reason: "exit_70_timeout" };
+	if (exitCode === BACKEND_SHUTDOWN_EXIT_CODES.connectionsForceClosed) return { outcome: "connections-force-closed", clean: false, reason: "exit_71_connections_forced" };
+	if (exitCode === BACKEND_SHUTDOWN_EXIT_CODES.closeFailed) return { outcome: "close-failed", clean: false, reason: "exit_72_close_failed" };
+	if (exitCode === BACKEND_SHUTDOWN_EXIT_CODES.drainFailed) return { outcome: "drain-failed", clean: false, reason: "exit_73_drain_failed" };
+	if (exitCode === BACKEND_SHUTDOWN_EXIT_CODES.cleanupFailed) return { outcome: "cleanup-failed", clean: false, reason: "exit_74_cleanup_failed" };
+	if (exitCode === BACKEND_SHUTDOWN_EXIT_CODES.duplicateSignal) return { outcome: "duplicate-signal", clean: false, reason: "exit_75_duplicate_signal" };
+	return { outcome: "exited-abnormal", clean: false, reason: `exit_${exitCode === null || exitCode === undefined ? "unknown" : exitCode}` };
+}

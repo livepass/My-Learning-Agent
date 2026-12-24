@@ -12,7 +12,7 @@ import { EnvHttpProxyAgent, setGlobalDispatcher } from "undici";
 import { loadConfig, type InnoConfig } from "./config.js";
 import { installFetchLogger } from "./utils/fetch-logger.js";
 import { applyProviderProxyBypass } from "./utils/proxy-bypass.js";
-import { ensureDir, readJson, readText, statFile, writeJson } from "./storage/file-store.js";
+import { drainPendingAsyncWrites, ensureDir, readJson, readText, statFile, writeJson } from "./storage/file-store.js";
 import { initializeLearnerStore, setDiagnosisPolicy } from "./memory/learner/profile-store.js";
 import {
 	getCurrentSessionId,
@@ -98,6 +98,9 @@ const port = parsed.options.port
 
 // Config is loaded on first API request, not at startup.
 let config!: InnoConfig;
+// E5.3-A-R2 (P0-01): the desktop graceful-shutdown request is accepted once;
+// repeated authorized requests are idempotent and do not restart the shutdown.
+let desktopShutdownRequested = false;
 let capabilities!: EffectiveCapabilities;
 
 // ---------------------------------------------------------------------------
@@ -856,9 +859,12 @@ const server = createServer(async (req, response) => {
 	try {
 		// --- Health check (no bootstrap needed) ---
 		if (method === "GET" && (url === "/health" || url === "/api/health")) {
-			// E5.3-A: the desktop shell generates a token per launch and compares it
-			// with this value, so the window can never attach to a different process
-			// that happens to hold the port. Absent in CLI/web deployments, where no
+			// E5.3-A: the desktop shell generates a per-generation identity token and
+			// compares it with this value, so the window can never attach to a
+			// different process that happens to hold the port. It is an identity
+			// proof only — it does NOT authorize shutdown. The shutdown credential
+			// (INNO_SHUTDOWN_TOKEN) is held privately by the parent and this child
+			// and is never returned here. Absent in CLI/web deployments, where no
 			// caller needs to prove ownership; the field is then omitted entirely.
 			const runtimeToken = process.env.INNO_RUNTIME_TOKEN?.trim() ?? "";
 			json(res, 200, {
@@ -871,21 +877,37 @@ const server = createServer(async (req, response) => {
 			return;
 		}
 
-		// E5.3-A-R1 (P3): desktop-only graceful shutdown. On Windows child.kill()
+		// E5.3-A-R2 (P0-01): desktop-only graceful shutdown. On Windows child.kill()
 		// is a hard terminate, so the desktop shell asks for a graceful stop over
-		// loopback. Only a request carrying this launch's runtime token is
-		// honoured; without the token (CLI / web deployments) the path does not
-		// exist at all. The request does not trigger the lazy bootstrap.
+		// loopback. Authorization is a separate per-generation credential
+		// (INNO_SHUTDOWN_TOKEN) that is never exposed by /health, never logged and
+		// never placed in a URL. The request must also come from the parent on the
+		// exact loopback listener: expected Host, no Origin (browsers always send
+		// one), no Sec-Fetch-* browser metadata, and a loopback peer address.
+		// Only an explicitly desktop-launched process (INNO_DESKTOP=1) with a
+		// shutdown credential enables the path; CLI / web deployments get 404.
 		if (method === "POST" && url === "/api/desktop/shutdown") {
-			const expectedToken = process.env.INNO_RUNTIME_TOKEN?.trim() ?? "";
-			const provided = typeof req.headers["x-inno-runtime-token"] === "string"
-				? req.headers["x-inno-runtime-token"]
-				: "";
+			const desktopMode = process.env.INNO_DESKTOP === "1";
+			const expectedToken = desktopMode ? (process.env.INNO_SHUTDOWN_TOKEN?.trim() ?? "") : "";
+			const headerValue = req.headers["x-inno-shutdown-token"];
+			const provided = typeof headerValue === "string" ? headerValue : "";
 			const expected = Buffer.from(expectedToken, "utf-8");
 			const actual = Buffer.from(provided, "utf-8");
-			const authorized = expected.length > 0 && actual.length === expected.length && timingSafeEqual(expected, actual);
-			if (!authorized) { json(res, 404, { error: "Not found" }); return; }
-			res.once("finish", () => { setImmediate(() => gracefulShutdown()); });
+			const tokenOk = expected.length > 0 && actual.length === expected.length && timingSafeEqual(expected, actual);
+			const expectedHost = `127.0.0.1:${port}`;
+			const hostOk = req.headers.host === expectedHost;
+			const noOrigin = req.headers.origin === undefined;
+			const noBrowserFetch = req.headers["sec-fetch-site"] === undefined && req.headers["sec-fetch-mode"] === undefined;
+			const remote = req.socket.remoteAddress ?? "";
+			const loopbackPeer = remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
+			if (!desktopMode || !tokenOk || !hostOk || !noOrigin || !noBrowserFetch || !loopbackPeer) {
+				json(res, 404, { error: "Not found" });
+				return;
+			}
+			if (!desktopShutdownRequested) {
+				desktopShutdownRequested = true;
+				res.once("finish", () => { setImmediate(() => gracefulShutdown()); });
+			}
 			json(res, 202, { ok: true, shuttingDown: true });
 			return;
 		}
@@ -984,19 +1006,28 @@ installProcessFallbacks({
 	},
 });
 
+// E5.3-A-R2 (P0-02): the desktop shell sets this bound below its own grace
+// period so a truthful non-clean result (e.g. drain-failed) reaches the parent
+// before the parent would escalate to a forced kill.
+const desktopShutdownBoundMs = Number.parseInt(process.env.INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS ?? "", 10);
 const gracefulShutdown = createGracefulShutdownHandler({
 	server,
 	exit: (code) => {
-		// Stop the resident renderer and remove its private profile on normal shutdown.
+		// The exit code is the contract with the desktop parent: only 0 means a
+		// normal shutdown completed. Set process.exitCode as well so a natural
+		// exit (empty event loop) keeps the non-clean code instead of turning it
+		// into 0; the deadline only bounds lingering handles.
+		process.exitCode = code;
 		const deadline = setTimeout(() => process.exit(code), 1_000);
 		deadline.unref();
 	},
-	// The desktop shell waits a bounded time for a clean exit and then escalates.
-	// Keeping this deadline below that bound lets a stuck stream end with exit 0
-	// before the shell ever reaches its forced-kill path.
-	exitTimeoutMs: Number.parseInt(process.env.INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS ?? "", 10) > 0
-		? Math.max(500, Number.parseInt(process.env.INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS ?? "", 10) - 1000)
-		: undefined,
+	exitTimeoutMs: desktopShutdownBoundMs > 0 ? Math.max(500, desktopShutdownBoundMs - 1000) : undefined,
+	drainPendingWrites: drainPendingAsyncWrites,
+	drainTimeoutMs: desktopShutdownBoundMs > 0 ? Math.max(100, Math.min(2_000, desktopShutdownBoundMs - 1500)) : 2_000,
+	onOutcome: (outcome, exitCode) => {
+		// Outcome only — never tokens, headers or user content.
+		logger.info({ outcome, exitCode }, "graceful shutdown finished");
+	},
 });
 process.on("SIGTERM", gracefulShutdown);
 process.on("SIGINT", gracefulShutdown);

@@ -102,7 +102,9 @@ try {
 		},
 		appPath: join(appDir, "resources", "app"),
 		resourcesPath: join(appDir, "resources"),
-		forbiddenRoots: [homedir(), process.cwd(), repoRoot],
+		// Same categories as the real launch: real profile, source checkout and
+		// install directory (here: the directory holding the packaged exe).
+		forbiddenRoots: [homedir(), repoRoot, dirname(exePath)],
 	});
 	if (!plan) throw new Error("sandbox was not applied although variables were passed");
 	verifySandboxLayout(plan);

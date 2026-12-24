@@ -12,10 +12,12 @@ import {
 } from "./desktop-runtime.js";
 import {
   SHUTDOWN_TIMEOUT_MS,
+  classifyBackendShutdown,
   describeReadinessFailure,
   probeOwnedBackend,
 } from "./readiness.js";
 import {
+  applySandboxEnvironment,
   buildSandboxEnvironment,
   isSandboxRequested,
   prepareSandboxDirectories,
@@ -73,7 +75,10 @@ let sandboxPlan = null;
     // Every derived directory is created under the proven root and re-checked
     // (a junction planted at e.g. <root>/temp must fail here, not later).
     prepareSandboxDirectories(sandboxPlan);
-    const sandboxEnv = buildSandboxEnvironment(sandboxPlan, process.env);
+    // Replace this process's environment with the whitelist: the main process
+    // must not keep operator credentials or paths either (auxiliary children
+    // inherit from here).
+    const sandboxEnv = applySandboxEnvironment(sandboxPlan, process.env);
     app.setPath("userData", sandboxPlan.userData);
     app.setPath("documents", sandboxPlan.documents);
     app.setPath("sessionData", sandboxPlan.sessionData);
@@ -82,8 +87,6 @@ let sandboxPlan = null;
     assertSandboxPath("documents", sandboxPlan.documents);
     assertSandboxPath("sessionData", sandboxPlan.sessionData);
     assertSandboxPath("temp", sandboxPlan.temp);
-    // The main process itself must not see the operator's writable locations.
-    Object.assign(process.env, sandboxEnv);
     console.log("[sandbox] isolated userData=" + sandboxPlan.userData
       + " documents=" + sandboxPlan.documents
       + " temp=" + sandboxPlan.temp);
@@ -123,9 +126,15 @@ const logsDir = join(dataDir, "log");
 // of one config file is exactly the hazard the single-owner rule forbids.
 const uiStatePath = join(innoHome, "ui-state.json");
 const legacyHome = join(homedir(), ".inno-agent");
-// Per-launch proof that the window talks to *our* backend. Without it, a
-// different process that happened to grab the port first could serve the app.
-const runtimeToken = randomBytes(16).toString("hex");
+// E5.3-A-R2 (P0-01): two per-generation secrets, both held only by this parent
+// and the child it spawns (passed in the child's private environment):
+//   - identity token (INNO_RUNTIME_TOKEN): echoed by /health so the parent can
+//     prove the listener is its own child. NOT privileged — it authorizes nothing.
+//   - shutdown token (INNO_SHUTDOWN_TOKEN): authorizes POST /api/desktop/shutdown.
+//     Never returned by /health, never logged, never put in a URL or file.
+// Generation changes (restart / exit) replace both; an old generation's tokens
+// are rejected by the new child.
+const childCredentials = new WeakMap();
 const READY_TIMEOUT_MS = 60_000;
 const DEFAULT_PORT = Number.parseInt(process.env.INNO_DESKTOP_PORT ?? "", 10) > 0
   ? Number.parseInt(process.env.INNO_DESKTOP_PORT, 10)
@@ -195,6 +204,9 @@ let readiness = { state: "idle", generation: 0, port: DEFAULT_PORT, pid: null, r
 // Set while the main window is being torn down for a backend restart, so its
 // `close` handler does not read that as the learner quitting the app.
 let tearingDownForRestart = false;
+// Generation of the search window currently open (null when none). A search
+// window from a previous generation is never restored or reused.
+let searchWindowGeneration = null;
 
 function childHasExited(child) {
   return !child || child.exitCode !== null || child.signalCode !== null;
@@ -211,10 +223,27 @@ function isBackendReadyNow() {
     && !childHasExited(child);
 }
 
+/**
+ * Tear down every window/selection that belongs to a service generation which
+ * is no longer valid. Called on restart, quit and unexpected backend exit.
+ */
+function closeSearchWindowForInvalidation() {
+  pendingSearchNavigation = null;
+  searchWindowGeneration = null;
+  const window = searchWindow;
+  searchWindow = null;
+  if (window && !window.isDestroyed()) {
+    try { window.close(); } catch { /* already gone */ }
+  }
+}
+
 /** Readiness of a previous start can never open a window again. */
 function invalidateReadiness(reason) {
   backendGeneration += 1;
   readiness = { state: "failed", generation: backendGeneration, port: serverPort, pid: null, reason };
+  // An old search window (and any pending navigation from it) must not survive
+  // the generation change.
+  closeSearchWindowForInvalidation();
 }
 
 // Native resize borders are very narrow. The renderer's transparent inner
@@ -387,7 +416,8 @@ function isSearchResult(value) {
 }
 
 function sendPendingSearchNavigation() {
-  if (!pendingSearchNavigation || !mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) return;
+  if (!pendingSearchNavigation || !isBackendReadyNow()) return;
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading()) return;
   const result = pendingSearchNavigation;
   pendingSearchNavigation = null;
   mainWindow.webContents.send("inno-search-navigate", result);
@@ -404,22 +434,41 @@ function bindSearchShortcut(window) {
   });
 }
 
+/**
+ * E5.3-A-R2 (P1-01): the search window is a window onto the same localhost
+ * backend as the main window and obeys the same readiness gate. It is never
+ * restored, created or pointed at a port unless the current generation is
+ * ready; an existing search window from an older generation is closed.
+ * Returns whether a search window is shown/created for the ready generation.
+ */
 function openSearchWindow(theme = "light") {
+  if (!isBackendReadyNow()) {
+    // Not ready (starting, exiting, restarting, failed or ownership lost):
+    // never restore or create a window against an unready backend.
+    closeSearchWindowForInvalidation();
+    openLoadingWindow();
+    return false;
+  }
+  const expected = { generation: backendGeneration, port: serverPort, child: serverProcess };
   const backgroundColor = theme === "dark" ? "#171717" : "#f5f7fa";
   if (searchWindow && !searchWindow.isDestroyed()) {
-    searchWindow.setBackgroundColor(backgroundColor);
-    if (searchWindow.isMinimized()) searchWindow.restore();
-    searchWindow.show();
-    searchWindow.focus();
-    return;
+    if (searchWindowGeneration === expected.generation) {
+      searchWindow.setBackgroundColor(backgroundColor);
+      if (searchWindow.isMinimized()) searchWindow.restore();
+      searchWindow.show();
+      searchWindow.focus();
+      return true;
+    }
+    // A search window from an older generation must not be reused.
+    closeSearchWindowForInvalidation();
   }
   if (!mainWindow || mainWindow.isDestroyed()) {
     // No main window yet: only the unified readiness gate may create it. If the
     // backend is not ready the loading screen stays up instead.
-    if (!showMainWindow()) return;
+    if (!showMainWindow()) return false;
   }
 
-  searchWindow = new BrowserWindow({
+  const window = new BrowserWindow({
     width: 800,
     height: 640,
     center: true,
@@ -437,30 +486,46 @@ function openSearchWindow(theme = "light") {
       zoomFactor: 1,
     },
   });
-  const searchWindowUrl = new URL(`http://127.0.0.1:${serverPort}/`);
+  searchWindow = window;
+  searchWindowGeneration = expected.generation;
+  // Final synchronous gate right before the localhost load: the generation,
+  // child reference and port captured above must still be current.
+  if (!isBackendReadyNow() || backendGeneration !== expected.generation
+    || serverPort !== expected.port || serverProcess !== expected.child) {
+    closeSearchWindowForInvalidation();
+    openLoadingWindow();
+    return false;
+  }
+  const searchWindowUrl = new URL(`http://127.0.0.1:${expected.port}/`);
   searchWindowUrl.searchParams.set("window", "search");
   if (process.platform === "darwin") searchWindowUrl.searchParams.set("macTitlebar", "1");
-  searchWindow.loadURL(searchWindowUrl.toString());
-  searchWindow.webContents.on("did-finish-load", () => {
-    if (searchWindow && !searchWindow.isDestroyed()) searchWindow.webContents.setZoomFactor(1);
+  window.loadURL(searchWindowUrl.toString());
+  window.webContents.on("did-finish-load", () => {
+    if (searchWindow === window && !window.isDestroyed()) window.webContents.setZoomFactor(1);
   });
-  bindSearchShortcut(searchWindow);
-  searchWindow.on("closed", () => { searchWindow = null; });
-  searchWindow.webContents.setWindowOpenHandler(({ url }) => {
+  bindSearchShortcut(window);
+  window.on("closed", () => {
+    if (searchWindow === window) {
+      searchWindow = null;
+      searchWindowGeneration = null;
+    }
+  });
+  window.webContents.setWindowOpenHandler(({ url }) => {
     try {
       const protocol = new URL(url).protocol;
       if (protocol === "https:" || protocol === "http:") shell.openExternal(url);
     } catch { /* deny unparseable URL */ }
     return { action: "deny" };
   });
-  searchWindow.show();
-  searchWindow.focus();
+  window.show();
+  window.focus();
+  return true;
 }
 
 ipcMain.handle("inno-open-search-window", (event, theme) => {
-  if (!mainWindow || event.sender !== mainWindow.webContents) return false;
-  openSearchWindow(theme === "dark" ? "dark" : "light");
-  return true;
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return false;
+  if (!isBackendReadyNow()) return false;
+  return openSearchWindow(theme === "dark" ? "dark" : "light");
 });
 
 ipcMain.on("inno-close-search-window", (event) => {
@@ -468,9 +533,15 @@ ipcMain.on("inno-close-search-window", (event) => {
 });
 
 ipcMain.on("inno-search-open-result", (event, result) => {
-  if (!searchWindow || event.sender !== searchWindow.webContents || !isSearchResult(result)) return;
+  if (!searchWindow || searchWindow.isDestroyed() || event.sender !== searchWindow.webContents || !isSearchResult(result)) return;
+  // A result from a search window of an older generation (or after the backend
+  // stopped being ready) is stale: drop it instead of navigating a new window.
+  if (!isBackendReadyNow() || searchWindowGeneration !== backendGeneration) return;
   pendingSearchNavigation = result;
-  showMainWindow();
+  if (!showMainWindow()) {
+    pendingSearchNavigation = null;
+    return;
+  }
   sendPendingSearchNavigation();
   searchWindow?.close();
 });
@@ -692,18 +763,20 @@ function restoredWindowBounds() {
 }
 
 function showMainWindow() {
+  if (!isBackendReadyNow()) {
+    // E5.3-A-R1 (P2) / E5.3-A-R2 (P1-01): every entry point (tray,
+    // second-instance, activate, search) goes through here. Before the backend
+    // is ready, or after the backend exited / is restarting / lost ownership,
+    // the only window allowed is the loading screen — an existing main window
+    // from an invalid generation is not restored or focused.
+    openLoadingWindow();
+    return false;
+  }
   if (mainWindow && !mainWindow.isDestroyed()) {
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.show();
     mainWindow.focus();
     return true;
-  }
-  if (!isBackendReadyNow()) {
-    // E5.3-A-R1 (P2): every entry point (tray, second-instance, activate,
-    // search) goes through here. Before the backend is ready the only window
-    // allowed is the loading screen — never a window pointed at localhost.
-    openLoadingWindow();
-    return false;
   }
   return openMainWindow();
 }
@@ -864,10 +937,10 @@ function childIsAlive(child = serverProcess) {
  * before and after it resolves, so a delayed answer about a previous child or
  * a previous port can never mark the current generation ready.
  */
-async function probeBackend(generation, child, port) {
+async function probeBackend(generation, child, port, identityToken) {
   return probeOwnedBackend({
     port,
-    expectedToken: runtimeToken,
+    expectedToken: identityToken,
     expectedPid: child?.pid,
     // Name the function explicitly (the old shorthand `isChildAlive` was an
     // undefined binding, TS18004): a ReferenceError here used to be swallowed
@@ -876,7 +949,7 @@ async function probeBackend(generation, child, port) {
   });
 }
 
-async function waitForReady(generation, child, port) {
+async function waitForReady(generation, child, port, identityToken) {
   const deadline = Date.now() + READY_TIMEOUT_MS;
   // A previous generation or a previous port invalidates the loop; an exit of
   // this child is reported as such (a restart also bumps the generation).
@@ -889,7 +962,7 @@ async function waitForReady(generation, child, port) {
     if (serverProcess !== child) return { ok: false, reason: "aborted" };
     let result;
     try {
-      result = await probeBackend(generation, child, port);
+      result = await probeBackend(generation, child, port, identityToken);
     } catch (error) {
       // A thrown probe is a defect in this process, not a slow backend. Retrying
       // it for 60s is exactly how a ReferenceError used to hide: surface it.
@@ -1013,10 +1086,19 @@ function waitForChildExit(child, timeoutMs) {
 
 /**
  * Ask the child to run its own graceful shutdown (stop accepting new work,
- * close connections, release resources, exit 0). Refuses unless the listener
- * proves it is this child: matching pid and this launch's runtime token.
+ * close connections, drain tracked writes, release resources, exit 0).
+ *
+ * Two different secrets are used:
+ *   1. /health is read only to prove the listener is this exact child (pid +
+ *      the non-privileged identity token echoed by /health);
+ *   2. the shutdown request itself carries the private per-generation shutdown
+ *      credential in `x-inno-shutdown-token`. That credential is never exposed
+ *      by /health, never logged and never placed in a URL.
  */
-async function askBackendToShutDown(port, childPid) {
+async function askBackendToShutDown(port, childPid, credentials) {
+  if (!credentials || credentials.port !== port || !credentials.identityToken || !credentials.shutdownToken) {
+    return { ok: false, reason: "no_credentials" };
+  }
   const base = `http://127.0.0.1:${port}`;
   let payload;
   try {
@@ -1029,13 +1111,13 @@ async function askBackendToShutDown(port, childPid) {
   } catch {
     return { ok: false, reason: "health_unreachable" };
   }
-  if (!payload || payload.pid !== childPid || payload.runtime_token !== runtimeToken) {
+  if (!payload || payload.pid !== childPid || payload.runtime_token !== credentials.identityToken) {
     return { ok: false, reason: "identity_mismatch" };
   }
   try {
     const response = await fetch(`${base}/api/desktop/shutdown`, {
       method: "POST",
-      headers: { "x-inno-runtime-token": runtimeToken },
+      headers: { "x-inno-shutdown-token": credentials.shutdownToken },
       signal: AbortSignal.timeout(SHUTDOWN_ASK_TIMEOUT_MS),
       redirect: "error",
     });
@@ -1050,6 +1132,7 @@ async function askBackendToShutDown(port, childPid) {
 async function doStopServerProcess(child, port) {
   const startedAt = Date.now();
   const pid = child.pid;
+  const credentials = childCredentials.get(child) ?? null;
   const finish = (outcome, extra = {}) => {
     // Identity is kept until exit is confirmed; only then is the reference
     // released, so a failed kill never pretends the child is gone.
@@ -1069,7 +1152,7 @@ async function doStopServerProcess(child, port) {
     return finish("not-running", { portReleased, exitCode: child.exitCode, signal: child.signalCode });
   }
 
-  const asked = await askBackendToShutDown(port, pid);
+  const asked = await askBackendToShutDown(port, pid, credentials);
   if (!asked.ok) {
     // The listener could not be proven to be this child (or did not accept the
     // request), so a graceful stop is impossible. Never signal a listener that
@@ -1088,20 +1171,30 @@ async function doStopServerProcess(child, port) {
   const exited = await waitForChildExit(child, SHUTDOWN_GRACE_TIMEOUT_MS);
   if (exited) {
     const portReleased = await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
-    const clean = child.exitCode === 0 && child.signalCode === null && portReleased;
-    const outcome = clean ? "clean" : (!portReleased ? "port-still-listening" : "exited-abnormal");
-    return finish(outcome, {
+    // The backend's exit code is part of the contract: 0 only when its own
+    // graceful shutdown completed (listener closed without error, no forced
+    // connection cut, cleanup ok, tracked writes drained). Any other code —
+    // even with the port released — is a distinct non-clean outcome.
+    const verdict = classifyBackendShutdown({
+      exitCode: child.exitCode,
+      signalCode: child.signalCode,
+      portReleased,
+    });
+    return finish(verdict.outcome, {
+      reason: verdict.reason, clean: verdict.clean,
       exitCode: child.exitCode, signal: child.signalCode, portReleased, forced: false,
     });
   }
 
-  // No exit within the grace bound: escalate, then still wait for the exit.
+  // No exit within the parent's grace bound: escalate, then still wait for the
+  // real exit. Even if the child then exits with code 0, the parent's own
+  // timeout means this is NOT a clean shutdown.
   try { child.kill("SIGKILL"); } catch { /* already gone */ }
   const killed = await waitForChildExit(child, SHUTDOWN_KILL_WAIT_MS);
   if (!killed) return finish("kill-failed", { reason: "timeout", forced: true, portReleased: false });
   const portReleased = await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
   return finish(portReleased ? "force-killed" : "port-still-listening", {
-    reason: "timeout", forced: true, portReleased,
+    reason: "grace_timeout", forced: true, portReleased,
     exitCode: child.exitCode, signal: child.signalCode,
   });
 }
@@ -1127,6 +1220,13 @@ let serverOutput = "";
 
 async function startServer() {
   if (readyInFlight || isQuitting) return;
+  // E5.3-A-R2 (P0-02): never start a second backend while the previous child
+  // is still alive (e.g. kill-failed / stop-error). Two backends against one
+  // data directory is exactly what the single-writer rule forbids.
+  if (serverProcess && !childHasExited(serverProcess)) {
+    console.error("[server] refusing to start: previous backend child is still running (outcome not confirmed)");
+    return;
+  }
   readyInFlight = true;
   const generation = backendGeneration + 1;
   backendGeneration = generation;
@@ -1164,7 +1264,12 @@ async function startServer() {
   if (!sandboxPlan) {
     try { workspaceDir = join(app.getPath("documents"), "My Learning Agent"); } catch { /* keep the data home */ }
   }
-  process.env.INNO_RUNTIME_TOKEN = runtimeToken;
+
+  // Fresh secrets for this generation only: the identity token is echoed by
+  // /health (non-privileged), the shutdown token authorizes the graceful
+  // shutdown request and is never exposed anywhere.
+  const identityToken = randomBytes(16).toString("hex");
+  const shutdownToken = randomBytes(24).toString("hex");
 
   // A sandbox run gives the child a strict whitelist: no API keys, no proxy
   // credentials and no model configuration inherited from the operator's shell,
@@ -1181,8 +1286,9 @@ async function startServer() {
       // No console window on Windows: the child is a background service.
       windowsHide: true,
       // INNO_DESKTOP marks the desktop (Electron) runtime: gates desktop-only
-      // capabilities like computer-use. INNO_RUNTIME_TOKEN authorises the
-      // desktop-only graceful shutdown request.
+      // capabilities like computer-use and the shutdown route. INNO_RUNTIME_TOKEN
+      // is the identity proof; INNO_SHUTDOWN_TOKEN is the private shutdown
+      // credential (never in /health, logs, URLs or files).
       env: {
         ...backendEnv,
         ELECTRON_RUN_AS_NODE: "1",
@@ -1195,7 +1301,8 @@ async function startServer() {
         INNO_WORKSPACE_DIR: workspaceDir,
         INNO_PORT: String(port),
         INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS: String(SHUTDOWN_GRACE_TIMEOUT_MS),
-        INNO_RUNTIME_TOKEN: runtimeToken,
+        INNO_RUNTIME_TOKEN: identityToken,
+        INNO_SHUTDOWN_TOKEN: shutdownToken,
         ...(app.isPackaged ? { INNO_BUNDLED_TOOLS_DIR: process.resourcesPath } : {}),
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -1207,6 +1314,7 @@ async function startServer() {
     return;
   }
   serverProcess = child;
+  childCredentials.set(child, { generation, port, identityToken, shutdownToken });
 
   if (child.stdout) {
     child.stdout.on("data", (d) => {
@@ -1225,10 +1333,13 @@ async function startServer() {
   });
   child.on("exit", (code, signal) => {
     // Any exit invalidates readiness for this generation immediately; a stale
-    // probe answer must never mark it ready again.
+    // probe answer must never mark it ready again. Windows opened against this
+    // generation (search window, pending navigation) are dropped too.
     if (readiness.generation === generation && readiness.state !== "failed") {
       readiness = { state: "failed", generation, port, pid: null, reason: "exited" };
     }
+    if (searchWindowGeneration === generation) closeSearchWindowForInvalidation();
+    childCredentials.delete(child);
     if (isQuitting) return;
     if (serverProcess === child) { serverProcess = null; ownedBackendPid = null; }
     // The readiness loop reports the failure with the accurate reason; an exit
@@ -1246,7 +1357,7 @@ async function startServer() {
     }
   });
 
-  const ready = await waitForReady(generation, child, port);
+  const ready = await waitForReady(generation, child, port, identityToken);
   readyInFlight = false;
   if (isQuitting || backendGeneration !== generation) return;
   if (ready.ok) {
@@ -1286,7 +1397,19 @@ function restartServer() {
     tearingDownForRestart = false;
     mainWindow = null;
   }
-  void stopServerProcess().then(() => startServer());
+  void stopServerProcess().then((result) => {
+    // E5.3-A-R2 (P1-01/P0-02): only a confirmed exit may be followed by a new
+    // backend. kill-failed / stop-error / unknown ownership keep the old child
+    // (if any) alive and must never start a second backend on the same data.
+    const confirmedGone = result.outcome !== "kill-failed" && result.outcome !== "stop-error";
+    if (!confirmedGone) {
+      console.error("[lifecycle] restart aborted: previous backend was not confirmed stopped (outcome=" + result.outcome + ")");
+      void reportStartupFailure("无法停止旧的本地服务进程，已取消重启，避免两个后端同时访问同一数据目录。");
+      return;
+    }
+    if (isQuitting) return;
+    startServer();
+  });
 }
 
 // ── 托盘 ──────────────────────────────────────────────────────────────────────
