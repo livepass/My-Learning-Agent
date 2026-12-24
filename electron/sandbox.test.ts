@@ -1,8 +1,10 @@
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+	applySandboxEnvironment,
 	buildSandboxEnvironment,
 	isInside,
 	prepareSandboxDirectories,
@@ -50,6 +52,23 @@ async function validEnv() {
 	};
 }
 
+
+type LinkResult = { ok: true } | { ok: false; reason: string };
+
+/**
+ * Create a real directory junction (Windows) / directory symlink (POSIX) without
+ * any elevation. If the environment refuses, the caller records an explicit
+ * SKIP with this reason — it never turns into a silent pass.
+ */
+async function createDirLink(target: string, linkPath: string): Promise<LinkResult> {
+	try {
+		await symlink(target, linkPath, process.platform === "win32" ? "junction" : "dir");
+		return { ok: true };
+	} catch (error) {
+		return { ok: false, reason: error instanceof Error ? error.message : String(error) };
+	}
+}
+
 describe("resolveSandboxPaths", () => {
 	it("is a no-op when no sandbox variable is set (normal user launch)", () => {
 		expect(resolveSandboxPaths({ env: {} })).toBeNull();
@@ -78,7 +97,7 @@ describe("resolveSandboxPaths", () => {
 		expect(result.documents).toBe(resolve(env.INNO_DESKTOP_SANDBOX_DOCUMENTS));
 		for (const key of [
 			"sessionData", "temp", "home", "appData", "localAppData",
-			"config", "data", "logs", "sessions", "skills", "workspace",
+			"config", "data", "learner", "l2", "l3", "logs", "sessions", "skills", "workspace",
 		] as const) {
 			expect(isInside(result[key], result.root)).toBe(true);
 		}
@@ -220,25 +239,16 @@ describe("resolveSandboxPaths", () => {
 		})).toThrow(/inside/i);
 	});
 
-	it("refuses a path that goes through a junction/symlink pointing outside the root", async () => {
+	it("refuses a path that goes through a junction/symlink pointing outside the root", async (ctx) => {
 		const env = await validEnv();
 		const link = join(root, "link-out");
-		let created = false;
-		try {
-			// On Windows a directory junction does not need elevation; on POSIX a
-			// plain directory symlink is the equivalent.
-			await symlink(outside, link, process.platform === "win32" ? "junction" : "dir");
-			created = true;
-		} catch {
-			created = false;
-		}
-		if (!created) {
-			// Controlled substitute: no link could be created in this environment
-			// (e.g. privilege policy). The shape checks above still apply; the
-			// real-junction case is recorded as not exercised here.
-			expect(true).toBe(true);
+		const created = await createDirLink(outside, link);
+		if (!created.ok) {
+			ctx.skip(`directory junction/symlink could not be created in this environment: ${created.reason}`);
 			return;
 		}
+		// Creation succeeded, so the guard MUST reject it (no silent pass).
+		expect(existsSync(link)).toBe(true);
 		const inside = await makeDir(outside, "profile");
 		expect(() => resolveSandboxPaths({
 			env: {
@@ -258,6 +268,27 @@ describe("resolveSandboxPaths", () => {
 });
 
 describe("layout preparation and environment", () => {
+	it("creates the real write directories (courses, records, sessions, memory, logs, config, skills, workspace) inside the root", async () => {
+		const env = await validEnv();
+		const plan = resolveSandboxPaths({ env })!;
+		prepareSandboxDirectories(plan);
+		for (const key of [
+			"data", "learner", "l2", "l3", "logs", "sessions", "config", "skills", "workspace",
+			"sessionData", "temp", "home", "appData", "localAppData",
+		] as const) {
+			const dir = plan[key];
+			expect(existsSync(dir), `${key} should exist`).toBe(true);
+			expect(statSync(dir).isDirectory(), `${key} should be a directory`).toBe(true);
+			expect(isInside(realpathSync(dir), realpathSync(plan.root)), `${key} should stay inside the root`).toBe(true);
+		}
+		expect(plan.logs).toBe(join(plan.data, "log"));
+		expect(plan.sessions).toBe(join(plan.data, "sessions"));
+		expect(plan.learner).toBe(join(plan.data, "learner"));
+		expect(plan.l2).toBe(join(plan.data, "l2"));
+		expect(plan.l3).toBe(join(plan.data, "l3"));
+		expect(verifySandboxLayout(plan)).toBe(plan);
+	});
+
 	it("creates derived directories inside the root and re-verifies them", async () => {
 		const env = await validEnv();
 		const plan = resolveSandboxPaths({ env })!;
@@ -280,17 +311,70 @@ describe("layout preparation and environment", () => {
 		expect(Object.keys(withEnv).some((key) => /KEY|TOKEN|SECRET/i.test(key))).toBe(false);
 	});
 
-	it("detects a derived directory that was replaced by a link out of the root", async () => {
+	it("replaces a process environment object with the whitelist (no operator credentials kept)", async () => {
 		const env = await validEnv();
 		const plan = resolveSandboxPaths({ env })!;
-		let linked = false;
-		try {
-			await symlink(outside, plan.temp, process.platform === "win32" ? "junction" : "dir");
-			linked = true;
-		} catch {
-			linked = false;
+		const target: Record<string, string | undefined> = {
+			PATH: "C:\\Windows",
+			TEMP: "C:\\Users\\operator\\Temp",
+			APPDATA: "C:\\Users\\operator\\AppData\\Roaming",
+			OPENAI_API_KEY: "sk-operator-secret",
+			ANTHROPIC_API_KEY: "operator-secret-2",
+			HTTP_PROXY: "http://operator-proxy",
+		};
+		applySandboxEnvironment(plan, target);
+		expect(target.TEMP).toBe(plan.temp);
+		expect(target.TMP).toBe(plan.temp);
+		expect(target.HOME).toBe(plan.home);
+		expect(target.APPDATA).toBe(plan.appData);
+		expect(target.LOCALAPPDATA).toBe(plan.localAppData);
+		expect(target.INIT_CWD).toBe(plan.home);
+		expect(target.OPENAI_API_KEY).toBeUndefined();
+		expect(target.ANTHROPIC_API_KEY).toBeUndefined();
+		expect(target.HTTP_PROXY).toBeUndefined();
+		expect(target.PATH).toBe("C:\\Windows");
+	});
+
+	it("refuses a key file path (config.json) that is a directory", async () => {
+		const env = await validEnv();
+		const plan = resolveSandboxPaths({ env })!;
+		await mkdir(plan.configFile, { recursive: true });
+		expect(() => verifySandboxLayout(plan)).toThrow(/regular file/i);
+	});
+
+	it("detects a derived directory that was replaced by a link out of the root", async (ctx) => {
+		const env = await validEnv();
+		const plan = resolveSandboxPaths({ env })!;
+		const created = await createDirLink(outside, plan.temp);
+		if (!created.ok) {
+			ctx.skip(`directory junction/symlink could not be created in this environment: ${created.reason}`);
+			return;
 		}
-		if (!linked) return;
+		expect(() => verifySandboxLayout(plan)).toThrow(/symlink|junction|reparse/i);
+	});
+
+	it("detects a real data subdirectory (data/learner) replaced by a link out of the root", async (ctx) => {
+		const env = await validEnv();
+		const plan = resolveSandboxPaths({ env })!;
+		prepareSandboxDirectories(plan);
+		await rm(plan.learner, { recursive: true, force: true });
+		const created = await createDirLink(outside, plan.learner);
+		if (!created.ok) {
+			ctx.skip(`directory junction/symlink could not be created in this environment: ${created.reason}`);
+			return;
+		}
+		expect(() => verifySandboxLayout(plan)).toThrow(/symlink|junction|reparse/i);
+	});
+
+	it("detects a key file (ui-state.json) replaced by a link out of the root", async (ctx) => {
+		const env = await validEnv();
+		const plan = resolveSandboxPaths({ env })!;
+		prepareSandboxDirectories(plan);
+		const created = await createDirLink(outside, plan.uiState);
+		if (!created.ok) {
+			ctx.skip(`directory junction/symlink could not be created in this environment: ${created.reason}`);
+			return;
+		}
 		expect(() => verifySandboxLayout(plan)).toThrow(/symlink|junction|reparse/i);
 	});
 });

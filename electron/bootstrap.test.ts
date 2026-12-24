@@ -96,7 +96,13 @@ describe("bootstrap readiness gate (P2)", () => {
 			INNO_PORT: "3000",
 			ELECTRON_RUN_AS_NODE: "1",
 		});
-		expect(child.spawnArgs.options.env.INNO_RUNTIME_TOKEN).toBe(doubles.token);
+		expect(child.spawnArgs.options.env.INNO_RUNTIME_TOKEN).toBe(child.identityToken);
+		expect(child.spawnArgs.options.env.INNO_SHUTDOWN_TOKEN).toBe(child.shutdownToken);
+		expect(child.shutdownToken).toBeTruthy();
+		expect(child.shutdownToken).not.toBe(child.identityToken);
+		// Credentials live only in the child's private environment — never in main's env.
+		expect(process.env.INNO_RUNTIME_TOKEN ?? "").toBe("");
+		expect(process.env.INNO_SHUTDOWN_TOKEN ?? "").toBe("");
 		expect(mainWindows()).toHaveLength(1);
 		expect(mainWindows()[0].loadURL).toHaveBeenCalledExactlyOnceWith("http://127.0.0.1:3000");
 		const paths = fetchMock.mock.calls.map((call) => new URL(String(call[0])).pathname);
@@ -265,7 +271,9 @@ describe("graceful shutdown outcomes (P3)", () => {
 		expect(beforeQuit.preventDefault).toHaveBeenCalled();
 		const shutdownCall = fetchMock.mock.calls.find((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown");
 		expect(shutdownCall).toBeTruthy();
-		expect(shutdownCall![1]).toMatchObject({ method: "POST", headers: { "x-inno-runtime-token": doubles.token } });
+		expect(shutdownCall![1]).toMatchObject({ method: "POST", headers: { "x-inno-shutdown-token": child.shutdownToken } });
+		// The identity token returned by /health must never be accepted as the shutdown credential.
+		expect(shutdownCall![1].headers["x-inno-runtime-token"]).toBeUndefined();
 		expect(child.kill).not.toHaveBeenCalled();
 		expect(doubles.quit).toHaveBeenCalled();
 		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=clean") && String(args[0]).includes("(clean)"))).toBe(true);
@@ -363,5 +371,198 @@ describe("graceful shutdown outcomes (P3)", () => {
 		const shutdownCalls = fetchMock.mock.calls.filter((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown");
 		expect(shutdownCalls).toHaveLength(1);
 		expect(log.mock.calls.filter((args) => String(args[0]).startsWith("[lifecycle] shutdown outcome=clean"))).toHaveLength(1);
+	});
+});
+
+describe("shutdown truthfulness (P0-02)", () => {
+	it.each([
+		[70, "shutdown-timeout"],
+		[71, "connections-force-closed"],
+		[72, "close-failed"],
+		[73, "drain-failed"],
+		[74, "cleanup-failed"],
+		[75, "duplicate-signal"],
+	])("a backend exit code %i (%s) is never clean, even with the port released", async (exitCode, outcome) => {
+		await bootMain();
+		const child = doubles.children[0];
+		child.shutdownExitCode = exitCode;
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		fireAppEvent("before-quit", { preventDefault: vi.fn() });
+		await flushAsync();
+		expect(child.releasePortOnExit).toBe(true);
+		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=" + outcome) && String(args[0]).includes("(NOT clean)"))).toBe(true);
+		expect(log.mock.calls.some((args) => String(args[0]).includes("(clean)"))).toBe(false);
+	});
+
+	it("a late exit code 0 after the parent's grace timeout is still force-killed, not clean", async () => {
+		vi.useFakeTimers();
+		await bootMain();
+		const child = doubles.children[0];
+		child.autoExitOnShutdown = false;
+		child.dieOnKill = false;
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		fireAppEvent("before-quit", { preventDefault: vi.fn() });
+		await settle();
+		await vi.advanceTimersByTimeAsync(4000);
+		await settle();
+		expect(child.kill).toHaveBeenCalledWith("SIGKILL");
+		// The child exits "cleanly" only after the parent already gave up.
+		exitChild(child, 0, null);
+		await settle();
+		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=force-killed") && String(args[0]).includes("(NOT clean)"))).toBe(true);
+		expect(log.mock.calls.some((args) => String(args[0]).includes("(clean)"))).toBe(false);
+	});
+
+	it("does not treat the identity token from /health as the shutdown credential", async () => {
+		const fetchMock = await bootMain();
+		const child = doubles.children[0];
+		// The fake backend only accepts the private shutdown credential; if main
+		// sent the identity token instead, the POST would be 404 and the child
+		// would never exit on its own.
+		expect(child.identityToken).not.toBe(child.shutdownToken);
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		fireAppEvent("before-quit", { preventDefault: vi.fn() });
+		await flushAsync();
+		const shutdownCall = fetchMock.mock.calls.find((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown");
+		expect(shutdownCall).toBeTruthy();
+		expect(shutdownCall![1].headers["x-inno-shutdown-token"]).toBe(child.shutdownToken);
+		expect(JSON.stringify(shutdownCall![1])).not.toContain(child.identityToken);
+		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=clean") && String(args[0]).includes("(clean)"))).toBe(true);
+	});
+
+	it("logs never contain either token", async () => {
+		await bootMain();
+		const child = doubles.children[0];
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
+		fireAppEvent("before-quit", { preventDefault: vi.fn() });
+		await flushAsync();
+		const all = [...log.mock.calls, ...warn.mock.calls, ...error.mock.calls].map((args) => args.map(String).join(" ")).join("\n");
+		expect(all).not.toContain(String(child.identityToken));
+		expect(all).not.toContain(String(child.shutdownToken));
+	});
+});
+
+describe("search window readiness and restart safety (P1-01)", () => {
+	const openSearch = (main: any) => doubles.handlers.get("inno-open-search-window")!({ sender: main.webContents }, "light");
+
+	it("closes the search window on unexpected exit and refuses to open or restore it while not ready", async () => {
+		await bootMain();
+		const main = mainWindows()[0];
+		expect(openSearch(main)).toBe(true);
+		const search = mainWindows()[1];
+		expect(search.loadURL).toHaveBeenCalledExactlyOnceWith("http://127.0.0.1:3000/?window=search");
+		doubles.dialogResponses.push({ response: 1 }); // open logs dir, stay alive
+		exitChild(doubles.children[0], 1, null);
+		await flushAsync();
+		expect(search.isDestroyed()).toBe(true);
+		expect(openSearch(main)).toBe(false);
+		fireAppEvent("second-instance");
+		fireAppEvent("activate");
+		await flushAsync();
+		expect(mainWindows()).toHaveLength(2);
+		for (const window of mainWindows()) expect(window.loadURL.mock.calls.filter((c: any[]) => String(c[0]).includes("window=search"))).toHaveLength(window === search ? 1 : 0);
+	});
+
+	it("closes an existing search window on restart and only opens a new one on the new port after ready", async () => {
+		await bootMain();
+		const firstMain = mainWindows()[0];
+		expect(openSearch(firstMain)).toBe(true);
+		const firstSearch = mainWindows()[1];
+		const firstChild = doubles.children[0];
+		const secondProbe = deferred();
+		let held = false;
+		doubles.fetchHandler = (url) => {
+			const current = doubles.children.at(-1);
+			if (url.pathname === "/health" && current !== firstChild && !held) {
+				held = true;
+				return secondProbe.promise;
+			}
+			return undefined;
+		};
+		firstChild.releasePortOnExit = false;
+		doubles.busyPorts.add(3000);
+		doubles.dialogResponses.push({ response: 0 }); // retry
+		exitChild(firstChild, 1, null);
+		await flushAsync();
+		expect(firstSearch.isDestroyed()).toBe(true);
+		expect(firstMain.isDestroyed()).toBe(true);
+		expect(doubles.children).toHaveLength(2);
+		// While the new generation is probing, nothing may be restored or opened.
+		expect(openSearch(firstMain)).toBe(false);
+		fireAppEvent("second-instance");
+		fireAppEvent("activate");
+		await flushAsync();
+		expect(mainWindows()).toHaveLength(2);
+		// New generation ready: a new main window and a new search window on the new port.
+		secondProbe.resolve(undefined);
+		await flushAsync();
+		expect(mainWindows()).toHaveLength(3);
+		const secondMain = mainWindows()[2];
+		expect(secondMain.loadURL).toHaveBeenCalledExactlyOnceWith("http://127.0.0.1:41000");
+		expect(openSearch(secondMain)).toBe(true);
+		expect(mainWindows()).toHaveLength(4);
+		const secondSearch = mainWindows()[3];
+		expect(secondSearch.loadURL).toHaveBeenCalledExactlyOnceWith("http://127.0.0.1:41000/?window=search");
+		expect(firstSearch.loadURL).toHaveBeenCalledTimes(1);
+	});
+
+	it("drops a search result from the old generation and delivers the new generation's result", async () => {
+		await bootMain();
+		const firstMain = mainWindows()[0];
+		expect(openSearch(firstMain)).toBe(true);
+		const firstSearch = mainWindows()[1];
+		const firstChild = doubles.children[0];
+		const secondProbe = deferred();
+		let held = false;
+		doubles.fetchHandler = (url) => {
+			const current = doubles.children.at(-1);
+			if (url.pathname === "/health" && current !== firstChild && !held) {
+				held = true;
+				return secondProbe.promise;
+			}
+			return undefined;
+		};
+		doubles.dialogResponses.push({ response: 0 });
+		exitChild(firstChild, 1, null);
+		await flushAsync();
+		secondProbe.resolve(undefined);
+		await flushAsync();
+		const secondMain = mainWindows()[2];
+		const result = { id: "workspace:one", category: "workspace", title: "One", subtitle: "one", snippet: "match", workspaceId: "one" };
+		// A result emitted by the old generation's search window is stale.
+		doubles.listeners.get("inno-search-open-result")!({ sender: firstSearch.webContents }, result);
+		expect(secondMain.webContents.send).not.toHaveBeenCalledWith("inno-search-navigate", result);
+		expect(openSearch(secondMain)).toBe(true);
+		const secondSearch = mainWindows()[3];
+		doubles.listeners.get("inno-search-open-result")!({ sender: secondSearch.webContents }, result);
+		expect(secondMain.webContents.send).toHaveBeenCalledExactlyOnceWith("inno-search-navigate", result);
+	});
+
+	it("aborts restart without starting a second backend when the old child cannot be confirmed gone", async () => {
+		vi.useFakeTimers();
+		doubles.spawnImpl = (child) => { child.dieOnKill = false; };
+		doubles.fetchHandler = (url) => (
+			url.pathname === "/health"
+				? jsonResponse(200, { status: "ok", pid: 999999, runtime_token: doubles.token })
+				: undefined
+		);
+		doubles.dialogResponses.push({ response: 0 }); // 重试 after the first failure
+		doubles.dialogResponses.push({ response: 2 }); // 退出应用 after the aborted restart
+		const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+		await bootMain();
+		// First stop attempt (foreign listener) escalates to kill, which the fake
+		// child ignores: outcome kill-failed after the kill wait.
+		await vi.advanceTimersByTimeAsync(2000);
+		await settle();
+		// Dialog answered "retry" → restartServer → stop again → kill-failed again.
+		await vi.advanceTimersByTimeAsync(2000);
+		await settle();
+		expect(doubles.children).toHaveLength(1);
+		expect(mainWindows()).toHaveLength(0);
+		expect(errors.mock.calls.some((args) => String(args[0]).includes("restart aborted"))).toBe(true);
+		const lastDialog = doubles.dialogCalls.at(-1);
+		expect(String(lastDialog?.[0]?.detail ?? "")).toContain("无法停止旧的本地服务进程");
 	});
 });

@@ -21,6 +21,12 @@ export interface FakeChild extends EventEmitter {
 	stderr: EventEmitter;
 	kill: ReturnType<typeof vi.fn>;
 	spawnArgs: { command: string; args: string[]; options: any };
+	/** Identity token echoed by /health (INNO_RUNTIME_TOKEN). */
+	identityToken: string | null;
+	/** Private shutdown credential (INNO_SHUTDOWN_TOKEN) — never in /health. */
+	shutdownToken: string | null;
+	/** Exit code the fake backend reports when it exits on POST shutdown. */
+	shutdownExitCode: number;
 	/** Set false to simulate a child that ignores SIGKILL. */
 	dieOnKill: boolean;
 	/** Set false to keep the port bound after exit. */
@@ -78,6 +84,7 @@ function createInitialState() {
 		exit: vi.fn(),
 		openExternal: vi.fn(),
 		token: null as string | null,
+		shutdownToken: null as string | null,
 		/** Optional override: (url, init) => response-like object or undefined for the healthy default. */
 		fetchHandler: null as null | ((url: URL, init?: any) => any),
 		spawnImpl: null as null | ((child: FakeChild) => void),
@@ -121,6 +128,7 @@ export function resetDoubles() {
 	doubles.exit = vi.fn();
 	doubles.openExternal = vi.fn();
 	doubles.token = null;
+	doubles.shutdownToken = null;
 	doubles.fetchHandler = null;
 	doubles.spawnImpl = null;
 }
@@ -147,7 +155,7 @@ class FakeWindowImpl extends EventEmitter implements FakeWindow {
 	setBackgroundColor = vi.fn();
 	setBounds = vi.fn((bounds: any) => { this.bounds = bounds; });
 	bounds = { x: 100, y: 80, width: 1200, height: 800 };
-	isDestroyed = () => false;
+	isDestroyed = () => this.destroyed;
 	isMinimized = () => false;
 	isFullScreen = vi.fn(() => false);
 	isMaximized = vi.fn(() => false);
@@ -185,8 +193,10 @@ function createWindow(options: any) {
 
 export function spawnFakeChild(command: string, args: string[], options: any): FakeChild {
 	const pid = 4200 + doubles.children.length;
-	const token = options?.env?.INNO_RUNTIME_TOKEN ?? null;
-	if (token) doubles.token = token;
+	const identityToken = options?.env?.INNO_RUNTIME_TOKEN ?? null;
+	const shutdownToken = options?.env?.INNO_SHUTDOWN_TOKEN ?? null;
+	if (identityToken) doubles.token = identityToken;
+	if (shutdownToken) doubles.shutdownToken = shutdownToken;
 	const port = Number.parseInt(options?.env?.INNO_PORT ?? "", 10);
 	const child = new EventEmitter() as FakeChild;
 	child.pid = pid;
@@ -195,6 +205,9 @@ export function spawnFakeChild(command: string, args: string[], options: any): F
 	child.stdout = new EventEmitter();
 	child.stderr = new EventEmitter();
 	child.spawnArgs = { command, args, options };
+	child.identityToken = identityToken;
+	child.shutdownToken = shutdownToken;
+	child.shutdownExitCode = 0;
 	child.dieOnKill = true;
 	child.releasePortOnExit = true;
 	child.autoExitOnShutdown = true;
@@ -255,18 +268,20 @@ export function createBackendFetch() {
 		}
 		const current = doubles.children.at(-1);
 		if (url.pathname === "/health") {
-			return jsonResponse(200, { status: "ok", pid: current?.pid, runtime_token: doubles.token });
+			return jsonResponse(200, { status: "ok", pid: current?.pid, runtime_token: current?.identityToken });
 		}
 		if (url.pathname === "/api/settings" && (!init?.method || init.method === "GET")) {
 			return jsonResponse(200, { defaultProvider: "local", defaultModel: "m", providers: {} });
 		}
 		if (url.pathname === "/api/courses") return jsonResponse(200, { courses: [] });
 		if (url.pathname === "/api/desktop/shutdown" && init?.method === "POST") {
-			const header = init?.headers?.["x-inno-runtime-token"];
-			if (!doubles.token || header !== doubles.token) return jsonResponse(404, { error: "Not found" });
-			if (current && current.autoExitOnShutdown) {
+			// Only the private per-generation shutdown credential is accepted; the
+			// identity token echoed by /health must NOT authorize shutdown.
+			const header = init?.headers?.["x-inno-shutdown-token"];
+			if (!current?.shutdownToken || header !== current.shutdownToken) return jsonResponse(404, { error: "Not found" });
+			if (current.autoExitOnShutdown) {
 				queueMicrotask(() => {
-					if (current.exitCode === null && current.signalCode === null) exitChild(current, 0, null);
+					if (current.exitCode === null && current.signalCode === null) exitChild(current, current.shutdownExitCode, null);
 				});
 			}
 			return jsonResponse(202, { ok: true, shuttingDown: true });

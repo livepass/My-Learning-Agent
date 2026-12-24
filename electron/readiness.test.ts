@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { describeReadinessFailure, probeOwnedBackend } from "./readiness.js";
+import { BACKEND_SHUTDOWN_EXIT_CODES, classifyBackendShutdown, describeReadinessFailure, probeOwnedBackend } from "./readiness.js";
+import { SHUTDOWN_EXIT_CODES } from "../apps/learning-agent/src/utils/process-fallback.js";
 
 /**
  * E5.3-A (P2) — readiness is *ownership* plus *business availability*, not just
@@ -148,5 +149,39 @@ describe("probeOwnedBackend", () => {
 			expect(text).not.toContain("token");
 		}
 		expect(describeReadinessFailure("pid_mismatch")).toContain("端口");
+	});
+});
+
+describe("classifyBackendShutdown (P0-02)", () => {
+	it("stays in sync with the backend's SHUTDOWN_EXIT_CODES", () => {
+		expect(BACKEND_SHUTDOWN_EXIT_CODES).toEqual(SHUTDOWN_EXIT_CODES);
+	});
+
+	it("is clean only for exit code 0 with no signal and the port released", () => {
+		expect(classifyBackendShutdown({ exitCode: 0, signalCode: null, portReleased: true }))
+			.toEqual({ outcome: "clean", clean: true, reason: "graceful" });
+		expect(classifyBackendShutdown({ exitCode: 0, signalCode: null, portReleased: false }))
+			.toMatchObject({ outcome: "port-still-listening", clean: false });
+		expect(classifyBackendShutdown({ exitCode: 0, signalCode: "SIGKILL", portReleased: true }))
+			.toMatchObject({ outcome: "exited-abnormal", clean: false });
+	});
+
+	it("maps every non-zero backend code to a distinct non-clean outcome even if the port is released", () => {
+		const expected: Array<[number, string]> = [
+			[SHUTDOWN_EXIT_CODES.timeout, "shutdown-timeout"],
+			[SHUTDOWN_EXIT_CODES.connectionsForceClosed, "connections-force-closed"],
+			[SHUTDOWN_EXIT_CODES.closeFailed, "close-failed"],
+			[SHUTDOWN_EXIT_CODES.drainFailed, "drain-failed"],
+			[SHUTDOWN_EXIT_CODES.cleanupFailed, "cleanup-failed"],
+			[SHUTDOWN_EXIT_CODES.duplicateSignal, "duplicate-signal"],
+		];
+		for (const [code, outcome] of expected) {
+			expect(classifyBackendShutdown({ exitCode: code, signalCode: null, portReleased: true }))
+				.toMatchObject({ outcome, clean: false });
+		}
+		expect(classifyBackendShutdown({ exitCode: 1, signalCode: null, portReleased: true }))
+			.toMatchObject({ outcome: "exited-abnormal", clean: false });
+		expect(classifyBackendShutdown({ exitCode: null, signalCode: null, portReleased: true }))
+			.toMatchObject({ outcome: "exited-abnormal", clean: false });
 	});
 });
