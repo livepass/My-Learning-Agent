@@ -1,0 +1,152 @@
+import { realpathSync } from "node:fs";
+import { isAbsolute, resolve, sep, win32 } from "node:path";
+
+/**
+ * E5.3-A-R1 (P1) - an explicit, verifiable data root for packaged-app testing.
+ *
+ * docs/e5/E5.3-A/test-isolation-incident.md records why this exists: a harness
+ * pointed a real build at the real %APPDATA% home and deleted it. Redirecting
+ * environment variables alone is not proof either, because Electron resolves
+ * `userData` from `appData` and a component could still fall back to the real
+ * home. So a sandbox run is opt-in, requires an approved root, and fails closed:
+ *
+ *   - absent variables       -> no override at all (normal user launch);
+ *   - no approved root       -> refuse (a lone userData path is not a sandbox);
+ *   - any path not inside it -> refuse;
+ *   - relative / drive-relative / UNC / device paths -> refuse;
+ *   - symlink, junction or reparse point -> refuse (it could escape anywhere);
+ *   - missing directory      -> refuse (the harness creates it, so a typo
+ *                               cannot silently create a fresh real home);
+ *   - overlap with the real profile, the source checkout or the install dir
+ *                            -> refuse.
+ *
+ * main.js applies the result with `app.setPath` *before* anything reads a path.
+ * Nothing here launches anything.
+ */
+
+export const SANDBOX_ROOT_ENV = "INNO_DESKTOP_SANDBOX_ROOT";
+export const SANDBOX_USERDATA_ENV = "INNO_DESKTOP_SANDBOX_USERDATA";
+export const SANDBOX_DOCUMENTS_ENV = "INNO_DESKTOP_SANDBOX_DOCUMENTS";
+
+/**
+ * Reject path shapes that are absolute-looking but resolve elsewhere.
+ * `C:foo` is drive-relative, `\\server\share` is UNC, `\\?\` / `\\.\` are
+ * device namespaces. None can be contained by a prefix check.
+ */
+function rejectExoticPath(value, label) {
+	const raw = value.trim();
+	if (!raw) throw new Error(`${label} is empty`);
+	if (raw.startsWith("\\\\") || raw.startsWith("//")) {
+		throw new Error(`${label} must not be a UNC or device path`);
+	}
+	if (win32.isAbsolute(raw) === false && /^[a-zA-Z]:/.test(raw)) {
+		throw new Error(`${label} must not be a drive-relative path`);
+	}
+	if (!isAbsolute(raw)) throw new Error(`${label} must be an absolute path`);
+}
+
+function normalize(value) {
+	return process.platform === "win32" ? value.toLowerCase() : value;
+}
+
+/** Is `child` inside `parent` (or equal to it)? */
+export function isInside(child, parent) {
+	const a = normalize(resolve(child));
+	const b = normalize(resolve(parent));
+	if (a === b) return true;
+	return a.startsWith(b.endsWith(sep) ? b : b + sep);
+}
+
+/** Resolve to the real location and confirm it was not a link. */
+function requireRealDirectory(value, label) {
+	const resolved = resolve(value);
+	let real;
+	try {
+		real = realpathSync(resolved);
+	} catch {
+		throw new Error(`${label} must already exist (create it before launching)`);
+	}
+	if (normalize(real) !== normalize(resolved)) {
+		throw new Error(`${label} must not be a symlink, junction or reparse point`);
+	}
+	return resolved;
+}
+
+function readEnv(env, name) {
+	const value = env?.[name];
+	return typeof value === "string" ? value.trim() : "";
+}
+
+/**
+ * Decide the sandbox, or return null for a normal launch.
+ *
+ * `forbiddenRoots` are the real locations a sandbox must never touch: the real
+ * user profile, the source checkout and the install directory.
+ *
+ * @param {{
+ *   env?: Record<string, string | undefined>,
+ *   appPath?: string,
+ *   resourcesPath?: string,
+ *   forbiddenRoots?: Array<string | undefined | null>
+ * }} [options]
+ * @returns {{ root: string, userData: string, documents: string | null } | null}
+ */
+export function resolveSandboxPaths({ env = {}, appPath, resourcesPath, forbiddenRoots = [] } = {}) {
+	const rootRaw = readEnv(env, SANDBOX_ROOT_ENV);
+	const userDataRaw = readEnv(env, SANDBOX_USERDATA_ENV);
+	const documentsRaw = readEnv(env, SANDBOX_DOCUMENTS_ENV);
+
+	if (!rootRaw && !userDataRaw && !documentsRaw) return null;
+
+	if (!rootRaw) {
+		throw new Error(`${SANDBOX_ROOT_ENV} is required when any sandbox path is set`);
+	}
+	rejectExoticPath(rootRaw, SANDBOX_ROOT_ENV);
+	const root = requireRealDirectory(rootRaw, SANDBOX_ROOT_ENV);
+
+	if (!userDataRaw) {
+		throw new Error(`${SANDBOX_USERDATA_ENV} is required when the sandbox root is set`);
+	}
+	rejectExoticPath(userDataRaw, SANDBOX_USERDATA_ENV);
+	const userData = requireRealDirectory(userDataRaw, SANDBOX_USERDATA_ENV);
+	if (!isInside(userData, root)) {
+		throw new Error(`${SANDBOX_USERDATA_ENV} must be inside ${SANDBOX_ROOT_ENV}`);
+	}
+
+	let documents = null;
+	if (documentsRaw) {
+		rejectExoticPath(documentsRaw, SANDBOX_DOCUMENTS_ENV);
+		documents = requireRealDirectory(documentsRaw, SANDBOX_DOCUMENTS_ENV);
+		if (!isInside(documents, root)) {
+			throw new Error(`${SANDBOX_DOCUMENTS_ENV} must be inside ${SANDBOX_ROOT_ENV}`);
+		}
+		if (documents === userData) {
+			throw new Error(`${SANDBOX_DOCUMENTS_ENV} must differ from ${SANDBOX_USERDATA_ENV}`);
+		}
+	}
+
+	for (const guarded of [appPath, resourcesPath, ...forbiddenRoots]) {
+		if (!guarded) continue;
+		let real;
+		try {
+			real = realpathSync(guarded);
+		} catch {
+			real = resolve(guarded);
+		}
+		if (isInside(userData, real) || isInside(real, userData) || isInside(root, real) || isInside(real, root)) {
+			throw new Error("sandbox path must not overlap the application, source or real user directory");
+		}
+	}
+
+	return { root, userData, documents };
+}
+
+/** Describe what a sandbox launch would use, without launching it. */
+export function describeSandboxPlan(plan) {
+	if (!plan) return ["sandbox: disabled (normal launch)"];
+	return [
+		`sandbox root      : ${plan.root}`,
+		`sandbox userData  : ${plan.userData}`,
+		`sandbox Documents : ${plan.documents ?? "(inherit default)"}`,
+	];
+}
