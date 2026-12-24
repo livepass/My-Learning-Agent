@@ -20,7 +20,7 @@
 | --- | --- |
 | `npm run desktop:doctor` | 只读预检：Node、四处版本一致、Electron 运行文件、electron-builder、前后端产物、ICO/PNG、Electron 入口、vendor 包 SHA256 |
 | `npm run desktop:icon` | 由 `build/icon.png` 生成多尺寸 `build/icon.ico`（16/24/32/48/64/128/256） |
-| `npm run desktop:smoke` | **仅 dry-run**：校验沙箱参数与打包可执行文件，不创建进程；需 `--exe --sandbox-root --user-data --documents` |
+| `npm run desktop:smoke` | **仅 dry-run**：校验沙箱参数（含 learner/l2/l3/configFile/uiState 派生路径）与打包可执行文件，不创建进程；需 `--exe --sandbox-root --user-data --documents` |
 | `npm run desktop:build` | `npm run build` + `desktop:doctor` |
 | `npm run desktop:pack:win` | 生成 `dist-electron/win-unpacked` |
 | `npm run desktop:dist:win` | 生成 NSIS 安装包（`--publish never`） |
@@ -74,7 +74,7 @@ dependency closure: OK — 23 highlight.js specifier(s) resolved from the packag
 
 ```
 dist-electron/
-├── My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe   177,820,376 B
+├── My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe   177,825,792 B
 ├── My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe.blockmap
 ├── SHA256SUMS.txt
 ├── build-manifest.json
@@ -83,18 +83,19 @@ dist-electron/
 └── history/
     ├── 0.8.0-alpha.1-ae14d562/   （修复前旧包，仅历史证据）
     ├── 0.8.0-alpha.1-3387572d/   （上一轮候选，仅历史证据）
-    └── 0.8.0-alpha.1-e2ca6aac/   （本轮首次重建，含测试辅助文件，仅历史证据）
+    ├── 0.8.0-alpha.1-e2ca6aac/   （R1 首次重建，含测试辅助文件，仅历史证据）
+    └── 0.8.0-alpha.1-462b766c/   （R1 交付候选，仅历史证据）
 ```
 
-当前候选（由提交 `35241b3` 构建）：
+当前候选（由提交 `9275261` 构建）：
 
 | 项 | 值 |
 | --- | --- |
-| 字节 | 177,820,376 |
-| SHA256 | `462b766c0453756ca5bdbe8b6d64d19601438fb58ac51892cc5d1443262a039d` |
+| 字节 | 177,825,792 |
+| SHA256 | `40232daa5f8c7bd78fc68dded4acebde7e032ef2059dd7a73e96590a70ed8095` |
 | 签名 | `NotSigned` |
-| 构建开始 / 结束（UTC） | 2026-12-24T21:36:11Z / 2026-12-24T21:41:44Z |
-| 构建时工作区差异 | 仅 `README.md`（不打包）与未跟踪 `docs/e5/E5.3-A/`、`.tmp_*`（不打包）；被打包源码与 `35241b3` 一致 |
+| 构建开始 / 结束（UTC） | 2026-12-24T23:39:41Z / 2026-12-24T23:45:28Z |
+| 构建前工作区差异 | 已跟踪文件无差异；仅未跟踪 `.tmp_maas/`、`.tmp_repro/`（不打包）；被打包源码与 `9275261` 一致 |
 
 `build-manifest.json` 字段语义：
 
@@ -106,7 +107,7 @@ dist-electron/
 | `installerBytes` / `installerSha256` / `signature` | 产物事实 |
 | `lockfileSha256` | lockfile 摘要 `456ddbf0…` |
 
-不得把校验时的 Git 状态当作构建证据；构建来源以上表"由提交 `35241b3` 构建"与包内关键文件 SHA256 对照为准。
+不得把校验时的 Git 状态当作构建证据；构建来源以上表"由提交 `9275261` 构建"与包内关键文件 SHA256 对照为准（`main.js b0afbd57…`、`sandbox.js 1a9a0ffb…`、`readiness.js 3926a6ea…`、`server.js 3e7a84e8…`、`process-fallback.js 8b1497da…`、`file-store.js aad336d3…`、`index.html 9dc3a4ca…`）。
 
 ## 7. 已知构建告警与检查盲区
 

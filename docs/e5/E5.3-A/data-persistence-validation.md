@@ -29,6 +29,7 @@
 - `config.json`：后端写。主进程仅 `readConfigSafe()` 读取。
 - `ui-state.json`：主进程写。后端不读它。
 - 关闭偏好：正常路径经 `PUT /api/settings/close-behavior` 由后端持久化并回读确认；后端写入失败时写 `ui-state.json`，并记录 `closeBehaviorBase`（被替换的配置值），仅当 `config.json` 仍等于该值时回退值生效，设置页后续修改以新配置为准。两条路径不交叉写同一文件。
+- 退出前写入：优雅关闭在退出前有界等待 file-store 追踪的异步写入 settle（课程 state.json、学习记录、会话 meta、L2 manifest 等）；未排空则以非 0 码退出（`drain-failed`），父进程记为非 clean。L3 sqlite 为同步写入。
 
 ## 3. 历史兼容
 

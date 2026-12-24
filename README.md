@@ -70,6 +70,7 @@ npm start -- --home ./runtime --config-dir ./runtime/config --data-dir ./runtime
 2. 设计上首次启动不需要 API Key，也不需要预先安装 Node.js / npm / Git：应用拉起本地后端，并在就绪判定通过后才打开自己的窗口。以上为代码与模拟测试覆盖的行为，尚未在独立隔离环境实际启动验收。
 3. 在「设置 → 模型」填入自己的 OpenAI 兼容服务（Base URL、API Key、模型 ID）。未配置模型时课程、资料与历史记录仍可查看；出题会在本地失败，不会外发数据。
 4. 安装包**未签名**，Windows SmartScreen 可能提示「仍要运行」，这是预期行为，不代表文件损坏。
+5. 退出语义（设计，已由模拟与进程内测试覆盖、未真实运行验证）：主进程用仅父子持有的私有关闭凭据请求本地后端优雅关闭，并等待真实退出与端口释放；只有后端正常关闭、清理并排空进行中的异步写入、以退出码 0 结束且端口已释放时才记为正常退出，超时 / 强制切断连接 / 关闭失败 / 强制结束均单独标记为非正常退出。健康接口只返回身份证明，不返回关闭凭据。
 
 ### 数据与日志
 
@@ -94,7 +95,7 @@ npm run desktop:verify:win  # 产物校验 + 依赖闭包 + SHA256 / build-manif
 
 ### 测试隔离
 
-早期验收脚本曾把真实 `%APPDATA%` 当沙箱使用（含递归删除），脚本已停用。事故记录与现行约束见 [docs/e5/E5.3-A/test-isolation-incident.md](docs/e5/E5.3-A/test-isolation-incident.md)。自动化测试启动打包版之前必须同时设置 `INNO_DESKTOP_SANDBOX_ROOT`、`INNO_DESKTOP_SANDBOX_USERDATA` 与 `INNO_DESKTOP_SANDBOX_DOCUMENTS`（三者都在批准根内且无 junction/symlink），其余可写位置由根派生；路径越界会被拒绝启动。`node scripts/desktop-smoke.mjs --exe <exe> --sandbox-root <dir> --user-data <dir> --documents <dir>` 提供不启动应用的 dry-run 校验（不创建进程、不读取用户数据）。
+早期验收脚本曾把真实 `%APPDATA%` 当沙箱使用（含递归删除），脚本已停用。事故记录与现行约束见 [docs/e5/E5.3-A/test-isolation-incident.md](docs/e5/E5.3-A/test-isolation-incident.md)。自动化测试启动打包版之前必须同时设置 `INNO_DESKTOP_SANDBOX_ROOT`、`INNO_DESKTOP_SANDBOX_USERDATA` 与 `INNO_DESKTOP_SANDBOX_DOCUMENTS`（三者都在批准根内且无 junction/symlink），其余可写位置（含 `data/learner`、`data/l2`、`data/l3`、`data/log`、`data/sessions`、`config`、`skills`、`workspace` 与 `config.json`、`ui-state.json`）由根派生并核对链接；沙箱运行时主进程与后端子进程环境都替换为白名单。路径越界会被拒绝启动。`node scripts/desktop-smoke.mjs --exe <exe> --sandbox-root <dir> --user-data <dir> --documents <dir>` 提供不启动应用的 dry-run 校验（不创建进程、不读取用户数据）。
 
 ## 验证
 
