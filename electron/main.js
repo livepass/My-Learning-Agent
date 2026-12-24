@@ -1,10 +1,27 @@
 import { listFileApplications, openFileInApplication } from "./open-with.js";
 import { getWindowResizeBounds, WINDOW_RESIZE_EDGES } from "./window-resize.js";
+import {
+  DESKTOP_HOME_DIR_NAME,
+  clampWindowBounds,
+  defaultFirstRunConfig,
+  importLegacyHome,
+  planLegacyImport,
+  readCloseBehavior,
+  resolveDesktopServerScript,
+  resolveTrayIconPath,
+} from "./desktop-runtime.js";
+import {
+  SHUTDOWN_TIMEOUT_MS,
+  describeReadinessFailure,
+  probeOwnedBackend,
+} from "./readiness.js";
+import { resolveSandboxPaths } from "./sandbox.js";
 import { app, BrowserWindow, Tray, Menu, shell, dialog, nativeImage, nativeTheme, ipcMain, screen } from "electron";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { createServer as createNetServer } from "node:net";
-import { join, dirname, isAbsolute } from "node:path";
+import { join, dirname, isAbsolute, resolve } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
@@ -13,54 +30,118 @@ app.commandLine.appendSwitch("use-mock-keychain");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-// ── 路径 ─────────────────────────────────────────────────────────────────────
-const isDev = !app.isPackaged;
-const serverScript = isDev
-  ? join(__dirname, "../apps/learning-agent/dist/server.js")
-  : join(app.getAppPath(), "apps/learning-agent/dist/server.js");
+function normalizePath(value) {
+  const resolved = resolve(String(value));
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
 
-// The data home keeps its historical name so existing installs keep their
-// learner profile, L2 wiki and sessions after the rename to My Learning Agent.
-const innoHome = join(homedir(), ".inno-agent");
+// sandbox guard (see docs/e5/E5.3-A/test-isolation-incident.md)
+// A packaged-app test must never read or write the operator's real profile.
+// The variables are opt-in, the approved root is mandatory, and every path must
+// resolve (after realpath) inside it. Anything else refuses to start.
+let sandboxPlan = null;
+(() => {
+  const anySandboxEnv = [
+    "INNO_DESKTOP_SANDBOX_ROOT",
+    "INNO_DESKTOP_SANDBOX_USERDATA",
+    "INNO_DESKTOP_SANDBOX_DOCUMENTS",
+  ].some((name) => (process.env[name] ?? "").trim());
+  if (!anySandboxEnv) return;
+  try {
+    sandboxPlan = resolveSandboxPaths({
+      env: process.env,
+      appPath: app.getAppPath(),
+      resourcesPath: process.resourcesPath,
+      // The real profile, the source checkout and the install directory are
+      // exactly what a sandbox must not be able to touch.
+      forbiddenRoots: [homedir(), process.cwd(), dirname(process.execPath)],
+    });
+    if (!sandboxPlan) throw new Error("sandbox variables are set but no plan was produced");
+    app.setPath("userData", sandboxPlan.userData);
+    if (sandboxPlan.documents) app.setPath("documents", sandboxPlan.documents);
+    const applied = app.getPath("userData");
+    if (normalizePath(applied) !== normalizePath(sandboxPlan.userData)) {
+      throw new Error("sandbox userData did not take effect (" + applied + ")");
+    }
+    console.log("[sandbox] isolated userData=" + sandboxPlan.userData
+      + (sandboxPlan.documents ? " documents=" + sandboxPlan.documents : ""));
+  } catch (error) {
+    console.error("[sandbox] refusing to start: " + (error && error.message ? error.message : error));
+    sandboxPlan = null;
+    app.exit(1);
+    throw error;
+  }
+})();
+
+// ── 路径 ─────────────────────────────────────────────────────────────────────
+// E5.3-A: the install directory and the user's data are separate by design.
+// Everything writable lives under the per-user application data directory, so an
+// install under Program Files (read-only for a standard user), a reinstall or an
+// uninstall-with-data-retained all keep the learner's history intact.
+const isDev = !app.isPackaged;
+
+function userDataHome() {
+  try {
+    const value = app.getPath("userData");
+    if (typeof value === "string" && value.trim()) return value;
+  } catch {
+    // Older Electron builds (and the unit-test stub) may not expose it yet.
+  }
+  return join(homedir(), DESKTOP_HOME_DIR_NAME);
+}
+
+const innoHome = userDataHome();
 const configDir = join(innoHome, "config");
 const configPath = join(configDir, "config.json");
-const DEFAULT_PORT = 3000;
+const dataDir = join(innoHome, "data");
+const skillsDir = join(innoHome, "skills");
+const logsDir = join(dataDir, "log");
+// Main-process UI state (window bounds, close preference) is written here, never
+// into config.json: the backend owns that file once it exists, and two writers
+// of one config file is exactly the hazard the single-owner rule forbids.
+const uiStatePath = join(innoHome, "ui-state.json");
+const legacyHome = join(homedir(), ".inno-agent");
+// Per-launch proof that the window talks to *our* backend. Without it, a
+// different process that happened to grab the port first could serve the app.
+const runtimeToken = randomBytes(16).toString("hex");
+const READY_TIMEOUT_MS = 60_000;
+const DEFAULT_PORT = Number.parseInt(process.env.INNO_DESKTOP_PORT ?? "", 10) > 0
+  ? Number.parseInt(process.env.INNO_DESKTOP_PORT, 10)
+  : 3000;
 let serverPort = DEFAULT_PORT;
 
 // ── 首次启动创建默认配置（不要求 API Key） ────────────────────────────────────
 function ensureConfig() {
-  if (existsSync(configPath)) return;
+  if (existsSync(configPath)) return false;
   mkdirSync(configDir, { recursive: true });
-  const defaults = {
-    defaultProvider: "default",
-    defaultModel: "claude-sonnet-4-6",
-    providers: {
-      default: {
-        baseUrl: "https://api.innospark.cn",
-        api: "anthropic-messages",
-        apiKey: "",
-        models: [
-          {
-            id: "claude-sonnet-4-6",
-            name: "claude-sonnet-4-6",
-            reasoning: false,
-            contextWindow: 128000,
-            maxTokens: 8192,
-          },
-        ],
-      },
-    },
-    server: { port: DEFAULT_PORT },
-    channels: {
-      feishu: { enabled: false },
-      qq: { enabled: false, mode: "bridge", sidecarBaseUrl: "http://127.0.0.1:4318" },
-      wechat: { enabled: false, mode: "bridge", sidecarBaseUrl: "http://127.0.0.1:4319" },
-    },
-    bridge: { token: "" },
-    subagents: { enabled: false },
-    ui: { theme: "light", closeBehavior: "ask" },
-  };
-  writeFileSync(configPath, JSON.stringify(defaults, null, 2) + "\n", { mode: 0o600 });
+  writeFileSync(configPath, `${JSON.stringify(defaultFirstRunConfig(), null, 2)}\n`, { mode: 0o600 });
+  return true;
+}
+
+function readConfigSafe() {
+  try {
+    return JSON.parse(readFileSync(configPath, "utf-8"));
+  } catch {
+    return {};
+  }
+}
+
+function readUiState() {
+  try {
+    return JSON.parse(readFileSync(uiStatePath, "utf-8"));
+  } catch {
+    return {};
+  }
+}
+
+function writeUiState(patch) {
+  try {
+    const next = { ...readUiState(), ...patch };
+    mkdirSync(innoHome, { recursive: true });
+    writeFileSync(uiStatePath, `${JSON.stringify(next, null, 2)}\n`, "utf-8");
+  } catch (error) {
+    console.warn("[window] failed to persist ui state", error);
+  }
 }
 
 // ── 全局状态 ──────────────────────────────────────────────────────────────────
@@ -73,6 +154,14 @@ let isQuitting = false;
 let isCloseDialogOpen = false;
 let pendingSearchNavigation = null;
 let windowResize = null;
+let startupFailureVisible = false;
+// E5.3-A: a main window exists only after the backend is ready. Until then the
+// only window is the loading screen, and closing it (e.g. to show a failure
+// dialog) must not be read as "the learner closed the app".
+let hasOpenedMainWindow = false;
+let readyInFlight = false;
+/** Pid the readiness probe confirmed; diagnostics only, never trusted later. */
+let ownedBackendPid = null;
 
 // Native resize borders are very narrow. The renderer's transparent inner
 // hit strip forwards gestures here; it never owns or supplies window bounds.
@@ -166,7 +255,7 @@ function isWorkspaceFileRequest(event, request) {
 async function resolveWorkspaceFile(request) {
   const params = new URLSearchParams({ path: request.path });
   if (request.workspaceId) params.set("workspaceId", request.workspaceId);
-  const response = await fetch(`http://localhost:${serverPort}/api/workspace/file-location?${params}`, {
+  const response = await fetch(`http://127.0.0.1:${serverPort}/api/workspace/file-location?${params}`, {
     signal: AbortSignal.timeout(10_000), redirect: "error",
   });
   if (!response.ok) throw new Error("File unavailable");
@@ -290,7 +379,7 @@ function openSearchWindow(theme = "light") {
       zoomFactor: 1,
     },
   });
-  const searchWindowUrl = new URL(`http://localhost:${serverPort}/`);
+  const searchWindowUrl = new URL(`http://127.0.0.1:${serverPort}/`);
   searchWindowUrl.searchParams.set("window", "search");
   if (process.platform === "darwin") searchWindowUrl.searchParams.set("macTitlebar", "1");
   searchWindow.loadURL(searchWindowUrl.toString());
@@ -397,6 +486,7 @@ ipcMain.handle("inno-window-width-capacity", (event, side) => {
 
 // ── Loading 窗口（服务启动期间显示） ────────────────────────────────────────
 function openLoadingWindow() {
+  if (loadingWindow && !loadingWindow.isDestroyed()) return;
   loadingWindow = new BrowserWindow({
     width: 400,
     height: 280,
@@ -409,40 +499,42 @@ function openLoadingWindow() {
   loadingWindow.on("closed", () => { loadingWindow = null; });
 }
 
+function closeLoadingWindow() {
+  if (loadingWindow && !loadingWindow.isDestroyed()) loadingWindow.close();
+  loadingWindow = null;
+}
+
 // ── 主窗口 ────────────────────────────────────────────────────────────────────
 function getConfiguredCloseBehavior() {
-  try {
-    const raw = JSON.parse(readFileSync(configPath, "utf-8"));
-    const behavior = raw?.ui?.closeBehavior;
-    if (behavior === "hide" || behavior === "quit") return behavior;
-  } catch { /* 配置尚未生成或无法读取时使用安全默认值 */ }
-  return "ask";
+  return readCloseBehavior({ config: readConfigSafe(), uiState: readUiState() });
 }
 
 async function rememberCloseBehavior(closeBehavior) {
   try {
-    const response = await fetch(`http://localhost:${serverPort}/api/settings/close-behavior`, {
+    const response = await fetch("http://127.0.0.1:" + serverPort + "/api/settings/close-behavior", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ closeBehavior }),
     });
-    if (response.ok) return;
-    throw new Error(`settings request failed with status ${response.status}`);
+    if (!response.ok) throw new Error("settings request failed with status " + response.status);
+    // The backend owns config.json, so the stored value is the proof. A 200 that
+    // did not persist the preference would make the next close ask again.
+    const saved = readConfigSafe()?.ui?.closeBehavior;
+    if (saved === closeBehavior) return;
+    throw new Error("settings response did not persist the preference");
   } catch (error) {
-    // Keep the preference even if the local server is already stopping.
-    try {
-      const raw = JSON.parse(readFileSync(configPath, "utf-8"));
-      const ui = raw?.ui && typeof raw.ui === "object" && !Array.isArray(raw.ui) ? raw.ui : {};
-      raw.ui = { ...ui, closeBehavior };
-      writeFileSync(configPath, `${JSON.stringify(raw, null, 2)}\n`, "utf-8");
-    } catch (fallbackError) {
-      console.warn("[window] failed to remember close behavior", error, fallbackError);
-    }
+    // When the backend is already stopping, the preference is kept in the
+    // main-owned ui-state file instead of reopening the config file for a
+    // second writer.
+    writeUiState({ closeBehavior });
+    console.warn("[window] close preference kept in ui-state", error?.message ?? error);
   }
 }
 
 function quitApplication() {
+  if (isQuitting) return;
   isQuitting = true;
+  console.log("[lifecycle] quit requested");
   // If called from the window's `close` event, wait until the current event
   // finishes before asking Electron to close the window again.
   setImmediate(() => app.quit());
@@ -473,9 +565,7 @@ function probePort(port) {
 
 /**
  * Keep the conventional port when possible, but let the desktop app coexist
- * with a separately started dev server, Docker container, or another Inno
- * instance. Without this negotiation the child exits with EADDRINUSE while
- * the renderer may accidentally attach to the other process on port 3000.
+ * with a separately started dev server, Docker container, or another install.
  */
 async function selectServerPort() {
   try {
@@ -522,12 +612,25 @@ async function askCloseBehavior() {
   }
 }
 
+/** Restore the last window rectangle, pulled back onto a visible display. */
+function restoredWindowBounds() {
+  const fallback = { width: 1200, height: 800 };
+  const stored = readUiState().windowBounds;
+  let workAreas = [{ x: 0, y: 0, ...fallback }];
+  try {
+    workAreas = screen.getAllDisplays().map((display) => display.workArea);
+  } catch { /* no display information: the fallback is enough */ }
+  return clampWindowBounds(stored ?? {}, workAreas, fallback);
+}
+
 function openMainWindow() {
-  if (mainWindow) { mainWindow.focus(); return; }
+  if (mainWindow && !mainWindow.isDestroyed()) { mainWindow.focus(); return; }
+  hasOpenedMainWindow = true;
+
+  const bounds = restoredWindowBounds();
 
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    ...bounds,
     // Match the 560px chat minimum plus the persistent 52px desktop rail.
     // The old native 800px floor blocked shrinking before renderer layout ran.
     minWidth: 612,
@@ -558,7 +661,7 @@ function openMainWindow() {
     if (!mainWindow?.isDestroyed()) mainWindow?.webContents.send("inno-full-screen-change", false);
   });
 
-  mainWindow.loadURL(`http://localhost:${serverPort}`);
+  mainWindow.loadURL(`http://127.0.0.1:${serverPort}`);
 
   // Chromium remembers per-origin page zoom. Reset it for the local app so a
   // previous Ctrl +/- does not compound Windows display scaling on restart.
@@ -572,6 +675,7 @@ function openMainWindow() {
 
   // 原生右键菜单：Electron 默认不弹出系统菜单，这里补上文本编辑的基础项。
   mainWindow.webContents.on("context-menu", (event, params) => {
+    /** @type {import("electron").MenuItemConstructorOptions[]} */
     const items = [];
     if (params.selectionText) {
       items.push({ role: "cut", label: "剪切", enabled: params.isEditable });
@@ -587,7 +691,7 @@ function openMainWindow() {
   });
 
   // 关闭 loading 窗口
-  loadingWindow?.close();
+  closeLoadingWindow();
 
   // 关闭按钮的行为由跨平台设置决定：询问、隐藏窗口或退出应用。
   mainWindow.on("close", (event) => {
@@ -605,10 +709,17 @@ function openMainWindow() {
       quitApplication();
     }
   });
+  mainWindow.on("close", () => {
+    // Persist the rectangle before the window object goes away, so the next
+    // launch reopens where the learner left it (clamped to the displays then).
+    if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized()) return;
+    try { writeUiState({ windowBounds: mainWindow.getNormalBounds?.() ?? mainWindow.getBounds() }); }
+    catch { /* bounds are a convenience, never a hard failure */ }
+  });
   mainWindow.on("closed", () => { windowResize = null; mainWindow = null; });
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     // Only http(s) may leave the app — file://, smb:// and custom schemes
-    // handed to shell.openExternal can trigger OS-level handlers (issue #162).
+    // handed to shell.openExternal can trigger OS-level handlers.
     try {
       const protocol = new URL(url).protocol;
       if (protocol === "https:" || protocol === "http:") {
@@ -622,7 +733,7 @@ function openMainWindow() {
 }
 
 function showMainWindow() {
-  if (!mainWindow) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
     openMainWindow();
     return;
   }
@@ -633,52 +744,243 @@ function showMainWindow() {
 }
 
 // ── 启动后端服务器 ────────────────────────────────────────────────────────────
-async function startServer(onReady) {
-  let serverOutput = "";
-  let failureReported = false;
-  let poll = null;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Is the backend *this shell spawned* ready?
+ *
+ * Ownership is decided by the health payload: it must carry this launch's token
+ * and the pid of our own child. Business readiness then needs a 200 with a real
+ * shape from /api/settings *and* from the course list, which is the smallest
+ * read that exercises the on-disk store rather than just the in-memory config.
+ */
+function childIsAlive() {
+  return Boolean(serverProcess) && serverProcess.exitCode === null;
+}
+
+async function probeBackend() {
+  const result = await probeOwnedBackend({
+    port: serverPort,
+    expectedToken: runtimeToken,
+    expectedPid: serverProcess?.pid,
+    // The shorthand `isChildAlive` referenced a binding that does not exist here
+    // (the function is `childIsAlive`), so every probe threw a ReferenceError and
+    // `waitForReady`'s catch turned it into a silent 60-second hang. Name the
+    // value explicitly and let the caller surface real defects.
+    isChildAlive: childIsAlive,
+  });
+  if (result.state === "ready" && Number.isInteger(result.backendPid)) {
+    ownedBackendPid = result.backendPid;
+  }
+  return result;
+}
+
+async function waitForReady() {
+  const deadline = Date.now() + READY_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    if (isQuitting) return { ok: false, reason: "aborted" };
+    if (serverProcess && serverProcess.exitCode !== null) {
+      return { ok: false, reason: "exited", code: serverProcess.exitCode };
+    }
+    let result;
+    try {
+      result = await probeBackend();
+    } catch (error) {
+      // A thrown probe is a defect in this process, not a slow backend. Retrying
+      // it for 60s is exactly how a ReferenceError used to hide: surface it.
+      console.error("[server] readiness probe failed: " + (error && error.stack ? error.stack : error));
+      return { ok: false, reason: "unusable", detail: "probe_threw" };
+    }
+    if (result.state === "ready") {
+      console.log("[server] ready pid=" + ownedBackendPid + " port=" + serverPort);
+      return { ok: true };
+    }
+    if (result.state === "foreign" || result.state === "failed") {
+      return {
+        ok: false,
+        reason: result.state === "foreign" ? "foreign" : "unusable",
+        detail: result.reason,
+      };
+    }
+    await sleep(300);
+  }
+  return { ok: false, reason: "timeout" };
+}
+
+async function reportStartupFailure(message) {
+  if (isQuitting || startupFailureVisible) return;
+  startupFailureVisible = true;
+  closeLoadingWindow();
+  let response = 2;
+  try {
+    const result = await dialog.showMessageBox({
+      type: "error",
+      title: "My Learning Agent 启动失败",
+      message: "本地学习服务未能启动",
+      detail: `${message}\n\n日志目录：${logsDir}`,
+      buttons: ["重试", "打开日志目录", "退出应用"],
+      defaultId: 0,
+      cancelId: 2,
+      noLink: true,
+    });
+    response = result.response;
+  } catch (error) {
+    console.warn("[server] failure dialog unavailable", error);
+  }
+  startupFailureVisible = false;
+  if (response === 0) {
+    restartServer();
+    return;
+  }
+  if (response === 1) {
+    mkdirSync(logsDir, { recursive: true });
+    void shell.openPath(logsDir);
+    return;
+  }
+  quitApplication();
+}
+
+function portIsFree(port) {
+  return new Promise((free) => {
+    const probe = createNetServer();
+    probe.once("error", () => free(false));
+    try {
+      probe.listen(port, "127.0.0.1", () => probe.close(() => free(true)));
+    } catch {
+      free(false);
+    }
+  });
+}
+
+async function waitForPortRelease(port, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await portIsFree(port)) return true;
+    await sleep(100);
+  }
+  return false;
+}
+
+/**
+ * Stop the child this shell spawned.
+ *
+ * Identity is kept until the exit is confirmed, so a caller can still name the
+ * process it stopped. The bound only exists for a wedged child: reaching it is
+ * reported as force-killed, never as a clean exit, and the timer is always
+ * cleared so it cannot fire after the fact.
+ */
+function stopServerProcess() {
+  const child = serverProcess;
+  if (!child || child.exitCode !== null) {
+    serverProcess = null;
+    ownedBackendPid = null;
+    return Promise.resolve({ outcome: "not-running", elapsedMs: 0 });
+  }
+  const startedAt = Date.now();
+  return new Promise((stop) => {
+    let settled = false;
+    let timer = null;
+    const finish = (outcome) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      serverProcess = null;
+      ownedBackendPid = null;
+      const elapsedMs = Date.now() - startedAt;
+      console.log("[lifecycle] backend " + outcome + " in " + elapsedMs + "ms");
+      stop({ outcome, elapsedMs });
+    };
+    child.once("exit", () => finish("exited"));
+    try {
+      // A graceful stop lets the child flush its stores and release file locks.
+      child.kill();
+    } catch { /* already gone */ }
+    timer = setTimeout(() => {
+      try { child.kill("SIGKILL"); } catch { /* already gone */ }
+      finish("force-killed");
+    }, SHUTDOWN_TIMEOUT_MS);
+    if (typeof timer.unref === "function") timer.unref();
+  });
+}
+
+let serverOutput = "";
+
+async function startServer() {
+  if (readyInFlight || isQuitting) return;
+  readyInFlight = true;
 
   const appendServerOutput = (chunk) => {
     serverOutput = `${serverOutput}${chunk.toString()}`.slice(-8000);
-  };
-  const reportFailure = (message) => {
-    if (failureReported || isQuitting) return;
-    failureReported = true;
-    if (poll) clearInterval(poll);
-    const output = serverOutput.trim();
-    const detail = output
-      ? `${message}\n\n后端输出：\n${output}\n\n日志目录：${join(innoHome, "data", "log")}`
-      : `${message}\n\n日志目录：${join(innoHome, "data", "log")}`;
-    dialog.showErrorBox("My Learning Agent 服务启动失败", detail);
   };
 
   try {
     serverPort = await selectServerPort();
   } catch (error) {
-    reportFailure(`无法为后端服务分配端口：${error instanceof Error ? error.message : String(error)}`);
+    readyInFlight = false;
+    await reportStartupFailure(`无法为本地服务分配端口：${error instanceof Error ? error.message : String(error)}`);
     return;
   }
-  if (isQuitting) return;
+  if (isQuitting) { readyInFlight = false; return; }
 
-  process.env.INNO_HOME = innoHome;
-  process.env.INNO_CONFIG_DIR = configDir;
-  process.env.INNO_CONFIG_FILE = configPath;
-  process.env.INNO_DATA_DIR = join(innoHome, "data");
-  process.env.INNO_SKILLS_DIR = join(innoHome, "skills");
-  process.env.INNO_WORKSPACE_DIR = join(homedir(), "Documents");
-  process.env.INNO_PORT = String(serverPort);
+  let script;
+  try {
+    script = resolveDesktopServerScript({ isDev, appPath: app.getAppPath(), moduleDir: __dirname });
+  } catch (error) {
+    readyInFlight = false;
+    await reportStartupFailure(error instanceof Error ? error.message : String(error));
+    return;
+  }
 
-  serverProcess = spawn(process.execPath, [serverScript, "--server", "--port", String(serverPort)], {
-    // INNO_DESKTOP marks the desktop (Electron) runtime: gates desktop-only
-    // capabilities like computer-use (see plugins.computerUse in config.ts).
-    env: {
-      ...process.env,
-      ELECTRON_RUN_AS_NODE: "1",
-      INNO_DESKTOP: "1",
-      ...(app.isPackaged ? { INNO_BUNDLED_TOOLS_DIR: process.resourcesPath } : {}),
-    },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  // A sandbox run must not fall back to the operator real Documents folder.
+  let workspaceDir = sandboxPlan ? join(sandboxPlan.userData, "workspace") : innoHome;
+  if (!sandboxPlan) {
+    try { workspaceDir = join(app.getPath("documents"), "My Learning Agent"); } catch { /* keep the data home */ }
+  }
+  process.env.INNO_RUNTIME_TOKEN = runtimeToken;
+
+  // A sandbox run gives the child a strict whitelist: no API keys, no proxy
+  // credentials and no model configuration inherited from the operator's shell.
+  const backendEnv = sandboxPlan
+    ? {
+        PATH: process.env.PATH ?? "",
+        SystemRoot: process.env.SystemRoot ?? "",
+        SystemDrive: process.env.SystemDrive ?? "",
+        windir: process.env.windir ?? "",
+        TEMP: process.env.TEMP ?? "",
+        TMP: process.env.TMP ?? "",
+        COMSPEC: process.env.COMSPEC ?? "",
+        PATHEXT: process.env.PATHEXT ?? "",
+      }
+    : { ...process.env };
+
+  try {
+    serverProcess = spawn(process.execPath, [script, "--server", "--port", String(serverPort)], {
+      cwd: innoHome,
+      // No console window on Windows: the child is a background service.
+      windowsHide: true,
+      // INNO_DESKTOP marks the desktop (Electron) runtime: gates desktop-only
+      // capabilities like computer-use.
+      env: {
+        ...backendEnv,
+        ELECTRON_RUN_AS_NODE: "1",
+        INNO_DESKTOP: "1",
+        INNO_HOME: innoHome,
+        INNO_CONFIG_DIR: configDir,
+        INNO_CONFIG_FILE: configPath,
+        INNO_DATA_DIR: dataDir,
+        INNO_SKILLS_DIR: skillsDir,
+        INNO_WORKSPACE_DIR: workspaceDir,
+        INNO_PORT: String(serverPort),
+        INNO_RUNTIME_TOKEN: runtimeToken,
+        ...(app.isPackaged ? { INNO_BUNDLED_TOOLS_DIR: process.resourcesPath } : {}),
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch (error) {
+    readyInFlight = false;
+    await reportStartupFailure(`无法启动本地服务进程：${error instanceof Error ? error.message : String(error)}`);
+    return;
+  }
 
   serverProcess.stdout.on("data", (d) => {
     appendServerOutput(d);
@@ -688,63 +990,159 @@ async function startServer(onReady) {
     appendServerOutput(d);
     console.error("[server]", d.toString());
   });
-
   serverProcess.on("error", (error) => {
     appendServerOutput(error.stack || error.message);
-    reportFailure(`无法启动后端进程：${error.message}`);
   });
-
   serverProcess.on("exit", (code, signal) => {
     if (isQuitting) return;
-    if (code !== 0 && code !== null) {
-      reportFailure(`服务器进程以代码 ${code} 退出。`);
-    } else if (signal) {
-      reportFailure(`服务器进程被信号 ${signal} 终止。`);
+    // The readiness loop reports the failure with the accurate reason; an exit
+    // after the window is open is reported here exactly once.
+    if (!readyInFlight) {
+      void reportStartupFailure(
+        code !== null && code !== 0
+          ? `本地服务进程以代码 ${code} 退出。`
+          : signal
+            ? `本地服务进程被信号 ${signal} 终止。`
+            : "本地服务进程已停止。",
+      );
     }
   });
 
-  // 轮询 /health，最多等待 30s
-  let elapsed = 0;
-  poll = setInterval(async () => {
-    try {
-      const r = await fetch(`http://localhost:${serverPort}/health`);
-      if (r.ok) {
-        clearInterval(poll);
-        poll = null;
-        onReady?.();
-      }
-    } catch { /* 还未就绪 */ }
-    elapsed += 500;
-    if (elapsed >= 30000) {
-      reportFailure("后端服务在 30 秒内未能就绪。");
-    }
-  }, 500);
+  const ready = await waitForReady();
+  readyInFlight = false;
+  if (isQuitting) return;
+  if (ready.ok) {
+    openMainWindow();
+    return;
+  }
+  if (ready.reason === "aborted") return;
+  if (ready.reason === "foreign" || ready.reason === "unusable") {
+    // The port belongs to another process, or our own child answered wrongly.
+    // Stop our child (if any) so nothing keeps the data directory, and never
+    // open a window onto a service that cannot serve the app.
+    console.error("[server] not usable: " + (ready.detail ?? ready.reason));
+    await stopServerProcess();
+    await reportStartupFailure(describeReadinessFailure(ready.detail ?? ""));
+    return;
+  }
+  const tail = serverOutput.trim();
+  await reportStartupFailure(
+    ready.reason === "timeout"
+      ? "本地服务在 60 秒内未能就绪。"
+      : "本地服务启动后立即退出（代码 " + (ready.code ?? "未知") + "）。" + (tail ? "\n\n" + tail.slice(-1500) : ""),
+  );
 }
 
-// ── 应用生命周期 ──────────────────────────────────────────────────────────────
-app.whenReady().then(async () => {
-  tray = new Tray(nativeImage.createEmpty());
+function restartServer() {
+  if (isQuitting) return;
+  openLoadingWindow();
+  void stopServerProcess().then(() => startServer());
+}
+
+// ── 托盘 ──────────────────────────────────────────────────────────────────────
+function createTray() {
+  if (tray && typeof tray.isDestroyed === "function" && !tray.isDestroyed()) return;
+  const iconPath = resolveTrayIconPath({ isDev, resourcesPath: process.resourcesPath, moduleDir: __dirname });
+  const image = nativeImage.createFromPath(iconPath);
+  if (!image || (typeof image.isEmpty === "function" && image.isEmpty())) {
+    // An empty tray icon is worse than none: it is a blank square nobody can
+    // identify. The window and start-menu shortcuts still work.
+    console.warn(`[tray] icon not found at ${iconPath}; tray is disabled`);
+    return;
+  }
+  tray = new Tray(image);
   tray.setToolTip("My Learning Agent");
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      {
-        label: "打开 My Learning Agent",
-        click: showMainWindow,
-      },
+      { label: "打开 My Learning Agent", click: showMainWindow },
       { type: "separator" },
-      { label: "退出", click: () => app.quit() },
-    ])
+      { label: "退出", click: () => quitApplication() },
+    ]),
   );
   tray.on("click", showMainWindow);
+}
 
-  ensureConfig();
+// ── 旧数据导入（复制，不移动、不覆盖） ────────────────────────────────────────
+async function offerLegacyImport() {
+  if (!app.isPackaged) return;
+  // A sandbox run must not even look at the real legacy home.
+  if (sandboxPlan) return;
+  let plan;
+  try {
+    plan = await planLegacyImport({ legacyDir: legacyHome, home: innoHome });
+  } catch (error) {
+    console.warn("[legacy] import check failed", error);
+    return;
+  }
+  if (!plan.available) return;
+  let response = 1;
+  try {
+    const result = await dialog.showMessageBox({
+      type: "question",
+      title: "发现旧版本数据",
+      message: "检测到旧版 Inno Agent 的学习数据",
+      detail: `来源：${legacyHome}\n目标：${innoHome}\n\n导入会复制配置、学习记录与资料，原数据保持不动；同名文件不会被覆盖。是否导入？`,
+      buttons: ["导入", "暂不导入"],
+      defaultId: 1,
+      cancelId: 1,
+      noLink: true,
+    });
+    response = result.response;
+  } catch {
+    return;
+  }
+  if (response !== 0) return;
+  try {
+    await importLegacyHome({ legacyDir: legacyHome, home: innoHome });
+  } catch (error) {
+    console.warn("[legacy] import failed", error);
+  }
+}
+
+// ── 应用生命周期 ──────────────────────────────────────────────────────────────
+async function bootstrap() {
+  if (typeof app.setAppUserModelId === "function") app.setAppUserModelId("com.mylearningagent.desktop");
+
+  // Order matters three ways:
+  //   1. the tray and loading window exist before any modal, so a first launch
+  //      never sits on a blank screen while a question waits for an answer;
+  //   2. the old-data question runs *before* the first-run config is written:
+  //      ensureConfig() creates config.json, which makes the new home look
+  //      already configured and would silently cancel the import forever;
+  //   3. the backend starts last, because copying files underneath a live
+  //      backend would race it.
+  createTray();
   openLoadingWindow();
-  startServer(() => openMainWindow());
-});
+
+  await offerLegacyImport();
+  ensureConfig();
+  void startServer();
+}
+
+// Single instance: a second launch must focus the existing window, not start a
+// second backend against the same data directory.
+const hasSingleInstanceLock = typeof app.requestSingleInstanceLock === "function"
+  ? app.requestSingleInstanceLock()
+  : true;
+
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => { showMainWindow(); });
+  app.whenReady().then(bootstrap).catch((error) => {
+    console.error("[app] bootstrap failed", error);
+    void reportStartupFailure(error instanceof Error ? error.message : String(error));
+  });
+}
 
 app.on("window-all-closed", () => {
   // macOS 上关闭所有窗口不退出，保持在托盘运行
-  if (process.platform !== "darwin") app.quit();
+  if (process.platform === "darwin") return;
+  // E5.3-A: during startup, or while a startup-failure dialog is open, there is
+  // no main window yet. Quitting then killed the process before the learner
+  // could see why it failed; only a real window close may quit.
+  if (!hasOpenedMainWindow || readyInFlight || startupFailureVisible) return;
+  app.quit();
 });
 
 app.on("activate", () => {
@@ -752,7 +1150,26 @@ app.on("activate", () => {
   showMainWindow();
 });
 
-app.on("before-quit", () => {
+app.on("before-quit", (event) => {
+  if (isQuitting && !serverProcess) return;
   isQuitting = true;
-  serverProcess?.kill();
+  if (!serverProcess) return;
+  // Hold the quit until the child is gone so no orphaned backend keeps the data
+  // directory (and its locks) after the window disappears.
+  event.preventDefault();
+  const port = serverPort;
+  // Last-resort bound. Reaching it is a defect, not a clean exit: it is logged
+  // distinctly so a passing run can never be confused with it.
+  const watchdog = setTimeout(() => {
+    console.error("[lifecycle] WATCHDOG forced exit: shutdown exceeded its bound (NOT a clean exit)");
+    app.exit(1);
+  }, SHUTDOWN_TIMEOUT_MS + 4000);
+  if (typeof watchdog.unref === "function") watchdog.unref();
+  void stopServerProcess().then(async (result) => {
+    const released = await waitForPortRelease(port, 3000);
+    console.log("[lifecycle] shutdown " + result.outcome + " in " + result.elapsedMs
+      + "ms; port " + port + (released ? " released" : " STILL LISTENING"));
+    clearTimeout(watchdog);
+    setImmediate(() => app.quit());
+  });
 });

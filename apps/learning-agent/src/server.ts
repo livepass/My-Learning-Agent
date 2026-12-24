@@ -856,7 +856,18 @@ const server = createServer(async (req, response) => {
 	try {
 		// --- Health check (no bootstrap needed) ---
 		if (method === "GET" && (url === "/health" || url === "/api/health")) {
-			json(res, 200, { status: "ok" });
+			// E5.3-A: the desktop shell generates a token per launch and compares it
+			// with this value, so the window can never attach to a different process
+			// that happens to hold the port. Absent in CLI/web deployments, where no
+			// caller needs to prove ownership; the field is then omitted entirely.
+			const runtimeToken = process.env.INNO_RUNTIME_TOKEN?.trim() ?? "";
+			json(res, 200, {
+				status: "ok",
+				// E5.3-A: the pid proves the listener is the child this shell spawned;
+				// a token alone only proves that *something* on the port shares it.
+				pid: process.pid,
+				...(runtimeToken ? { runtime_token: runtimeToken } : {}),
+			});
 			return;
 		}
 
