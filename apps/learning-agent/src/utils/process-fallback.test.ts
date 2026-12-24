@@ -111,4 +111,38 @@ describe("graceful shutdown handler", () => {
 		expect(exit).toHaveBeenCalledExactlyOnceWith(0);
 		expect(vi.getTimerCount()).toBe(0);
 	});
+
+	it("drops idle connections immediately and cuts lingering ones after the grace period", async () => {
+		const state = { shuttingDown: false };
+		const exit = vi.fn<(code: number) => void>();
+		const server = {
+			close: vi.fn<(callback: () => void) => void>(),
+			closeIdleConnections: vi.fn(),
+			closeAllConnections: vi.fn(),
+		};
+		const shutdown = createGracefulShutdownHandler({ server, exit, exitTimeoutMs: 8_000, closeAllConnectionsAfterMs: 300 }, state);
+
+		shutdown();
+		expect(server.closeIdleConnections).toHaveBeenCalledTimes(1);
+		expect(server.close).toHaveBeenCalledTimes(1);
+		expect(server.closeAllConnections).not.toHaveBeenCalled();
+
+		await vi.advanceTimersByTimeAsync(299);
+		expect(server.closeAllConnections).not.toHaveBeenCalled();
+		await vi.advanceTimersByTimeAsync(1);
+		expect(server.closeAllConnections).toHaveBeenCalledTimes(1);
+
+		// Once close resolves the timers are cleared and nothing fires later.
+		server.close.mock.calls[0][0]();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(exit).toHaveBeenCalledExactlyOnceWith(0);
+		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it("does not schedule connection cuts when the server has no closeAllConnections", () => {
+		const { shutdown } = setup();
+		shutdown();
+		// Only the force-exit timer exists for a minimal test double.
+		expect(vi.getTimerCount()).toBe(1);
+	});
 });
