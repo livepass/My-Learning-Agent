@@ -55,6 +55,16 @@ export interface MisconceptionFacts {
 	manualStatus: boolean;
 	/** The policy the server runs; `off` means no automatic repair. */
 	policy?: "off" | "repairing" | "suggest" | "reactivate";
+	/**
+	 * E5.3-A P00 (F04) — whether the evidence summary this card renders exists.
+	 *
+	 * A missing or unreadable summary leaves `independentItemCount` at its `?? 0`
+	 * fallback, which looks exactly like "no independent item yet". Offering the
+	 * continuation entry on that value sends the learner to a step the server may
+	 * refuse for a reason the card never displayed, so the entry stays off until
+	 * the summary is actually known and belongs to this record.
+	 */
+	evidenceKnown: boolean;
 }
 
 /**
@@ -72,6 +82,29 @@ export function canConfirmClosure(facts: MisconceptionFacts): boolean {
 	// not appear, and the card states the boundary instead.
 	if (facts.integrityBlocked) return false;
 	return facts.status === "repairing" && facts.proposedResolved && Boolean(facts.proposalId);
+}
+
+/**
+ * Whether 「继续针对性验证」 may be offered.
+ *
+ * E5.2-B3-P4-R2 (P01): after the first independent correct answer the record is
+ * `repairing`, and the concept's recommendation has already moved from `learn`
+ * to `practice`. The teaching entry therefore refuses it, so without this entry
+ * the second formal verification is unreachable from the product.
+ *
+ * The window is narrow on purpose. A proposal, a frozen fold, a closed record
+ * and a policy that never moves anything each mean "do not ask for another
+ * question here" — the card must say that instead of offering the action.
+ */
+export function canContinueRepair(facts: MisconceptionFacts): boolean {
+	// F04: without a summary that belongs to this record the card cannot say how
+	// many independent items were counted, so it must not offer the entry. An
+	// unknown count read as "0 items left" is exactly the dead button this removes.
+	if (!facts.evidenceKnown) return false;
+	if (facts.integrityBlocked) return false;
+	if (facts.proposedResolved) return false;
+	if (facts.policy === undefined || facts.policy === "off") return false;
+	return facts.status === "repairing" && facts.independentItemCount < 2;
 }
 
 /**

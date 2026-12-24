@@ -180,6 +180,77 @@ describe("MisconceptionCard", () => {
 		expect(document.body.textContent).toContain("第 2 条记录处未通过完整性校验");
 	});
 
+	it("R2-G01 a repairing record missing one independent item offers the continuation entry", () => {
+		// E5.2-B3-P4-R2 (P01): one independent correct is not enough, and the
+		// recommendation has already moved away from `learn`, so the profile card
+		// is the only place a learner can continue the repair. Without this the
+		// second formal verification is unreachable.
+		const onContinueRepair = vi.fn();
+		render(card({ summary: summary({ status: "repairing", independent_item_count: 1 }), onContinueRepair }));
+		expect(document.body.textContent).toContain("还需要再完成一道不同的针对性验证题");
+		fireEvent.click(screen.getByRole("button", { name: "继续针对性验证" }));
+		expect(onContinueRepair).toHaveBeenCalledTimes(1);
+	});
+
+	it("R2-G01 the continuation entry is withheld when it would be a lie", () => {
+		const onContinueRepair = vi.fn();
+		// `summary(...)` always returns a complete record; the tuple is typed to
+		// that, not to a partial, so the loop can hand it straight to the card.
+		const cases: Array<[MisconceptionEvidenceSummary, string]> = [
+			[summary({ status: "repairing", independent_item_count: 1, proposed_resolved: true, proposal_id: "mcp_cycle1" }), "proposal"],
+			[summary({ status: "repairing", independent_item_count: 2 }), "sufficient"],
+			[summary({ status: "repairing", independent_item_count: 1, integrity_error_seq: 2 }), "frozen"],
+			[summary({ status: "resolved", independent_item_count: 2 }), "closed"],
+		];
+		for (const [summaryValue, label] of cases) {
+			const { unmount } = render(card({ summary: summaryValue, onContinueRepair }));
+			expect(screen.queryByRole("button", { name: "继续针对性验证" }), label).toBeNull();
+			unmount();
+		}
+		// The card reads the record's status from the record itself, so a record
+		// that is not being repaired names both sides here; the server derives the
+		// summary's status from the record and never produces a disagreement.
+		{
+			const { unmount } = render(card({
+				item: record({ status: "active" }),
+				summary: summary({ status: "active", independent_item_count: 0 }),
+				onContinueRepair,
+			}));
+			expect(screen.queryByRole("button", { name: "继续针对性验证" }), "not repairing").toBeNull();
+			unmount();
+		}
+		// The shipped `off` policy never moves a record, so it must not offer a
+		// repair step either.
+		render(card({ summary: summary({ status: "repairing", independent_item_count: 1 }), policy: "off", onContinueRepair }));
+		expect(screen.queryByRole("button", { name: "继续针对性验证" })).toBeNull();
+	});
+
+	it("E5.3-A F04 a missing evidence summary never offers the continuation entry", () => {
+		// The defect the independent check found: `status: repairing` with no
+		// summary still drew 「继续针对性验证」, because the fallback count of 0 reads
+		// exactly like "no independent item yet". Without a summary there is
+		// nothing to state about the cycle, so the entry must not exist.
+		const onContinueRepair = vi.fn();
+		const { unmount } = render(card({
+			summary: undefined,
+			summaryUnavailable: true,
+			onContinueRepair,
+		}));
+		expect(screen.queryByRole("button", { name: "继续针对性验证" })).toBeNull();
+		expect(document.body.textContent).toContain("暂时无法读取");
+		unmount();
+	});
+
+	it("E5.3-A F04 a summary for another record cannot drive this card's entry", () => {
+		const onContinueRepair = vi.fn();
+		const { unmount } = render(card({
+			summary: summary({ misconception_id: "misc_other", concept_id: "concept_other", independent_item_count: 1 }),
+			onContinueRepair,
+		}));
+		expect(screen.queryByRole("button", { name: "继续针对性验证" })).toBeNull();
+		unmount();
+	});
+
 	it("P09 the manual editor is explicit about ownership", () => {
 		render(card());
 		fireEvent.click(screen.getByRole("button", { name: "手动修改" }));

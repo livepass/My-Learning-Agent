@@ -29,6 +29,10 @@ import {
 	parseMisconceptionReviewIntent,
 	type MisconceptionReviewIntent,
 } from "../../utils/misconception-review-intent.js";
+import {
+	VERIFICATION_RESUME_INTENT,
+	isVerificationResume,
+} from "../../utils/verification-intent.js";
 
 /**
  * Shell navigation.
@@ -227,6 +231,7 @@ function pageUrl(
 	learn?: LearnTarget,
 	actionIntent?: ActionIntentLink | null,
 	misconceptionReview?: MisconceptionReviewIntent | null,
+	verificationResume?: { sessionId: string } | null,
 ): URL {
 	const url = new URL(window.location.href);
 	url.searchParams.set(PAGE_PARAM, page);
@@ -321,6 +326,26 @@ function pageUrl(
 			: session;
 		if (id && isSafeReviewSessionId(id)) url.searchParams.set("session", id);
 		else url.searchParams.delete("session");
+	} else if (page === "practice" && verificationResume) {
+		// E5.3-A P00 (F03) — a formal verification's address is a deep link.
+		//
+		// The address names the conversation and nothing else: no teaching
+		// invitation, no question id, no answer. `syncSessionFromLocation` will
+		// re-open this conversation on refresh, and the page reads the question
+		// back from the record instead of generating a second one. This branch
+		// also keeps the address from claiming a due review or a closed-record
+		// review, both of which ask the server for something different.
+		url.searchParams.set(REVIEW_INTENT_PARAM, VERIFICATION_RESUME_INTENT);
+		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
+		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
+		url.searchParams.delete(COURSE_PARAM);
+		url.searchParams.delete(COURSE_VIEW_PARAM);
+		if (isSafeReviewSessionId(verificationResume.sessionId)) {
+			url.searchParams.set("session", verificationResume.sessionId);
+		} else {
+			url.searchParams.delete("session");
+		}
 	} else {
 		url.searchParams.delete("session");
 		url.searchParams.delete(REVIEW_INTENT_PARAM);
@@ -357,6 +382,16 @@ export function navigate(
 		 * Names the record only; the server re-resolves the target.
 		 */
 		misconceptionReview?: MisconceptionReviewIntent | null;
+		/**
+		 * E5.3-A P00 (F03): restore the conversation that holds a formal
+		 * verification question.
+		 *
+		 * It names the conversation and nothing else — no invitation, no question
+		 * id, no answer. The question is read back from that conversation's
+		 * learning record, so a refresh shows the question that already exists
+		 * instead of generating a second one.
+		 */
+		verificationResume?: { sessionId: string } | null;
 	} = {},
 ): void {
 	if (typeof window === "undefined") {
@@ -373,6 +408,7 @@ export function navigate(
 		options.learn,
 		options.actionIntent,
 		options.misconceptionReview,
+		options.verificationResume,
 	);
 	if (mode !== "replace" || url.href !== window.location.href) {
 		syncNavigationHistory(url, mode);
@@ -416,7 +452,12 @@ function syncSessionFromLocation(): void {
 	// its conversation, so the question it names disappeared from the screen.
 	const review = page === "practice" ? parseReviewIntent(search) : null;
 	const misconceptionReview = page === "practice" ? parseMisconceptionReviewIntent(search) : null;
-	if (page !== "learn" && !(page === "practice" && (review || misconceptionReview))) return;
+	// E5.3-A P00 (F03): a formal verification is a deep link as well. Without
+	// this branch, refreshing the second verification question kept the page but
+	// never re-opened its conversation, so the page said 「请先打开学习会话」 while
+	// the question was still sitting in that conversation's record.
+	const verificationResume = page === "practice" && isVerificationResume(search);
+	if (page !== "learn" && !(page === "practice" && (review || misconceptionReview || verificationResume))) return;
 	const wanted = sessionFromLocation();
 	if (!wanted) return;
 	// The review path is a deep link, so it accepts only a safe session id.

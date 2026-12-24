@@ -109,6 +109,67 @@ export async function getMisconceptionEvidence(
 }
 
 /**
+ * E5.2-B3-P4-R2 (P01) — where the repair of a `repairing` misconception can be
+ * continued, as the server derives it from persisted state.
+ *
+ * 「存在合法教学邀请」和「现在可以出题」是两个问题：前者说明这次修复仍然成立，
+ * 后者由那个会话自己的检查点决定。`action` 就是服务端给出的答案，页面据此决定
+ * 是恢复已有题目、等待评分，还是生成第二道题。
+ */
+export type RepairContinuationAction =
+	| "generate"
+	| "resume_question"
+	| "resume_attempt"
+	| "finish_other_question"
+	| "session_paused";
+
+export interface RepairContinuationAvailable {
+	availability: "available";
+	misconception_id: string;
+	concept_id: string;
+	description: string;
+	status: MisconceptionStatus;
+	policy: MisconceptionEvidenceView["policy"];
+	independent_item_count: number;
+	reason: "teaching_invitation";
+	course_id: string;
+	session_id: string;
+	/** 服务端已存的教学邀请；前端只回传，不构造。 */
+	offer_id: string;
+	target_description: string;
+	teaching_completed_at: string;
+	action: RepairContinuationAction;
+	question_id?: string;
+	question_version?: string;
+	attempt_stage?: string;
+}
+
+export interface RepairContinuationUnavailable {
+	availability: "unavailable";
+	misconception_id: string;
+	concept_id: string;
+	description: string;
+	status: MisconceptionStatus;
+	policy: MisconceptionEvidenceView["policy"];
+	independent_item_count: number;
+	/** 稳定原因码；文案由页面翻译，服务端同时给出可读 message。 */
+	reason: string;
+	message: string;
+}
+
+export type RepairContinuationView = RepairContinuationAvailable | RepairContinuationUnavailable;
+
+export async function getRepairContinuation(
+	miscId: string,
+	conceptId: string,
+): Promise<RepairContinuationView> {
+	const params = new URLSearchParams({ concept_id: conceptId });
+	return apiFetch<RepairContinuationView>(
+		`/api/learner/misconceptions/${encodeURIComponent(miscId)}/repair-continuation?${params.toString()}`,
+	);
+}
+
+/**
  * The same information for every record, for the profile list.
  *
  * One read for the section: the list shows the counted items and newest verdict

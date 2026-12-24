@@ -1774,9 +1774,28 @@ export async function runSideChannelCompletion(request: ModelCompletionRequest):
 				...baseOptions,
 				...(thinking.samplingParams ? { samplingParams: thinking.samplingParams } : {}),
 			});
+		// E5.2-B3-P4-R2 (P04): usage is reported for every terminal outcome, not
+		// only for a usable reply. A truncated or failed call is billable too, and
+		// leaving it out made the acceptance ledger unable to bound the spend.
+		// Counts only — never the prompt, the reply or anything identifying content.
+		const logSideChannelUsage = (stopReason: string) => {
+			obsLogger.info({
+				event: "side_channel_usage",
+				provider: identity.provider_id,
+				model: identity.model_id,
+				stopReason,
+				maxTokens: request.maxTokens,
+				inputTokens: response.usage?.input ?? null,
+				outputTokens: response.usage?.output ?? null,
+				totalTokens: response.usage?.totalTokens ?? null,
+				cacheReadTokens: response.usage?.cacheRead ?? null,
+				elapsedMs: Date.now() - startedAt,
+			});
+		};
 		if (response.stopReason === "error") {
 			// Keep the provider's reason (never credentials or the prompt) so a
 			// failed side channel is diagnosable from the server log.
+			logSideChannelUsage(response.stopReason);
 			logger.warn({
 				provider: identity.provider_id,
 				model: identity.model_id,
@@ -1793,6 +1812,7 @@ export async function runSideChannelCompletion(request: ModelCompletionRequest):
 			// side-channel call left no trace in the server log and could not be
 			// told apart from a provider outage. Log it like the error branch —
 			// counts and stop reason only, never the prompt or the partial reply.
+			logSideChannelUsage(response.stopReason);
 			logger.warn({
 				provider: identity.provider_id,
 				model: identity.model_id,
@@ -1803,6 +1823,8 @@ export async function runSideChannelCompletion(request: ModelCompletionRequest):
 			return { status: "truncated", message: "模型回复被截断（达到长度上限），请重试。" };
 		}
 		if (response.stopReason === "aborted") {
+			// 调用方中止的请求同样已经产生用量，不能因为不是“正常完成”就丢弃。
+			logSideChannelUsage(response.stopReason);
 			return { status: "aborted" };
 		}
 		const text = response.content
@@ -1810,23 +1832,11 @@ export async function runSideChannelCompletion(request: ModelCompletionRequest):
 			.map((item) => item.text)
 			.join("\n")
 			.trim();
-		if (!text) return { status: "empty" };
-		// E5.2-B3-P4-R1: side-channel calls (question generation, scoring) are
-		// billable turns too, and they left no usage trace — an acceptance ledger
-		// could price the chat turn but not the calls it depends on. Counts only:
-		// never the prompt, the reply, or anything identifying learner content.
-		obsLogger.info({
-			event: "side_channel_usage",
-			provider: identity.provider_id,
-			model: identity.model_id,
-			stopReason: response.stopReason,
-			maxTokens: request.maxTokens,
-			inputTokens: response.usage?.input ?? null,
-			outputTokens: response.usage?.output ?? null,
-			totalTokens: response.usage?.totalTokens ?? null,
-			cacheReadTokens: response.usage?.cacheRead ?? null,
-			elapsedMs: Date.now() - startedAt,
-		});
+		if (!text) {
+			logSideChannelUsage(response.stopReason);
+			return { status: "empty" };
+		}
+		logSideChannelUsage(response.stopReason);
 		return { status: "ok", text, model: identity };
 	} catch (err) {
 		if (timedOut || controller.signal.aborted) return { status: "timeout" };

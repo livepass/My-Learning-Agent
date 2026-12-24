@@ -10,6 +10,7 @@ import { MisconceptionEvidence } from "./MisconceptionEvidence.js";
 import {
 	MISCONCEPTION_STATUS_ORDER,
 	canConfirmClosure,
+	canContinueRepair,
 	canRequestReview,
 	misconceptionStatusTone,
 	statusExplanationKey,
@@ -47,6 +48,18 @@ export interface MisconceptionCardProps {
 	onRequestReview: (item: Misconception) => void;
 	/** 「继续练习」: the closure prompt's fourth action. */
 	onContinuePractice: (item: Misconception) => void;
+	/**
+	 * E5.2-B3-P4-R2 (P01) — 「继续针对性验证」.
+	 *
+	 * The click asks the server where this repair can still be continued; the
+	 * card never decides that itself. Absent means the page cannot offer the
+	 * action, so the card must not draw a button that leads nowhere.
+	 */
+	onContinueRepair?: (item: Misconception) => void;
+	/** True while this card's continuation query is in flight. */
+	continueRepairBusy?: boolean;
+	/** The server's reason the continuation cannot start, shown in place. */
+	continueRepairMessage?: string;
 }
 
 export function MisconceptionCard({
@@ -58,6 +71,9 @@ export function MisconceptionCard({
 	summaryUnavailable,
 	onRequestReview,
 	onContinuePractice,
+	onContinueRepair,
+	continueRepairBusy = false,
+	continueRepairMessage,
 }: MisconceptionCardProps) {
 	const { t } = useTranslation();
 	const evidenceId = useId();
@@ -89,6 +105,14 @@ export function MisconceptionCard({
 		integrityBlocked: summary?.integrity_error_seq !== undefined,
 		manualStatus: summary?.manual_status === true || Boolean(item.manual?.status),
 		...(policy ? { policy } : {}),
+		// F04: only a summary that exists *and* belongs to this record may drive
+		// the continuation entry. The section already keys by both ids, so this
+		// also covers a summary handed in by a caller that forgot to.
+		evidenceKnown: Boolean(
+			summary
+			&& summary.misconception_id === item.misconception_id
+			&& summary.concept_id === item.concept_id,
+		),
 	};
 
 	/**
@@ -117,6 +141,14 @@ export function MisconceptionCard({
 	};
 
 	const showClosure = canConfirmClosure(facts) && !proposalDismissed;
+	/**
+	 * E5.2-B3-P4-R2 (P01) — the continuation entry.
+	 *
+	 * Only drawn when the page actually wired a handler: a button that cannot
+	 * ask the server anything must not exist. `canContinueRepair` already keeps
+	 * the window narrow (live record, one counted item, no proposal, no freeze).
+	 */
+	const showContinue = canContinueRepair(facts) && Boolean(onContinueRepair);
 
 	return (
 		<div className="mla-misconception-card">
@@ -181,6 +213,47 @@ export function MisconceptionCard({
 				<p role="alert" className="mla-small" style={{ margin: 0, color: "var(--inno-danger)" }}>
 					{t("profile.misconceptions.evidence.integrity", { seq: summary.integrity_error_seq })}
 				</p>
+			) : null}
+
+			{/*
+			 * E5.2-B3-P4-R2 (P01) — the second formal verification is unreachable
+			 * from the teaching entry once the record is `repairing`: the concept's
+			 * recommendation moved to `practice`, so `learn` refuses it. This is the
+			 * product's only remaining entry, and the click asks the server where
+			 * the original invitation still lives.
+			 */}
+			{showContinue ? (
+				<section className="mla-misconception-continuation" aria-labelledby={`${evidenceId}-continuation`}>
+					<div className="mla-inline" style={{ gap: 8, flexWrap: "wrap" }}>
+						<Badge tone="warning">{t("profile.misconceptions.statusOptions.repairing")}</Badge>
+						<span className="mla-small mla-muted">
+							{t("profile.misconceptions.continuation.progress", {
+								done: facts.independentItemCount,
+								total: 2,
+							})}
+						</span>
+					</div>
+					<p id={`${evidenceId}-continuation`} className="mla-small" style={{ margin: 0 }}>
+						{t("profile.misconceptions.continuation.need")}
+					</p>
+					<div className="mla-inline" style={{ gap: 8, flexWrap: "wrap" }}>
+						<Button
+							variant="primary"
+							size="xs"
+							disabled={continueRepairBusy}
+							onClick={() => onContinueRepair?.(item)}
+						>
+							{continueRepairBusy
+								? t("profile.misconceptions.continuation.checking")
+								: t("profile.misconceptions.continuation.action")}
+						</Button>
+					</div>
+					{continueRepairMessage ? (
+						<p role="alert" className="mla-small" style={{ margin: 0, color: "var(--inno-danger)" }}>
+							{continueRepairMessage}
+						</p>
+					) : null}
+				</section>
 			) : null}
 
 			{showClosure ? (

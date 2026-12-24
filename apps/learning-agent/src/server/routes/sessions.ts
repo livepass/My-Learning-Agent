@@ -41,8 +41,7 @@ import { clearWorkspaceActivity } from "../workspace-activity-store.js";
 import { HttpError, json, matchRoute, readBody } from "../http-helpers.js";
 import { refuseChatWrite } from "../chat-write-guard.js";
 import {
-	isSessionManuallyArchived,
-	isSessionManuallyArchivedAsync,
+	readSessionArchiveStateAsync,
 	sessionArchiveMetadataPath,
 	withArchiveMetadataLock,
 } from "../session-archive-store.js";
@@ -255,7 +254,23 @@ async function refusesReadOnlySessionWrite(
 	// E4.7-R1: two independent states can make a conversation history-only.
 	// The session's own flag is checked first because it is the learner's direct
 	// action and names a different remedy than an archived parent course.
-	if (isSessionManuallyArchived(ctx.dataDir, sessionId)) {
+	//
+	// E5.3-A P00 (F01): the flag is three-valued now. A corrupt or unreadable
+	// `archives.json` is `unknown`, and "unknown" must never be read as "not
+	// archived" — accepting an invitation on that state used to generate a
+	// formal question while the profile page reported the same state as
+	// unconfirmable. Every write path (init, pause/resume, accept, generate,
+	// answer, finalize) goes through here, so one refusal covers them all.
+	const archiveState = await readSessionArchiveStateAsync(ctx.dataDir, sessionId);
+	if (archiveState === "unknown") {
+		json(res, 503, {
+			error: "session_unavailable",
+			message: "会话的归档状态暂时无法确认，本次没有写入；请检查数据目录后重试。",
+			category: "sessions",
+		});
+		return true;
+	}
+	if (archiveState === "archived") {
 		json(res, 409, {
 			error: "session_archived",
 			message: "该会话已归档，仅供查看；请在「系统设置 → 归档会话」恢复会话后再继续学习。",
@@ -1376,7 +1391,13 @@ export async function handleSessionsRoutes(
 				// inside the record store's write boundary, so an archive that landed
 				// during the model call refuses the new question instead of appending
 				// it to an archived session.
-				sessionWritable: async () => !(await isSessionManuallyArchivedAsync(ctx.dataDir, basename(sessionPath))),
+				//
+				// E5.3-A P00 (F01): same three-valued rule as the route guards. A
+				// corrupt archive file is `unknown`, and an unknown state is not
+				// writable — committing there would publish a formal question on a
+				// state the profile page reports as unconfirmable.
+				sessionWritable: async () =>
+					(await readSessionArchiveStateAsync(ctx.dataDir, basename(sessionPath))) === "writable",
 				// The archive flag has its own owner and queue; taking it around the
 				// commit makes archive and commit mutually exclusive in this process.
 				withWriteEligibilityLock: withArchiveMetadataLock,

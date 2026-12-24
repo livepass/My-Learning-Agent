@@ -5278,6 +5278,22 @@ button.mla-archive-group-head:hover,
 	background: var(--inno-success-bg);
 }
 
+/*
+ * E5.2-B3-P4-R2 (P01) — the continuation entry.
+ *
+ * A warning-toned block, not a success one: one counted item is progress, and
+ * progress is not a conclusion. It sits above the closure box because the two
+ * are mutually exclusive by construction.
+ */
+.mla-misconception-continuation {
+	display: grid;
+	gap: 8px;
+	padding: 11px 13px;
+	border-radius: 10px;
+	border: 1px solid color-mix(in srgb, var(--inno-warning) 30%, transparent);
+	background: var(--inno-warning-bg);
+}
+
 .mla-misconception-closure-text {
 	margin: 0;
 	font-size: 13px;

@@ -205,6 +205,17 @@ export interface MisconceptionRepairTarget {
 	/** Who proposed the candidate; the qualification always comes from the server. */
 	source: "learner_selected" | "agent_proposed";
 	/**
+	 * E5.2-B3-P4-R2 (P02) — the repair cycle this target was confirmed in.
+	 *
+	 * A manual status edit or a target negative restarts the cycle: the count of
+	 * independent items starts over, so an invitation confirmed before the
+	 * restart may no longer authorise a question afterwards. Comparing these
+	 * owner-issued numbers keeps that judgment off the wall clock.
+	 *
+	 * Absent on targets frozen before R2; those keep the previous behaviour.
+	 */
+	cycle?: MisconceptionRepairCycleIdentity;
+	/**
 	 * E5.2-B3-P2: what this verification is for.
 	 *
 	 * - absent / `"repair"`: the record is still broken and the question checks
@@ -217,6 +228,21 @@ export interface MisconceptionRepairTarget {
 	 * Optional so every target frozen before P2 keeps its meaning.
 	 */
 	purpose?: "repair" | "review";
+}
+
+/**
+ * E5.2-B3-P4-R2 (P02) — which repair cycle a frozen target belongs to.
+ *
+ * Both values are written by their existing owners: `started_by_seq` comes from
+ * the diagnosis fold (the ledger position that restarted the cycle) and
+ * `manual_edit` is the human status stamp's own counter. No clock is involved,
+ * so a skewed wall clock cannot make an old invitation look current.
+ */
+export interface MisconceptionRepairCycleIdentity {
+	/** Ledger position that started the cycle; `null` for the initial one. */
+	started_by_seq: number | null;
+	/** `manual.status.edit` at confirmation time, or `null` without a manual edit. */
+	manual_edit: number | null;
 }
 
 /** A confirmed target plus the opaque handle a later request may echo. */

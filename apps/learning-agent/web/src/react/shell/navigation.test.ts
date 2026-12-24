@@ -431,6 +431,39 @@ describe("E5.1 recommendation action navigation", () => {
 		expect(params.get("action_course_id")).toBeNull();
 	});
 
+	it("E5.3-A F03: a verification resume entry keeps its conversation and drops every other intent", () => {
+		const stop = startShellNavigation();
+		navigate("practice", {
+			history: "push",
+			session: "verify.jsonl",
+			verificationResume: { sessionId: "verify.jsonl" },
+		});
+		const params = new URL(window.location.href).searchParams;
+		expect(params.get("page")).toBe("practice");
+		expect(params.get("intent")).toBe("verification_resume");
+		expect(params.get("session")).toBe("verify.jsonl");
+		// The address must not carry a credential, a question id or an answer.
+		expect(params.get("review_question_id")).toBeNull();
+		expect(params.get("action_repair_offer_id")).toBeNull();
+		expect(params.get("action_misconception_id")).toBeNull();
+		stop();
+	});
+
+	it("E5.3-A F03: a refresh of a verification address re-opens its conversation", () => {
+		window.history.replaceState(null, "", "/?page=practice&intent=verification_resume&session=verify.jsonl");
+		const stop = startShellNavigation();
+		expect(appStore.activePage).toBe("practice");
+		expect(store.openSession).toHaveBeenCalledWith("verify.jsonl", { historyMode: "none" });
+		stop();
+	});
+
+	it("E5.3-A F03: a verification address with an unsafe session id restores nothing", () => {
+		window.history.replaceState(null, "", "/?page=practice&intent=verification_resume&session=../evil");
+		const stop = startShellNavigation();
+		expect(store.openSession).not.toHaveBeenCalled();
+		stop();
+	});
+
 	it("carries the owning course on a review entry and clears the action ones", () => {
 		navigate("practice", {
 			session: null,

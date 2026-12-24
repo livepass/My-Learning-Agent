@@ -8,6 +8,7 @@ import type {
 	LearnerProfile,
 	LearningEvent,
 	Misconception,
+	MisconceptionRepairCycleIdentity,
 	MisconceptionRepairOffer,
 	MisconceptionRepairTarget,
 	TeachingVerificationClaim,
@@ -122,6 +123,29 @@ function admissible(item: Misconception, purpose: RepairTargetPurpose): boolean 
 }
 
 /**
+ * E5.2-B3-P4-R2 (P02) — which repair cycle a record is in right now.
+ *
+ * Both numbers are issued by their existing owners: `started_by_seq` by the
+ * diagnosis fold (the ledger position that restarted the period) and
+ * `manual_edit` by the human-status stamp's own monotonic counter. Two manual
+ * edits with no evidence in between share a `started_by_seq`, which is exactly
+ * the case the edit counter separates. No clock is read, so a skewed wall clock
+ * cannot make an invitation from an earlier cycle look current.
+ */
+export function repairCycleIdentityOf(item: Misconception): MisconceptionRepairCycleIdentity {
+	const state = item.diagnosis_state;
+	return {
+		started_by_seq: state?.rule_version === 2 ? (state.cycle_started_by_seq ?? null) : null,
+		manual_edit: item.manual?.status?.edit ?? null,
+	};
+}
+
+/** Whether a frozen cycle identity still describes the record's current one. */
+export function sameRepairCycle(a: MisconceptionRepairCycleIdentity, b: MisconceptionRepairCycleIdentity): boolean {
+	return a.started_by_seq === b.started_by_seq && a.manual_edit === b.manual_edit;
+}
+
+/**
  * Resolve one candidate into a formal target, or refuse with a stable code.
  *
  * The concept and course are the caller's *server-resolved* context; the
@@ -175,6 +199,9 @@ export function resolveRepairTarget(deps: ResolveRepairTargetDeps): RepairTarget
 			confirmed_at: deps.now.toISOString(),
 			source: deps.source,
 			purpose,
+			// P02: freeze the cycle this target was confirmed in, so a later
+			// re-check can tell that the record restarted and the target is stale.
+			cycle: repairCycleIdentityOf(item),
 		},
 	};
 }
@@ -285,6 +312,31 @@ export function isCurrentRepairOffer(input: {
 	return input.teaching?.offer_id === input.expectedOfferId;
 }
 
+/**
+ * E5.3-A P00 (F02) — whether a frozen offer still belongs to the record's cycle.
+ *
+ * A target written before R2 carries no `cycle`, so it cannot prove which
+ * repair round it belongs to. Such an invitation stays usable only while the
+ * record has never restarted its cycle (`started_by_seq` and `manual_edit` both
+ * null). Once a human reset the status or a target negative restarted the
+ * period, an unfrozen invitation is refused instead of trusted — otherwise a
+ * manual `active` → `repairing` round trip would silently resurrect it.
+ *
+ * Deliberately conservative: an unprovable invitation costs one new lesson,
+ * while honouring a stale one would credit the wrong cycle.
+ */
+export function frozenCycleMatchesCurrent(
+	live: MisconceptionRepairCycleIdentity | undefined,
+	frozen: MisconceptionRepairCycleIdentity | undefined,
+): boolean {
+	if (!frozen) {
+		if (!live) return true;
+		return live.started_by_seq === null && live.manual_edit === null;
+	}
+	if (!live) return false;
+	return sameRepairCycle(live, frozen);
+}
+
 /** The frozen snapshot still describes the same record and the same meaning. */
 export function sameRepairTarget(a: MisconceptionRepairTarget | undefined, b: MisconceptionRepairTarget | undefined): boolean {
 	if (!a || !b) return false;
@@ -294,7 +346,11 @@ export function sameRepairTarget(a: MisconceptionRepairTarget | undefined, b: Mi
 		&& canonicalizeMisconceptionDescription(a.description) === canonicalizeMisconceptionDescription(b.description)
 		// A review offer must not be satisfied by a repair target of the same
 		// record: the two ask different questions of the learner.
-		&& (a.purpose ?? "repair") === (b.purpose ?? "repair");
+		&& (a.purpose ?? "repair") === (b.purpose ?? "repair")
+		// P02/F02: `a` is the live target re-resolved from the profile, `b` the
+		// frozen one the request echoes. A frozen cycle that no longer matches
+		// (or none at all on a restarted record) is a different target.
+		&& frozenCycleMatchesCurrent(a.cycle, b.cycle);
 }
 
 export interface RevalidateRepairTargetDeps {
