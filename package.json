@@ -1,7 +1,7 @@
 {
   "name": "my-learning-agent",
   "productName": "My Learning Agent",
-  "version": "0.8.0-alpha.1",
+  "version": "0.8.0-alpha.2",
   "private": true,
   "description": "My Learning Agent: a local-first AI learning desktop application",
   "author": "My Learning Agent contributors (based on Inno Agent, upstream)",
