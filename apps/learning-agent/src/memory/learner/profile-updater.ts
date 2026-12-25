@@ -10,7 +10,7 @@ import type {
 	MisconceptionManualField,
 } from "./types.js";
 import { mutateProfile, LearnerStoreError } from "./profile-store.js";
-import { nextManualStamp } from "./projection.js";
+import { nextManualStamp, withoutStaleClosureProposal } from "./projection.js";
 import { assertMisconceptionUpdateAllowed, mergeMisconceptionRecords } from "./misconception-identity.js";
 
 /**
@@ -114,7 +114,12 @@ function markGoalManual(profile: LearnerProfile, goal: LearningGoal): LearningGo
 }
 
 function markMisconceptionManual(profile: LearnerProfile, item: Misconception): Misconception {
-	return { ...item, manual: { ...(item.manual ?? {}), ...stampFields(profile, MISCONCEPTION_FIELDS) } };
+	// E5.2-B3-P3 (P02): an explicit write is the human decision; a closure the
+	// fold had merely proposed is stale from that moment on.
+	return withoutStaleClosureProposal({
+		...item,
+		manual: { ...(item.manual ?? {}), ...stampFields(profile, MISCONCEPTION_FIELDS) },
+	});
 }
 
 function markPreferencesManual(

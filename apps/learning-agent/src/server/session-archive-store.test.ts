@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	isSessionManuallyArchived,
 	isSessionManuallyArchivedAsync,
+	readSessionArchiveStateAsync,
 	sessionArchiveMetadataPath,
 	withArchiveMetadataLock,
 } from "./session-archive-store.js";
@@ -46,6 +47,33 @@ describe("archive flag readers", () => {
 
 	it("treats a missing file as not archived", async () => {
 		expect(await isSessionManuallyArchivedAsync(dir, "a.jsonl")).toBe(false);
+	});
+});
+
+describe("archive state (E5.3-A P00/F01)", () => {
+	it("separates archived, restored, unknown-session and missing state", async () => {
+		await seed({ "a.jsonl": true, "b.jsonl": false });
+		expect(await readSessionArchiveStateAsync(dir, "a.jsonl")).toBe("archived");
+		expect(await readSessionArchiveStateAsync(dir, "b.jsonl")).toBe("writable");
+		expect(await readSessionArchiveStateAsync(dir, "c.jsonl")).toBe("writable");
+	});
+
+	it("treats a missing file as the first run, not as an unknown state", async () => {
+		// The distinction this pins: "no file yet" is a legitimate empty archive,
+		// while "cannot read the file" must never be read as "not archived".
+		expect(await readSessionArchiveStateAsync(dir, "a.jsonl")).toBe("writable");
+	});
+
+	it("reports a corrupt file as unknown", async () => {
+		await seed({ "a.jsonl": false });
+		await writeFile(sessionArchiveMetadataPath(dir), "{not json", "utf-8");
+		expect(await readSessionArchiveStateAsync(dir, "a.jsonl")).toBe("unknown");
+	});
+
+	it("reports a non-boolean entry as corrupt", async () => {
+		await mkdir(join(dir, "sessions"), { recursive: true });
+		await writeFile(sessionArchiveMetadataPath(dir), JSON.stringify({ "a.jsonl": "yes" }), "utf-8");
+		expect(await readSessionArchiveStateAsync(dir, "a.jsonl")).toBe("unknown");
 	});
 });
 

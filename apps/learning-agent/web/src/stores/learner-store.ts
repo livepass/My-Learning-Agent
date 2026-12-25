@@ -8,6 +8,9 @@ import {
 	updateKnowledge as apiUpdateKnowledge,
 	updateMisconception as apiUpdateMisconception,
 	getLearningRecommendations,
+	getMisconceptionEvidenceSummary,
+	confirmMisconceptionClosure as apiConfirmMisconceptionClosure,
+	type MisconceptionEvidenceSummaryResult,
 } from "../api/learner.js";
 import type {
 	LearnerProfile,
@@ -22,11 +25,72 @@ interface LearnerStoreEvents {
 	change: void;
 }
 
+/**
+ * E5.3-A-R2.2 (P1-01) — learner error text must be learner-readable.
+ *
+ * The server's stable error code (data.error) is mapped to a friendly message;
+ * a server sentence is only reused when it is not an internal/technical
+ * string. Raw "Internal server error", filesystem error codes or stack traces
+ * are never returned to the UI.
+ */
+const INTERNAL_ERROR_TEXT = /internal server error|\bE(PERM|ACCES|NOENT|ROFS|NOTDIR|EXIST|INVAL)\b|\bat\s+\S+:\d+|stack trace|TypeError|ReferenceError/i;
+
+function stableServerCode(err: unknown): string | undefined {
+	const code = (err as { data?: { error?: unknown } } | undefined)?.data?.error;
+	return typeof code === "string" ? code : undefined;
+}
+
+function safeServerMessage(err: unknown): string {
+	const data = (err as { data?: { message?: unknown } } | undefined)?.data;
+	const message = typeof data?.message === "string" ? data.message.trim() : "";
+	return message && !INTERNAL_ERROR_TEXT.test(message) ? message : "";
+}
+
+function codeMessage(code: string | undefined): string | null {
+	if (code === "storage_unavailable") return "无法访问本地学习数据目录，请检查存储位置或目录权限。";
+	if (code === "workspace_unavailable") return "当前工作区暂时不可用，部分文件功能受到限制。";
+	if (code === "app_initialization_failed") return "应用初始化未完成，请稍后重试。";
+	return null;
+}
+
+/** A plain (non-internal) Error message, e.g. a local network error. */
+function rawErrorIfSafe(err: unknown): string {
+	if (!(err instanceof Error)) return "";
+	const raw = err.message.trim();
+	if (!raw || INTERNAL_ERROR_TEXT.test(raw)) return "";
+	return raw;
+}
+
 /** One public message for both global and concept-scoped recommendation reads. */
 function recommendationErrorMessage(err: unknown): string {
+	const mapped = codeMessage(stableServerCode(err));
+	if (mapped) return mapped;
+	const serverMessage = safeServerMessage(err);
+	if (serverMessage) return serverMessage;
 	const status = (err as { status?: number } | undefined)?.status;
 	if (status === 503) return "学习档案暂时不可用，无法生成下一步建议。";
-	return err instanceof Error ? err.message : String(err);
+	const raw = rawErrorIfSafe(err);
+	if (raw) return raw;
+	return "学习档案暂时不可用，无法生成下一步建议。";
+}
+
+/**
+ * Learner-store error text: the server's own reason when it sent one.
+ *
+ * A closure confirmation refused with 409 is not an outage — it means the
+ * evidence changed — so the message must come from the server rather than from
+ * a status-code table that would call every conflict "please retry".
+ */
+function describeLearnerError(err: unknown): string {
+	const mapped = codeMessage(stableServerCode(err));
+	if (mapped) return mapped;
+	const serverMessage = safeServerMessage(err);
+	if (serverMessage) return serverMessage;
+	const status = (err as { status?: number } | undefined)?.status;
+	if (status === 503) return "学习档案暂时不可用，请稍后重试。";
+	const raw = rawErrorIfSafe(err);
+	if (raw) return raw;
+	return "学习档案暂时不可用，请稍后重试。";
 }
 
 class LearnerStoreImpl extends EventEmitter<LearnerStoreEvents> {
@@ -60,7 +124,7 @@ class LearnerStoreImpl extends EventEmitter<LearnerStoreEvents> {
 		try {
 			this.profile = await getLearnerProfile();
 		} catch (err) {
-			this.error = err instanceof Error ? err.message : String(err);
+			this.error = describeLearnerError(err);
 		} finally {
 			this.isLoading = false;
 			this.emit("change", undefined);
@@ -212,6 +276,68 @@ class LearnerStoreImpl extends EventEmitter<LearnerStoreEvents> {
 			};
 			this.emit("change", undefined);
 		}
+	}
+
+	/**
+	 * E5.2-B3-P4 — the section's evidence summary, read on its own.
+	 *
+	 * It lives beside the profile because it explains the same records, but it
+	 * is *not* folded into `profile`: the server owns both, and merging them in
+	 * the store would create a second shape of a misconception the rest of the
+	 * app does not know about.
+	 */
+	misconceptionEvidence: MisconceptionEvidenceSummaryResult | null = null;
+	misconceptionEvidenceLoading = false;
+	misconceptionEvidenceError: string | null = null;
+	private _evidenceTicket = 0;
+
+	async loadMisconceptionEvidence(): Promise<void> {
+		const ticket = ++this._evidenceTicket;
+		this.misconceptionEvidenceLoading = true;
+		this.misconceptionEvidenceError = null;
+		this.emit("change", undefined);
+		try {
+			const result = await getMisconceptionEvidenceSummary();
+			if (ticket !== this._evidenceTicket) return;
+			this.misconceptionEvidence = result;
+		} catch (err) {
+			if (ticket !== this._evidenceTicket) return;
+			// Keep the previous summary on screen: it still describes the records
+			// it was read for, and the page labels it as stale rather than empty.
+			this.misconceptionEvidenceError = describeLearnerError(err);
+		} finally {
+			if (ticket === this._evidenceTicket) {
+				this.misconceptionEvidenceLoading = false;
+				this.emit("change", undefined);
+			}
+		}
+	}
+
+	/**
+	 * Confirm a closure the fold proposed, then refresh both reads.
+	 *
+	 * A refusal is returned to the caller, not swallowed: the page must show the
+	 * server's reason (the evidence no longer supports closing the record) and
+	 * re-read, because the proposal it rendered is now known to be stale.
+	 */
+	async confirmMisconceptionClosure(
+		miscId: string,
+		input: { concept_id: string; description: string; proposal_id: string },
+	): Promise<{ ok: true } | { ok: false; message: string }> {
+		this.isSaving = true;
+		this.emit("change", undefined);
+		try {
+			await apiConfirmMisconceptionClosure(miscId, input);
+		} catch (err) {
+			await this.load();
+			void this.loadMisconceptionEvidence();
+			return { ok: false, message: describeLearnerError(err) };
+		} finally {
+			this.isSaving = false;
+		}
+		await this.load();
+		void this.loadMisconceptionEvidence();
+		return { ok: true };
 	}
 }
 

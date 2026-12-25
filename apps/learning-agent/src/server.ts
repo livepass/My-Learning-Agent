@@ -5,14 +5,14 @@ import { disabledRouteCapability } from "./server/capability-policy.js";
 import "source-map-support/register.js";
 
 import { createServer, type IncomingMessage as HttpReq, type ServerResponse } from "node:http";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
 import { EnvHttpProxyAgent, setGlobalDispatcher } from "undici";
 import { loadConfig, type InnoConfig } from "./config.js";
 import { installFetchLogger } from "./utils/fetch-logger.js";
 import { applyProviderProxyBypass } from "./utils/proxy-bypass.js";
-import { ensureDir, readJson, readText, statFile, writeJson } from "./storage/file-store.js";
+import { drainPendingAsyncWrites, ensureDir, readJson, readText, statFile, writeJson } from "./storage/file-store.js";
 import { initializeLearnerStore, setDiagnosisPolicy } from "./memory/learner/profile-store.js";
 import {
 	getCurrentSessionId,
@@ -72,7 +72,7 @@ import { createGracefulShutdownHandler, installProcessFallbacks } from "./utils/
 import { questionBridge } from "./agent/question-bridge.js";
 import { permissionBridge } from "./agent/permission-bridge.js";
 import { streamRegistry } from "./chat/stream-registry.js";
-import { TEMP_WORKSPACE_ID, WorkspaceRegistry } from "./workspace/workspace-registry.js";
+import { TEMP_WORKSPACE_ID, WorkspaceRegistry, WorkspaceRegistryError } from "./workspace/workspace-registry.js";
 
 // ---------------------------------------------------------------------------
 // Bootstrap
@@ -98,6 +98,9 @@ const port = parsed.options.port
 
 // Config is loaded on first API request, not at startup.
 let config!: InnoConfig;
+// E5.3-A-R2 (P0-01): the desktop graceful-shutdown request is accepted once;
+// repeated authorized requests are idempotent and do not restart the shutdown.
+let desktopShutdownRequested = false;
 let capabilities!: EffectiveCapabilities;
 
 // ---------------------------------------------------------------------------
@@ -128,26 +131,153 @@ let bootstrapPromise: Promise<void> | null = null;
 let agentReadyPromise: Promise<void> | null = null;
 
 /**
+ * E5.3-A-R2.2 (P0-03) — structured bootstrap errors.
+ *
+ * Core storage (learner records, session metadata, config) failing is a real
+ * initialization failure and must be reported as such. A workspace-only
+ * failure is an optional capability failure: the core stores stay usable and
+ * workspace-dependent operations report `workspace_unavailable`.
+ */
+type ApplicationBootstrapErrorCode = "storage_unavailable" | "app_initialization_failed";
+
+class ApplicationBootstrapError extends Error {
+	readonly code: ApplicationBootstrapErrorCode;
+	/** Underlying filesystem error code (EPERM/EACCES/...) only — never a path. */
+	readonly errorCode: string | null;
+
+	constructor(code: ApplicationBootstrapErrorCode, errorCode: string | null = null) {
+		super(code);
+		this.name = "ApplicationBootstrapError";
+		this.code = code;
+		this.errorCode = errorCode;
+	}
+}
+
+class WorkspaceUnavailableError extends Error {
+	readonly code = "workspace_unavailable";
+	constructor() {
+		super("workspace_unavailable");
+		this.name = "WorkspaceUnavailableError";
+	}
+}
+
+interface WorkspaceRuntimeState {
+	available: boolean;
+	source: string;
+	reason: string | null;
+}
+
+let workspaceState: WorkspaceRuntimeState = { available: false, source: "unknown", reason: null };
+let workspaceLastAttemptAt = 0;
+const WORKSPACE_RETRY_COOLDOWN_MS = 2_000;
+const BOOTSTRAP_FAILURE_COOLDOWN_MS = 1_000;
+let bootstrapFailure: { error: ApplicationBootstrapError; at: number } | null = null;
+
+function fsErrorCode(error: unknown): string | null {
+	const code = (error as { code?: unknown } | undefined)?.code;
+	return typeof code === "string" && /^[A-Z0-9_]+$/.test(code) ? code : null;
+}
+
+/** Core persistence directories: failing here is a real startup failure. */
+function ensureCoreDirectory(dirPath: string, stage: string): void {
+	try {
+		ensureDir(dirPath);
+	} catch (err) {
+		const errorCode = fsErrorCode(err);
+		throw new ApplicationBootstrapError("storage_unavailable", errorCode);
+	}
+}
+
+function workspaceSourceLabel(): string {
+	const raw = process.env.INNO_WORKSPACE_SOURCE?.trim() ?? "";
+	return raw && /^[a-z_]+$/.test(raw) ? raw : "unknown";
+}
+
+/**
+ * Workspace initialization is isolated from core bootstrap: a failure here
+ * marks the workspace unavailable (sanitized diagnostic, one log line per
+ * attempt) and lets the core learning APIs initialize normally. Both the
+ * workspace directory creation and the registry bootstrap run inside this
+ * single guard.
+ */
+async function initializeWorkspace(): Promise<void> {
+	workspaceLastAttemptAt = Date.now();
+	const source = workspaceSourceLabel();
+	const registry = new WorkspaceRegistry(paths.workspaceDir, dataDir);
+	if (process.env.INNO_WORKSPACE_UNAVAILABLE === "1") {
+		registry.markUnavailable("workspace_unavailable");
+		workspaceRegistry = registry;
+		workspaceState = { available: false, source, reason: "workspace_unavailable" };
+		logger.warn({ workspaceSource: source, reason: "workspace_unavailable" }, "workspace unavailable; core learning data remains available");
+		return;
+	}
+	try {
+		await registry.ensureBootstrapped(process.env.INNO_DESKTOP === "1" ? source : undefined);
+		workspaceRegistry = registry;
+		const rootMismatch = registry.isRootMismatch();
+		workspaceState = { available: true, source, reason: rootMismatch ? "workspace_root_changed" : null };
+		logger.info({ workspaceSource: source, fallback: source === "user_data_fallback", rootMismatch }, "workspace ready");
+	} catch (err) {
+		const workspaceCode = err instanceof WorkspaceRegistryError ? err.code : "WORKSPACE_INIT_FAILED";
+		const errorCode = err instanceof WorkspaceRegistryError ? (err.errorCode ?? err.code) : fsErrorCode(err);
+		registry.markUnavailable(workspaceCode);
+		workspaceRegistry = registry;
+		const reason = workspaceCode === "LEGACY_ROOT_UNKNOWN" ? "legacy_root_unknown"
+			: workspaceCode === "WORKSPACE_ROOT_CHANGED" ? "workspace_root_changed" : "initialization_failed";
+		workspaceState = { available: false, source, reason };
+		logger.warn({ errorCode: errorCode ?? "UNKNOWN", workspaceCode, stage: "workspace_init", workspaceSource: source }, "workspace_initialization_failed");
+	}
+}
+
+/** Retry a failed workspace initialization with a cooldown (never on every request). */
+let workspaceRetry: Promise<void> | null = null;
+async function maybeRetryWorkspaceInitialization(): Promise<void> {
+	if (workspaceState.available) return;
+	if (process.env.INNO_WORKSPACE_UNAVAILABLE === "1") return;
+	// Only a new desktop selection can resolve a conflict with the historical root.
+	if (workspaceState.reason !== "initialization_failed") return;
+	if (workspaceRetry) return workspaceRetry;
+	if (Date.now() - workspaceLastAttemptAt < WORKSPACE_RETRY_COOLDOWN_MS) return;
+	workspaceRetry = initializeWorkspace().finally(() => { workspaceRetry = null; });
+	return workspaceRetry;
+}
+
+/**
  * One-shot lazy bootstrap. Idempotent — concurrent requests while the first
  * bootstrap is still in-flight all await the same promise.
+ *
+ * E5.3-A-R2.2: core storage failures are surfaced as structured
+ * ApplicationBootstrapError and cached for a short cooldown so repeated
+ * requests cannot cause a retry/log storm; after the cooldown a new request
+ * retries (so fixing the underlying problem recovers). Workspace failures do
+ * not fail the bootstrap.
  */
 async function ensureBootstrapped(): Promise<void> {
 	if (bootstrapped) return;
+	if (bootstrapFailure) {
+		if (Date.now() - bootstrapFailure.at < BOOTSTRAP_FAILURE_COOLDOWN_MS) throw bootstrapFailure.error;
+		bootstrapFailure = null;
+	}
 	if (bootstrapPromise) return bootstrapPromise;
 
 	bootstrapPromise = (async () => {
 		logger.info("[inno-server] first meaningful request — bootstrapping...");
+		const startedAt = Date.now();
 
 		// ---- config (loaded lazily, not at process start) ----
 		config = loadConfig(paths.configPath);
 		capabilities = resolveCapabilities(config);
 		applyProviderProxyBypass(config);
 
-		// ---- data directories ----
-		ensureDir(paths.learnerDataDir);
-		ensureDir(paths.sessionDir);
-		ensureDir(paths.skillsDir);
-		ensureDir(paths.workspaceDir);
+		// ---- core data directories (required) ----
+		ensureCoreDirectory(paths.learnerDataDir, "learner");
+		ensureCoreDirectory(paths.sessionDir, "sessions");
+		// Skills are an optional capability; a failure here must not block core data.
+		try {
+			ensureDir(paths.skillsDir);
+		} catch (err) {
+			logger.warn({ errorCode: fsErrorCode(err) ?? "UNKNOWN", stage: "create_skills_dir" }, "skills directory unavailable");
+		}
 
 		// L1 write ownership + crash recovery. A second process on the same data
 		// directory stays read-only; the web server still starts.
@@ -160,8 +290,8 @@ async function ensureBootstrapped(): Promise<void> {
 		// refolds the existing history under the new value.
 		await setDiagnosisPolicy(paths.learnerDataDir, config.memory?.diagnosisState ?? "off");
 
-		workspaceRegistry = new WorkspaceRegistry(paths.workspaceDir, dataDir);
-		workspaceRegistry.ensureBootstrapped();
+		// ---- workspace (optional capability, isolated) ----
+		await initializeWorkspace();
 		// Resolve agent cwd per session based on its workspace binding.
 		setWorkspaceCwdResolver((sessionPath: string) => {
 			const id = basename(sessionPath);
@@ -191,14 +321,24 @@ async function ensureBootstrapped(): Promise<void> {
 		// Passive APIs need stores, not extension/MCP session_start hooks. Publish
 		// application readiness before starting the Agent on the next event loop.
 		bootstrapped = true;
-		logger.info("[inno-server] application bootstrap complete");
+		bootstrapFailure = null;
+		logger.info({
+			durationMs: Date.now() - startedAt,
+			workspaceAvailable: workspaceState.available,
+			workspaceSource: workspaceState.source,
+		}, "[inno-server] application bootstrap complete");
 		void ensureAgentReady().catch((err) => {
-			logger.warn({ err }, "[inno-server] background agent initialization failed");
+			logger.warn({ errorCode: fsErrorCode(err) ?? (err instanceof WorkspaceUnavailableError ? "workspace_unavailable" : "UNKNOWN") }, "[inno-server] background agent initialization failed");
 		});
 	})().catch((err) => {
-		logger.error({ err }, "[inno-server] application bootstrap failed");
+		const wrapped = err instanceof ApplicationBootstrapError
+			? err
+			: new ApplicationBootstrapError("app_initialization_failed", fsErrorCode(err));
+		// Sanitized: only codes, never the error object (it can carry paths).
+		logger.error({ code: wrapped.code, errorCode: wrapped.errorCode }, "[inno-server] application bootstrap failed");
+		bootstrapFailure = { error: wrapped, at: Date.now() };
 		bootstrapPromise = null;
-		throw err;
+		throw wrapped;
 	});
 	return bootstrapPromise;
 }
@@ -209,6 +349,9 @@ function ensureAgentReady(): Promise<void> {
 	agentReadyPromise = (async () => {
 		await new Promise<void>((resolve) => setImmediate(resolve));
 		await ensureBootstrapped();
+		// Workspace-dependent runtime work must report a clear unavailable state
+		// instead of running against an invalid/unverified path.
+		if (!workspaceState.available) throw new WorkspaceUnavailableError();
 		// ---- agent session ----
 		logger.info("[inno-server] initializing agent session...");
 		const initialConfig = config;
@@ -694,7 +837,11 @@ const { dispatch: dispatchRoutes } = createRouteDispatcher({
 	wiki: (req, res, method, url) => handleWikiRoutes(req, res, method, url, { l2DataDir, capabilities }),
 
 	// --- Learner profile API (extracted to server/routes/learner.ts) ---
-	learner: (req, res, method, url) => handleLearnerRoutes(req, res, method, url, { paths, capabilities, courseStore }),
+	// E5.2-B3-P4-R2: the misconception domain also reads learning records — the
+	// continuation query asks where a repair's teaching invitation still lives.
+	learner: (req, res, method, url) => handleLearnerRoutes(req, res, method, url, {
+		paths, capabilities, courseStore, learningRecordStore,
+	}),
 
 	// --- Course API (E4.1; server/routes/courses.ts) ---
 	courses: (req, res, method, url) => handleCoursesRoutes(req, res, method, url, {
@@ -852,7 +999,56 @@ const server = createServer(async (req, response) => {
 	try {
 		// --- Health check (no bootstrap needed) ---
 		if (method === "GET" && (url === "/health" || url === "/api/health")) {
-			json(res, 200, { status: "ok" });
+			// E5.3-A: the desktop shell generates a per-generation identity token and
+			// compares it with this value, so the window can never attach to a
+			// different process that happens to hold the port. It is an identity
+			// proof only — it does NOT authorize shutdown. The shutdown credential
+			// (INNO_SHUTDOWN_TOKEN) is held privately by the parent and this child
+			// and is never returned here. Absent in CLI/web deployments, where no
+			// caller needs to prove ownership; the field is then omitted entirely.
+			const runtimeToken = process.env.INNO_RUNTIME_TOKEN?.trim() ?? "";
+			json(res, 200, {
+				status: "ok",
+				// E5.3-A: the pid proves the listener is the child this shell spawned;
+				// a token alone only proves that *something* on the port shares it.
+				pid: process.pid,
+				...(runtimeToken ? { runtime_token: runtimeToken } : {}),
+			});
+			return;
+		}
+
+		// E5.3-A-R2 (P0-01): desktop-only graceful shutdown. On Windows child.kill()
+		// is a hard terminate, so the desktop shell asks for a graceful stop over
+		// loopback. Authorization is a separate per-generation credential
+		// (INNO_SHUTDOWN_TOKEN) that is never exposed by /health, never logged and
+		// never placed in a URL. The request must also come from the parent on the
+		// exact loopback listener: expected Host, no Origin (browsers always send
+		// one), no Sec-Fetch-* browser metadata, and a loopback peer address.
+		// Only an explicitly desktop-launched process (INNO_DESKTOP=1) with a
+		// shutdown credential enables the path; CLI / web deployments get 404.
+		if (method === "POST" && url === "/api/desktop/shutdown") {
+			const desktopMode = process.env.INNO_DESKTOP === "1";
+			const expectedToken = desktopMode ? (process.env.INNO_SHUTDOWN_TOKEN?.trim() ?? "") : "";
+			const headerValue = req.headers["x-inno-shutdown-token"];
+			const provided = typeof headerValue === "string" ? headerValue : "";
+			const expected = Buffer.from(expectedToken, "utf-8");
+			const actual = Buffer.from(provided, "utf-8");
+			const tokenOk = expected.length > 0 && actual.length === expected.length && timingSafeEqual(expected, actual);
+			const expectedHost = `127.0.0.1:${port}`;
+			const hostOk = req.headers.host === expectedHost;
+			const noOrigin = req.headers.origin === undefined;
+			const noBrowserFetch = req.headers["sec-fetch-site"] === undefined && req.headers["sec-fetch-mode"] === undefined;
+			const remote = req.socket.remoteAddress ?? "";
+			const loopbackPeer = remote === "127.0.0.1" || remote === "::1" || remote === "::ffff:127.0.0.1";
+			if (!desktopMode || !tokenOk || !hostOk || !noOrigin || !noBrowserFetch || !loopbackPeer) {
+				json(res, 404, { error: "Not found" });
+				return;
+			}
+			if (!desktopShutdownRequested) {
+				desktopShutdownRequested = true;
+				res.once("finish", () => { setImmediate(() => gracefulShutdown()); });
+			}
+			json(res, 202, { ok: true, shuttingDown: true });
 			return;
 		}
 
@@ -863,6 +1059,16 @@ const server = createServer(async (req, response) => {
 		// created until the user actually interacts with the web UI.
 		if (url.startsWith("/api/")) {
 			await ensureBootstrapped();
+			if (method === "GET" && url === "/api/workspace/status") {
+				await maybeRetryWorkspaceInitialization();
+				json(res, 200, {
+					available: workspaceState.available,
+					source: workspaceState.source,
+					fallbackActive: workspaceState.available && workspaceState.source === "user_data_fallback",
+					reason: workspaceState.reason,
+				});
+				return;
+			}
 			const disabled = disabledRouteCapability(method, url, capabilities);
 			if (disabled) { json(res, 403, { error: "capability_disabled", capability: disabled }); return; }
 			if (requiresAgent(method, url)) await ensureAgentReady();
@@ -892,8 +1098,19 @@ const server = createServer(async (req, response) => {
 		// --- 404 ---
 		json(res, 404, { error: "Not found" });
 	} catch (err) {
-		logger.error({ err, requestId }, "unhandled error in HTTP handler");
 		if (res.destroyed || res.writableEnded) return;
+		if (err instanceof ApplicationBootstrapError) {
+			// Sanitized: stable code only, never paths or stack details.
+			logger.warn({ code: err.code, errorCode: err.errorCode, requestId }, "request failed: application initialization unavailable");
+			json(res, 500, { error: err.code });
+			return;
+		}
+		if (err instanceof WorkspaceUnavailableError) {
+			logger.warn({ code: err.code, requestId }, "request failed: workspace unavailable");
+			json(res, 503, { error: err.code });
+			return;
+		}
+		logger.error({ err, requestId }, "unhandled error in HTTP handler");
 		// SSE/streaming responses have already sent headers — calling json()
 		// here would throw ERR_HTTP_HEADERS_SENT from inside this catch block
 		// and kill the process. The only safe move is to end the stream.
@@ -950,12 +1167,27 @@ installProcessFallbacks({
 	},
 });
 
+// E5.3-A-R2 (P0-02): the desktop shell sets this bound below its own grace
+// period so a truthful non-clean result (e.g. drain-failed) reaches the parent
+// before the parent would escalate to a forced kill.
+const desktopShutdownBoundMs = Number.parseInt(process.env.INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS ?? "", 10);
 const gracefulShutdown = createGracefulShutdownHandler({
 	server,
 	exit: (code) => {
-		// Stop the resident renderer and remove its private profile on normal shutdown.
+		// The exit code is the contract with the desktop parent: only 0 means a
+		// normal shutdown completed. Set process.exitCode as well so a natural
+		// exit (empty event loop) keeps the non-clean code instead of turning it
+		// into 0; the deadline only bounds lingering handles.
+		process.exitCode = code;
 		const deadline = setTimeout(() => process.exit(code), 1_000);
 		deadline.unref();
+	},
+	exitTimeoutMs: desktopShutdownBoundMs > 0 ? Math.max(500, desktopShutdownBoundMs - 1000) : undefined,
+	drainPendingWrites: drainPendingAsyncWrites,
+	drainTimeoutMs: desktopShutdownBoundMs > 0 ? Math.max(100, Math.min(2_000, desktopShutdownBoundMs - 1500)) : 2_000,
+	onOutcome: (outcome, exitCode) => {
+		// Outcome only — never tokens, headers or user content.
+		logger.info({ outcome, exitCode }, "graceful shutdown finished");
 	},
 });
 process.on("SIGTERM", gracefulShutdown);

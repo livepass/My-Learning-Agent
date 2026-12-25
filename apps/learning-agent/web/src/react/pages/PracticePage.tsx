@@ -20,6 +20,9 @@ import { PracticeAnswerPanel } from "./practice/PracticeAnswerPanel.js";
 import { PracticeActionPrep } from "./practice/PracticeActionPrep.js";
 import { PracticeFeedback } from "./practice/PracticeFeedback.js";
 import { PracticeDiagnosis } from "./practice/PracticeDiagnosis.js";
+import { RecordedEvidenceNote } from "./practice/RecordedEvidenceNote.js";
+import { MisconceptionReviewPrep } from "./practice/MisconceptionReviewPrep.js";
+import { useMisconceptionReview } from "./practice/useMisconceptionReview.js";
 import { PracticeGeneratorForm } from "./practice/PracticeGeneratorForm.js";
 import { PracticeQuestionCard } from "./practice/PracticeQuestionCard.js";
 import { acceptTeachingOffer } from "../../api/learning.js";
@@ -123,6 +126,16 @@ export function PracticePage() {
 	// C4-C: review preparation. The URL names the intent; this state only mirrors
 	// it for rendering and is re-read on back/forward.
 	const [reviewIntent, setReviewIntent] = useState<ReviewIntent | null>(() => reviewIntentFromLocation());
+	/**
+	 * E5.2-B3-P4: the misconception-review entry.
+	 *
+	 * A separate intent from the due-review one: it reviews a *closed
+	 * misconception*, its eligibility is the server's review target, and it must
+	 * never borrow the due-review flow's recommendation checks. The hook owns
+	 * every read and every scope guard; the page only decides which screen shows.
+	 */
+	const misconceptionReview = useMisconceptionReview();
+	const [reviewGeneratingMisconception, setReviewGeneratingMisconception] = useState(false);
 	/**
 	 * Live mirrors of the review identity.
 	 *
@@ -511,8 +524,23 @@ export function PracticePage() {
 		&& question.review !== true,
 	);
 	const reviewPrepMode = Boolean(reviewIntent && !reviewQuestionActive && !reviewIntentPointsAtPlainQuestion);
+	/**
+	 * E5.2-B3-P4: the misconception-review entry.
+	 *
+	 * It owns the screen until the question it generated exists. The badge on a
+	 * saved question is decided by the *server's* provenance (a verification
+	 * question with a frozen target), never by the URL: the intent only narrows
+	 * which question belongs to this entry.
+	 */
+	const misconceptionReviewQuestionActive = Boolean(
+		question?.verification
+		&& misconceptionReview.intent
+		&& question.concept_id === misconceptionReview.intent.conceptId
+		&& (!misconceptionReview.intent.questionId || question.question_id === misconceptionReview.intent.questionId),
+	);
+	const misconceptionReviewPrepMode = misconceptionReview.active && !misconceptionReviewQuestionActive;
 	/** The action card owns the screen until a question exists (then the question does). */
-	const actionPrepMode = Boolean(practiceActionIntent) && !question && !reviewPrepMode;
+	const actionPrepMode = Boolean(practiceActionIntent) && !question && !reviewPrepMode && !misconceptionReviewPrepMode;
 	const courseOptions = courseState.courses.filter((course) => course.status === "in_progress");
 
 	const exitReviewMode = () => {
@@ -1134,6 +1162,61 @@ export function PracticePage() {
 		/>
 	);
 
+	if (misconceptionReviewPrepMode) {
+		/**
+		 * Generating is the last explicit step: the target already exists, and
+		 * the page navigates to the new question so a refresh restores it. A
+		 * failure stays on this screen with the server's reason — it never
+		 * degrades to ordinary practice, because that would answer a different
+		 * question than the one the learner confirmed.
+		 */
+		const generateReview = async () => {
+			if (reviewGeneratingMisconception) return;
+			setReviewGeneratingMisconception(true);
+			try {
+				const result = await misconceptionReview.generate();
+				if (!result.ok) return;
+				const sessionId = misconceptionReview.sessionId;
+				navigate("practice", {
+					history: "replace",
+					session: sessionId,
+					misconceptionReview: {
+						misconceptionId: misconceptionReview.intent?.misconceptionId ?? "",
+						conceptId: misconceptionReview.intent?.conceptId ?? "",
+						...(misconceptionReview.courseId ? { courseId: misconceptionReview.courseId } : {}),
+						...(result.questionId ? { questionId: result.questionId } : {}),
+					},
+				});
+			} finally {
+				setReviewGeneratingMisconception(false);
+			}
+		};
+		return (
+			<>
+				<div className="mla-page-head">
+					<div>
+						<h1>{t("practice.misconceptionReview.title")}</h1>
+						<p>{t("practice.misconceptionReview.howBody")}</p>
+					</div>
+					<div className="mla-page-meta">
+						<Button onClick={() => navigate("today", { history: "push" })}>
+							{t("practice.review.backToToday")}
+						</Button>
+					</div>
+				</div>
+				<MisconceptionReviewPrep
+					state={misconceptionReview}
+					generating={reviewGeneratingMisconception}
+					onGenerate={() => void generateReview()}
+					onCancel={() => {
+						misconceptionReview.cancel();
+						navigate("practice", { history: "replace", session: currentSessionId ?? null });
+					}}
+				/>
+			</>
+		);
+	}
+
 	if (actionPrepMode && practiceActionIntent) {
 		return (
 			<>
@@ -1517,7 +1600,7 @@ export function PracticePage() {
 					<Card variant="practice" aria-labelledby="practice-question">
 						<PracticeQuestionCard
 							question={question ?? null}
-							reviewActive={reviewQuestionActive}
+							reviewActive={reviewQuestionActive || misconceptionReviewQuestionActive}
 							sourceLabel={sourceLabel}
 							checkpointRevision={checkpoint ? checkpoint.revision : null}
 							loading={learning.isLoading && !learning.state}
@@ -1526,6 +1609,9 @@ export function PracticePage() {
 							onInit={() => void learningStore.init()}
 							initBusy={learning.isSaving}
 							verification={question?.verification}
+							{...(misconceptionReviewQuestionActive
+								? { reviewBadgeLabel: t("practice.misconceptionReview.badge"), reviewKind: "misconception_review" as const }
+								: {})}
 						>
 							<PracticeAnswerPanel
 								answerRef={answerRef}
@@ -1535,7 +1621,8 @@ export function PracticePage() {
 								disabled={learning.isSubmitting || learning.isEvaluating}
 								attempt={currentAttempt}
 								hasAttempt={hasAttempt}
-								reviewActive={reviewQuestionActive}
+								reviewActive={reviewQuestionActive || misconceptionReviewQuestionActive}
+								{...(misconceptionReviewQuestionActive ? { reviewKind: "misconception_review" as const } : {})}
 								submitting={learning.isSubmitting}
 								evaluating={learning.isEvaluating}
 								finalizing={learning.isFinalizing}
@@ -1551,7 +1638,12 @@ export function PracticePage() {
 								feedback={(
 									<>
 										<PracticeFeedback assessment={shownAssessment} />
-										<PracticeDiagnosis diagnosis={shownDiagnosis} />
+										<PracticeDiagnosis diagnosis={shownDiagnosis} attempt={currentAttempt} />
+										<RecordedEvidenceNote
+											attempt={currentAttempt}
+											{...(question?.concept_id ? { conceptId: question.concept_id } : {})}
+											{...(question?.verification ? { verificationDescription: question.verification.description } : {})}
+										/>
 									</>
 								)}
 							/>

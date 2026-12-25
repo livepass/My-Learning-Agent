@@ -33,6 +33,15 @@ export type PracticeQuestionCardProps = {
 	 * target into it. Absent on every ordinary question.
 	 */
 	verification?: { description: string };
+	/**
+	 * E5.2-B3-P4: the badge text for a review-family question.
+	 *
+	 * A due knowledge-point review and a closed-misconception review are
+	 * different acts, so the badge says which one this is. Defaults to 「复习」.
+	 */
+	reviewBadgeLabel?: string;
+	/** E5.2-B3-P4: the hint line for a misconception review says 复核, not 复习. */
+	reviewKind?: "review" | "misconception_review";
 };
 
 /**
@@ -62,6 +71,8 @@ export function PracticeQuestionCard({
 	onInit,
 	initBusy,
 	verification,
+	reviewBadgeLabel,
+	reviewKind = "review",
 	children,
 }: PracticeQuestionCardProps) {
 	const { t } = useTranslation();
@@ -71,7 +82,7 @@ export function PracticeQuestionCard({
 			<div className="mla-practice-head">
 				<div className="mla-practice-tags">
 					<h2 id="practice-question">{t("practice.question.title")}</h2>
-					{reviewActive ? <Badge>{t("practice.question.reviewBadge")}</Badge> : null}
+					{reviewActive ? <Badge>{reviewBadgeLabel ?? t("practice.question.reviewBadge")}</Badge> : null}
 					{sourceLabel ? <Badge tone="accent">{sourceLabel}</Badge> : null}
 					{question ? (
 						<Badge>
@@ -130,7 +141,9 @@ export function PracticeQuestionCard({
 					<p className="mla-practice-prompt">{question.prompt}</p>
 					<p className="mla-small mla-muted mla-practice-hint">
 						{reviewActive
-							? t("practice.question.hintReview")
+							? t(reviewKind === "misconception_review"
+								? "practice.question.hintMisconceptionReview"
+								: "practice.question.hintReview")
 							: t("practice.question.hint")}
 					</p>
 

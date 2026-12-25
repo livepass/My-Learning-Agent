@@ -46,12 +46,14 @@ const fold = (
 		manual_at_seq?: number | null;
 		folded_through_seq?: number;
 		cycle?: ReturnType<typeof emptyCycle>;
+		integrity_error_seq?: number | null;
 	} = {},
 ) => foldMisconceptionState(KEY, {
 	status: options.status ?? "active",
 	cycle: options.cycle ?? emptyCycle(),
 	folded_through_seq: options.folded_through_seq ?? 0,
 	manual_at_seq: options.manual_at_seq ?? null,
+	integrity_error_seq: options.integrity_error_seq ?? null,
 	events,
 }, options.policy ?? "repairing");
 
@@ -237,6 +239,214 @@ describe("item key", () => {
 	it("returns null without a fingerprint rather than falling back to the question id", () => {
 		expect(itemKeyOf(undefined)).toBeNull();
 		expect(itemKeyOf("   ")).toBeNull();
+	});
+});
+
+/**
+ * E5.2-B3-P3 — the three defects observed in the running product.
+ */
+describe("P01: an unprovable item never proves a second item", () => {
+	const known = (seq: number) => event(seq, { item_key: "stem:known" });
+	const unknown = (seq: number) => event(seq, { item_key: null });
+
+	it("is order-independent between an unknown and a known fingerprint", () => {
+		for (const policy of ["repairing", "suggest", "reactivate"] as const) {
+			const forward = fold([unknown(1), known(2)], { policy });
+			const reverse = fold([known(1), unknown(2)], { policy });
+			expect(forward.status, policy).toBe(reverse.status);
+			expect(forward.cycle.items, policy).toEqual(reverse.cycle.items);
+			expect(forward.proposed_status, policy).toBe(reverse.proposed_status);
+			// Neither order may claim two distinct items.
+			expect(forward.proposed_status, policy).toBeUndefined();
+		}
+	});
+
+	it("still lets one qualified independent correct enter repairing", () => {
+		for (const policy of ["repairing", "suggest", "reactivate"] as const) {
+			const result = fold([unknown(1)], { policy });
+			expect(result.status, policy).toBe("repairing");
+			expect(result.proposed_status, policy).toBeUndefined();
+		}
+	});
+
+	it("never derives item identity from the event, question or attempt id", () => {
+		const result = fold([
+			event(1, { item_key: null }),
+			event(2, { item_key: null, event_id: "evt_other", question_id: "q_other", attempt_id: "att_other" }),
+		], { policy: "suggest" });
+		expect(result.status).toBe("repairing");
+		expect(result.proposed_status).toBeUndefined();
+	});
+
+	it("still closes on two distinct known fingerprints", () => {
+		expect(fold([event(1), event(2)], { policy: "suggest" }).proposed_status).toBe("resolved");
+	});
+});
+
+describe("P02: a target negative ends the cycle and its proposal", () => {
+	it("clears the proposal when the target misconception reappears", () => {
+		for (const policy of ["suggest", "reactivate"] as const) {
+			const result = fold([event(1), event(2), event(3, { verdict: "misconception_present" })], { policy });
+			expect(result.status, policy).toBe("active");
+			expect(result.proposed_status, policy).toBeUndefined();
+			expect(result.cycle, policy).toEqual({ items: [], started_by_seq: 3 });
+		}
+	});
+
+	it("keeps the proposal for evidence that does not restart the cycle", () => {
+		const result = fold([event(1), event(2), event(3, { item_key: "stem:q1" })], { policy: "suggest" });
+		expect(result.status).toBe("repairing");
+		expect(result.proposed_status).toBe("resolved");
+	});
+});
+
+describe("P03: the integrity boundary is its own position", () => {
+	it("records the first broken seq, not the last good one", () => {
+		const result = fold([event(1), event(2, { integrity_error: true }), event(3)]);
+		expect(result.folded_through_seq).toBe(1);
+		expect(result.integrity_error_seq).toBe(2);
+		expect(result.fail_closed).toBe(true);
+		expect(result.status).toBe("repairing");
+	});
+
+	it("records a break in the first row", () => {
+		const result = fold([event(1, { integrity_error: true }), event(2)]);
+		expect(result.folded_through_seq).toBe(0);
+		expect(result.integrity_error_seq).toBe(1);
+		expect(result.status).toBe("active");
+		expect(result.cycle.items).toEqual([]);
+	});
+
+	it("keeps a boundary an earlier fold established", () => {
+		const result = fold([event(1), event(2)], { folded_through_seq: 1, integrity_error_seq: 2 });
+		expect(result.folded_through_seq).toBe(1);
+		expect(result.integrity_error_seq).toBe(2);
+		expect(result.fail_closed).toBe(true);
+	});
+
+	it("reports no boundary when every summary verifies", () => {
+		const result = fold([event(1), event(2)]);
+		expect(result.integrity_error_seq).toBeUndefined();
+		expect(result.fail_closed).toBe(false);
+	});
+});
+
+describe("policy matrix", () => {
+	const positives = [event(1), event(2)];
+
+	it("off records the cursor and changes nothing else", () => {
+		const result = fold(positives, { policy: "off" });
+		expect(result.status).toBe("active");
+		expect(result.cycle.items).toEqual([]);
+		expect(result.proposed_status).toBeUndefined();
+		expect(result.folded_through_seq).toBe(2);
+	});
+
+	it("repairing moves a live record but never proposes closure", () => {
+		const result = fold(positives, { policy: "repairing" });
+		expect(result.status).toBe("repairing");
+		expect(result.cycle.items).toEqual(["stem:q1", "stem:q2"]);
+		expect(result.proposed_status).toBeUndefined();
+	});
+
+	it("suggest proposes closure without writing it", () => {
+		const result = fold(positives, { policy: "suggest" });
+		expect(result.status).toBe("repairing");
+		expect(result.proposed_status).toBe("resolved");
+	});
+
+	it("reactivate behaves like suggest on a live record", () => {
+		const result = fold(positives, { policy: "reactivate" });
+		expect(result.status).toBe("repairing");
+		expect(result.proposed_status).toBe("resolved");
+	});
+
+	it("no policy writes resolved", () => {
+		for (const policy of ["off", "repairing", "suggest", "reactivate"] as const) {
+			expect(fold(positives, { policy }).status, policy).toBe(policy === "off" ? "active" : "repairing");
+		}
+	});
+
+	it("neutral evidence after a proposal keeps it", () => {
+		const result = fold([...positives, event(3, { verdict: "partial_understanding" })], { policy: "suggest" });
+		expect(result.status).toBe("repairing");
+		expect(result.proposed_status).toBe("resolved");
+	});
+
+	it("a human close after a proposal wins over it", () => {
+		const result = fold(positives, { policy: "suggest", manual_at_seq: 2 });
+		expect(result.status).toBe("active");
+		expect(result.proposed_status).toBeUndefined();
+	});
+
+	it("a human reopen after a proposal clears it", () => {
+		const result = fold(positives, { policy: "suggest", status: "stale", manual_at_seq: 2 });
+		expect(result.status).toBe("stale");
+		expect(result.proposed_status).toBeUndefined();
+	});
+});
+
+describe("incremental and full folds agree", () => {
+	/** Deterministic pseudo-random history: fixed seed, fixed order. */
+	function seededHistory(): MisconceptionFoldEvent[] {
+		let seed = 20260101;
+		const next = () => {
+			seed = (seed * 1664525 + 1013904223) >>> 0;
+			return seed / 2 ** 32;
+		};
+		const verdicts = [
+			"correct_understanding",
+			"correct_understanding",
+			"misconception_present",
+			"partial_understanding",
+			"insufficient_evidence",
+			"not_assessed",
+		] as const;
+		const hints = [
+			null,
+			{ hint_level: 0, answer_revealed: false },
+			{ hint_level: 2, answer_revealed: false },
+			{ hint_level: 3, answer_revealed: true },
+		] as const;
+		const events: MisconceptionFoldEvent[] = [];
+		for (let seq = 1; seq <= 24; seq += 1) {
+			const roll = next();
+			const verdict = verdicts[Math.floor(next() * verdicts.length)]!;
+			const item = roll < 0.3 ? null : `stem:item-${Math.floor(next() * 4)}`;
+			events.push(event(seq, {
+				verdict,
+				item_key: item,
+				hint: hints[Math.floor(next() * hints.length)] ?? null,
+			}));
+		}
+		return events;
+	}
+
+	it("matches a one-shot fold at every prefix under every policy", () => {
+		const history = seededHistory();
+		for (const policy of ["off", "repairing", "suggest", "reactivate"] as const) {
+			for (let length = 1; length <= history.length; length += 1) {
+				const prefix = history.slice(0, length);
+				const once = fold(prefix, { policy });
+
+				let state: {
+					status: "active" | "repairing" | "resolved" | "stale";
+					cycle: ReturnType<typeof emptyCycle>;
+					folded_through_seq: number;
+				} = { status: "active", cycle: emptyCycle(), folded_through_seq: 0 };
+				let proposed: string | undefined;
+				for (const step of prefix) {
+					const result = fold([step], { policy, ...state });
+					state = { status: result.status, cycle: result.cycle, folded_through_seq: result.folded_through_seq };
+					proposed = result.proposed_status;
+				}
+
+				expect(state.status, `${policy}@${length}`).toBe(once.status);
+				expect(state.cycle, `${policy}@${length}`).toEqual(once.cycle);
+				expect(state.folded_through_seq, `${policy}@${length}`).toBe(once.folded_through_seq);
+				expect(proposed, `${policy}@${length}`).toBe(once.proposed_status);
+			}
+		}
 	});
 });
 

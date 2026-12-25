@@ -5,6 +5,105 @@ import { chmod, mkdir, open, readFile, readdir, rename, stat, unlink, writeFile 
 import { logger } from "../logger.js";
 
 /**
+ * E5.3-A-R2 (P0-02) / R2.1 — in-flight asynchronous writes and their failures.
+ *
+ * Graceful shutdown must not report success while a durable write (course
+ * state, learning record, session metadata, L2 memory, config) is still in
+ * progress — and a write that FAILED during the drain window must also make
+ * the drain fail. Every async mutating operation in this module registers its
+ * promise here. Synchronous writes are already durable when they return and
+ * are deliberately not tracked.
+ *
+ * Failure ownership / recovery semantics:
+ *   - a rejection is attributed to the drain window in which it is observed
+ *     (a tracked write that rejects after `drainPendingAsyncWrites` started,
+ *     including writes started after the drain began, makes that drain fail);
+ *   - a rejection that already happened and was delivered to its caller before
+ *     the drain started is historical: it never permanently poisons a later
+ *     shutdown. The owning store retries the write (same single-writer path);
+ *     a successful retry leaves nothing pending, so the next drain succeeds;
+ *   - the original promise is returned unchanged, so callers still observe the
+ *     rejection; the tracking handler only observes it (no unhandled
+ *     rejection, no logging of content/paths/credentials here).
+ */
+const inFlightAsyncWrites = new Set<Promise<unknown>>();
+const writeChangeWaiters = new Set<() => void>();
+let totalWriteRejections = 0;
+
+function notifyWriteChange(): void {
+	for (const waiter of Array.from(writeChangeWaiters)) {
+		try { waiter(); } catch { /* a waiter must never break tracking */ }
+	}
+}
+
+/** Register an in-flight write promise; removed when it settles (success or failure). */
+export function trackPendingAsyncWrite<T>(promise: Promise<T>): Promise<T> {
+	if (inFlightAsyncWrites.has(promise)) return promise;
+	inFlightAsyncWrites.add(promise);
+	const onSettled = (failed: boolean) => {
+		inFlightAsyncWrites.delete(promise);
+		if (failed) totalWriteRejections += 1;
+		notifyWriteChange();
+	};
+	// Observe both outcomes so a rejection never becomes an unhandled rejection;
+	// the returned promise is the original one and still rejects to its caller.
+	promise.then(() => onSettled(false), () => onSettled(true));
+	return promise;
+}
+
+/** Number of async writes that have not settled yet (diagnostics/tests). */
+export function pendingAsyncWriteCount(): number {
+	return inFlightAsyncWrites.size;
+}
+
+export interface PendingWriteDrainResult {
+	/** True only when nothing is pending AND no write failed during this drain window. */
+	ok: boolean;
+	/** Writes still in flight when the drain returned (0 when drained/failed-only). */
+	remaining: number;
+	/** Rejections observed during this drain window (including writes added mid-drain). */
+	failures: number;
+	/** True when the deadline passed while writes were still pending. */
+	timedOut: boolean;
+}
+
+/**
+ * Wait until every tracked async write has settled, or the deadline passes.
+ * - all writes fulfilled and none failed during the window → { ok: true }
+ * - any tracked write rejected during the window → { ok: false, failures > 0 }
+ * - deadline reached with writes still pending → { ok: false, timedOut: true }
+ * The deadline timer is referenced so the process cannot exit with code 0
+ * while a drain is still deciding its result.
+ */
+export async function drainPendingAsyncWrites(timeoutMs: number): Promise<PendingWriteDrainResult> {
+	const baseline = totalWriteRejections;
+	const deadline = Date.now() + Math.max(0, timeoutMs);
+	while (true) {
+		const failures = totalWriteRejections - baseline;
+		if (inFlightAsyncWrites.size === 0) {
+			if (failures > 0) return { ok: false, remaining: 0, failures, timedOut: false };
+			return { ok: true, remaining: 0, failures: 0, timedOut: false };
+		}
+		const remainingMs = deadline - Date.now();
+		if (remainingMs <= 0) {
+			return { ok: false, remaining: inFlightAsyncWrites.size, failures, timedOut: true };
+		}
+		await new Promise<void>((resolveWait) => {
+			let done = false;
+			const wake = () => {
+				if (done) return;
+				done = true;
+				clearTimeout(timer);
+				writeChangeWaiters.delete(wake);
+				resolveWait();
+			};
+			const timer = setTimeout(wake, remainingMs);
+			writeChangeWaiters.add(wake);
+		});
+	}
+}
+
+/**
  * Ensure a directory exists, creating it recursively if needed.
  */
 export function ensureDir(dirPath: string): void {
@@ -196,18 +295,22 @@ export async function readTextAsync(filePath: string, defaultValue = ""): Promis
  * {@link writeText}, without blocking the event loop.
  */
 export async function writeTextAsync(filePath: string, content: string): Promise<void> {
-	await mkdir(dirname(filePath), { recursive: true });
-	const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-	await writeFile(tmp, content, "utf-8");
-	await rename(tmp, filePath);
+	await trackPendingAsyncWrite((async () => {
+		await mkdir(dirname(filePath), { recursive: true });
+		const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+		await writeFile(tmp, content, "utf-8");
+		await rename(tmp, filePath);
+	})());
 }
 
 /** Async binary write for uploaded originals (request path). */
 export async function writeBinaryAsync(filePath: string, data: Uint8Array): Promise<void> {
-	await mkdir(dirname(filePath), { recursive: true });
-	const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
-	await writeFile(tmp, data);
-	await rename(tmp, filePath);
+	await trackPendingAsyncWrite((async () => {
+		await mkdir(dirname(filePath), { recursive: true });
+		const tmp = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+		await writeFile(tmp, data);
+		await rename(tmp, filePath);
+	})());
 }
 
 export async function readJsonAsync<T>(filePath: string, defaultValue: T): Promise<T> {
@@ -279,6 +382,27 @@ function errnoCode(err: unknown): string | undefined {
 }
 
 export type JsonStrictRead<T> = { found: false } | { found: true; value: T };
+
+/**
+ * Synchronous strict JSON read for small control files that are read from
+ * synchronous registries (workspace registry / session bindings). Missing file
+ * → { found: false }; unreadable or corrupt content raises FileStoreError so
+ * corruption is never silently replaced by an empty default.
+ */
+export function readJsonStrictSync<T>(filePath: string): JsonStrictRead<T> {
+	let raw: string;
+	try {
+		raw = readFileSync(filePath, "utf-8");
+	} catch (err) {
+		if (errnoCode(err) === "ENOENT") return { found: false };
+		throw new FileStoreError("FILE_UNREADABLE", filePath, "存储文件读取失败", errnoCode(err));
+	}
+	try {
+		return { found: true, value: JSON.parse(raw) as T };
+	} catch (err) {
+		throw new FileStoreError("FILE_CORRUPT", filePath, "存储文件格式损坏", errnoCode(err));
+	}
+}
 
 /** Read + parse JSON without substituting a default on corruption. */
 export async function readJsonStrict<T>(filePath: string): Promise<JsonStrictRead<T>> {
@@ -382,31 +506,33 @@ export async function writeFileDurable(
 	content: string,
 	options?: { mode?: number },
 ): Promise<void> {
-	await mkdir(dirname(filePath), { recursive: true });
-	// A per-process/random temp name keeps two contenders from clobbering the
-	// same scratch file even when they were supposed to be serialized.
-	const tmp = `${filePath}.${process.pid}.${randomUUID().slice(0, 8)}.tmp`;
-	let handle: Awaited<ReturnType<typeof open>> | undefined;
-	try {
-		handle = await open(tmp, "wx", options?.mode ?? 0o644);
-		await handle.writeFile(content, "utf-8");
-		await handle.sync();
-	} catch (err) {
-		await handle?.close().catch(() => undefined);
-		await unlink(tmp).catch(() => undefined);
-		throw new FileStoreError("FILE_IO", filePath, "存储文件写入失败", errnoCode(err));
-	}
-	await handle.close();
-	try {
-		await rename(tmp, filePath);
-	} catch (err) {
-		await unlink(tmp).catch(() => undefined);
-		throw new FileStoreError("FILE_IO", filePath, "存储文件替换失败", errnoCode(err));
-	}
-	if (options?.mode !== undefined) {
-		await chmod(filePath, options.mode).catch((err) => logger.warn({ err, filePath }, "failed to chmod file"));
-	}
-	await syncDirectory(dirname(filePath));
+	await trackPendingAsyncWrite((async () => {
+		await mkdir(dirname(filePath), { recursive: true });
+		// A per-process/random temp name keeps two contenders from clobbering the
+		// same scratch file even when they were supposed to be serialized.
+		const tmp = `${filePath}.${process.pid}.${randomUUID().slice(0, 8)}.tmp`;
+		let handle: Awaited<ReturnType<typeof open>> | undefined;
+		try {
+			handle = await open(tmp, "wx", options?.mode ?? 0o644);
+			await handle.writeFile(content, "utf-8");
+			await handle.sync();
+		} catch (err) {
+			await handle?.close().catch(() => undefined);
+			await unlink(tmp).catch(() => undefined);
+			throw new FileStoreError("FILE_IO", filePath, "存储文件写入失败", errnoCode(err));
+		}
+		await handle.close();
+		try {
+			await rename(tmp, filePath);
+		} catch (err) {
+			await unlink(tmp).catch(() => undefined);
+			throw new FileStoreError("FILE_IO", filePath, "存储文件替换失败", errnoCode(err));
+		}
+		if (options?.mode !== undefined) {
+			await chmod(filePath, options.mode).catch((err) => logger.warn({ err, filePath }, "failed to chmod file"));
+		}
+		await syncDirectory(dirname(filePath));
+	})());
 }
 
 /** Atomically write JSON (2-space indent, trailing newline). */
@@ -422,34 +548,38 @@ export async function writeJsonlDurable<T>(filePath: string, records: T[]): Prom
 
 /** Append one JSONL record and fsync it before returning. */
 export async function appendJsonlDurable<T>(filePath: string, record: T): Promise<void> {
-	await mkdir(dirname(filePath), { recursive: true });
-	let handle: Awaited<ReturnType<typeof open>> | undefined;
-	try {
-		handle = await open(filePath, "a", 0o644);
-		await handle.appendFile(JSON.stringify(record) + "\n", "utf-8");
-		await handle.sync();
-	} catch (err) {
-		throw new FileStoreError("FILE_IO", filePath, "日志追加失败", errnoCode(err));
-	} finally {
-		await handle?.close().catch(() => undefined);
-	}
+	await trackPendingAsyncWrite((async () => {
+		await mkdir(dirname(filePath), { recursive: true });
+		let handle: Awaited<ReturnType<typeof open>> | undefined;
+		try {
+			handle = await open(filePath, "a", 0o644);
+			await handle.appendFile(JSON.stringify(record) + "\n", "utf-8");
+			await handle.sync();
+		} catch (err) {
+			throw new FileStoreError("FILE_IO", filePath, "日志追加失败", errnoCode(err));
+		} finally {
+			await handle?.close().catch(() => undefined);
+		}
+	})());
 }
 
 /** Create a file only if it does not exist (atomic across processes). */
 export async function createFileExclusive(filePath: string, content: string): Promise<boolean> {
-	await mkdir(dirname(filePath), { recursive: true });
-	let handle: Awaited<ReturnType<typeof open>> | undefined;
-	try {
-		handle = await open(filePath, "wx", 0o600);
-		await handle.writeFile(content, "utf-8");
-		await handle.sync();
-		return true;
-	} catch (err) {
-		if (errnoCode(err) === "EEXIST") return false;
-		throw new FileStoreError("FILE_IO", filePath, "独占创建文件失败", errnoCode(err));
-	} finally {
-		await handle?.close().catch(() => undefined);
-	}
+	return trackPendingAsyncWrite((async () => {
+		await mkdir(dirname(filePath), { recursive: true });
+		let handle: Awaited<ReturnType<typeof open>> | undefined;
+		try {
+			handle = await open(filePath, "wx", 0o600);
+			await handle.writeFile(content, "utf-8");
+			await handle.sync();
+			return true;
+		} catch (err) {
+			if (errnoCode(err) === "EEXIST") return false;
+			throw new FileStoreError("FILE_IO", filePath, "独占创建文件失败", errnoCode(err));
+		} finally {
+			await handle?.close().catch(() => undefined);
+		}
+	})());
 }
 
 export async function readTextStrict(filePath: string): Promise<{ found: false } | { found: true; text: string }> {
@@ -481,20 +611,24 @@ export async function statFile(filePath: string): Promise<Stats | undefined> {
 }
 
 export async function renameFile(from: string, to: string): Promise<void> {
-	try {
-		await rename(from, to);
-	} catch (err) {
-		throw new FileStoreError("FILE_IO", to, "存储文件改名失败", errnoCode(err));
-	}
+	await trackPendingAsyncWrite((async () => {
+		try {
+			await rename(from, to);
+		} catch (err) {
+			throw new FileStoreError("FILE_IO", to, "存储文件改名失败", errnoCode(err));
+		}
+	})());
 }
 
 export async function removeFile(filePath: string): Promise<void> {
-	try {
-		await unlink(filePath);
-	} catch (err) {
-		if (errnoCode(err) === "ENOENT") return;
-		throw new FileStoreError("FILE_IO", filePath, "存储文件删除失败", errnoCode(err));
-	}
+	await trackPendingAsyncWrite((async () => {
+		try {
+			await unlink(filePath);
+		} catch (err) {
+			if (errnoCode(err) === "ENOENT") return;
+			throw new FileStoreError("FILE_IO", filePath, "存储文件删除失败", errnoCode(err));
+		}
+	})());
 }
 
 export function sha256Hex(content: string | Buffer): string {

@@ -14,6 +14,7 @@ import { navigate } from "../shell/navigation.js";
 import type { SessionMeta } from "../../api/sessions.js";
 import { isDailyVisible } from "../../utils/session-visibility.js";
 import { useCourseErrorText } from "../courses/use-course-error-text.js";
+import { WorkspaceNotice } from "../WorkspaceNotice.js";
 import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
 import type { LearningActionContext, LearningRecommendationReason, MisconceptionRepairTarget } from "../../types/learner.js";
 import { getLearningActionContext } from "../../api/learner.js";
@@ -71,8 +72,18 @@ export function LearnPage() {
 		isSaving: learningStore.isSaving,
 		error: learningStore.error,
 	}));
-	/** The server's answer for the open conversation (course, task, warnings). */
-	const sessionContext = useStoreSnapshot(coursesStore, () => coursesStore.sessionContext(sessionsStore.currentSessionId));
+	/**
+	 * Every server answer keyed by conversation id.
+	 *
+	 * The entry must not be looked up inside this snapshot: the hook only
+	 * re-reads it when `coursesStore` emits, while the open conversation is
+	 * owned by `sessionsStore`. Reading `sessionsStore.currentSessionId` here
+	 * left the previous conversation's answer in place after a switch (a
+	 * session-only change emits no `coursesStore` event), so the bar and the
+	 * adopt effect kept trusting the old course. The lookup therefore happens
+	 * below, against the already-reactive `currentSessionId`.
+	 */
+	const sessionContexts = useStoreSnapshot(coursesStore, () => coursesStore.sessionContexts);
 
 	const [createOpen, setCreateOpen] = useState(false);
 	const [showHistory, setShowHistory] = useState(false);
@@ -168,6 +179,8 @@ export function LearnPage() {
 	}, [learnAction?.conceptId, learnAction?.action, learnAction?.courseId]);
 
 	const { currentSessionId, sessions, openingSessionId } = sessionState;
+	/** The server's answer for the open conversation (course, task, warnings). */
+	const sessionContext = currentSessionId ? sessionContexts[currentSessionId] : undefined;
 	/** P2-4-1: visible only for the conversation it was opened on. */
 	const contextOpen = Boolean(currentSessionId) && contextSessionId === currentSessionId;
 	const courseId = workbench.courseId;
@@ -466,6 +479,15 @@ export function LearnPage() {
 				? "course"
 				: false;
 
+	// CourseErrorRef is structured. Both composer states must translate it
+	// before rendering or a failed list read displays "[object Object]".
+	const courseErrorBlock: LearningBlock | null = courseState.error ? {
+		title: t("learn.blocked.error.title"),
+		description: t("learn.blocked.error.description") + courseErrorText(courseState.error),
+		actionLabel: t("learn.blocked.error.retry"),
+		onAction: () => void coursesStore.loadCourses(),
+	} : null;
+
 	/**
 	 * Why the open conversation cannot accept a write. Read-only outranks it:
 	 * when `readOnlySession` is set the workspace shows the read-only notice and
@@ -476,14 +498,7 @@ export function LearnPage() {
 		if (!conversationCourse || !authorityStatus) {
 			// A failed course-list read is not "still loading": say so, and let the
 			// learner retry instead of waiting on a notice that never clears.
-			if (courseState.error) {
-				return {
-					title: t("learn.blocked.error.title"),
-					description: `${t("learn.blocked.error.description")}${courseState.error}`,
-					actionLabel: t("learn.blocked.error.retry"),
-					onAction: () => void coursesStore.loadCourses(),
-				};
-			}
+			if (courseErrorBlock) return courseErrorBlock;
 			// Nothing confirmed yet: wait for the server answer instead of opening
 			// the composer under the course the page showed before.
 			return {
@@ -544,14 +559,7 @@ export function LearnPage() {
 				description: t("learn.blocked.loading.description"),
 			};
 		}
-		if (courseState.error) {
-			return {
-				title: t("learn.blocked.error.title"),
-				description: `${t("learn.blocked.error.description")}${courseState.error}`,
-				actionLabel: t("learn.blocked.error.retry"),
-				onAction: () => void coursesStore.loadCourses(),
-			};
-		}
+		if (courseErrorBlock) return courseErrorBlock;
 		if (!courseId) return null;
 		if (!selectedCourse) {
 			return {
@@ -994,6 +1002,7 @@ export function LearnPage() {
 	if (!conversationMode) {
 		return (
 			<div className="mla-learn mla-learn--welcome">
+				<WorkspaceNotice />
 				<section className="mla-chat-card mla-chat-card--welcome" aria-label={t("learn.welcome.aria")}>
 					<LearningWorkspace
 						blocked={blocked}

@@ -121,6 +121,15 @@ const openContextSheet = async () => {
 };
 
 describe("learn page learning state", () => {
+	it("localizes a structured course error while the open conversation has no confirmed status", async () => {
+		coursesApi.listCourses.mockRejectedValue(new Error("Internal server error"));
+		coursesApi.getSessionCourseContext.mockRejectedValue(new Error("unavailable"));
+		api.getLearningState.mockResolvedValue({ exists: false });
+		const { container } = render(<LearnPage />);
+		await waitFor(() => expect(container.querySelector(".mla-composer-blocked")?.textContent).toContain("请求失败，请重试。"));
+		expect(container.textContent).not.toContain("[object Object]");
+	});
+
 	it("shows the current question and the pause action, without private scoring material", async () => {
 		api.getLearningState.mockResolvedValue({
 			exists: true,

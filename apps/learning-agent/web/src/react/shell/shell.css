@@ -5193,3 +5193,161 @@ button.mla-archive-group-head:hover,
 		order: 4;
 	}
 }
+
+/* ── E5.2-B3-P4: misconception card, evidence and review ──────────────────── */
+
+.mla-misconception-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-width: 0;
+}
+
+.mla-misconception-card {
+	display: grid;
+	gap: 10px;
+	min-width: 0;
+	padding: 13px 15px;
+	border-radius: 12px;
+	border: 1px solid color-mix(in srgb, var(--inno-danger) 28%, transparent);
+	background: var(--inno-card-bg);
+}
+
+.mla-misconception-card-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	min-width: 0;
+	color: var(--inno-danger);
+}
+
+.mla-misconception-description {
+	min-width: 0;
+	flex: 1 1 auto;
+	font-size: 13.5px;
+	font-weight: 500;
+	line-height: 1.55;
+	color: var(--inno-text);
+	overflow-wrap: anywhere;
+}
+
+.mla-misconception-card-head .mla-badge {
+	flex: 0 0 auto;
+	margin-left: auto;
+}
+
+.mla-misconception-facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 8px 14px;
+	margin: 0;
+	min-width: 0;
+}
+
+.mla-misconception-facts > div {
+	min-width: 0;
+}
+
+.mla-misconception-facts dt {
+	font-size: 11.5px;
+	color: var(--inno-text-subtle);
+	margin: 0;
+}
+
+.mla-misconception-facts dd {
+	margin: 2px 0 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--inno-text);
+	overflow-wrap: anywhere;
+}
+
+.mla-misconception-explain {
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 1.65;
+	color: var(--inno-text-muted);
+}
+
+.mla-misconception-closure {
+	display: grid;
+	gap: 8px;
+	padding: 11px 13px;
+	border-radius: 10px;
+	border: 1px solid color-mix(in srgb, var(--inno-success) 30%, transparent);
+	background: var(--inno-success-bg);
+}
+
+/*
+ * E5.2-B3-P4-R2 (P01) — the continuation entry.
+ *
+ * A warning-toned block, not a success one: one counted item is progress, and
+ * progress is not a conclusion. It sits above the closure box because the two
+ * are mutually exclusive by construction.
+ */
+.mla-misconception-continuation {
+	display: grid;
+	gap: 8px;
+	padding: 11px 13px;
+	border-radius: 10px;
+	border: 1px solid color-mix(in srgb, var(--inno-warning) 30%, transparent);
+	background: var(--inno-warning-bg);
+}
+
+.mla-misconception-closure-text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--inno-text);
+}
+
+.mla-misconception-evidence {
+	display: grid;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--inno-border);
+	background: var(--inno-surface);
+	min-width: 0;
+}
+
+.mla-misconception-evidence-list {
+	display: grid;
+	gap: 8px;
+	max-height: 320px;
+	overflow-y: auto;
+}
+
+.mla-misconception-editor {
+	display: grid;
+	gap: 8px;
+	padding-top: 10px;
+	border-top: 1px dashed var(--inno-border);
+}
+
+.mla-misconception-editor-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 10px;
+}
+
+/* The practice diagnosis extension: exposure line + evidence verdict. */
+.mla-practice-diagnosis-meta {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.mla-practice-diagnosis-meta li {
+	font-size: 12.5px;
+	line-height: 1.6;
+	color: var(--inno-text-muted);
+}
+
+@media (max-width: 420px) {
+	.mla-misconception-facts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

@@ -4,7 +4,7 @@
 
 ## 架构
 
-npm workspaces 单体仓库，三个包：`apps/learning-agent`（Node.js / TypeScript 后端）、`apps/learning-agent/web`（React 19 + Vite 前端）、`electron`（桌面壳，安装包未纳入验证范围）。后端同时提供 REST / SSE 接口和构建后的静态前端，默认只监听回环地址。
+npm workspaces 单体仓库，三个包：`apps/learning-agent`（Node.js / TypeScript 后端）、`apps/learning-agent/web`（React 19 + Vite 前端）、`electron`（桌面壳）。后端同时提供 REST / SSE 接口和构建后的静态前端，默认只监听回环地址。
 
 | 层 | 位置 | 作用 |
 | --- | --- | --- |
@@ -58,7 +58,45 @@ npm start -- --home ./runtime --config-dir ./runtime/config --data-dir ./runtime
 - 资料格式边界：XLSX / PPTX 上传明确拒绝，扫描 PDF / OCR 未支持，DOCX 只提取正文且无页码，FTS 仍为 OR 分词，`l2_archive` 未接入正文分片。
 - 历史消息编辑不支持图片 / 附件、非 Web 渠道消息与已有正式证据的会话；没有消息级模型、重新生成、分支还原、Markdown 工具栏或文件上传。
 - 上游工作台能力（终端、通用文件与工作区操作、飞书 / 微信等渠道、调度、MCP、子 Agent、Office / OCR / 计算机使用、内容市场）已移除，不属于本发行版。
-- Electron 安装包、Docker 镜像与公网部署未纳入已验证范围；评分链路的自动化验证使用本地合成模型服务，不代表真实生产模型的表现。
+- Electron 安装包已可构建，但安装 / 启动 / 退出 / 卸载的真实验收未执行（见 `docs/e5/E5.3-A/`）；Docker 镜像与公网部署未纳入已验证范围；评分链路的自动化验证使用本地合成模型服务，不代表真实生产模型的表现。
+
+## Windows 桌面应用（0.8.0-alpha.3）
+
+已具备 Windows x64 桌面壳与 NSIS 安装包，**但安装 / 启动 / 退出 / 卸载的真实验收尚未执行**（缺系统级隔离的 Windows 环境）。工程与结构验证状态见 [docs/e5/E5.3-A/acceptance-report.md](docs/e5/E5.3-A/acceptance-report.md)。
+
+### 普通用户
+
+1. 在独立 Windows 测试环境中双击 `My-Learning-Agent-Setup-0.8.0-alpha.3-x64.exe`，选择安装目录。安装程序会创建桌面与开始菜单快捷方式。
+2. 设计上首次启动不需要 API Key，也不需要预先安装 Node.js / npm / Git：应用拉起本地后端，并在就绪判定通过后才打开自己的窗口。以上为代码与模拟测试覆盖的行为，尚未在独立隔离环境实际启动验收。
+3. 在「设置 → 模型」填入自己的 OpenAI 兼容服务（Base URL、API Key、模型 ID）。未配置模型时课程、资料与历史记录仍可查看；出题会在本地失败，不会外发数据。
+4. 安装包**未签名**，Windows SmartScreen 可能提示「仍要运行」，这是预期行为，不代表文件损坏。
+5. 系统「文档」目录不可用时，新用户可以使用应用专属工作区。升级时若无法确认旧工作区，应用会暂时停用依赖该目录的操作，保留原会话绑定。课程、档案和建议仍可读取。恢复原目录后重新启动应用。请保留旧数据，不要删除 AppData 或手动重置注册表。详见 [Alpha.3 修复与验证记录](docs/e5/E5.3-A/R2.3/acceptance-report.md)。
+6. 退出语义（设计，已由模拟与进程内测试覆盖、未真实运行验证）：主进程用仅父子持有的私有关闭凭据请求本地后端优雅关闭，并等待真实退出与端口释放；只有后端正常关闭、清理并排空进行中的异步写入、以退出码 0 结束且端口已释放时才记为正常退出，超时 / 强制切断连接 / 关闭失败 / 强制结束均单独标记为非正常退出。健康接口只返回身份证明，不返回关闭凭据。
+
+### 数据与日志
+
+| 内容 | 位置 |
+| --- | --- |
+| 配置 | `%APPDATA%\My Learning Agent\config\config.json` |
+| 学习数据 | `%APPDATA%\My Learning Agent\data\` |
+| 日志 | `%APPDATA%\My Learning Agent\data\log\` |
+| 主进程 UI 状态 | `%APPDATA%\My Learning Agent\ui-state.json` |
+
+卸载配置为 `deleteAppDataOnUninstall: false`（设计上不删除用户数据目录），但「卸载后数据仍保留」**尚未在隔离环境验收**；删除 `%APPDATA%\My Learning Agent` 会清除本机数据。
+
+### 开发者重新打包
+
+```powershell
+npm run desktop:doctor      # 只读预检：版本、Electron 运行文件、产物、图标
+npm run desktop:dist:win    # 生产构建 + NSIS 安装包
+npm run desktop:verify:win  # 产物校验 + 依赖闭包 + SHA256 / build-manifest.json
+```
+
+产物位于 `dist-electron/`。构建要点与已知告警见 [docs/e5/E5.3-A/desktop-build-guide.md](docs/e5/E5.3-A/desktop-build-guide.md)。
+
+### 测试隔离
+
+早期验收脚本曾把真实 `%APPDATA%` 当沙箱使用（含递归删除），脚本已停用。事故记录与现行约束见 [docs/e5/E5.3-A/test-isolation-incident.md](docs/e5/E5.3-A/test-isolation-incident.md)。自动化测试启动打包版之前必须同时设置 `INNO_DESKTOP_SANDBOX_ROOT`、`INNO_DESKTOP_SANDBOX_USERDATA` 与 `INNO_DESKTOP_SANDBOX_DOCUMENTS`（三者都在批准根内且无 junction/symlink），其余可写位置（含 `data/learner`、`data/l2`、`data/l3`、`data/log`、`data/sessions`、`config`、`skills`、`workspace` 与 `config.json`、`ui-state.json`）由根派生并核对链接；沙箱运行时主进程与后端子进程环境都替换为白名单。路径越界会被拒绝启动。`node scripts/desktop-smoke.mjs --exe <exe> --sandbox-root <dir> --user-data <dir> --documents <dir>` 提供不启动应用的 dry-run 校验（不创建进程、不读取用户数据）。
 
 ## 验证
 
@@ -73,4 +111,4 @@ npx vitest run
 
 基于上游 Inno Agent，保留其 [MIT LICENSE](LICENSE) 与作者信息；工作区包名、部分内部模块与重型依赖沿用上游，完整依赖裁剪尚未完成，保留的内部代码不表示开放相应运行能力。
 
-本仓库是当前源码快照，不包含开发历史、本机配置、学习数据或验证截图。API 密钥只保存在本机配置中；Electron 安装包、Docker 镜像与公网部署不在本次已验证发布范围。
+本仓库是当前源码快照，不包含开发历史、本机配置、学习数据或验证截图。API 密钥只保存在本机配置中；Electron 安装包已可构建但安装验收未执行，Docker 镜像与公网部署不在已验证发布范围。

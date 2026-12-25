@@ -23,6 +23,16 @@ import {
 	ACTION_REASON_PARAM,
 	type ActionIntentLink,
 } from "../../utils/action-intent.js";
+import {
+	MISCONCEPTION_REVIEW_INTENT,
+	MISCONCEPTION_REVIEW_PARAM,
+	parseMisconceptionReviewIntent,
+	type MisconceptionReviewIntent,
+} from "../../utils/misconception-review-intent.js";
+import {
+	VERIFICATION_RESUME_INTENT,
+	isVerificationResume,
+} from "../../utils/verification-intent.js";
 
 /**
  * Shell navigation.
@@ -155,6 +165,23 @@ export interface LearnTarget {
 	session?: string | null;
 }
 
+/**
+ * E5.2-B3-P4: drop the misconception-review parameters.
+ *
+ * Every page except the review entry itself calls this. The misconception id is
+ * an identity, so leaving it behind would let a stale address re-open a review
+ * of a record the learner already left.
+ */
+function clearMisconceptionReview(url: URL): void {
+	url.searchParams.delete(MISCONCEPTION_REVIEW_PARAM);
+	if (url.searchParams.get(REVIEW_INTENT_PARAM) === MISCONCEPTION_REVIEW_INTENT) {
+		url.searchParams.delete(REVIEW_INTENT_PARAM);
+		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
+		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
+	}
+}
+
 /** E5.1: clears the recommendation-action parameters from a URL. */
 function clearActionIntent(url: URL): void {
 	url.searchParams.delete(ACTION_INTENT_PARAM);
@@ -203,6 +230,8 @@ function pageUrl(
 	course?: { id: string; view?: CourseView },
 	learn?: LearnTarget,
 	actionIntent?: ActionIntentLink | null,
+	misconceptionReview?: MisconceptionReviewIntent | null,
+	verificationResume?: { sessionId: string } | null,
 ): URL {
 	const url = new URL(window.location.href);
 	url.searchParams.set(PAGE_PARAM, page);
@@ -210,6 +239,7 @@ function pageUrl(
 	// Every page owns the action parameters explicitly: a page that is not an
 	// action entry must never inherit one from the address it replaced.
 	clearActionIntent(url);
+	clearMisconceptionReview(url);
 	if (page === "course") {
 		url.searchParams.delete("session");
 		url.searchParams.delete(REVIEW_INTENT_PARAM);
@@ -278,6 +308,44 @@ function pageUrl(
 		url.searchParams.delete(COURSE_VIEW_PARAM);
 		url.searchParams.delete("session");
 		setActionIntent(url, actionIntent);
+	} else if (page === "practice" && misconceptionReview) {
+		// E5.2-B3-P4: the review entry. It keeps its own intent so a refresh
+		// restores the target, and it never carries an action intent — the two
+		// entries ask the server for different things.
+		url.searchParams.set(REVIEW_INTENT_PARAM, MISCONCEPTION_REVIEW_INTENT);
+		url.searchParams.set(MISCONCEPTION_REVIEW_PARAM, misconceptionReview.misconceptionId);
+		url.searchParams.set(REVIEW_CONCEPT_PARAM, misconceptionReview.conceptId);
+		if (misconceptionReview.courseId) url.searchParams.set(REVIEW_COURSE_PARAM, misconceptionReview.courseId);
+		else url.searchParams.delete(REVIEW_COURSE_PARAM);
+		if (misconceptionReview.questionId) url.searchParams.set(REVIEW_QUESTION_PARAM, misconceptionReview.questionId);
+		else url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(COURSE_PARAM);
+		url.searchParams.delete(COURSE_VIEW_PARAM);
+		const id = session === undefined
+			? (sessionsStore.currentSessionId ?? url.searchParams.get("session"))
+			: session;
+		if (id && isSafeReviewSessionId(id)) url.searchParams.set("session", id);
+		else url.searchParams.delete("session");
+	} else if (page === "practice" && verificationResume) {
+		// E5.3-A P00 (F03) — a formal verification's address is a deep link.
+		//
+		// The address names the conversation and nothing else: no teaching
+		// invitation, no question id, no answer. `syncSessionFromLocation` will
+		// re-open this conversation on refresh, and the page reads the question
+		// back from the record instead of generating a second one. This branch
+		// also keeps the address from claiming a due review or a closed-record
+		// review, both of which ask the server for something different.
+		url.searchParams.set(REVIEW_INTENT_PARAM, VERIFICATION_RESUME_INTENT);
+		url.searchParams.delete(REVIEW_CONCEPT_PARAM);
+		url.searchParams.delete(REVIEW_QUESTION_PARAM);
+		url.searchParams.delete(REVIEW_COURSE_PARAM);
+		url.searchParams.delete(COURSE_PARAM);
+		url.searchParams.delete(COURSE_VIEW_PARAM);
+		if (isSafeReviewSessionId(verificationResume.sessionId)) {
+			url.searchParams.set("session", verificationResume.sessionId);
+		} else {
+			url.searchParams.delete("session");
+		}
 	} else {
 		url.searchParams.delete("session");
 		url.searchParams.delete(REVIEW_INTENT_PARAM);
@@ -309,6 +377,21 @@ export function navigate(
 		 * practice family). Only names the claim; both pages re-validate it.
 		 */
 		actionIntent?: ActionIntentLink | null;
+		/**
+		 * E5.2-B3-P4: open the review entry for one closed misconception.
+		 * Names the record only; the server re-resolves the target.
+		 */
+		misconceptionReview?: MisconceptionReviewIntent | null;
+		/**
+		 * E5.3-A P00 (F03): restore the conversation that holds a formal
+		 * verification question.
+		 *
+		 * It names the conversation and nothing else — no invitation, no question
+		 * id, no answer. The question is read back from that conversation's
+		 * learning record, so a refresh shows the question that already exists
+		 * instead of generating a second one.
+		 */
+		verificationResume?: { sessionId: string } | null;
 	} = {},
 ): void {
 	if (typeof window === "undefined") {
@@ -324,6 +407,8 @@ export function navigate(
 		options.course,
 		options.learn,
 		options.actionIntent,
+		options.misconceptionReview,
+		options.verificationResume,
 	);
 	if (mode !== "replace" || url.href !== window.location.href) {
 		syncNavigationHistory(url, mode);
@@ -361,10 +446,18 @@ export function sessionFromLocation(): string | null {
  */
 function syncSessionFromLocation(): void {
 	const page = pageFromLocation();
-	const review = page === "practice"
-		? parseReviewIntent(typeof window === "undefined" ? "" : window.location.search)
-		: null;
-	if (page !== "learn" && !(page === "practice" && review)) return;
+	const search = typeof window === "undefined" ? "" : window.location.search;
+	// E5.2-B3-P4: a misconception review is a deep link too. Without this, a
+	// refresh of a review question's address kept the page but never re-opened
+	// its conversation, so the question it names disappeared from the screen.
+	const review = page === "practice" ? parseReviewIntent(search) : null;
+	const misconceptionReview = page === "practice" ? parseMisconceptionReviewIntent(search) : null;
+	// E5.3-A P00 (F03): a formal verification is a deep link as well. Without
+	// this branch, refreshing the second verification question kept the page but
+	// never re-opened its conversation, so the page said 「请先打开学习会话」 while
+	// the question was still sitting in that conversation's record.
+	const verificationResume = page === "practice" && isVerificationResume(search);
+	if (page !== "learn" && !(page === "practice" && (review || misconceptionReview || verificationResume))) return;
 	const wanted = sessionFromLocation();
 	if (!wanted) return;
 	// The review path is a deep link, so it accepts only a safe session id.

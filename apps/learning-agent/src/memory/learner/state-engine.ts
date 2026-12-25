@@ -377,7 +377,12 @@ export function applyDiagnosisTransition(
 
 	// The freeze boundary outlives the row that established it: once this record's
 	// history is known to be broken, later rows cannot be folded on top of it.
-	const boundary = storedBoundary ?? (result.fail_closed ? result.folded_through_seq : undefined);
+	//
+	// P03: the boundary is the fold's own report of the first broken position, not
+	// the cursor. The cursor stops at the last *folded* row, so a break at seq 2
+	// used to be stored as `integrity_error_seq: 1` — off by one, and equal to
+	// `applied_seq`, which made the two positions indistinguishable.
+	const boundary = storedBoundary ?? result.integrity_error_seq;
 	const state: NonNullable<Misconception["diagnosis_state"]> = {
 		rule_version: DIAGNOSIS_STATE_RULE_VERSION,
 		applied_seq: result.folded_through_seq,
@@ -402,8 +407,15 @@ export function applyDiagnosisTransition(
 	return JSON.stringify(target) !== before;
 }
 
-/** The fold's view of every diagnosis row recorded for one record. */
-function foldEventsFor(
+/**
+ * The fold's view of every diagnosis row recorded for one record.
+ *
+ * E5.2-B3-P4: exported so the learner-facing evidence view can classify each
+ * row with the *same* `qualifyFoldEvent` the fold uses. Re-implementing "does
+ * this count as an independent item" in the UI layer is how a page starts
+ * disagreeing with the state it explains.
+ */
+export function foldEventsFor(
 	conceptId: string,
 	history: readonly { evidence: LearningEvidence; seq: number }[],
 	misconceptionId: string,
@@ -436,7 +448,7 @@ function foldEventsFor(
 	return events;
 }
 
-function hintOf(evidence: LearningEvidence): { hint_level: 0 | 1 | 2 | 3; answer_revealed: boolean } | null {
+export function hintOf(evidence: LearningEvidence): { hint_level: 0 | 1 | 2 | 3; answer_revealed: boolean } | null {
 	// A legacy row has no verified hint snapshot; `null` keeps it from counting as
 	// an independent repair instead of defaulting it to "no help".
 	if (evidence.metadata?.legacy === true) return null;

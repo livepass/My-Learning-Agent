@@ -66,6 +66,33 @@ export interface KnowledgeState {
 
 export type MisconceptionStatus = "active" | "repairing" | "resolved" | "stale";
 
+/**
+ * E5.2-B3-P4: the diagnosis fold's own record of this misconception.
+ *
+ * The profile response has carried this since B3-P1; only the client type was
+ * missing it, so the page could not tell a live repair from one the evidence
+ * says is finished. `proposed_resolved` is the *server's* claim that closure is
+ * supported — it is what the confirmation button is allowed to act on, and
+ * nothing on the client may derive it from status, score or item count.
+ */
+export interface MisconceptionDiagnosisState {
+	/** Fold rule version; a mismatch means a rebuild is pending, not a new rule. */
+	rule_version: number;
+	applied_seq: number;
+	cycle_items: string[];
+	cycle_started_by_seq: number | null;
+	/** Present only while the fold would close the record and a human has not. */
+	proposed_resolved?: true;
+	/** First broken ledger position; the fold froze there. Never the cursor. */
+	integrity_error_seq?: number;
+}
+
+/** Ownership stamp: which fields a human wrote, and at which ledger position. */
+export interface ManualStamp {
+	at_seq: number;
+	edit: number;
+}
+
 export interface Misconception {
 	misconception_id: string;
 	concept_id: string;
@@ -77,6 +104,12 @@ export interface Misconception {
 	last_seen_at: string;
 	evidence_ids: string[];
 	repair_strategy: string;
+	/** Server-owned provenance of the record's creation event. */
+	origin_event_id?: string | null;
+	/** Fold state; absent on records the fold never reached. */
+	diagnosis_state?: MisconceptionDiagnosisState;
+	/** Which of status/severity/repair_strategy a human owns. */
+	manual?: Partial<Record<"status" | "severity" | "repair_strategy", ManualStamp>>;
 }
 
 export interface LearnerPreferences {

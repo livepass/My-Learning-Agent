@@ -16,6 +16,7 @@ import type {
 	LearningEvent,
 	LearningEvidence,
 	ManualStamp,
+	Misconception,
 } from "./types.js";
 
 /**
@@ -36,8 +37,16 @@ import type {
  * written by rule 2 has diagnosis-bearing evidence but no fold cursor, and an
  * incremental commit would fold only the newest row and miss the ones before
  * it. The rebuild folds the whole history once and writes the cursor.
+ *
+ * 4 — E5.2-B3-P3: the fold itself changed (an unknown-fingerprint item can no
+ * longer prove a second item, a target negative clears the closure proposal,
+ * and the integrity boundary is recorded at the broken position). A profile
+ * whose cursor was produced by the old fold cannot be repaired incrementally:
+ * its `status` already reflects a proposal and a boundary this rule rejects.
+ * Bumping the version forces one full rebuild, which discards the derived
+ * `diagnosis_state` and refolds the untouched ledger.
  */
-export const PROJECTION_RULE_VERSION = 3;
+export const PROJECTION_RULE_VERSION = 4;
 
 const DEFAULT_DIAGNOSIS = "有学习接触记录，尚未形成稳定掌握度判断。";
 
@@ -106,6 +115,21 @@ export function nextManualStamp(profile: LearnerProfile): ManualStamp {
 	const edit = (profile.manual_edit_seq ?? 0) + 1;
 	profile.manual_edit_seq = edit;
 	return { at_seq: profile.projection?.applied_seq ?? 0, edit };
+}
+
+/**
+ * E5.2-B3-P3 (P02) — drop a closure proposal the fold can no longer stand behind.
+ *
+ * A proposal means "the fold would close this record, but a human has not
+ * confirmed it". Once a human writes the status, the decision exists and the
+ * proposal is stale by definition; leaving it would present a `resolved`
+ * suggestion next to a status the human just chose. Kept as one function so the
+ * route and the explicit profile updater cannot drift apart.
+ */
+export function withoutStaleClosureProposal(item: Misconception): Misconception {
+	if (!item.diagnosis_state?.proposed_resolved) return item;
+	const { proposed_resolved: _stale, ...state } = item.diagnosis_state;
+	return { ...item, diagnosis_state: state };
 }
 
 /** Reset the fields that are reproducible from evidence; keep labels and provenance. */

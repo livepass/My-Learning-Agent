@@ -41,8 +41,7 @@ import { clearWorkspaceActivity } from "../workspace-activity-store.js";
 import { HttpError, json, matchRoute, readBody } from "../http-helpers.js";
 import { refuseChatWrite } from "../chat-write-guard.js";
 import {
-	isSessionManuallyArchived,
-	isSessionManuallyArchivedAsync,
+	readSessionArchiveStateAsync,
 	sessionArchiveMetadataPath,
 	withArchiveMetadataLock,
 } from "../session-archive-store.js";
@@ -79,7 +78,7 @@ import { loadEvents, loadProfile } from "../../memory/learner/profile-store.js";
 import { LearningContractError } from "../../learning/contracts.js";
 import { parseQuestionRequest, type QuestionGenerationRequest } from "../../learning/question-request.js";
 import { generateAndCommitQuestion, type QuestionRequestGate, type QuestionServiceResult } from "../../learning/question-service.js";
-import { resolveRepairTarget, revalidateRepairTarget as revalidateRepairTargetOn, withRepairOffer } from "../../learning/repair-target.js";
+import { isCurrentRepairOffer, requiresTeachingInvitation, resolveRepairTarget, revalidateRepairTarget as revalidateRepairTargetOn, withRepairOffer } from "../../learning/repair-target.js";
 import { reviewableState } from "../../learning/review-eligibility.js";
 import { actionSessionCourseMatches, resolveLearningAction } from "../../learning/action-context.js";
 import { evaluateAttempt, finalizeAttempt, saveAnswer } from "../../learning/answer-service.js";
@@ -255,7 +254,23 @@ async function refusesReadOnlySessionWrite(
 	// E4.7-R1: two independent states can make a conversation history-only.
 	// The session's own flag is checked first because it is the learner's direct
 	// action and names a different remedy than an archived parent course.
-	if (isSessionManuallyArchived(ctx.dataDir, sessionId)) {
+	//
+	// E5.3-A P00 (F01): the flag is three-valued now. A corrupt or unreadable
+	// `archives.json` is `unknown`, and "unknown" must never be read as "not
+	// archived" — accepting an invitation on that state used to generate a
+	// formal question while the profile page reported the same state as
+	// unconfirmable. Every write path (init, pause/resume, accept, generate,
+	// answer, finalize) goes through here, so one refusal covers them all.
+	const archiveState = await readSessionArchiveStateAsync(ctx.dataDir, sessionId);
+	if (archiveState === "unknown") {
+		json(res, 503, {
+			error: "session_unavailable",
+			message: "会话的归档状态暂时无法确认，本次没有写入；请检查数据目录后重试。",
+			category: "sessions",
+		});
+		return true;
+	}
+	if (archiveState === "archived") {
 		json(res, 409, {
 			error: "session_archived",
 			message: "该会话已归档，仅供查看；请在「系统设置 → 归档会话」恢复会话后再继续学习。",
@@ -1208,7 +1223,9 @@ export async function handleSessionsRoutes(
 					// there is nothing to teach about a record that is already closed.
 					// Its validity is the review entry's own re-resolution below, which
 					// refuses the moment the record stops being closed.
-					if ((offer.purpose ?? "repair") !== "review" && record?.teaching_offer?.offer_id !== offer.offer_id) {
+					// The exact rule lives in `requiresTeachingInvitation` so this gate,
+					// the post-generation recheck and the record commit cannot drift apart.
+					if (requiresTeachingInvitation(offer.purpose) && record?.teaching_offer?.offer_id !== offer.offer_id) {
 						return {
 							ok: false,
 							status: 409,
@@ -1374,7 +1391,13 @@ export async function handleSessionsRoutes(
 				// inside the record store's write boundary, so an archive that landed
 				// during the model call refuses the new question instead of appending
 				// it to an archived session.
-				sessionWritable: async () => !(await isSessionManuallyArchivedAsync(ctx.dataDir, basename(sessionPath))),
+				//
+				// E5.3-A P00 (F01): same three-valued rule as the route guards. A
+				// corrupt archive file is `unknown`, and an unknown state is not
+				// writable — committing there would publish a formal question on a
+				// state the profile page reports as unconfirmable.
+				sessionWritable: async () =>
+					(await readSessionArchiveStateAsync(ctx.dataDir, basename(sessionPath))) === "writable",
 				// The archive flag has its own owner and queue; taking it around the
 				// commit makes archive and commit mutually exclusive in this process.
 				withWriteEligibilityLock: withArchiveMetadataLock,
@@ -1390,12 +1413,14 @@ export async function handleSessionsRoutes(
 							// an M1 question.
 							const live = await learningRecordStore.get(basename(sessionPath)).catch(() => null);
 							const expected = request.repair_offer_id;
-							const isReview = (live?.pending_repair_target?.purpose ?? "repair") === "review";
-							if (!live
-								|| live.pending_repair_target?.offer_id !== expected
-								// A review offer is not tied to a teaching invitation (see the
-								// gate above), so only the pending target has to still match.
-								|| (!isReview && live.teaching_offer?.offer_id !== expected)) {
+							// Same rule as the record commit (`isCurrentRepairOffer`): a review
+							// offer has no teaching invitation, so only its pending target has
+							// to still match while the model was writing.
+							if (!live || !isCurrentRepairOffer({
+								pending: live.pending_repair_target,
+								teaching: live.teaching_offer,
+								expectedOfferId: expected,
+							})) {
 								return { ok: false as const, code: "repair_target_changed", message: "验证目标已切换，本次题目未提交。" };
 							}
 							// The course is re-resolved from the persisted binding: an

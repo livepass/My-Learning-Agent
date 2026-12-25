@@ -63,7 +63,23 @@ function atLeast(policy: DiagnosisStatePolicy, floor: DiagnosisStatePolicy): boo
 	return order.indexOf(policy) >= order.indexOf(floor);
 }
 
-export const DIAGNOSIS_STATE_RULE_VERSION = 1;
+/**
+ * Version 2 — E5.2-B3-P3.
+ *
+ * Three rules the running product got wrong:
+ *
+ * - P01: a positive without a content fingerprint never proves a second item,
+ *   in either order. It may still move `active` to `repairing`;
+ * - P02: the closure proposal is derived from the final state, so a target
+ *   negative (or a frozen history) cannot leave a stale `resolved` suggestion
+ *   behind, and an incremental resume agrees with a full fold;
+ * - P03: the integrity boundary is reported separately from the cursor, so a
+ *   break at seq 2 is not recorded as seq 1.
+ *
+ * A record written under version 1 is re-derived by a full rebuild: its cursor
+ * cannot say whether its status used the old rules.
+ */
+export const DIAGNOSIS_STATE_RULE_VERSION = 2;
 
 export interface MisconceptionFoldEvent {
 	/** Ledger position; the only ordering authority. */
@@ -132,10 +148,24 @@ export interface MisconceptionFoldInput {
 export interface MisconceptionFoldResult {
 	status: MisconceptionStateStatus;
 	cycle: MisconceptionCycle;
-	/** Highest seq the fold advanced past; the caller persists it as the cursor. */
+
+	/**
+	 * Highest seq the fold actually folded; the caller persists it as the cursor.
+	 * A broken summary is never folded, so this stops at the last good position.
+	 */
 	folded_through_seq: number;
-	/** `resolved` reached but withheld under `suggest`, awaiting confirmation. */
+	/**
+	 * Closure the evidence supports, reported while the status stays `repairing`.
+	 * Derived from the final state, so it cannot outlive the cycle that earned it.
+	 */
 	proposed_status?: "resolved";
+	/**
+	 * First ledger position whose summary failed its own digest, or the boundary
+	 * an earlier fold already established. Deliberately separate from
+	 * `folded_through_seq`: the two answer different questions and must never be
+	 * substituted for one another.
+	 */
+	integrity_error_seq?: number;
 	/** Events the fold refused, with the reason. Never silently dropped. */
 	ignored: Array<{ seq: number; event_id: string; reason: string }>;
 	fail_closed: boolean;
@@ -209,7 +239,6 @@ export function foldMisconceptionState(
 	let status = input.status;
 	let cycle: MisconceptionCycle = { items: [...input.cycle.items], started_by_seq: input.cycle.started_by_seq };
 	const ignored: MisconceptionFoldResult["ignored"] = [];
-	let proposed: "resolved" | undefined;
 	let cursor = input.folded_through_seq;
 
 	// D2: a manual status starts a new cycle. The human observed the ledger up to
@@ -280,16 +309,22 @@ export function foldMisconceptionState(
 				break;
 			case "independent_positive": {
 				if (event.item_key === null) {
-					// Without a content fingerprint "a different item" cannot be
-					// proven, so P2 refuses to close rather than counting two
-					// possibly-identical questions.
-					if (cycle.items.length > 0) {
-						ignored.push({ seq: event.seq, event_id: event.event_id, reason: "no item fingerprint: a second distinct item cannot be proven" });
-						cursor = Math.max(cursor, event.seq);
-						continue;
-					}
-					cycle = { ...cycle, items: [`unknown:${event.event_id}`] };
-					if (status === "active") status = "repairing";
+					// P01: a positive without a content fingerprint is still a
+					// qualified observation — it may enter `repairing` — but it can
+					// never count as *a distinct item*. Recording it under an
+					// `unknown:` key (or falling back to the event/question id) made
+					// "unknown then known" close while "known then unknown" did not.
+					// Identity is never derived from an id here, so both orders agree.
+					ignored.push({
+						seq: event.seq,
+						event_id: event.event_id,
+						reason: "no item fingerprint: this positive cannot count as a distinct item",
+					});
+					if (status === "active" || status === "stale") status = "repairing";
+					// The row *was* processed — it may have moved the record — so the
+					// cursor advances past it. Only its contribution to "distinct items"
+					// is refused, which keeps `applied_seq` meaning "last folded row".
+					cursor = Math.max(cursor, event.seq);
 					break;
 				}
 				if (cycle.items.includes(event.item_key)) {
@@ -303,14 +338,7 @@ export function foldMisconceptionState(
 					// manual status; a further independent correct corroborates it.
 					break;
 				}
-				if (status === "stale") status = "repairing";
-				else if (cycle.items.length >= 2) {
-					// No policy writes `resolved`: the capability is blocked until a
-					// resolved record has a review entry. `suggest` reports the
-					// closure for human confirmation; `repairing` stops at repairing.
-					if (atLeast(policy, "suggest")) proposed = "resolved";
-					status = "repairing";
-				} else status = "repairing";
+				status = "repairing";
 				break;
 			}
 			case "guided_positive":
@@ -323,13 +351,29 @@ export function foldMisconceptionState(
 		cursor = Math.max(cursor, event.seq);
 	}
 
-	// Under `suggest`, a withheld resolution must not look like one: the status
-	// stays where it was and the proposal travels separately.
+	// P02: the proposal is derived from the *final* state, never accumulated
+	// during the loop. A target negative restarts the cycle, so it also ends the
+	// proposal; a resumed incremental fold (which starts from the stored status
+	// and cycle, not from a stored proposal) therefore reaches the same answer as
+	// one full fold. Only a live `repairing` record can carry a proposal: an
+	// `active` one has no cycle to close, and a `resolved` one was already
+	// confirmed by a human.
+	const proposed: "resolved" | undefined = atLeast(policy, "suggest")
+		&& status === "repairing"
+		&& cycle.items.length >= 2
+		? "resolved"
+		: undefined;
+
 	return {
 		status,
 		cycle,
 		folded_through_seq: cursor,
 		...(proposed ? { proposed_status: proposed } : {}),
+		// P03: reported separately from the cursor. `folded_through_seq` is the
+		// last position that folded; a broken summary is *not* folded, so a break
+		// at seq 2 leaves the cursor at 1 and the boundary at 2 (the previous rule
+		// reported 1 for both).
+		...(boundary !== null ? { integrity_error_seq: boundary } : {}),
 		ignored,
 		fail_closed: boundary !== null,
 	};

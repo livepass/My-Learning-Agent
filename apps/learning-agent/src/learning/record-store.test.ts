@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SessionMetaStore } from "../shared/session-meta-store.js";
 import { LearningRecordStore, recordHasFormalEvidence } from "./record-store.js";
+import { withRepairOffer } from "./repair-target.js";
 import type { LearningAttempt, LearningSessionRecord } from "../memory/learner/types.js";
 
 let dir: string;
@@ -651,6 +652,108 @@ describe("commitQuestion", () => {
 			question: question("q1"), sessionExists: () => true,
 		});
 		expect(result.record.checkpoint.revision).toBe(4);
+	});
+
+	/**
+	 * E5.2-B3-P2-R1: review targets have no teaching invitation behind them — a
+	 * closed record has nothing left to teach. The final write used to require
+	 * both handles to match, so a review offer passed every earlier gate and then
+	 * failed the commit with `RECORD_CONFLICT`. The rule now lives in one place
+	 * (`isCurrentRepairOffer`) and is pinned here at the write boundary.
+	 */
+	const target = (purpose: "repair" | "review") => ({
+		target_version: 1 as const,
+		misconception_id: "m1",
+		concept_id: "concept_closure",
+		course_id: "course_a",
+		description: "认为闭包保存的是外层变量的值副本",
+		profile_version: 4,
+		confirmed_at: "2026-12-18T00:00:00.000Z",
+		source: "learner_selected" as const,
+		purpose,
+	});
+	const reviewQuestion = (id: string) => ({
+		...question(id),
+		generation: { request_id: `req_${id}`, fingerprint: `fp_${id}` },
+		repair_target: target("review"),
+	});
+
+	it("commits a review question without a teaching invitation", async () => {
+		const store = openStore();
+		await store.create("s1.jsonl");
+		const offer = withRepairOffer("s1.jsonl", target("review"));
+		await store.setPendingRepairTarget("s1.jsonl", offer);
+		expect((await store.get("s1.jsonl"))!.teaching_offer).toBeUndefined();
+
+		const result = await store.commitQuestion("s1.jsonl", {
+			requestId: "req_q_review", fingerprint: "fp_q_review", expectedRevision: 1,
+			question: reviewQuestion("q_review"),
+			expectedRepairOfferId: offer.offer_id,
+			sessionExists: () => true,
+		});
+
+		expect(result.created).toBe(true);
+		expect(result.record.checkpoint.revision).toBe(2);
+		expect(result.record.checkpoint.step).toBe("awaiting_answer");
+		expect(result.record.questions).toHaveLength(1);
+	});
+
+	it("still refuses a repair question whose teaching invitation is gone", async () => {
+		const store = openStore();
+		await store.create("s1.jsonl");
+		const offer = withRepairOffer("s1.jsonl", target("repair"));
+		await store.setPendingRepairTarget("s1.jsonl", offer);
+		const before = await rawRecord("s1.jsonl");
+
+		await expect(store.commitQuestion("s1.jsonl", {
+			requestId: "req_q_repair", fingerprint: "fp_q_repair", expectedRevision: 1,
+			question: { ...question("q_repair"), repair_target: target("repair") },
+			expectedRepairOfferId: offer.offer_id,
+			sessionExists: () => true,
+		})).rejects.toMatchObject({ code: "RECORD_CONFLICT" });
+
+		expect(await rawRecord("s1.jsonl")).toBe(before);
+	});
+
+	it("still commits a repair question while its teaching invitation is current", async () => {
+		const store = openStore();
+		await store.create("s1.jsonl");
+		const executionId = "exec_1";
+		await store.beginTeachingTarget("s1.jsonl", { executionId, target: target("repair") });
+		await store.completeTeachingTarget("s1.jsonl", executionId);
+		const teaching = (await store.get("s1.jsonl"))!.teaching_offer!;
+		// The accept route reuses the invitation's handle for the pending target.
+		await store.setPendingRepairTarget("s1.jsonl", { ...target("repair"), offer_id: teaching.offer_id });
+
+		const result = await store.commitQuestion("s1.jsonl", {
+			requestId: "req_q_repair_ok", fingerprint: "fp_q_repair_ok", expectedRevision: 1,
+			question: { ...question("q_repair_ok"), repair_target: target("repair") },
+			expectedRepairOfferId: teaching.offer_id,
+			sessionExists: () => true,
+		});
+		expect(result.created).toBe(true);
+	});
+
+	it("refuses a review question whose target was replaced while the model ran", async () => {
+		const store = openStore();
+		await store.create("s1.jsonl");
+		const first = withRepairOffer("s1.jsonl", target("review"));
+		await store.setPendingRepairTarget("s1.jsonl", first);
+		const second = withRepairOffer("s1.jsonl", {
+			...target("review"),
+			confirmed_at: "2026-12-19T00:00:00.000Z",
+		});
+		await store.setPendingRepairTarget("s1.jsonl", second);
+		const before = await rawRecord("s1.jsonl");
+
+		await expect(store.commitQuestion("s1.jsonl", {
+			requestId: "req_q_stale", fingerprint: "fp_q_stale", expectedRevision: 1,
+			question: reviewQuestion("q_stale"),
+			expectedRepairOfferId: first.offer_id,
+			sessionExists: () => true,
+		})).rejects.toMatchObject({ code: "RECORD_CONFLICT" });
+
+		expect(await rawRecord("s1.jsonl")).toBe(before);
 	});
 });
 

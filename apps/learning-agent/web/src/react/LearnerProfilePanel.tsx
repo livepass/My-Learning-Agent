@@ -3,15 +3,13 @@ import type { KnowledgeState } from "../types/learner.js";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/index.js";
 import { motion, AnimatePresence } from "motion/react";
-import { ChevronDown, Plus, RefreshCw, TriangleAlert } from "lucide-react";
+import { ChevronDown, Plus, RefreshCw } from "lucide-react";
 import { Spinner } from "./ui/Spinner.js";
 import { learnerStore } from "../stores/learner-store.js";
 import type {
 	GoalStatus,
 	GoalType,
 	LearningGoal,
-	Misconception,
-	MisconceptionStatus,
 } from "../types/learner.js";
 import { useStoreSnapshot } from "./hooks.js";
 import { useKnowledgeDraftGuard, useOpenKnowledgeEditors } from "./profile/KnowledgeDraftGuard.js";
@@ -31,13 +29,13 @@ import {
 	priorityForSlider,
 } from "./profile/knowledge-provenance.js";
 import { ProfileConclusion } from "./profile/ProfileConclusion.js";
+import { MisconceptionsSection } from "./profile/MisconceptionsSection.js";
 import { WeakKnowledgeSection } from "./profile/WeakKnowledgeSection.js";
 import { deriveProfileOverview, type ProfileOverview } from "./profile/profile-overview.js";
 import { Button, Input, Select, SelectContent, SelectOption, SelectTrigger, SelectValue, Textarea } from "./ui/index.js";
 
 const GOAL_TYPES: GoalType[] = ["skill", "concept", "project", "exam", "habit"];
 const GOAL_STATUSES: GoalStatus[] = ["active", "paused", "completed", "archived"];
-const MISC_STATUSES: MisconceptionStatus[] = ["active", "repairing", "resolved", "stale"];
 
 /**
  * Whether the overview may draw a conclusion from the current `profile`
@@ -82,7 +80,7 @@ function formatDate(iso?: string): string {
 	}
 }
 
-function Section({
+export function Section({
 	title,
 	children,
 	action,
@@ -1046,125 +1044,6 @@ function WeakKnowledgeCard({ overview, conclusionsState }: { overview: ProfileOv
 	);
 }
 
-function MisconceptionsSection() {
-	const { t } = useTranslation();
-	const state = useStoreSnapshot(learnerStore, () => ({ profile: learnerStore.profile }));
-	const items = state.profile?.misconceptions ?? [];
-
-	if (items.length === 0) {
-		return (
-			<Section title={t("profile.sections.misconceptions")} count={0}>
-				<p className="py-4 text-center text-[13px] text-[var(--inno-text-subtle)]">{t("profile.misconceptions.empty")}</p>
-			</Section>
-		);
-	}
-	return (
-		<Section
-			title={t("profile.sections.misconceptions")}
-			count={items.length}
-			defaultCollapsed={items.length > 5}
-		>
-			<div className="flex flex-col gap-2.5">
-				{items.map((m) => (
-					<MisconceptionRow key={m.misconception_id} item={m} />
-				))}
-			</div>
-		</Section>
-	);
-}
-
-function MisconceptionRow({ item }: { item: Misconception }) {
-	const { t } = useTranslation();
-	const [draft, setDraft] = useState({ status: item.status, severity: item.severity, repair: item.repair_strategy });
-	const [saving, setSaving] = useState(false);
-	const [dirty, setDirty] = useState(false);
-
-	useEffect(() => {
-		if (!dirty) setDraft({ status: item.status, severity: item.severity, repair: item.repair_strategy });
-	}, [item, dirty]);
-
-	async function save() {
-		setSaving(true);
-		try {
-			await learnerStore.patchMisconception(item.misconception_id, {
-				status: draft.status,
-				severity: draft.severity,
-				repair_strategy: draft.repair,
-			});
-			setDirty(false);
-		} finally {
-			setSaving(false);
-		}
-	}
-
-	return (
-		<div className="rounded-xl border border-[color-mix(in_srgb,var(--inno-danger)_28%,transparent)] bg-[var(--inno-danger-bg)] px-[15px] py-[13px]">
-			<div className="mb-1 flex items-center gap-2 text-[13.5px] font-medium text-[var(--inno-danger)]">
-				<TriangleAlert size={14} className="shrink-0" />
-				<span className="min-w-0 max-w-[780px]">{item.description}</span>
-				<span className={`ml-auto shrink-0 rounded-[9px] px-2.5 py-0.5 text-[11px] ${statusToneFor(item.status)}`}>
-					{t(`profile.misconceptions.statusOptions.${item.status}`)}
-				</span>
-			</div>
-			<div className="mb-2 text-xs text-[var(--inno-text-subtle)]">{item.concept_id} · {formatDate(item.last_seen_at)}</div>
-			<div className="grid grid-cols-2 gap-2">
-				<label className="block text-xs">
-					<span className="mb-0.5 block text-[var(--inno-text-subtle)]">{t("profile.misconceptions.status")}</span>
-					<Select
-						value={draft.status}
-						onValueChange={(status) => {
-							setDraft({ ...draft, status: status as MisconceptionStatus });
-							setDirty(true);
-						}}
-					>
-						<SelectTrigger className="w-full min-h-9 text-sm"><SelectValue /></SelectTrigger>
-						<SelectContent>
-						{MISC_STATUSES.map((s) => (
-							<SelectOption key={s} value={s} label={t(`profile.misconceptions.statusOptions.${s}`)} />
-						))}
-						</SelectContent>
-					</Select>
-				</label>
-				<label className="block text-xs">
-					<span className="mb-0.5 block text-[var(--inno-text-subtle)]">{t("profile.misconceptions.severity")}: {Math.round(draft.severity * 100)}%</span>
-					<input
-						type="range"
-						min={0}
-						max={100}
-						value={Math.round(draft.severity * 100)}
-						onChange={(e) => {
-							setDraft({ ...draft, severity: Number(e.target.value) / 100 });
-							setDirty(true);
-						}}
-						className="w-full"
-					/>
-				</label>
-			</div>
-			<label className="mt-2 block text-xs">
-				<span className="mb-0.5 block text-[var(--inno-text-subtle)]">{t("profile.misconceptions.repair")}</span>
-				<Textarea
-					className="h-16 max-w-[780px] rounded-lg px-2 py-1.5 text-sm"
-					value={draft.repair}
-					onChange={(e) => {
-						setDraft({ ...draft, repair: e.target.value });
-						setDirty(true);
-					}}
-				/>
-			</label>
-			{dirty ? (
-				<div className="mt-2 flex justify-end gap-2">
-					<Button variant="secondary" size="xs" onClick={() => setDirty(false)}>
-						{t("common.cancel")}
-					</Button>
-					<Button variant="primary" size="xs" disabled={saving} onClick={() => void save()}>
-						{saving ? t("common.saving") : t("common.save")}
-					</Button>
-				</div>
-			) : null}
-		</div>
-	);
-}
-
 function PreferencesSection() {
 	const { t } = useTranslation();
 	const state = useStoreSnapshot(learnerStore, () => ({ profile: learnerStore.profile, isSaving: learnerStore.isSaving }));
@@ -1337,7 +1216,7 @@ export function LearnerProfilePanel() {
 						<KnowledgeSection />
 						<WeakKnowledgeCard overview={overview} conclusionsState={conclusionsState} />
 						<GoalsSection />
-						<MisconceptionsSection />
+						<MisconceptionsSection title={t("profile.sections.misconceptions")} />
 						<PreferencesSection />
 					</>
 				) : null}

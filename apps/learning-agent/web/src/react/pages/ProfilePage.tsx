@@ -7,6 +7,7 @@ import { CourseLearnerPanel } from "../courses/CourseLearnerPanel.js";
 import { coursesStore } from "../../stores/courses-store.js";
 import { useStoreSnapshot } from "../hooks.js";
 import { useCourseErrorText } from "../courses/use-course-error-text.js";
+import { WorkspaceNotice } from "../WorkspaceNotice.js";
 import { KnowledgeDraftGuardProvider, useKnowledgeDraftGuard } from "../profile/KnowledgeDraftGuard.js";
 
 /**
@@ -83,6 +84,7 @@ function ProfilePageBody() {
 
 	return (
 		<div className="mla-profile">
+			<WorkspaceNotice />
 			<div className="mla-page-head mla-profile-head">
 				<div>
 					<h1>{t("profile.page.title")}</h1>

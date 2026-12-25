@@ -8,6 +8,7 @@ import type { CourseSummary } from "../../../api/courses.js";
 import type { SessionMeta } from "../../../api/sessions.js";
 import { isDailyVisible } from "../../../utils/session-visibility.js";
 import type { CourseErrorRef } from "../../../stores/courses-store.js";
+import { useCourseErrorText } from "../../courses/use-course-error-text.js";
 import { Badge, Button } from "../../ui/index.js";
 
 /**
@@ -115,6 +116,9 @@ export type LearnStartPanelProps = WelcomeProps | EmptyProps;
 
 export function LearnStartPanel(props: LearnStartPanelProps) {
 	const { t, i18n } = useTranslation();
+	// E5.3-A-R2.2 (P1-01): course errors are CourseErrorRef objects; resolve them
+	// through the shared error-text hook so the page never renders "[object Object]".
+	const courseErrorText = useCourseErrorText();
 
 	if (props.mode === "empty") {
 		const title = props.courseTitle;
@@ -223,7 +227,7 @@ export function LearnStartPanel(props: LearnStartPanelProps) {
 			{!loadingCourses && coursesError ? (
 				<div className="mla-welcome-error">
 					<p role="alert" className="mla-small" style={{ margin: 0, color: "var(--inno-danger)" }}>
-						{t("learn.welcome.courseError", { message: coursesError })}
+						{t("learn.welcome.courseError", { message: courseErrorText(coursesError) ?? t("course.error.generic") })}
 					</p>
 					<Button size="xs" onClick={props.onRetryCourses}>
 						<RotateCcw size={14} aria-hidden="true" />

@@ -4,7 +4,8 @@ import { FileStoreError, readJsonStrict, removeFile, writeJsonDurable } from "..
 import { WriterLockError, acquireWriterLock, type WriterLockHandle } from "../storage/writer-lock.js";
 import { SessionMetaStore, type SessionLearningProjection } from "../shared/session-meta-store.js";
 import { advanceCheckpointForAttempt, assertSameAttempt, canCommitNextQuestion, LearningContractError, nextQuestionRejectionMessage, publicQuestion, learningRecoveryAction, validateDiagnosisBinding, validateQuestionDiagnosticBinding, type LearningRecoveryAction } from "./contracts.js";
-import { withTeachingOffer } from "./repair-target.js";
+import { isCurrentRepairOffer, withTeachingOffer } from "./repair-target.js";
+import { explainAttemptDiagnosis, type EvidenceQualification } from "./misconception-evidence.js";
 import type {
 	LearningAttempt,
 	LearningAttemptProgress,
@@ -157,6 +158,25 @@ export interface PublicAttemptView {
 	 * are exposed — never indicator ids, group structure or the answer hash.
 	 */
 	diagnosis?: PublicMisconceptionDiagnosis;
+	/**
+	 * E5.2-B3-P4: why this answer does or does not count as independent repair
+	 * evidence. Derived from the fold's own classification, never from the score:
+	 * a high score with a revealed answer is still exposure.
+	 */
+	evidence?: {
+		qualification: EvidenceQualification;
+		can_count_as_independent: boolean;
+	};
+	/**
+	 * E5.2-B3-P4: the learner's own hint/answer exposure for this question.
+	 *
+	 * The learner may be told "you used a hint" or "you revealed the answer":
+	 * that is a fact about what they did, and it is what decides whether a
+	 * correct answer counts as independent repair evidence. The hint *text*
+	 * and the reference answer stay private, so this is three flags, not the
+	 * snapshot the server keeps.
+	 */
+	exposure: { hint_used: boolean; answer_revealed: boolean };
 	retryable: boolean;
 	evaluation_attempts: number;
 }
@@ -174,6 +194,10 @@ function publicAttemptView(attempt: LearningAttempt, maxEvaluationAttempts: numb
 		answer: attempt.answer,
 		accepted_at: attempt.accepted_at,
 		stage: attempt.progress.stage,
+		exposure: {
+			hint_used: attempt.hints.hint_level > 0,
+			answer_revealed: attempt.hints.answer_revealed || attempt.hints.hint_level === 3,
+		},
 		retryable: attempt.progress.stage === "evaluation_failed" && attempt.evaluation_attempts < maxEvaluationAttempts,
 		evaluation_attempts: attempt.evaluation_attempts,
 	};
@@ -200,6 +224,16 @@ function publicAttemptView(attempt: LearningAttempt, maxEvaluationAttempts: numb
 				verdict: assessment.diagnosis.verdict,
 				learner_summary: assessment.diagnosis.learner_summary,
 			};
+			// E5.2-B3-P4: the same classification the fold will apply to the
+			// evidence row this attempt produces, so the feedback can say whether
+			// the answer counts without a second rule living in the UI.
+			const explanation = explainAttemptDiagnosis(attempt, assessment.diagnosis);
+			if (explanation) {
+				base.evidence = {
+					qualification: explanation.qualification,
+					can_count_as_independent: explanation.can_count_as_independent,
+				};
+			}
 		}
 	} else if (attempt.progress.stage === "evaluation_failed") {
 		base.failure = { code: attempt.progress.failure.code, message: attempt.progress.failure.message };
@@ -972,15 +1006,21 @@ export class LearningRecordStore {
 			// the append share one serialized write. A stale generation request
 			// whose target was replaced while the model was running must not
 			// publish a question under the old target.
-			if (input.expectedRepairOfferId !== undefined) {
-				const current = existing.pending_repair_target;
-				const stillCurrent = current?.offer_id === input.expectedRepairOfferId
-					&& existing.teaching_offer?.offer_id === input.expectedRepairOfferId;
-				if (!stillCurrent) {
-					throw new LearningRecordError("RECORD_CONFLICT", "验证目标已切换，本次题目未提交", {
-						sessionId, currentRevision: existing.checkpoint.revision,
-					});
-				}
+			//
+			// E5.2-B3-P2-R1: the exact rule (including "a review target has no
+			// teaching invitation") lives in `isCurrentRepairOffer`, the same
+			// function the server's post-generation recheck reads. Before this, the
+			// commit required both handles unconditionally, so a legal review offer
+			// passed every earlier gate and then failed here with 409.
+			if (input.expectedRepairOfferId !== undefined
+				&& !isCurrentRepairOffer({
+					pending: existing.pending_repair_target,
+					teaching: existing.teaching_offer,
+					expectedOfferId: input.expectedRepairOfferId,
+				})) {
+				throw new LearningRecordError("RECORD_CONFLICT", "验证目标已切换，本次题目未提交", {
+					sessionId, currentRevision: existing.checkpoint.revision,
+				});
 			}
 
 			// The state machine is shared with the service so both refuse the same

@@ -89,3 +89,20 @@ describe("course feedback text", () => {
 		expect(screen.getByText(/version #3/i)).toBeTruthy();
 	});
 });
+
+describe("course error text — R2.2 storage/workspace codes", () => {
+	it("renders storage_unavailable and workspace_unavailable as friendly localized text", async () => {
+		render(<Probe error={ref({ messageKey: "course.error.storageUnavailable", message: "Internal server error" })} />);
+		expect(screen.getByText(/无法访问本地学习数据目录/)).toBeTruthy();
+		expect(screen.queryByText(/Internal server error/)).toBeNull();
+		cleanup();
+		render(<Probe error={ref({ messageKey: "course.error.workspaceUnavailable", message: "Internal server error" })} />);
+		expect(screen.getByText(/当前工作区暂时不可用/)).toBeTruthy();
+		cleanup();
+		await act(async () => { await i18n.changeLanguage("en"); });
+		render(<Probe error={ref({ messageKey: "course.error.storageUnavailable", message: "Internal server error" })} />);
+		expect(screen.getByText(/local learning data folder/i)).toBeTruthy();
+		cleanup();
+		await i18n.changeLanguage("zh-CN");
+	});
+});

@@ -469,7 +469,16 @@ async function bootstrap(state: StoreState): Promise<void> {
 		if (needsFull) {
 			// Freeze the current user-visible values before the first rebuild of
 			// data that predates field ownership. Idempotent: existing stamps stay.
-			freezeLegacyManualBaseline(profile, state.lastSeq);
+			//
+			// E5.2-B3-P3: only *pre-ownership* data needs this. A profile that
+			// carries a projection cursor was written by this projection engine,
+			// so its manual stamps are already truthful. Stamping it again on a
+			// rule-version bump would turn every derived misconception status into
+			// a human-owned one at the current watermark, and the rebuild below
+			// would then ignore the very history it exists to re-derive.
+			if (classified.kind === "legacy_upgrade" || !projection) {
+				freezeLegacyManualBaseline(profile, state.lastSeq);
+			}
 			const { events } = await readEvents(state.dir, { verify: true });
 			commitProjection(profile, events, {
 				mode: "full",
@@ -623,6 +632,19 @@ export async function setDiagnosisPolicy(dir: string, policy: DiagnosisStatePoli
 		if (!profile) return;
 		await fullRebuildLocked(state, profile);
 	});
+}
+
+/**
+ * E5.2-B3-P4: the policy this data directory is folded under.
+ *
+ * The learner-facing explanation has to state whether automatic repair is even
+ * possible; deriving that from the presence of a status would claim a rule the
+ * server is not running. Read-only: it reports the store's own value and never
+ * triggers a rebuild.
+ */
+export async function getDiagnosisPolicy(dir: string): Promise<DiagnosisStatePolicy> {
+	const state = await getState(dir);
+	return state.diagnosisPolicy;
 }
 
 /** Load the profile, repairing any pending projection first. */
