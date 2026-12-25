@@ -307,3 +307,28 @@ describe("LearnStartPanel — recent conversation", () => {
 		expect(screen.queryByText(/当前任务|阶段：/)).toBeNull();
 	});
 });
+
+describe("LearnStartPanel course error object rendering (R2.2 P1-01)", () => {
+	it("renders a CourseErrorRef through the shared error text hook, never [object Object]", () => {
+		const error: CourseErrorRef = {
+			messageKey: "course.error.generic",
+			message: "Internal server error",
+			code: "generic",
+		};
+		render(<LearnStartPanel {...welcome({ course: null, coursesError: error, activeCourses: [] })} />);
+		const alert = screen.getByRole("alert");
+		expect(alert.textContent).toContain("课程列表读取失败：请求失败，请重试。");
+		expect(alert.textContent).not.toContain("[object Object]");
+		expect(alert.textContent).not.toContain("Internal server error");
+	});
+
+	it("renders the storage-unavailable message for that error code", () => {
+		const error: CourseErrorRef = {
+			messageKey: "course.error.storageUnavailable",
+			message: "storage_unavailable",
+			code: "storage_unavailable",
+		};
+		render(<LearnStartPanel {...welcome({ course: null, coursesError: error, activeCourses: [] })} />);
+		expect(screen.getByRole("alert").textContent).toContain("无法访问本地学习数据目录");
+	});
+});

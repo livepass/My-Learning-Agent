@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -614,5 +614,70 @@ describe("search window readiness and restart safety (P1-01)", () => {
 		expect(errors.mock.calls.some((args) => String(args[0]).includes("restart aborted"))).toBe(true);
 		const lastDialog = doubles.dialogCalls.at(-1);
 		expect(String(lastDialog?.[0]?.detail ?? "")).toContain("无法停止旧的本地服务进程");
+	});
+});
+
+describe("workspace selection (R2.2 P0-01)", () => {
+	it("normal launch: passes the Documents workspace to the backend and records the choice", async () => {
+		await bootMain();
+		const child = doubles.children[0];
+		const expected = join(doubles.documentsDir, "My Learning Agent");
+		expect(child.spawnArgs.options.env.INNO_WORKSPACE_DIR).toBe(expected);
+		expect(child.spawnArgs.options.env.INNO_WORKSPACE_SOURCE).toBe("documents");
+		expect(child.spawnArgs.options.env.INNO_WORKSPACE_UNAVAILABLE).toBe("0");
+		expect(existsSync(join(expected, ".tmp"))).toBe(true);
+		const uiState = JSON.parse(readFileSync(join(doubles.userDataDir, "ui-state.json"), "utf-8"));
+		expect(uiState.workspace).toEqual({ kind: "documents", path: expected });
+	});
+
+	it("Documents returning a drive root falls back to <userData>/workspace without touching the root", async () => {
+		doubles.documentsDir = "C:\\";
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		await bootMain();
+		const child = doubles.children[0];
+		const fallback = join(doubles.userDataDir, "workspace");
+		expect(child.spawnArgs.options.env.INNO_WORKSPACE_DIR).toBe(fallback);
+		expect(child.spawnArgs.options.env.INNO_WORKSPACE_SOURCE).toBe("user_data_fallback");
+		expect(child.spawnArgs.options.env.INNO_WORKSPACE_UNAVAILABLE).toBe("0");
+		expect(existsSync(join(fallback, ".tmp"))).toBe(true);
+		const workspaceLogs = log.mock.calls.map((args) => String(args[0])).filter((line) => line.startsWith("[workspace]"));
+		expect(workspaceLogs.some((line) => line.includes("source=user_data_fallback") && line.includes("fallback=true") && line.includes("reason=drive_root"))).toBe(true);
+		// Diagnostics never contain the full user-data path.
+		for (const line of workspaceLogs) expect(line).not.toContain(doubles.userDataDir);
+	});
+
+	it("keeps a previously recorded fallback choice on the next launch even when Documents is available", async () => {
+		const validDocs = join(tempBase, "docs-valid");
+		mkdirSync(validDocs, { recursive: true });
+		doubles.documentsDir = "D:\\";
+		await bootMain();
+		expect(doubles.children[0].spawnArgs.options.env.INNO_WORKSPACE_SOURCE).toBe("user_data_fallback");
+		const savedUserData = doubles.userDataDir;
+
+		// Next launch: same user data, Documents now usable.
+		vi.resetModules();
+		resetDoubles();
+		doubles.userDataDir = savedUserData;
+		doubles.documentsDir = validDocs;
+		await bootMain();
+		const second = doubles.children[0];
+		expect(second.spawnArgs.options.env.INNO_WORKSPACE_SOURCE).toBe("user_data_fallback");
+		expect(second.spawnArgs.options.env.INNO_WORKSPACE_DIR).toBe(join(savedUserData, "workspace"));
+		expect(existsSync(join(validDocs, "My Learning Agent"))).toBe(false);
+	});
+
+	it("respects an explicit custom workspace from the environment", async () => {
+		const custom = join(tempBase, "custom-ws");
+		mkdirSync(custom, { recursive: true });
+		process.env.INNO_DESKTOP_WORKSPACE_DIR = custom;
+		try {
+			await bootMain();
+			const child = doubles.children[0];
+			expect(child.spawnArgs.options.env.INNO_WORKSPACE_DIR).toBe(custom);
+			expect(child.spawnArgs.options.env.INNO_WORKSPACE_SOURCE).toBe("custom");
+			expect(existsSync(join(custom, ".tmp"))).toBe(true);
+		} finally {
+			delete process.env.INNO_DESKTOP_WORKSPACE_DIR;
+		}
 	});
 });

@@ -834,3 +834,49 @@ describe("today page — primary course and plan completion (E4.9f-R1)", () => {
 		expect(screen.getByText("《数据结构》的当前学习计划已完成")).toBeTruthy();
 	});
 });
+
+describe("TodayPage course failure text and workspace fallback (R2.2 P1-01)", () => {
+	it("shows friendly text (never Internal server error / [object Object]) and recovers after retry", async () => {
+		const { ApiError } = await import("../../api/client.js");
+		coursesApi.listCourses
+			.mockRejectedValueOnce(new ApiError(500, "Internal server error", { error: "Internal server error" }))
+			.mockResolvedValue([]);
+		learnerApi.getLearnerProfile.mockResolvedValue(profile);
+		render(<TodayPage />);
+		await waitFor(() => expect(screen.getByText("课程加载失败")).toBeTruthy());
+		const bodyText = document.body.textContent ?? "";
+		expect(bodyText).not.toContain("Internal server error");
+		expect(bodyText).not.toContain("[object Object]");
+		expect(bodyText).toContain("请求失败，请重试。");
+		fireEvent.click(screen.getByRole("button", { name: "重试" }));
+		await waitFor(() => expect(coursesApi.listCourses).toHaveBeenCalledTimes(2));
+		await waitFor(() => expect(screen.queryByText("课程加载失败")).toBeNull());
+	});
+
+	it("shows the storage-unavailable copy for storage_unavailable", async () => {
+		const { ApiError } = await import("../../api/client.js");
+		coursesApi.listCourses.mockRejectedValue(new ApiError(500, "storage_unavailable", { error: "storage_unavailable" }));
+		learnerApi.getLearnerProfile.mockResolvedValue(profile);
+		render(<TodayPage />);
+		await waitFor(() => expect(screen.getByText(/无法访问本地学习数据目录/)).toBeTruthy());
+		expect(document.body.textContent).not.toContain("Internal server error");
+	});
+
+	it("shows a non-blocking fallback-workspace notice while the page keeps rendering", async () => {
+		coursesApi.listCourses.mockResolvedValue([course("c1", "合成课程")]);
+		coursesApi.getDailyPlans.mockResolvedValue({ as_of: "", generated_at: "", minutes_override: null, courses: [], total_planned_minutes: 0 });
+		vi.stubGlobal("fetch", vi.fn(async () => ({
+			ok: true,
+			status: 200,
+			json: async () => ({ available: true, source: "user_data_fallback", fallbackActive: true, reason: null }),
+		})));
+		try {
+			render(<TodayPage />);
+			await waitFor(() => expect(screen.getByText("文档目录暂时不可用，已使用应用专属工作区。")).toBeTruthy());
+			expect(screen.getAllByText("合成课程").length).toBeGreaterThan(0);
+			expect(screen.getAllByText("今日学习").length).toBeGreaterThan(0);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+});
