@@ -618,6 +618,24 @@ describe("search window readiness and restart safety (P1-01)", () => {
 });
 
 describe("workspace selection (R2.2 P0-01)", () => {
+	it("does not pin a rejected fallback over a legacy Documents workspace", async () => {
+		doubles.documentsDir = "D:\\";
+		doubles.fetchHandler = (url) => url.pathname === "/api/workspace/status"
+			? jsonResponse(200, { available: false, source: "user_data_fallback", reason: "legacy_root_unknown" })
+			: undefined;
+		await bootMain();
+		const statePath = join(doubles.userDataDir, "ui-state.json");
+		expect(existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")).workspace : undefined).toBeUndefined();
+		const saved = doubles.userDataDir;
+		vi.resetModules();
+		resetDoubles();
+		doubles.userDataDir = saved;
+		doubles.documentsDir = join(tempBase, "restored-documents");
+		mkdirSync(doubles.documentsDir, { recursive: true });
+		await bootMain();
+		expect(doubles.children[0].spawnArgs.options.env.INNO_WORKSPACE_SOURCE).toBe("documents");
+	});
+
 	it("normal launch: passes the Documents workspace to the backend and records the choice", async () => {
 		await bootMain();
 		const child = doubles.children[0];

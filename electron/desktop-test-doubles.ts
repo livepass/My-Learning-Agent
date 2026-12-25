@@ -283,6 +283,9 @@ export function createBackendFetch() {
 			return jsonResponse(200, { defaultProvider: "local", defaultModel: "m", providers: {} });
 		}
 		if (url.pathname === "/api/courses") return jsonResponse(200, { courses: [] });
+		if (url.pathname === "/api/workspace/status") {
+			return jsonResponse(200, { available: true, source: current?.spawnArgs.options.env.INNO_WORKSPACE_SOURCE });
+		}
 		if (url.pathname === "/api/desktop/shutdown" && init?.method === "POST") {
 			// Only the private per-generation shutdown credential is accepted; the
 			// identity token echoed by /health must NOT authorize shutdown.

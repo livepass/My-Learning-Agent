@@ -114,6 +114,25 @@ afterEach(() => {
 });
 
 describe("learn welcome home (E4.8b)", () => {
+	it.each(["light", "dark"])("renders the course error in both the welcome card and composer and retries (%s)", async (theme) => {
+		const previous = document.documentElement.getAttribute("data-theme");
+		document.documentElement.setAttribute("data-theme", theme);
+		try {
+			setUrl("page=learn");
+			coursesApi.listCourses.mockRejectedValue(new Error("Internal server error"));
+			const { container } = render(<LearnPage />);
+			await waitFor(() => expect(container.querySelector(".mla-composer-blocked")?.textContent).toContain("请求失败，请重试。"));
+			expect(container.textContent).not.toMatch(/\[object Object\]|Internal server error/);
+			coursesApi.listCourses.mockResolvedValue([course("course_python", "Python 编程")]);
+			fireEvent.click(container.querySelector(".mla-composer-blocked button")!);
+			await screen.findByText("Python 编程");
+			expect(container.querySelector(".mla-composer-blocked")).toBeNull();
+		} finally {
+			if (previous === null) document.documentElement.removeAttribute("data-theme");
+			else document.documentElement.setAttribute("data-theme", previous);
+		}
+	});
+
 	it("greets the learner and lists every non-archived course as a card", async () => {
 		setUrl("page=learn");
 		coursesApi.listCourses.mockResolvedValue([

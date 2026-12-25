@@ -200,7 +200,7 @@ function workspaceSourceLabel(): string {
  * workspace directory creation and the registry bootstrap run inside this
  * single guard.
  */
-function initializeWorkspace(): void {
+async function initializeWorkspace(): Promise<void> {
 	workspaceLastAttemptAt = Date.now();
 	const source = workspaceSourceLabel();
 	const registry = new WorkspaceRegistry(paths.workspaceDir, dataDir);
@@ -212,7 +212,7 @@ function initializeWorkspace(): void {
 		return;
 	}
 	try {
-		registry.ensureBootstrapped();
+		await registry.ensureBootstrapped(process.env.INNO_DESKTOP === "1" ? source : undefined);
 		workspaceRegistry = registry;
 		const rootMismatch = registry.isRootMismatch();
 		workspaceState = { available: true, source, reason: rootMismatch ? "workspace_root_changed" : null };
@@ -222,17 +222,24 @@ function initializeWorkspace(): void {
 		const errorCode = err instanceof WorkspaceRegistryError ? (err.errorCode ?? err.code) : fsErrorCode(err);
 		registry.markUnavailable(workspaceCode);
 		workspaceRegistry = registry;
-		workspaceState = { available: false, source, reason: "initialization_failed" };
+		const reason = workspaceCode === "LEGACY_ROOT_UNKNOWN" ? "legacy_root_unknown"
+			: workspaceCode === "WORKSPACE_ROOT_CHANGED" ? "workspace_root_changed" : "initialization_failed";
+		workspaceState = { available: false, source, reason };
 		logger.warn({ errorCode: errorCode ?? "UNKNOWN", workspaceCode, stage: "workspace_init", workspaceSource: source }, "workspace_initialization_failed");
 	}
 }
 
 /** Retry a failed workspace initialization with a cooldown (never on every request). */
-function maybeRetryWorkspaceInitialization(): void {
+let workspaceRetry: Promise<void> | null = null;
+async function maybeRetryWorkspaceInitialization(): Promise<void> {
 	if (workspaceState.available) return;
 	if (process.env.INNO_WORKSPACE_UNAVAILABLE === "1") return;
+	// Only a new desktop selection can resolve a conflict with the historical root.
+	if (workspaceState.reason !== "initialization_failed") return;
+	if (workspaceRetry) return workspaceRetry;
 	if (Date.now() - workspaceLastAttemptAt < WORKSPACE_RETRY_COOLDOWN_MS) return;
-	initializeWorkspace();
+	workspaceRetry = initializeWorkspace().finally(() => { workspaceRetry = null; });
+	return workspaceRetry;
 }
 
 /**
@@ -284,7 +291,7 @@ async function ensureBootstrapped(): Promise<void> {
 		await setDiagnosisPolicy(paths.learnerDataDir, config.memory?.diagnosisState ?? "off");
 
 		// ---- workspace (optional capability, isolated) ----
-		initializeWorkspace();
+		await initializeWorkspace();
 		// Resolve agent cwd per session based on its workspace binding.
 		setWorkspaceCwdResolver((sessionPath: string) => {
 			const id = basename(sessionPath);
@@ -1053,7 +1060,7 @@ const server = createServer(async (req, response) => {
 		if (url.startsWith("/api/")) {
 			await ensureBootstrapped();
 			if (method === "GET" && url === "/api/workspace/status") {
-				maybeRetryWorkspaceInitialization();
+				await maybeRetryWorkspaceInitialization();
 				json(res, 200, {
 					available: workspaceState.available,
 					source: workspaceState.source,

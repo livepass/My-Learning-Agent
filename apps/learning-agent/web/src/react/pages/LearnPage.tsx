@@ -479,6 +479,15 @@ export function LearnPage() {
 				? "course"
 				: false;
 
+	// CourseErrorRef is structured. Both composer states must translate it
+	// before rendering or a failed list read displays "[object Object]".
+	const courseErrorBlock: LearningBlock | null = courseState.error ? {
+		title: t("learn.blocked.error.title"),
+		description: t("learn.blocked.error.description") + courseErrorText(courseState.error),
+		actionLabel: t("learn.blocked.error.retry"),
+		onAction: () => void coursesStore.loadCourses(),
+	} : null;
+
 	/**
 	 * Why the open conversation cannot accept a write. Read-only outranks it:
 	 * when `readOnlySession` is set the workspace shows the read-only notice and
@@ -489,14 +498,7 @@ export function LearnPage() {
 		if (!conversationCourse || !authorityStatus) {
 			// A failed course-list read is not "still loading": say so, and let the
 			// learner retry instead of waiting on a notice that never clears.
-			if (courseState.error) {
-				return {
-					title: t("learn.blocked.error.title"),
-					description: `${t("learn.blocked.error.description")}${courseState.error}`,
-					actionLabel: t("learn.blocked.error.retry"),
-					onAction: () => void coursesStore.loadCourses(),
-				};
-			}
+			if (courseErrorBlock) return courseErrorBlock;
 			// Nothing confirmed yet: wait for the server answer instead of opening
 			// the composer under the course the page showed before.
 			return {
@@ -557,14 +559,7 @@ export function LearnPage() {
 				description: t("learn.blocked.loading.description"),
 			};
 		}
-		if (courseState.error) {
-			return {
-				title: t("learn.blocked.error.title"),
-				description: `${t("learn.blocked.error.description")}${courseState.error}`,
-				actionLabel: t("learn.blocked.error.retry"),
-				onAction: () => void coursesStore.loadCourses(),
-			};
-		}
+		if (courseErrorBlock) return courseErrorBlock;
 		if (!courseId) return null;
 		if (!selectedCourse) {
 			return {

@@ -172,6 +172,42 @@ afterEach(async () => {
 });
 
 describe("default workspace EPERM → fallback → backend recovery (C group)", () => {
+	it.each(["legacy", "missing", "file"])("protects %s historical workspace on fallback without breaking courses", async (scenario) => {
+		const home = await makeHome("e53-r23-upgrade-");
+		const oldRoot = join(home, "documents", "My Learning Agent");
+		const fallback = join(home, "workspace");
+		const registry = join(home, "data", "workspaces", "registry.json");
+		const bindings = join(home, "data", "sessions", "workspaces.json");
+		for (const dir of ["workspaces", "sessions"]) await mkdir(join(home, "data", dir));
+		await mkdir(join(home, "documents"));
+		await mkdir(join(fallback, ".tmp"), { recursive: true });
+		if (scenario === "file") await writeFile(oldRoot, "blocked");
+		if (scenario === "legacy") {
+			await mkdir(join(oldRoot, ".tmp"), { recursive: true });
+			await writeFile(join(oldRoot, ".tmp", "marker"), "historical");
+		}
+		const original = JSON.stringify({
+			...(scenario === "legacy" ? {} : { workspaceRoot: oldRoot }),
+			workspaces: [{ id: "tmp", name: "tmp", relPath: ".tmp", isTemp: true, createdAt: "a", updatedAt: "b" }],
+		});
+		const map = JSON.stringify({ "legacy.jsonl": "tmp" });
+		await writeFile(registry, original);
+		await writeFile(bindings, map);
+		const server = await startServer({ home, workspaceDir: fallback, workspaceSource: "user_data_fallback" });
+		const get = (path: string) => fetch(`http://127.0.0.1:${server.port}/api/${path}`);
+		const responses = await Promise.all(["courses", "settings", "learner/profile", "learner/recommendations?limit=3"].map(get));
+		expect(responses.map((r) => r.status)).toEqual([200, 200, 200, 200]);
+		expect(await (await get("workspace/status")).json()).toMatchObject({
+			available: false, fallbackActive: false,
+			reason: scenario === "legacy" ? "legacy_root_unknown" : "workspace_root_changed",
+		});
+		expect((await get("commands")).status).toBe(503);
+		await stopServerGracefully(server);
+		expect(await readFile(registry, "utf8")).toBe(original);
+		expect(await readFile(bindings, "utf8")).toBe(map);
+		if (scenario === "legacy") expect(await readFile(join(oldRoot, ".tmp", "marker"), "utf8")).toBe("historical");
+	});
+
 	it("EPERM on the Documents workspace falls back, all core APIs answer 200, courses persist across restart", async () => {
 		const home = await makeHome("e53-r22-fallback-");
 		const documents = join(home, "documents");

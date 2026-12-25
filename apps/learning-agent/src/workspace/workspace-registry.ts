@@ -1,5 +1,7 @@
-import { join, relative, resolve } from "node:path";
-import { FileStoreError, ensureDir, readJsonStrictSync, writeJson } from "../storage/file-store.js";
+import { access, constants, lstat, mkdir, realpath } from "node:fs/promises";
+import { isAbsolute, join, resolve } from "node:path";
+import { readJsonStrict, readJsonStrictSync, writeJson, writeJsonDurable } from "../storage/file-store.js";
+import { isWithin, resolveContainedPathAsync } from "../utils/path-safety.js";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -30,6 +32,8 @@ const TEMP_WORKSPACE_REL_PATH = ".tmp";
 export type WorkspaceRegistryErrorCode =
 	| "WORKSPACE_UNAVAILABLE"
 	| "WORKSPACE_INIT_FAILED"
+	| "LEGACY_ROOT_UNKNOWN"
+	| "WORKSPACE_ROOT_CHANGED"
 	| "WORKSPACE_REGISTRY_CORRUPT"
 	| "WORKSPACE_SESSION_MAP_CORRUPT";
 
@@ -107,16 +111,7 @@ export class WorkspaceRegistry {
 		return join(this.dataDir, "sessions", "workspaces.json");
 	}
 
-	private readRegistryStrict(): RegistryFile | null {
-		let read: ReturnType<typeof readJsonStrictSync<unknown>>;
-		try {
-			read = readJsonStrictSync<unknown>(this.registryPath());
-		} catch (err) {
-			if (err instanceof FileStoreError) {
-				throw new WorkspaceRegistryError("WORKSPACE_REGISTRY_CORRUPT", errorCodeOf(err));
-			}
-			throw new WorkspaceRegistryError("WORKSPACE_REGISTRY_CORRUPT", errorCodeOf(err));
-		}
+	private parseRegistry(read: ReturnType<typeof readJsonStrictSync<unknown>>): RegistryFile | null {
 		if (!read.found) return null;
 		const value = read.value;
 		if (!isPlainObject(value) || !Array.isArray(value.workspaces)) {
@@ -129,16 +124,20 @@ export class WorkspaceRegistry {
 			}
 			workspaces.push(item as unknown as WorkspaceMeta);
 		}
-		const root = typeof value.workspaceRoot === "string" && value.workspaceRoot.trim() ? value.workspaceRoot : undefined;
+		const root = value.workspaceRoot;
+		if (root !== undefined && (typeof root !== "string" || !isAbsolute(root))) {
+			throw new WorkspaceRegistryError("WORKSPACE_REGISTRY_CORRUPT", "INVALID_ROOT");
+		}
 		return root ? { workspaceRoot: root, workspaces } : { workspaces };
 	}
 
 	private loadRegistry(): RegistryFile {
-		return this.readRegistryStrict() ?? { workspaces: [] };
-	}
-
-	private saveRegistry(reg: RegistryFile): void {
-		writeJson(this.registryPath(), reg);
+		try {
+			return this.parseRegistry(readJsonStrictSync(this.registryPath())) ?? { workspaces: [] };
+		} catch (err) {
+			if (err instanceof WorkspaceRegistryError) throw err;
+			throw new WorkspaceRegistryError("WORKSPACE_REGISTRY_CORRUPT", errorCodeOf(err));
+		}
 	}
 
 	private loadSessionMap(): SessionWorkspaceMap {
@@ -195,27 +194,43 @@ export class WorkspaceRegistry {
 	 * Idempotent: a second call after a successful bootstrap does not touch the
 	 * filesystem again (a transient failure cannot be re-triggered by callers).
 	 */
-	ensureBootstrapped(): void {
+	async ensureBootstrapped(desktopSource?: string): Promise<void> {
 		if (this.unavailableReason) throw new WorkspaceRegistryError("WORKSPACE_UNAVAILABLE");
 		if (this.initialized) return;
 
-		const existing = this.readRegistryStrict();
+		const existing = this.parseRegistry(await readJsonStrict(this.registryPath()).catch((err) => {
+			throw new WorkspaceRegistryError("WORKSPACE_REGISTRY_CORRUPT", errorCodeOf(err));
+		}));
 		const reg: RegistryFile = existing ?? { workspaces: [] };
 		const recordedRoot = reg.workspaceRoot ?? null;
 
+		// Alpha.1 did not record a root. An automatic fallback cannot establish
+		// where existing relative paths belong, even if its new .tmp is writable.
+		if (!recordedRoot && desktopSource === "user_data_fallback") {
+			const bindings = await readJsonStrict<unknown>(this.sessionMapPath());
+			if (existing || (bindings.found && (!isPlainObject(bindings.value) || Object.keys(bindings.value).length))) {
+				this.markUnavailable("LEGACY_ROOT_UNKNOWN");
+				throw new WorkspaceRegistryError("LEGACY_ROOT_UNKNOWN");
+			}
+		}
+
 		if (recordedRoot && !sameRoot(recordedRoot, this.workspaceDir)) {
-			// Different root than the one existing relative paths were created
-			// under. Keep the recorded root for resolution; do not rewrite the
-			// registry, do not create/reinterpret anything in the new root.
 			this.effectiveRoot = recordedRoot;
 			this.rootMismatch = true;
+			// Only the selected desktop root passed the shell's link and write
+			// probes. Never bypass a failed probe via a path read from the registry.
+			// Non-desktop launches can retain an existing usable historical root.
+			if (desktopSource !== undefined || !await this.historicalRootAvailable(recordedRoot, reg)) {
+				this.markUnavailable("WORKSPACE_ROOT_CHANGED");
+				throw new WorkspaceRegistryError("WORKSPACE_ROOT_CHANGED");
+			}
 			this.initialized = true;
 			return;
 		}
 
 		try {
-			ensureDir(this.workspaceDir);
-			ensureDir(join(this.workspaceDir, TEMP_WORKSPACE_REL_PATH));
+			await mkdir(this.workspaceDir, { recursive: true });
+			await this.ensureDirectory(TEMP_WORKSPACE_REL_PATH);
 		} catch (err) {
 			throw new WorkspaceRegistryError("WORKSPACE_INIT_FAILED", errorCodeOf(err));
 		}
@@ -231,7 +246,7 @@ export class WorkspaceRegistry {
 		const def = reg.workspaces.find((w) => w.id === DEFAULT_WORKSPACE_ID);
 		if (def) {
 			try {
-				ensureDir(join(this.workspaceDir, DEFAULT_WORKSPACE_REL_PATH));
+				await this.ensureDirectory(DEFAULT_WORKSPACE_REL_PATH);
 			} catch (err) {
 				throw new WorkspaceRegistryError("WORKSPACE_INIT_FAILED", errorCodeOf(err));
 			}
@@ -257,9 +272,29 @@ export class WorkspaceRegistry {
 			changed = true;
 		}
 
-		if (changed) this.saveRegistry(reg);
+		if (changed) await writeJsonDurable(this.registryPath(), reg);
 		this.effectiveRoot = this.workspaceDir;
 		this.initialized = true;
+	}
+
+	private async ensureDirectory(relativePath: string): Promise<void> {
+		const dir = await resolveContainedPathAsync(this.workspaceDir, relativePath);
+		if (!dir) throw new WorkspaceRegistryError("WORKSPACE_INIT_FAILED");
+		await mkdir(dir, { recursive: true });
+	}
+
+	private async historicalRootAvailable(root: string, registry: RegistryFile): Promise<boolean> {
+		try {
+			if (!sameRoot(await realpath(root), root) || !registry.workspaces.some((w) => w.id === TEMP_WORKSPACE_ID)) return false;
+			for (const entry of registry.workspaces) {
+				const dir = await resolveContainedPathAsync(root, entry.relPath);
+				if (!dir || !(await lstat(dir)).isDirectory() || !sameRoot(await realpath(dir), dir)) return false;
+				await access(dir, constants.R_OK | constants.W_OK | constants.X_OK);
+			}
+			return true;
+		} catch {
+			return false;
+		}
 	}
 
 	private getWorkspace(id: string): WorkspaceMeta | null {
@@ -273,8 +308,7 @@ export class WorkspaceRegistry {
 		if (!ws) return null;
 		const root = this.getEffectiveRoot();
 		const resolved = resolve(root, ws.relPath);
-		const rel = relative(resolve(root), resolved);
-		if (rel.startsWith("..")) return null;
+		if (!isWithin(root, resolved)) return null;
 		return resolved;
 	}
 
@@ -295,6 +329,7 @@ export class WorkspaceRegistry {
 	}
 
 	unbindSession(sessionId: string): void {
+		if (this.unavailableReason) return;
 		const map = this.loadSessionMap();
 		if (sessionId in map) {
 			delete map[sessionId];

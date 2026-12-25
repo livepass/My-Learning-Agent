@@ -942,6 +942,9 @@ function resolveWorkspaceForLaunch() {
     ? uiState.workspace
     : null;
   const customDir = (process.env.INNO_DESKTOP_WORKSPACE_DIR ?? process.env.INNO_WORKSPACE_DIR ?? "").trim() || null;
+  // A writable candidate can still conflict with the existing session registry.
+  // Pin it only after this generation's backend has accepted the same root.
+  let pendingChoice = null;
   const result = selectDesktopWorkspace({
     userDataDir: innoHome,
     documentsDir,
@@ -950,7 +953,7 @@ function resolveWorkspaceForLaunch() {
     previousChoice,
     forbiddenRoots: [app.getAppPath(), process.resourcesPath, dirname(process.execPath), process.cwd()],
     homeDir: homedir(),
-    persist: (choice) => { writeUiState({ workspace: choice }); },
+    persist: (choice) => { pendingChoice = choice; },
   });
   const fallback = result.source === "user_data_fallback";
   console.log("[workspace] source=" + result.source
@@ -961,6 +964,7 @@ function resolveWorkspaceForLaunch() {
     + (result.stage ? " stage=" + result.stage : ""));
   return {
     workspaceDir: result.workspaceDir,
+    pendingChoice,
     source: result.source,
     unavailable: !result.workspaceDir,
   };
@@ -1417,6 +1421,18 @@ async function startServer() {
   if (isQuitting || backendGeneration !== generation) return;
   if (ready.ok) {
     openMainWindow();
+    if (workspaceChoice.pendingChoice) {
+      try {
+        const response = await fetch(`http://127.0.0.1:${port}/api/workspace/status`, {
+          signal: AbortSignal.timeout(2000), redirect: "error",
+        });
+        const status = response.ok ? await response.json() : null;
+        if (status?.available === true && !status.reason && status.source === workspaceChoice.source
+            && !isQuitting && backendGeneration === generation && serverPort === port && childIsAlive(child)) {
+          writeUiState({ workspace: workspaceChoice.pendingChoice });
+        }
+      } catch { /* Status is optional. Keep the previous choice on failure. */ }
+    }
     return;
   }
   if (ready.reason === "aborted") return;
