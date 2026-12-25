@@ -3,7 +3,10 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 // @ts-expect-error — plain ESM script without a declaration file.
-import { checkDependencyClosure, findHighlightSpecifiers, formatDependencySummary, importerPathFor } from "../scripts/desktop-depcheck.mjs";
+import { createRequire } from "node:module";
+import { checkAsarDependencyClosure, checkDependencyClosure, findHighlightSpecifiers, formatDependencySummary, importerPathFor } from "../scripts/desktop-depcheck.mjs";
+
+const require = createRequire(import.meta.url);
 
 /**
  * E5.3-A-R1 (P6) — negative fixtures for the dependency-closure check.
@@ -126,5 +129,31 @@ describe("dependency closure resolution", () => {
 		const result = checkDependencyClosure({ appDir: join(tempRoot, "empty") });
 		expect(result.ok).toBe(false);
 		expect(result.problems.join(" ")).toMatch(/importer missing/);
+	});
+	it("verifies the same closure inside an app.asar archive", async () => {
+		const appDir = join(tempRoot, "asar-app");
+		await writeImporter(appDir);
+		await installV11Stub(join(appDir, "node_modules", "highlight.js"));
+		await installV10(nestedDirOf(appDir));
+		const asarPath = join(tempRoot, "app.asar");
+		await require("@electron/asar").createPackage(appDir, asarPath);
+		const result = checkAsarDependencyClosure({ asarPath });
+		expect(result.ok).toBe(true);
+		expect(result.asar).toBe(true);
+		expect(result.resolvedTo).toBe("nested");
+		expect(result.nestedVersion).toBe("10.7.3");
+		expect(result.highlight?.ok).toBe(true);
+		expect(formatDependencySummary(result)).toMatch(/^dependency closure: OK .*nested highlight\.js@10\.7\.3/);
+	});
+
+	it("fails asar closure when the nested dependency is missing from the archive", async () => {
+		const appDir = join(tempRoot, "asar-bad");
+		await writeImporter(appDir);
+		await installV11Stub(join(appDir, "node_modules", "highlight.js"));
+		const asarPath = join(tempRoot, "bad.asar");
+		await require("@electron/asar").createPackage(appDir, asarPath);
+		const result = checkAsarDependencyClosure({ asarPath });
+		expect(result.ok).toBe(false);
+		expect(result.problems.join(" ")).toMatch(/ERR_PACKAGE_PATH_NOT_EXPORTED|nested/);
 	});
 });

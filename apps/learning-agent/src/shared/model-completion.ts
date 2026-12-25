@@ -32,7 +32,7 @@ export type ModelCompletionOutcome =
 	/** Text was produced. `text` may be whitespace-only; callers must still check. */
 	| { status: "ok"; text: string; model: LearningModelIdentity }
 	/** No usable agent runtime yet: not configured, no model selected, or no credentials. */
-	| { status: "not_ready"; reason: "agent_not_initialized" | "no_model" | "no_credentials" }
+	| { status: "not_ready"; reason: "agent_not_initialized" | "not_configured" | "no_model" | "no_credentials" }
 	| { status: "timeout" }
 	/** The call was aborted (caller cancelled) before producing a complete answer. */
 	| { status: "aborted" }

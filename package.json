@@ -1,7 +1,7 @@
 {
   "name": "my-learning-agent",
   "productName": "My Learning Agent",
-  "version": "0.8.0-alpha.3",
+  "version": "0.8.0-alpha.4",
   "private": true,
   "description": "My Learning Agent: a local-first AI learning desktop application",
   "author": "My Learning Agent contributors (based on Inno Agent, upstream)",
@@ -41,7 +41,10 @@
       "output": "dist-electron",
       "buildResources": "build"
     },
-    "asar": false,
+    "asar": true,
+    "asarUnpack": [
+      "**/*.node"
+    ],
     "npmRebuild": false,
     "extraResources": [
       {
@@ -59,7 +62,13 @@
       "apps/learning-agent/dist/**/*",
       "!apps/learning-agent/dist/**/*.test.*",
       "apps/learning-agent/web/dist/**/*",
-      "node_modules/@earendil-works/pi-coding-agent/node_modules/**/*",
+      {
+        "from": "node_modules/@earendil-works/pi-coding-agent/node_modules",
+        "to": "node_modules/@earendil-works/pi-coding-agent/node_modules",
+        "filter": [
+          "**/*"
+        ]
+      },
       "node_modules/**/*",
       "!node_modules/.cache/**/*",
       "!node_modules/.bin/**/*",

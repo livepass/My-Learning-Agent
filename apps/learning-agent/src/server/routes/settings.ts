@@ -30,6 +30,7 @@ import {
 } from "../../config.js";
 import { logger } from "../../logger.js";
 import type { RuntimePaths } from "../../runtime.js";
+import { getModelConfigStatus, isPlaceholderModel, MODEL_NOT_CONFIGURED_CODE } from "../../shared/model-config.js";
 import type { ModelCompletionOutcome } from "../../shared/model-completion.js";
 import { applyProviderProxyBypass } from "../../utils/proxy-bypass.js";
 import { json, readBody } from "../http-helpers.js";
@@ -84,7 +85,9 @@ function buildSafeSettings(config: InnoConfig) {
 	const session = getSessionIfInitialized();
 	const currentModel = session?.model;
 	const configuredModels = Object.entries(config.providers).flatMap(([providerId, providerConfig]) =>
-		providerConfig.models.map((model) => providerModelToRuntimeModel(model, providerId, providerConfig.baseUrl)),
+		providerConfig.models
+			.filter((model) => !isPlaceholderModel(providerId, providerConfig.baseUrl, model.id, model.baseUrl))
+			.map((model) => providerModelToRuntimeModel(model, providerId, providerConfig.baseUrl)),
 	);
 	const availableModels = (session ? getAvailableModels() : configuredModels).map((model) => {
 		const api = (model as { api?: unknown }).api;
@@ -100,7 +103,12 @@ function buildSafeSettings(config: InnoConfig) {
 			maxTokens: model.maxTokens,
 			...(typeof modelBaseUrl === "string" && modelBaseUrl ? { baseUrl: modelBaseUrl } : {}),
 		};
-	});
+	}).filter((model) => !isPlaceholderModel(
+		model.provider,
+		config.providers[model.provider]?.baseUrl,
+		model.id,
+		model.baseUrl,
+	));
 
 	return {
 		...config,
@@ -217,6 +225,21 @@ export async function handleSettingsRoutes(
 
 	if (method === "GET" && url === "/api/settings") {
 		json(res, 200, settingsView());
+		return true;
+	}
+
+	// Independent preflight status: the client can ask whether a real model is
+	// configured before sending a prompt, without inferring it from a masked
+	// provider list. Never contacts a provider.
+	if (method === "GET" && url === "/api/settings/model-status") {
+		const status = getModelConfigStatus(config);
+		json(res, 200, {
+			configured: status.configured,
+			code: status.configured ? "ok" : MODEL_NOT_CONFIGURED_CODE,
+			message: status.message,
+			defaultProvider: config.defaultProvider,
+			defaultModel: config.defaultModel,
+		});
 		return true;
 	}
 

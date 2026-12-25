@@ -188,7 +188,7 @@ describe("course learning context", () => {
 		expect(context.section).toContain("能独立写装饰器");
 		// The profile store normalizes a state without reproducible evidence to
 		// "unknown"; the section must report that honestly rather than invent a label.
-		expect(context.section).toContain("装饰器：未知，掌握度 0.30");
+		expect(context.section).toContain("装饰器（concept_decorator）：未知，掌握度 0.30");
 		expect(context.section).toContain("装饰器是接收函数并返回函数的高阶函数");
 		expect(context.section).toContain("上次装饰器的例子没看懂");
 		expect(context.section).toContain("例子优先");

@@ -19,7 +19,13 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
 	});
 	if (!res.ok) {
 		const body = await res.json().catch(() => ({}));
-		throw new ApiError(res.status, (body as Record<string, string>).error || res.statusText, body as Record<string, unknown>);
+		const record = body as Record<string, unknown>;
+		const message = typeof record.message === "string" && record.message
+			? record.message
+			: typeof record.error === "string" && record.error
+				? record.error
+				: res.statusText;
+		throw new ApiError(res.status, message, record);
 	}
 	// 204 No Content
 	if (res.status === 204) return undefined as T;
@@ -110,7 +116,13 @@ export async function* streamSSE<T>(url: string, body: unknown, signal?: AbortSi
 	}
 	if (!res.ok) {
 		const errBody = await res.json().catch(() => ({}));
-		throw new ApiError(res.status, (errBody as Record<string, string>).error || res.statusText);
+		const record = errBody as Record<string, unknown>;
+		const message = typeof record.message === "string" && record.message
+			? record.message
+			: typeof record.error === "string" && record.error
+				? record.error
+				: res.statusText;
+		throw new ApiError(res.status, message, record);
 	}
 	yield* readSSEStream<T>(res, signal);
 }
@@ -137,7 +149,13 @@ export async function* streamSSEGet<T>(url: string, signal?: AbortSignal, option
 	}
 	if (!res.ok) {
 		const errBody = await res.json().catch(() => ({}));
-		throw new ApiError(res.status, (errBody as Record<string, string>).error || res.statusText);
+		const record = errBody as Record<string, unknown>;
+		const message = typeof record.message === "string" && record.message
+			? record.message
+			: typeof record.error === "string" && record.error
+				? record.error
+				: res.statusText;
+		throw new ApiError(res.status, message, record);
 	}
 	yield* readSSEStream<T>(res, signal);
 }

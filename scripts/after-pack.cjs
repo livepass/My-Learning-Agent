@@ -4,7 +4,7 @@ const { join } = require("node:path");
 /**
  * E5.3-A - restore nested runtime dependencies electron-builder drops.
  *
- * The packaged backend died on launch with:
+ * The packaged backend once died on launch with:
  *
  *   ERR_PACKAGE_PATH_NOT_EXPORTED: Package subpath './lib/core.js' is not
  *   defined by "exports" in .../node_modules/highlight.js/package.json
@@ -16,9 +16,11 @@ const { join } = require("node:path");
  * to the root `highlight.js@11`, whose `exports` map no longer exposes that
  * subpath.
  *
- * A `files` glob cannot express "keep this nested copy": the collector decides
- * the tree, not the glob. Mirroring the nested directory from the repo is the
- * one source that matches what the app actually runs in development.
+ * E5.3-A-R2.4 (P5): with `asar: true`, the nested directory is included in the
+ * archive through the explicit `files` {from,to} entry in package.json. This
+ * hook verifies the nested copy is really inside `app.asar` and fails the build
+ * loudly if a future config change drops it. With `asar: false` it keeps the
+ * original copy-from-repo restoration path.
  */
 const NESTED_DIRECTORIES = [
   "node_modules/@earendil-works/pi-coding-agent/node_modules",
@@ -26,7 +28,21 @@ const NESTED_DIRECTORIES = [
 
 exports.default = async function afterPack(context) {
   const repoRoot = join(__dirname, "..");
-  const appDir = join(context.appOutDir, "resources", "app");
+  const resourcesDir = join(context.appOutDir, "resources");
+  const appDir = join(resourcesDir, "app");
+  const asarPath = join(resourcesDir, "app.asar");
+
+  if (existsSync(asarPath)) {
+    const asar = require("@electron/asar");
+    const entries = asar.listPackage(asarPath).map((entry) => entry.replace(/\\/g, "/"));
+    const nestedHighlight = entries.find((entry) =>
+      entry.endsWith("/node_modules/@earendil-works/pi-coding-agent/node_modules/highlight.js/package.json"));
+    if (!nestedHighlight) {
+      throw new Error("afterPack: nested highlight.js was not found inside app.asar");
+    }
+    return;
+  }
+
   if (!existsSync(appDir)) {
     throw new Error("afterPack: packaged app directory is missing: " + appDir);
   }

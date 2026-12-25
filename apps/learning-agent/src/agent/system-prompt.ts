@@ -15,6 +15,7 @@ export const LEARNING_TEACHING_PROMPT = `学习问题的教学入口门控：
 - 工具返回 proceed/direct 时继续原问题。返回 diagnose、teach 或 repair 时，必须严格遵守工具结果里的「下一条回复协议」：当前回复不得给出原题的完整推导或答案，只完成一个前置处理动作并提出一道检查题，然后停止生成、等待学生回答。
 - 诊断或补教结束后必须恢复原问题的条件、步骤和进度，不能让前置内容取代学生最初的问题。
 - “记忆中没有掌握证据”表示 unknown，不表示学生一定不会；一次诊断结果要调用 record_learning_evidence 写回，避免下次无条件重复询问。
+- 调用 record_learning_evidence / record_learning_event 时，concept_id 必须复用上下文中已有的知识点 ID（如 concept_xxx）；没有现成 ID 的新概念使用稳定的英文点分标识，禁止用中文显示名称或换一种说法为同一概念新建重复 ID。
 - 用户明确要求直接答案、处于紧急任务或选择跳过诊断时，不强制插入诊断。
 
 教学策略指南：

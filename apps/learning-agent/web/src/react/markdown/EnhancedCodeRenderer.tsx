@@ -15,6 +15,8 @@ import { code as codeHighlighter, type HighlightResult } from "@streamdown/code"
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { CodeBlockContainer, StreamdownContext, type CustomRendererProps } from "streamdown";
+import { themeStore } from "../../stores/theme-store.js";
+import { useStoreSnapshot } from "../hooks.js";
 import {
 	MarkdownFullscreenDialog,
 	MarkdownToolbar,
@@ -55,30 +57,65 @@ function rawHighlightResult(source: string): HighlightResult {
 	};
 }
 
-function tokenStyle(token: HighlightResult["tokens"][number][number]): CSSProperties {
+interface ThemeValue {
+	base?: string;
+	vars: Record<string, string>;
+}
+
+/** Shiki's multi-theme result encodes the light value as the base and the dark
+ *  one as a CSS custom property ("#fff;--shiki-dark-bg:#24292e"). */
+function splitThemeValue(raw: string | undefined): ThemeValue {
+	const vars: Record<string, string> = {};
+	if (!raw) return { vars };
+	let base: string | undefined;
+	for (const part of raw.split(";")) {
+		const trimmed = part.trim();
+		if (!trimmed) continue;
+		const separator = trimmed.indexOf(":");
+		if (separator > 0) {
+			vars[trimmed.slice(0, separator).trim()] = trimmed.slice(separator + 1).trim();
+		} else if (base === undefined) {
+			base = trimmed;
+		}
+	}
+	return { base, vars };
+}
+
+function tokenStyle(token: HighlightResult["tokens"][number][number], dark: boolean): CSSProperties {
 	const style = {} as CSSProperties;
 	const customProperties = style as CSSProperties & Record<string, string>;
-	if (token.color) customProperties["--sdm-c"] = token.color;
-	if (token.bgColor) customProperties["--sdm-tbg"] = token.bgColor;
-	for (const [property, value] of Object.entries(token.htmlStyle ?? {}) as [string, string][]) {
-		if (property === "color") customProperties["--sdm-c"] = value;
-		else if (property === "background-color") customProperties["--sdm-tbg"] = value;
-		else customProperties[property] = value;
+	const htmlStyle = token.htmlStyle ?? {};
+	const baseColor = htmlStyle.color ?? token.color;
+	const darkColor = htmlStyle["--shiki-dark"];
+	const color = dark ? (darkColor ?? baseColor) : baseColor;
+	if (color) customProperties["--sdm-c"] = color;
+	if (darkColor) customProperties["--shiki-dark"] = darkColor;
+	const baseBg = htmlStyle["background-color"] ?? token.bgColor;
+	const darkBg = htmlStyle["--shiki-dark-bg"];
+	const bg = dark ? (darkBg ?? baseBg) : baseBg;
+	if (bg) customProperties["--sdm-tbg"] = bg;
+	if (darkBg) customProperties["--shiki-dark-bg"] = darkBg;
+	for (const [property, value] of Object.entries(htmlStyle)) {
+		if (property === "color" || property === "background-color"
+			|| property === "--shiki-dark" || property === "--shiki-dark-bg") continue;
+		customProperties[property] = value;
 	}
 	return style;
 }
 
-function rootStyle(result: HighlightResult): CSSProperties {
+function rootStyle(result: HighlightResult, dark: boolean): CSSProperties {
 	const style = {} as CSSProperties;
 	const customProperties = style as CSSProperties & Record<string, string>;
-	if (result.bg) customProperties["--sdm-bg"] = result.bg;
-	if (result.fg) customProperties["--sdm-fg"] = result.fg;
+	const bg = splitThemeValue(result.bg);
+	const fg = splitThemeValue(result.fg);
+	const resolvedBg = dark ? (bg.vars["--shiki-dark-bg"] ?? bg.base) : bg.base;
+	const resolvedFg = dark ? (fg.vars["--shiki-dark"] ?? fg.base) : fg.base;
+	if (resolvedBg) customProperties["--sdm-bg"] = resolvedBg;
+	if (resolvedFg) customProperties["--sdm-fg"] = resolvedFg;
+	if (bg.vars["--shiki-dark-bg"]) customProperties["--shiki-dark-bg"] = bg.vars["--shiki-dark-bg"];
+	if (fg.vars["--shiki-dark"]) customProperties["--shiki-dark"] = fg.vars["--shiki-dark"];
 	if (typeof result.rootStyle === "string") {
-		for (const declaration of result.rootStyle.split(";")) {
-			const separator = declaration.indexOf(":");
-			if (separator <= 0) continue;
-			const property = declaration.slice(0, separator).trim();
-			const value = declaration.slice(separator + 1).trim();
+		for (const [property, value] of Object.entries(splitThemeValue(result.rootStyle).vars)) {
 			if (property && value) customProperties[property] = value;
 		}
 	}
@@ -94,6 +131,10 @@ function rootStyle(result: HighlightResult): CSSProperties {
  */
 function StableCodeBlockBody({ code, language, onOverflowChange }: { code: string; language: string; onOverflowChange?: (overflowing: boolean) => void }) {
 	const streamdownContext = useContext(StreamdownContext);
+	// App theme (data-theme / html.dark) owns the palette; Tailwind's `dark:`
+	// follows the OS instead, so token colors are resolved here and re-render
+	// (including already-rendered history messages) when the theme changes.
+	const dark = useStoreSnapshot(themeStore, () => themeStore.current === "dark");
 	const bodyRef = useRef<HTMLDivElement>(null);
 	const stickToBottomRef = useRef(true);
 	const normalizedCode = useMemo(() => trimTrailingNewlines(code), [code]);
@@ -165,7 +206,7 @@ function StableCodeBlockBody({ code, language, onOverflowChange }: { code: strin
 			data-inno-code-body=""
 			style={maxHeight ? { maxHeight } : undefined}
 		>
-			<pre className="bg-[var(--sdm-bg,inherit)] dark:bg-[var(--shiki-dark-bg,var(--sdm-bg,inherit))]" style={rootStyle(result)}>
+			<pre className="bg-[var(--sdm-bg,inherit)]" style={rootStyle(result, dark)}>
 				<code className={codeClassName}>
 					{result.tokens.map((line, lineIndex) => (
 						<span key={lineIndex} className={lineClassName}>
@@ -174,8 +215,8 @@ function StableCodeBlockBody({ code, language, onOverflowChange }: { code: strin
 								: line.map((token, tokenIndex) => (
 									<span
 										key={tokenIndex}
-										className={`text-[var(--sdm-c,inherit)] dark:text-[var(--shiki-dark,var(--sdm-c,inherit))]${token.bgColor ? " bg-[var(--sdm-tbg)] dark:bg-[var(--shiki-dark-bg,var(--sdm-tbg))]" : ""}`}
-										style={tokenStyle(token)}
+										className={`text-[var(--sdm-c,inherit)]${token.bgColor || token.htmlStyle?.["background-color"] || token.htmlStyle?.["--shiki-dark-bg"] ? " bg-[var(--sdm-tbg)]" : ""}`}
+										style={tokenStyle(token, dark)}
 										{...token.htmlAttrs}
 									>
 										{token.content}

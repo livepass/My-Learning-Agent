@@ -21,6 +21,7 @@ import {
 } from "./ui/index.js";
 import { branchSessionBeforeMessage } from "../api/sessions.js";
 import { getLearningState } from "../api/learning.js";
+import { getModelStatus } from "../api/settings.js";
 import type { ChatAttachments, ChatMessage } from "../types/chat.js";
 import type { InnoModelInfo } from "../types/settings.js";
 import { navigate } from "./shell/navigation.js";
@@ -461,6 +462,7 @@ export function LearningWorkspace({
 	const [editSending, setEditSending] = useState(false);
 	const [blockedNotice, setBlockedNotice] = useState("");
 	const [modelError, setModelError] = useState("");
+	const [modelConfigNotice, setModelConfigNotice] = useState("");
 	const [copyState, setCopyState] = useState<CopyFeedback | null>(null);
 
 	const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -474,11 +476,19 @@ export function LearningWorkspace({
 	const model = modelState.settings?.defaultModel ?? "";
 	const modelSaving = modelState.saving;
 	const modelsLoading = modelState.loading || (!modelState.settings && !modelState.error);
+	const hasConfiguredModel = Boolean(modelState.settings)
+		&& models.some((item) => item.provider === provider && item.id === model);
 	const busy = chat.sending;
 
 	useEffect(() => {
 		if (!settingsStore.settings && !settingsStore.isLoading) void settingsStore.load();
 	}, []);
+
+	// A configuration prompt belongs to the unconfigured state only; once a
+	// model is saved (no restart needed) it clears itself.
+	useEffect(() => {
+		if (hasConfiguredModel) setModelConfigNotice("");
+	}, [hasConfiguredModel]);
 
 	useEffect(() => () => {
 		if (copyTimer.current) clearTimeout(copyTimer.current);
@@ -514,6 +524,23 @@ export function LearningWorkspace({
 
 	const send = async () => {
 		if (!draft.trim() || busy || modelSaving || editing || blocked || creating || composerDisabled) return;
+		const notConfiguredMessage = t("learn.workspace.model.notConfigured", "尚未配置 AI 模型，请先完成模型设置后再开始学习。");
+		// Fast local gate when the settings payload is already loaded. Before it
+		// loads (or if it failed) the backend preflight still refuses the turn
+		// without contacting any provider, and chatStore restores the draft.
+		if (modelState.settings && !hasConfiguredModel) {
+			try {
+				const status = await getModelStatus();
+				if (!status.configured) {
+					setModelConfigNotice(status.message || notConfiguredMessage);
+					return;
+				}
+			} catch {
+				setModelConfigNotice(notConfiguredMessage);
+				return;
+			}
+		}
+		setModelConfigNotice("");
 		const prompt = draft;
 		stickToBottom.current = true;
 		appStore.setChatDraft("");
@@ -527,6 +554,12 @@ export function LearningWorkspace({
 		const restoreDraft = () => {
 			if (learnWorkbenchStore.courseId === courseBefore && sessionsStore.currentSessionId === sessionBefore) {
 				appStore.setChatDraft(prompt);
+			}
+		};
+		const handleSendOutcome = (outcome: Awaited<ReturnType<typeof chatStore.send>> | undefined) => {
+			if (outcome?.attempted && outcome.terminalCode === "model_not_configured") {
+				restoreDraft();
+				setModelConfigNotice(chatStore.streamingError || notConfiguredMessage);
 			}
 		};
 
@@ -547,7 +580,7 @@ export function LearningWorkspace({
 				// workbench or the open conversation moved while it was being
 				// created, the message is dropped instead of landing in the new one.
 				if (!learnWorkbenchStore.isCurrent(created.courseId, created.sessionId)) return;
-				await chatStore.send(prompt);
+				handleSendOutcome(await chatStore.send(prompt));
 				return;
 			}
 			// Compatibility path for callers without a course-aware factory.
@@ -559,7 +592,7 @@ export function LearningWorkspace({
 			// Final re-check immediately before the write.
 			if (learnWorkbenchStore.courseId !== courseBefore) return;
 			if (sessionBefore && sessionsStore.currentSessionId !== sessionBefore) return;
-			await chatStore.send(prompt);
+			handleSendOutcome(await chatStore.send(prompt));
 		} catch {
 			restoreDraft();
 		}
@@ -842,6 +875,19 @@ export function LearningWorkspace({
 
 			{blockedNotice ? (
 				<p role="alert" className="mla-composer-notice">{blockedNotice}</p>
+			) : null}
+
+			{modelConfigNotice ? (
+				<div role="alert" className="mla-composer-notice mla-model-config-notice">
+					<span>{modelConfigNotice}</span>
+					<Button
+						size="xs"
+						variant="secondary"
+						onClick={() => navigate("settings", { history: "push", settingsTab: "models" })}
+					>
+						{t("learn.workspace.model.openSettings", "前往模型设置")}
+					</Button>
+				</div>
 			) : null}
 
 			{createError ? (

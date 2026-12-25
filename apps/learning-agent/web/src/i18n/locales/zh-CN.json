@@ -420,8 +420,10 @@
         "timeout": "调用超时，未能确认模型可用。",
         "aborted": "检测已取消。",
         "empty": "模型返回了空内容，未确认可用。",
-        "failed": "模型调用失败。"
-      }
+        "failed": "模型调用失败。",
+        "notConfigured": "尚未配置 AI 模型，请先完成模型设置。"
+      },
+      "notConfiguredHint": "尚未配置 AI 模型，请在下方添加模型服务。"
     },
     "magpie": {
       "title": "Magpie 网关接入",
@@ -1297,6 +1299,19 @@
       "sourceRetried": "已重新解析该资料",
       "sourceBound": "资料已关联到课程",
       "sourceUnbound": "已解除资料与课程的关联（历史记录保留）"
+    },
+    "edit": {
+      "menuLabel": "编辑课程",
+      "title": "编辑课程",
+      "hint": "修改课程名称和说明，不会改变课程中的学习计划、对话与学习记录。",
+      "nameLabel": "课程名称",
+      "descriptionLabel": "课程说明（可选）",
+      "titleRequired": "请填写课程名称。",
+      "titleTooLong": "课程名称不能超过 120 个字符。",
+      "descriptionTooLong": "课程说明不能超过 4000 个字符。",
+      "cancel": "取消",
+      "saving": "正在保存…",
+      "submit": "保存修改"
     }
   },
   "practice": {
@@ -2160,7 +2175,9 @@
         "disconnected": "未连接",
         "loading": "正在读取模型…",
         "select": "选择模型",
-        "switchFailed": "模型切换失败，请重试。"
+        "switchFailed": "模型切换失败，请重试。",
+        "notConfigured": "尚未配置 AI 模型，请先完成模型设置后再开始学习。",
+        "openSettings": "前往模型设置"
       },
       "readOnly": {
         "course": "课程已归档，本次会话仅供查看。请在「系统设置 → 归档」恢复课程后再继续提问。",

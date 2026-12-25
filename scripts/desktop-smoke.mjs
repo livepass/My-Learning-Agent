@@ -31,6 +31,7 @@
  *        --user-data <dir> --documents <dir> [--run-id <id>]
  */
 import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -40,6 +41,8 @@ import {
 	resolveSandboxPaths,
 	verifySandboxLayout,
 } from "../electron/sandbox.js";
+
+const require = createRequire(import.meta.url);
 
 function arg(name) {
 	const index = process.argv.indexOf(name);
@@ -86,9 +89,24 @@ if (isInside(exePath, repoRoot) && !isInside(exePath, join(repoRoot, "dist-elect
 }
 
 // The packaged backend must carry the /health pid contract this shell relies on.
-const packagedServer = join(appDir, "resources", "app", "apps", "learning-agent", "dist", "server.js");
-if (!existsSync(packagedServer)) die(`packaged backend missing: ${packagedServer}`);
-if (!readFileSync(packagedServer, "utf-8").includes("pid: process.pid")) {
+const resourcesDir = join(appDir, "resources");
+const asarPath = join(resourcesDir, "app.asar");
+const packagedAppDir = join(resourcesDir, "app");
+const serverEntry = "apps/learning-agent/dist/server.js";
+let packagedServer;
+let serverText;
+if (existsSync(asarPath)) {
+	const asar = require("@electron/asar");
+	const entries = asar.listPackage(asarPath).map((entry) => entry.replace(/\\/g, "/").replace(/^\/+/, ""));
+	if (!entries.includes(serverEntry)) die(`packaged backend missing from app.asar: ${serverEntry}`);
+	packagedServer = `${asarPath}!${serverEntry}`;
+	serverText = asar.extractFile(asarPath, serverEntry).toString("utf-8");
+} else {
+	packagedServer = join(packagedAppDir, serverEntry);
+	if (!existsSync(packagedServer)) die(`packaged backend missing: ${packagedServer}`);
+	serverText = readFileSync(packagedServer, "utf-8");
+}
+if (!serverText.includes("pid: process.pid")) {
 	die("packaged backend has no /health pid contract; rebuild the installer");
 }
 
@@ -100,8 +118,8 @@ try {
 			INNO_DESKTOP_SANDBOX_USERDATA: userDataArg,
 			INNO_DESKTOP_SANDBOX_DOCUMENTS: documentsArg,
 		},
-		appPath: join(appDir, "resources", "app"),
-		resourcesPath: join(appDir, "resources"),
+		appPath: existsSync(asarPath) ? asarPath : packagedAppDir,
+		resourcesPath: resourcesDir,
 		// Same categories as the real launch: real profile, source checkout and
 		// install directory (here: the directory holding the packaged exe).
 		forbiddenRoots: [homedir(), repoRoot, dirname(exePath)],

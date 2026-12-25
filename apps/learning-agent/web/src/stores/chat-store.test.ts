@@ -23,6 +23,7 @@ vi.mock("../api/sessions.js", () => ({ getSession: mocks.getSession }));
 vi.mock("./sessions-store.js", () => ({ sessionsStore: { currentSessionId: "session.jsonl", refresh: mocks.refresh, refreshUntilTopic: mocks.refreshUntilTopic } }));
 
 import { ChatStoreImpl } from "./chat-store.js";
+import { ApiError } from "../api/client.js";
 import type { ChatStreamEvent, QuestionnaireResult, StreamEventEnvelope } from "../types/chat.js";
 import { answeredQuestionnaireFromTool } from "../utils/questionnaire.js";
 
@@ -561,5 +562,23 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 		const store = new ChatStoreImpl();
 		await store.send("first");
 		expect(store.lastTerminalCode).toBeNull();
+	});
+
+	it("B01/B02/B07: a model_not_configured preflight refusal leaves no fake user/assistant message and keeps the error code", async () => {
+		const message = "尚未配置 AI 模型，请先完成模型设置后再开始学习。";
+		mocks.streamChat.mockImplementation(async function* () {
+			throw new ApiError(409, message, { error: "model_not_configured", code: "model_not_configured", message, action: "open_model_settings" });
+		});
+		const store = new ChatStoreImpl();
+		const outcome = await store.send("请解释 Python 变量");
+		expect(outcome).toMatchObject({ attempted: true, outcome: "error", terminalCode: "model_not_configured" });
+		expect(store.messages).toEqual([]);
+		expect(store.streamingError).toBe(message);
+		expect(store.lastTerminalCode).toBe("model_not_configured");
+		expect(store.lastSendOutcome).toBe("error");
+		expect(store.isSending).toBe(false);
+		// No fake reply, question card or recovery attempt was created.
+		expect(store.pendingQuestion).toBeNull();
+		expect(mocks.getChatStatus).not.toHaveBeenCalled();
 	});
 });

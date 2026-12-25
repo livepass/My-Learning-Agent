@@ -1,6 +1,6 @@
 {
   "name": "my-learning-agent",
-  "version": "0.8.0-alpha.3",
+  "version": "0.8.0-alpha.4",
   "description": "Personal learning agent built on PI SDK with three-layer memory system",
   "type": "module",
   "bin": {

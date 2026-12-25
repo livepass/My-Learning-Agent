@@ -65,4 +65,11 @@ createRoot(rootEl).render(
 	</StrictMode>,
 );
 
+// T12: first screen painted (double rAF lands after the first committed frame).
+if (typeof requestAnimationFrame === "function") {
+	requestAnimationFrame(() => {
+		requestAnimationFrame(() => window.innoDesktop?.reportStartupPhase?.("T12"));
+	});
+}
+
 console.log("[inno-web] React initialized");

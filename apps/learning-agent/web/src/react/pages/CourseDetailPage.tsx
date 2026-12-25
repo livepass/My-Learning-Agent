@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Archive, ArrowLeft, Loader2, MoreHorizontal, Play, Trash2 } from "lucide-react";
+import { Archive, ArrowLeft, Loader2, MoreHorizontal, Pencil, Play, Trash2 } from "lucide-react";
 import {
 	Button,
 	DropdownMenu,
@@ -26,7 +26,8 @@ import { CourseLibraryPanel } from "../courses/CourseLibraryPanel.js";
 import { CourseRecordsPanel } from "../courses/CourseRecordsPanel.js";
 import { CourseOverviewPanel } from "../courses/CourseOverviewPanel.js";
 import { DeletionDialog, type DeletionTarget } from "../courses/DeletionDialog.js";
-import { useCourseErrorText } from "../courses/use-course-error-text.js";
+import { EditCourseDialog } from "../courses/EditCourseDialog.js";
+import { useCourseErrorText, useCourseFeedbackText } from "../courses/use-course-error-text.js";
 
 /**
  * 课程详情 — a second-level page, never a sidebar entry (E4.5c).
@@ -48,6 +49,7 @@ const VIEWS: Array<{ value: CourseView; labelKey: string }> = [
 
 export function CourseDetailPage() {
 	const courseErrorText = useCourseErrorText();
+	const feedbackText = useCourseFeedbackText();
 	const { t } = useTranslation();
 	// Subscribe to the URL: the shell does not re-render on a same-page
 	// parameter change, so without this a tab click would keep the old view.
@@ -62,6 +64,8 @@ export function CourseDetailPage() {
 		pendingAction: coursesStore.pendingAction,
 	}));
 	const [deletionTarget, setDeletionTarget] = useState<DeletionTarget | null>(null);
+	const [editOpen, setEditOpen] = useState(false);
+	const [editError, setEditError] = useState<string | null>(null);
 
 	// One owner for the selected course: the URL names it, the store follows.
 	useEffect(() => {
@@ -148,6 +152,17 @@ export function CourseDetailPage() {
 								</DropdownMenuTrigger>
 								<DropdownMenuContent align="end">
 									<DropdownMenuActionItem
+										icon={<Pencil size={14} />}
+										label={t("course.edit.menuLabel", "编辑课程")}
+										disabled={detail.course.status === "archived" || Boolean(state.pendingAction)}
+										onSelect={() => {
+											coursesStore.clearFeedback();
+											setEditError(null);
+											setEditOpen(true);
+										}}
+									/>
+									<DropdownMenuSeparator />
+									<DropdownMenuActionItem
 										icon={<Archive size={14} />}
 										label={detail.course.status === "archived" ? t("course.card.archived") : t("course.card.archive")}
 										disabled={detail.course.status === "archived"}
@@ -212,6 +227,33 @@ export function CourseDetailPage() {
 					? coursesStore.archiveCourse(deletionTarget.courseId)
 					: false)}
 			/>
+
+			{detail ? (
+				<EditCourseDialog
+					key={`${courseId}:${detail.course.updated_at}`}
+					open={editOpen}
+					initialTitle={detail.course.title}
+					initialDescription={detail.course.description}
+					pending={Boolean(state.pendingAction)}
+					error={editError}
+					onClose={() => {
+						if (state.pendingAction) return;
+						setEditOpen(false);
+						setEditError(null);
+						coursesStore.clearFeedback();
+					}}
+					onSave={async ({ title, description }) => {
+						setEditError(null);
+						const updated = await coursesStore.updateCourse(courseId, { title, description });
+						if (updated) {
+							setEditOpen(false);
+							return true;
+						}
+						setEditError(feedbackText(coursesStore.feedback) ?? t("course.error.generic"));
+						return false;
+					}}
+				/>
+			) : null}
 		</div>
 	);
 }

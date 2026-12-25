@@ -1,8 +1,13 @@
 import { apiFetch } from "./client.js";
-import type { InnoSettings, UpsertProviderRequest, WindowCloseBehavior } from "../types/settings.js";
+import type { InnoSettings, ModelConfigStatus, UpsertProviderRequest, WindowCloseBehavior } from "../types/settings.js";
 
 export async function getSettings(): Promise<InnoSettings> {
 	return apiFetch<InnoSettings>("/api/settings");
+}
+
+/** Backend-owned preflight: is a real (non-placeholder) model configured? */
+export async function getModelStatus(): Promise<ModelConfigStatus> {
+	return apiFetch<ModelConfigStatus>("/api/settings/model-status");
 }
 
 /**
@@ -11,7 +16,7 @@ export async function getSettings(): Promise<InnoSettings> {
  */
 export type ModelVerifyResult =
 	| { status: "ok"; defaultProvider: string; defaultModel: string }
-	| { status: "not_ready"; reason: "agent_not_initialized" | "no_model" | "no_credentials" }
+	| { status: "not_ready"; reason: "agent_not_initialized" | "not_configured" | "no_model" | "no_credentials" }
 	| { status: "timeout" }
 	| { status: "aborted" }
 	| { status: "error"; message: string }

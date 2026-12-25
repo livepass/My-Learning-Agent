@@ -110,6 +110,35 @@ function executingSessionId(ctx: unknown): string | undefined {
 }
 
 /**
+ * Resolve a display-name-shaped concept_id to an existing state's identity.
+ *
+ * The model occasionally passes the human label ("变量") in `concept_id` even
+ * when the L1 state's id is a derived hash. An exact, normalized match against
+ * exactly one existing state's `concept_name` reuses that identity; ambiguous
+ * or non-exact labels are left untouched (never fuzzy-merged).
+ */
+function normalizeConceptLabel(value: string): string {
+	return value.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+async function resolveExistingConceptIdAlias(dataDir: string, inputConceptId: string): Promise<string> {
+	try {
+		const profile = await loadProfile(dataDir);
+		if (profile.knowledge_states.some((state) => state.concept_id === inputConceptId)) return inputConceptId;
+		const normalized = normalizeConceptLabel(inputConceptId);
+		if (!normalized) return inputConceptId;
+		const matches = profile.knowledge_states.filter((state) => {
+			const name = state.concept_name?.trim() ?? "";
+			if (!name || name === state.concept_id) return false;
+			return normalizeConceptLabel(name) === normalized;
+		});
+		return matches.length === 1 ? matches[0]!.concept_id : inputConceptId;
+	} catch {
+		return inputConceptId;
+	}
+}
+
+/**
  * Create the L1 learner tools.
  * The dataDir and learnerId are captured in closure. When `isEnabled` is
  * provided and returns false, every tool short-circuits to a disabled notice
@@ -163,7 +192,7 @@ export function createLearnerTools(
 			] as const, { description: "Type of learning event" }),
 			context: Type.Object({
 				goal_id: Type.Optional(Type.String({ description: "Related goal ID" })),
-				concept_ids: Type.Optional(Type.Array(Type.String(), { description: "Related concept IDs" })),
+				concept_ids: Type.Optional(Type.Array(Type.String(), { description: "Related concept IDs — reuse the IDs shown in the learner context; never pass display names or reworded labels" })),
 				session_id: Type.Optional(Type.String({ description: "Current session ID" })),
 			}),
 				payload: Type.Record(Type.String(), Type.Unknown(), {
@@ -219,7 +248,7 @@ export function createLearnerTools(
 		description:
 			"记录学生实际表现形成的结构化证据。用于诊断题、独立回忆、应用或迁移后的结果；讲解完成本身只能记录 exposure，不能当作掌握。不要用它猜测学生会不会。",
 		parameters: Type.Object({
-			concept_id: Type.String({ description: "Stable concept ID, e.g. physics.force_decomposition" }),
+			concept_id: Type.String({ description: "Stable concept ID from the learner context (e.g. concept_xxx or physics.force_decomposition). Reuse the ID already shown for this concept; never use a display name or a reworded label as a new concept_id." }),
 			kind: StringEnum([
 				"exposure",
 				"recognition",
@@ -248,8 +277,13 @@ export function createLearnerTools(
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			try {
 				if (isEnabled && !isEnabled()) return disabledResult();
+				// Reuse an existing concept identity when the model passed its exact
+				// display name instead of the stable id. The event, the state and any
+				// linked misconception all stay on the original concept_id.
+				const conceptId = await resolveExistingConceptIdAlias(dataDir, params.concept_id);
 				const event = createLearningEvidenceEvent(learnerId, {
 					...params,
+					concept_id: conceptId,
 					hint_level: (params.hint_level ?? 0) as 0 | 1 | 2 | 3,
 				});
 				// E5.2-B0-Final F01: a linked misconception must be tied to the
@@ -314,7 +348,7 @@ export function createLearnerTools(
 					},
 				});
 				const state = result.profile.knowledge_states
-					.find((item) => item.concept_id === params.concept_id);
+					.find((item) => item.concept_id === conceptId);
 
 				const evidenceId = result.event.evidence?.evidence_id;
 				const prefix = result.status === "duplicate"

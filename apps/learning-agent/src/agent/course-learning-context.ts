@@ -224,11 +224,14 @@ export async function buildCourseLearningContext(
 		const minutes = task.estimated_minutes ? `，预计 ${task.estimated_minutes} 分钟` : "";
 		lines.push(`- 当前任务：${task.title}（状态 ${task.status}${minutes}）`);
 		if (stage) lines.push(`- 所属阶段：${stage}`);
-		const concepts = (task.concept_labels ?? []).filter(Boolean);
+		// Carry the stable id next to every display label: the model must record
+		// evidence against this identity, not mint a new one from a label.
+		const concepts = task.concept_ids.map((id, index) => {
+			const label = task.concept_labels?.[index]?.trim();
+			return label ? `${label}（${id}）` : id;
+		});
 		if (concepts.length > 0) {
 			lines.push(`- 任务知识点：${concepts.join("、")}`);
-		} else if (task.concept_ids.length > 0) {
-			lines.push(`- 任务知识点：${task.concept_ids.length} 个（名称未确认）`);
 		}
 	} else {
 		lines.push("- 当前任务：无（本会话是该课程的自由提问）");
@@ -257,13 +260,14 @@ export async function buildCourseLearningContext(
 			for (const state of weak) {
 				const label = STATE_LABELS[state.state_label ?? "unknown"] ?? state.state_label ?? "未知";
 				const evidence = state.evidence_ids?.length ?? 0;
-				lines.push(`- ${conceptLabel(state)}：${label}，掌握度 ${state.mastery.toFixed(2)}（${evidence} 条证据）`);
+				lines.push(`- ${conceptLabel(state)}（${state.concept_id}）：${label}，掌握度 ${state.mastery.toFixed(2)}（${evidence} 条证据）`);
 			}
 			details.l1_states = weak.length;
 		}
 		if (due.length > 0) {
-			lines.push(`- 到期复习：${due.map((state) => conceptLabel(state)).join("、")}`);
+			lines.push(`- 到期复习：${due.map((state) => `${conceptLabel(state)}（${state.concept_id}）`).join("、")}`);
 		}
+		lines.push("- 记录学习证据或学习事件时，请复用上面出现过的知识点 ID（括号内的 concept_xxx）；不要把知识点显示名称或另一种说法当作新的 concept_id，也不要为同一概念新建重复 ID。");
 		const unclassified = profile.knowledge_states.filter((state) => !state.course_id).length;
 		if (unclassified > 0) {
 			lines.push(`- 另有 ${unclassified} 条未归类的旧学习记录，不属于本课程，不要当作本课程已掌握。`);

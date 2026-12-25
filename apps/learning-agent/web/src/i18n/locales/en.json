@@ -425,8 +425,10 @@
         "timeout": "The call timed out; the model could not be confirmed.",
         "aborted": "The check was cancelled.",
         "empty": "The model returned no content; it could not be confirmed.",
-        "failed": "The model call failed."
-      }
+        "failed": "The model call failed.",
+        "notConfigured": "No AI model is configured yet. Complete model settings first."
+      },
+      "notConfiguredHint": "No AI model is configured yet. Add a model provider below."
     },
     "use": "Use",
     "newProvider": "Add model",
@@ -1304,6 +1306,19 @@
       "sourceRetried": "Material re-parsed",
       "sourceBound": "Material linked to the course",
       "sourceUnbound": "Material unlinked from the course (history kept)"
+    },
+    "edit": {
+      "menuLabel": "Edit course",
+      "title": "Edit course",
+      "hint": "Rename the course or update its description. Plans, conversations and learning records stay untouched.",
+      "nameLabel": "Course name",
+      "descriptionLabel": "Description (optional)",
+      "titleRequired": "Enter a course name.",
+      "titleTooLong": "Course name must be 120 characters or fewer.",
+      "descriptionTooLong": "Description must be 4000 characters or fewer.",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "submit": "Save changes"
     }
   },
   "practice": {
@@ -2169,7 +2184,9 @@
         "disconnected": "Not connected",
         "loading": "Loading models…",
         "select": "Select model",
-        "switchFailed": "Could not switch models. Please try again."
+        "switchFailed": "Could not switch models. Please try again.",
+        "notConfigured": "No AI model is configured yet. Complete model settings before starting to learn.",
+        "openSettings": "Open model settings"
       },
       "readOnly": {
         "course": "The course is archived, so this conversation is read-only. Restore the course in System Settings → Archive to keep asking questions.",

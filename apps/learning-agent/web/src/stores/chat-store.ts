@@ -1,4 +1,5 @@
 import { EventEmitter } from "./event-emitter.js";
+import { ApiError } from "../api/client.js";
 import { streamChat, abortChat, getChatStatus, streamSessionEvents, submitChatQuestion, submitChatPermission, formatQuestionnaireAsPrompt } from "../api/chat.js";
 import { getSession } from "../api/sessions.js";
 import type { InlineImage } from "../api/chat.js";
@@ -248,6 +249,26 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 			}
 		} catch (err) {
 			if (this.owns(owner) && !owner.controller.signal.aborted && !owner.terminalEvent) {
+				// The backend preflight refused the turn because no real model is
+				// configured. Nothing was persisted: drop the optimistic user bubble,
+				// keep the draft (restored by the composer), and do not fabricate an
+				// assistant reply or a fake error message bubble.
+				if (err instanceof ApiError && err.status === 409 && err.data?.code === "model_not_configured") {
+					const message = typeof err.data.message === "string" && err.data.message
+						? err.data.message
+						: "尚未配置 AI 模型，请先完成模型设置后再开始学习。";
+					const transientIndex = this.messages.findLastIndex((item) => item.role === "user" && item.transient);
+					if (transientIndex >= 0) this.messages = this.messages.filter((_, index) => index !== transientIndex);
+					owner.terminalEvent = { type: "error", message, code: "model_not_configured", persisted: false };
+					this.lastSendOutcome = "error";
+					this.lastTerminalCode = "model_not_configured";
+					this.finalizeOwner(owner);
+					// finalizeOwner resets transient stream fields; keep the actionable
+					// configuration message visible on the composer.
+					this.streamingError = message;
+					this.emit("change", undefined);
+					return this.outcomeOf(owner);
+				}
 				const bound = await this.bindOwnerFromStatus(owner);
 				if (this.owns(owner)) {
 					if (!bound) {

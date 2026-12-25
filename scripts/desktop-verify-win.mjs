@@ -8,15 +8,26 @@
  *
  * It writes `SHA256SUMS.txt` and `build-manifest.json` next to the installer and
  * exits non-zero when a check fails. Nothing here publishes anything.
+ *
+ * E5.3-A-R2.4 (P5): the packaged app is an `app.asar` archive. Checks read
+ * archive entries through @electron/asar (listing + targeted extraction), so
+ * the same rules apply without unpacking 18k files to disk. A directory layout
+ * is still accepted for older local builds.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { basename, join, resolve } from "node:path";
+
+const require = createRequire(import.meta.url);
 
 const ROOT = resolve(process.argv[2] ?? ".");
 const OUT = join(ROOT, "dist-electron");
 const UNPACKED = join(OUT, "win-unpacked");
+const RESOURCES = join(UNPACKED, "resources");
+const APP_DIR = join(RESOURCES, "app");
+const ASAR_PATH = join(RESOURCES, "app.asar");
 const failures = [];
 const lines = [];
 
@@ -28,6 +39,38 @@ function ok(text) { lines.push(`  OK    ${text}`); }
 function bad(text) { failures.push(text); lines.push(`  FAIL  ${text}`); }
 function warn(text) { lines.push(`  WARN  ${text}`); }
 function sha256(file) { return createHash("sha256").update(readFileSync(file)).digest("hex"); }
+
+const asar = existsSync(ASAR_PATH) ? require("@electron/asar") : null;
+const archiveEntries = asar
+	? asar.listPackage(ASAR_PATH).map((entry) => entry.replace(/\\/g, "/").replace(/^\/+/, ""))
+	: [];
+
+function packagedHas(relative) {
+	const normalized = relative.replace(/\\/g, "/");
+	if (asar) return archiveEntries.some((entry) => entry === normalized || entry.startsWith(`${normalized}/`));
+	return existsSync(join(APP_DIR, normalized));
+}
+
+function asarPathOf(normalized) {
+	return join(...normalized.split("/"));
+}
+
+function readPackagedText(relative) {
+	const normalized = relative.replace(/\\/g, "/");
+	if (asar) return asar.extractFile(ASAR_PATH, asarPathOf(normalized)).toString("utf-8");
+	return readFileSync(join(APP_DIR, normalized), "utf-8");
+}
+
+function countFiles(dir) {
+	if (!existsSync(dir)) return 0;
+	let total = 0;
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) total += countFiles(full);
+		else total += 1;
+	}
+	return total;
+}
 
 lines.push("My Learning Agent — Windows artifact verification");
 lines.push("");
@@ -55,12 +98,23 @@ if (existsSync(UNPACKED)) {
 	if (!exe) bad("win-unpacked 中找不到可执行文件");
 	else ok(`应用主程序 ${exe}`);
 
-	const resources = join(UNPACKED, "resources");
-	for (const relative of ["app/electron/main.js", "app/electron/preload.cjs", "app/apps/learning-agent/dist/server.js", "app/apps/learning-agent/web/dist/index.html"]) {
-		if (existsSync(join(resources, relative))) ok(`运行文件 resources/${relative}`);
-		else bad(`缺少运行文件 resources/${relative}`);
+	if (asar) ok(`应用归档 resources/app.asar（${archiveEntries.length} 个条目）`);
+	else if (existsSync(APP_DIR)) ok("应用目录 resources/app");
+	else bad("缺少 resources/app.asar 或 resources/app");
+
+	const runtimeFiles = [
+		"electron/main.js",
+		"electron/preload.cjs",
+		"apps/learning-agent/dist/server.js",
+		"apps/learning-agent/web/dist/index.html",
+		"node_modules/@earendil-works/pi-coding-agent/node_modules/highlight.js/package.json",
+	];
+	for (const relative of runtimeFiles) {
+		const label = asar ? `app.asar:${relative}` : `app/${relative}`;
+		if (packagedHas(relative)) ok(`运行文件 resources/${label}`);
+		else bad(`缺少运行文件 resources/${label}`);
 	}
-	if (existsSync(join(resources, "icon.png"))) ok("托盘图标 resources/icon.png");
+	if (existsSync(join(RESOURCES, "icon.png"))) ok("托盘图标 resources/icon.png");
 	else bad("缺少 resources/icon.png（托盘与窗口图标会回退）");
 } else {
 	bad("dist-electron/win-unpacked 不存在（未生成可运行目录）");
@@ -74,13 +128,31 @@ const forbidden = [
 	["app/apps/learning-agent/docs", "内部文档"],
 	["app/node_modules/electron/dist", "Electron 运行时（应由 electron-builder 另行放置）"],
 ];
+const forbiddenAppPaths = [
+	[".git", "Git 元数据"],
+	[".tmp_repro", "临时验证目录"],
+	[".tmp_maas", "临时验证目录"],
+	["apps/learning-agent/docs", "内部文档"],
+	["node_modules/electron/dist", "Electron 运行时（应由 electron-builder 另行放置）"],
+	["config", "用户配置目录"],
+	["data", "用户数据目录"],
+	["runtime", "运行目录"],
+];
 if (existsSync(UNPACKED)) {
-	for (const [relative, label] of forbidden) {
-		if (existsSync(join(UNPACKED, "resources", relative))) bad(`安装包包含不应分发的内容：${label}（resources/${relative}）`);
-	}
-	// A packaged app must never carry a user's own config or learning data.
-	for (const relative of ["app/config", "app/data", "app/runtime"]) {
-		if (existsSync(join(UNPACKED, "resources", relative))) bad(`安装包包含用户数据或运行目录：resources/${relative}`);
+	if (asar) {
+		for (const [prefix, label] of forbiddenAppPaths) {
+			const hit = archiveEntries.find((entry) => entry === prefix || entry.startsWith(`${prefix}/`));
+			if (hit) bad(`安装包包含不应分发的内容：${label}（app.asar:${hit}）`);
+		}
+		const oldInstaller = archiveEntries.find((entry) => /(^|\/)My-Learning-Agent-Setup-.*\.exe$/i.test(entry));
+		if (oldInstaller) bad(`安装包包含旧版安装程序：app.asar:${oldInstaller}`);
+	} else {
+		for (const [relative, label] of forbidden) {
+			if (existsSync(join(UNPACKED, "resources", relative))) bad(`安装包包含不应分发的内容：${label}（resources/${relative}）`);
+		}
+		for (const relative of ["app/config", "app/data", "app/runtime"]) {
+			if (existsSync(join(UNPACKED, "resources", relative))) bad(`安装包包含用户数据或运行目录：resources/${relative}`);
+		}
 	}
 	if (!failures.some((item) => item.startsWith("安装包包含"))) ok("未发现密钥、用户数据或开发目录");
 }
@@ -92,27 +164,46 @@ const secretPatterns = [
 	/sk-[A-Za-z0-9]{20,}/,
 	/"apiKey"\s*:\s*"[A-Za-z0-9_\-]{20,}"/,
 ];
-function scanTree(dir, depth = 0) {
-	if (depth > 6 || !existsSync(dir)) return;
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const full = join(dir, entry.name);
-		if (entry.isDirectory()) {
-			if (entry.name === "node_modules" || entry.name === "web") continue;
-			scanTree(full, depth + 1);
-			continue;
-		}
-		if (!/\.(js|cjs|mjs|json)$/.test(entry.name)) continue;
-		if (statSync(full).size > 4 * 1048576) continue;
-		let text = "";
-		try { text = readFileSync(full, "utf-8"); } catch { continue; }
-		if (secretPatterns.some((pattern) => pattern.test(text))) {
-			bad(`疑似密钥出现在安装包文件：${full.slice(UNPACKED.length + 1)}`);
-		}
+function scanText(relative, text) {
+	if (secretPatterns.some((pattern) => pattern.test(text))) {
+		bad(`疑似密钥出现在安装包文件：${asar ? `app.asar:${relative}` : `resources/app/${relative}`}`);
 	}
 }
 if (existsSync(UNPACKED)) {
-	scanTree(join(UNPACKED, "resources", "app", "electron"));
-	scanTree(join(UNPACKED, "resources", "app", "apps"));
+	if (asar) {
+		for (const entry of archiveEntries) {
+			if (!/\.(js|cjs|mjs|json)$/.test(entry)) continue;
+			const segments = entry.split("/");
+			if (segments.includes("node_modules") || segments.includes("web")) continue;
+			if (!(entry.startsWith("electron/") || entry.startsWith("apps/"))) continue;
+			let size = 0;
+			try { size = asar.statFile(ASAR_PATH, asarPathOf(entry)).size ?? 0; } catch { size = 0; }
+			if (size > 4 * 1048576) continue;
+			let text = "";
+			try { text = asar.extractFile(ASAR_PATH, asarPathOf(entry)).toString("utf-8"); } catch { continue; }
+			scanText(entry, text);
+		}
+	} else {
+		const scanTree = (dir, relativeBase, depth = 0) => {
+			if (depth > 6 || !existsSync(dir)) return;
+			for (const entry of readdirSync(dir, { withFileTypes: true })) {
+				const full = join(dir, entry.name);
+				const relative = relativeBase ? `${relativeBase}/${entry.name}` : entry.name;
+				if (entry.isDirectory()) {
+					if (entry.name === "node_modules" || entry.name === "web") continue;
+					scanTree(full, relative, depth + 1);
+					continue;
+				}
+				if (!/\.(js|cjs|mjs|json)$/.test(entry.name)) continue;
+				if (statSync(full).size > 4 * 1048576) continue;
+				let text = "";
+				try { text = readFileSync(full, "utf-8"); } catch { continue; }
+				scanText(relative, text);
+			}
+		};
+		scanTree(join(APP_DIR, "electron"), "electron");
+		scanTree(join(APP_DIR, "apps"), "apps");
+	}
 }
 
 // 5. Signature status --------------------------------------------------------
@@ -145,6 +236,9 @@ const verifiedAt = new Date().toISOString();
 const installerMtime = existsSync(installer) ? statSync(installer).mtime.toISOString() : null;
 
 const installerHash = existsSync(installer) ? sha256(installer) : "";
+const unpackedFileCount = existsSync(join(RESOURCES, "app.asar.unpacked"))
+	? countFiles(join(RESOURCES, "app.asar.unpacked"))
+	: existsSync(APP_DIR) ? countFiles(APP_DIR) : 0;
 const manifest = {
 	name: "My Learning Agent",
 	version,
@@ -166,6 +260,11 @@ const manifest = {
 		catch { return "unknown"; }
 	})(),
 	target: { os: "win32", arch: "x64" },
+	packaging: {
+		asar: Boolean(asar),
+		asarEntries: asar ? archiveEntries.length : 0,
+		unpackedFiles: unpackedFileCount,
+	},
 	installer: existsSync(installer) ? expectedInstaller : null,
 	installerBytes: existsSync(installer) ? statSync(installer).size : 0,
 	installerSha256: installerHash || null,

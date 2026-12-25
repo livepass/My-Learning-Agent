@@ -39,6 +39,22 @@ app.commandLine.appendSwitch("use-mock-keychain");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+// ── Startup timing (E5.3-A-R2.4 P4) ──────────────────────────────────────────
+// Sanitized phase timings only: phase id, milliseconds since process start and
+// a small non-identifying detail object (never paths, tokens or user content).
+// The same base timestamp is passed to the backend child so T05–T10 line up on
+// one clock.
+const startupStartMs = Date.now() - Math.round(process.uptime() * 1000);
+const startupPhases = new Map();
+function markStartup(phase, detail) {
+  const elapsedMs = Date.now() - startupStartMs;
+  startupPhases.set(phase, elapsedMs);
+  const payload = { phase, elapsedMs, ...(detail && typeof detail === "object" ? { detail } : {}) };
+  console.log("[startup-timing] " + JSON.stringify(payload));
+  return elapsedMs;
+}
+markStartup("T01");
+
 function normalizePath(value) {
   const resolved = resolve(String(value));
   return process.platform === "win32" ? resolved.toLowerCase() : resolved;
@@ -404,6 +420,13 @@ ipcMain.on("inno-close-dialog-copy", (_event, copy) => {
     },
     remember: copy.remember,
   };
+});
+
+// Renderer-owned phases: T12 first screen painted, T13 initial page interactive.
+// Only the main window may report, and only the two fixed phase names.
+ipcMain.on("inno-startup-phase", (event, phase) => {
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return;
+  if (phase === "T12" || phase === "T13") markStartup(phase);
 });
 
 function isSearchResult(value) {
@@ -847,6 +870,7 @@ function openMainWindow() {
     return false;
   }
   mainWindow.loadURL(`http://127.0.0.1:${expected.port}`);
+  markStartup("T11");
 
   // Chromium remembers per-origin page zoom. Reset it for the local app so a
   // previous Ctrl +/- does not compound Windows display scaling on restart.
@@ -998,6 +1022,11 @@ async function probeBackend(generation, child, port, identityToken) {
     // undefined binding, TS18004): a ReferenceError here used to be swallowed
     // by the readiness catch and turned into a silent 60-second hang.
     isChildAlive: () => childIsAlive(child) && backendGeneration === generation && serverPort === port,
+    onStage: (stage) => {
+      if (stage === "health") markStartup("T07");
+      else if (stage === "settings") markStartup("T09");
+      else if (stage === "courses") markStartup("T10");
+    },
   });
 }
 
@@ -1320,6 +1349,7 @@ async function startServer() {
   // `<userData>/workspace`. The chosen path is handed to the backend through
   // INNO_WORKSPACE_DIR; the backend does not choose a second path.
   const workspaceChoice = resolveWorkspaceForLaunch();
+  markStartup("T03", { source: workspaceChoice.source, unavailable: Boolean(workspaceChoice.unavailable) });
   const workspaceDir = workspaceChoice.workspaceDir ?? join(innoHome, "workspace");
 
   // Fresh secrets for this generation only: the identity token is echoed by
@@ -1359,6 +1389,7 @@ async function startServer() {
         INNO_WORKSPACE_SOURCE: workspaceChoice.source,
         INNO_WORKSPACE_UNAVAILABLE: workspaceChoice.unavailable ? "1" : "0",
         INNO_PORT: String(port),
+        INNO_DESKTOP_START_MS: String(startupStartMs),
         INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS: String(SHUTDOWN_GRACE_TIMEOUT_MS),
         INNO_RUNTIME_TOKEN: identityToken,
         INNO_SHUTDOWN_TOKEN: shutdownToken,
@@ -1374,6 +1405,7 @@ async function startServer() {
   }
   serverProcess = child;
   childCredentials.set(child, { generation, port, identityToken, shutdownToken });
+  markStartup("T04");
 
   if (child.stdout) {
     child.stdout.on("data", (d) => {
@@ -1389,6 +1421,8 @@ async function startServer() {
   }
   child.on("error", (error) => {
     appendServerOutput(error.stack || error.message);
+    const errorCode = /** @type {NodeJS.ErrnoException} */ (error)?.code ?? "unknown";
+    console.error("[server] child process error code=" + errorCode);
   });
   child.on("exit", (code, signal) => {
     // Any exit invalidates readiness for this generation immediately; a stale
@@ -1446,6 +1480,7 @@ async function startServer() {
     return;
   }
   const tail = serverOutput.trim();
+  console.error("[server] startup failed reason=" + (ready.reason ?? "unknown") + (ready.detail ? " detail=" + ready.detail : "") + (ready.code !== undefined ? " code=" + ready.code : ""));
   await reportStartupFailure(
     ready.reason === "timeout"
       ? "本地服务在 60 秒内未能就绪。"
@@ -1573,7 +1608,10 @@ if (!hasSingleInstanceLock) {
   app.quit();
 } else {
   app.on("second-instance", () => { showMainWindow(); });
-  app.whenReady().then(bootstrap).catch((error) => {
+  app.whenReady().then(() => {
+    markStartup("T02");
+    return bootstrap();
+  }).catch((error) => {
     console.error("[app] bootstrap failed", error);
     void reportStartupFailure(error instanceof Error ? error.message : String(error));
   });

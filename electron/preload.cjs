@@ -111,4 +111,7 @@ contextBridge.exposeInMainWorld("innoDesktop", {
     ipcRenderer.on("inno-search-navigate", listener);
     return () => ipcRenderer.removeListener("inno-search-navigate", listener);
   },
+  reportStartupPhase(phase) {
+    if (phase === "T12" || phase === "T13") ipcRenderer.send("inno-startup-phase", phase);
+  },
 });
