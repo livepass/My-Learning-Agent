@@ -201,16 +201,17 @@ describe("E5.2-B0-Final F01: session course scope for agent evidence", () => {
 		expect(await eventsCount(dir)).toBe(before);
 	});
 
-	it("BF09: ordinary evidence without a misconception id keeps working", async () => {
+	it("BF09: ordinary evidence without a misconception id keeps working and gains the session's course", async () => {
 		const dir = await freshDir();
 		await seed(dir);
 		const before = await eventsCount(dir);
-		await tool(dir, async () => ({ status: "unclassified" }))
+		await tool(dir, async () => ({ status: "course", courseId: "course_a" }))
 			.execute("c1", params(), undefined, undefined, ctx());
 		expect(await eventsCount(dir)).toBe(before + 1);
 		const event = (await loadEvents(dir)).at(-1)!;
 		expect(event.evidence?.misconception_id).toBeUndefined();
-		expect(event.evidence?.course_id).toBeUndefined();
+		expect(event.evidence?.course_id).toBe("course_a");
+		expect(event.evidence?.session_id).toBe("s1.jsonl");
 	});
 
 	it("BF10: a legal retry stays idempotent", async () => {

@@ -220,8 +220,11 @@ describe("E5.3-A-R2.4 P6: concept identity and evidence consistency", () => {
 		});
 		expect(profile.misconceptions[0]?.concept_id).toBe(variableId);
 
-		const tools = createLearnerTools(dir, "default", () => true);
+		const tools = createLearnerTools(dir, "default", () => true, undefined, undefined, {
+			resolveSessionCourse: async () => ({ status: "course", courseId: "course_python" }),
+		});
 		const evidenceTool = tools.find((item) => item.name === "record_learning_evidence")!;
+		const runtimeCtx = { sessionManager: { getSessionFile: () => "/tmp/s_python.jsonl" } } as never;
 		// The model passes the display name instead of the derived id.
 		await evidenceTool.execute("call_1", {
 			concept_id: "变量",
@@ -230,7 +233,7 @@ describe("E5.3-A-R2.4 P6: concept identity and evidence consistency", () => {
 			score: 0.23,
 			evaluator: "rubric",
 			evaluator_confidence: 0.8,
-		}, undefined, undefined, {} as never);
+		}, undefined, undefined, runtimeCtx);
 		let after = await loadProfile(dir);
 		const variableStateAfter = after.knowledge_states.find((item) => item.concept_id === variableId)!;
 		expect(variableStateAfter.evidence_ids.filter((id) => id === "ev_old")).toHaveLength(1);
@@ -250,7 +253,7 @@ describe("E5.3-A-R2.4 P6: concept identity and evidence consistency", () => {
 			score: 1,
 			evaluator: "rubric",
 			evaluator_confidence: 0.8,
-		}, undefined, undefined, {} as never);
+		}, undefined, undefined, runtimeCtx);
 		after = await loadProfile(dir);
 		expect(after.misconceptions[0]?.concept_id).toBe(variableId);
 		expect(after.misconceptions[0]?.status).toBe("active");

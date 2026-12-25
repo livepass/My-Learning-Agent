@@ -1,10 +1,18 @@
 import { createHash } from "node:crypto";
-import { looksLikeSyntheticConceptLabel } from "../shared/concept-id.js";
+import {
+	deriveConceptId,
+	looksLikeSyntheticConceptLabel,
+	type ConceptIdScope,
+} from "../shared/concept-id.js";
 import { LearningContractError } from "./contracts.js";
 import { LearningActionIntentError, parseLearningActionIntent, type LearningActionIntent } from "./action-context.js";
 import { QUESTION_KINDS } from "./question-generator.js";
 import type { KnowledgeDesignationKind } from "./knowledge-source.js";
 import type { LearningQuestion } from "../memory/learner/types.js";
+
+// Kept exported from this module for every existing caller; the implementation
+// lives in shared/concept-id.ts so learner tools share the same identity rule.
+export { deriveConceptId, type ConceptIdScope };
 
 /**
  * Parsing of a C1 generation request.
@@ -102,33 +110,6 @@ function trimmedText(value: unknown, field: string, maxLength: number): string {
 	if (!trimmed) bad(`${field} 不能为空`);
 	if (trimmed.length > maxLength) bad(`${field} 超过长度上限`);
 	return trimmed;
-}
-
-/**
- * Stable, repeatable concept id for a free-text topic.
- *
- * Without a course scope the digest is exactly the pre-E4.1 formula, so every
- * existing concept id keeps resolving to the same L1 state and evidence. With a
- * course scope the course id is part of the hash: 「函数」 in 高等数学 and
- * 「函数」 in Python 编程 become different identities instead of merging into
- * one knowledge state. The id shape (`concept_<12 hex>`) is unchanged, so all
- * existing guards and UI label checks keep working.
- *
- * Limitation, recorded on purpose: this is exact-string matching, not synonym
- * resolution. "闭包" and "JavaScript 闭包" derive different ids, and nothing here
- * touches the L1 profile.
- */
-export interface ConceptIdScope {
-	/** Persisted course id; `null`/absent keeps the legacy unscoped identity. */
-	courseId?: string | null;
-}
-
-export function deriveConceptId(label: string, scope: ConceptIdScope = {}): string {
-	const normalized = label.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
-	const courseId = typeof scope.courseId === "string" ? scope.courseId.trim() : "";
-	const material = courseId ? `course\u0000${courseId}\u0000${normalized}` : normalized;
-	const digest = createHash("sha256").update(material).digest("hex").slice(0, 12);
-	return `concept_${digest}`;
 }
 
 /**

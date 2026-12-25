@@ -36,6 +36,7 @@ import {
 	type DedupeIndex,
 } from "./dedupe-index.js";
 import type { DiagnosisStatePolicy } from "../../shared/misconception-fold.js";
+import { ConceptScopeError, type ConceptScopeErrorCode } from "./concept-scope-error.js";
 import { MisconceptionIdentityError } from "./misconception-identity.js";
 import {
 	PROJECTION_RULE_VERSION,
@@ -111,7 +112,9 @@ export type LearnerStoreErrorCode =
 	| "MISCONCEPTION_PROVENANCE_UNTRUSTED"
 	| "MISCONCEPTION_PROVENANCE_CONFLICT"
 	| "MISCONCEPTION_COURSE_UNVERIFIED"
-	| "MISCONCEPTION_CONTEXT_MISSING";
+	| "MISCONCEPTION_CONTEXT_MISSING"
+	/** E5.3-A-R2.4.1: concept/course scope refusals raised by evidence writes. */
+	| ConceptScopeErrorCode;
 
 /** Public store failure: `code` is safe to return to a client, `message` is not a path. */
 export class LearnerStoreError extends Error {
@@ -177,6 +180,9 @@ function toStoreError(err: unknown): LearnerStoreError {
 	// Identity refusals keep their own code: callers must be able to tell a
 	// cross-concept write apart from a transient storage failure.
 	if (err instanceof MisconceptionIdentityError) {
+		return new LearnerStoreError(err.code, err.message);
+	}
+	if (err instanceof ConceptScopeError) {
 		return new LearnerStoreError(err.code, err.message);
 	}
 	if (err instanceof WriterLockError) {
