@@ -17,6 +17,7 @@ import {
   probeOwnedBackend,
 } from "./readiness.js";
 import { requestDesktopShutdown } from "./shutdown-client.js";
+import { selectDesktopWorkspace } from "./workspace-path.js";
 import {
   applySandboxEnvironment,
   buildSandboxEnvironment,
@@ -920,6 +921,52 @@ function openMainWindow() {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
+ * Resolve the workspace for this launch via the single owner module.
+ * Diagnostics log categories and error codes only — never full paths or user
+ * names.
+ */
+function resolveWorkspaceForLaunch() {
+  if (sandboxPlan) {
+    console.log("[workspace] source=sandbox fallback=false");
+    return { workspaceDir: sandboxPlan.workspace, source: "sandbox", unavailable: false };
+  }
+  let documentsDir = null;
+  let documentsError = null;
+  try {
+    documentsDir = app.getPath("documents");
+  } catch (error) {
+    documentsError = error instanceof Error ? error.message : String(error);
+  }
+  const uiState = readUiState();
+  const previousChoice = uiState && typeof uiState.workspace === "object" && uiState.workspace !== null
+    ? uiState.workspace
+    : null;
+  const customDir = (process.env.INNO_DESKTOP_WORKSPACE_DIR ?? process.env.INNO_WORKSPACE_DIR ?? "").trim() || null;
+  const result = selectDesktopWorkspace({
+    userDataDir: innoHome,
+    documentsDir,
+    documentsError,
+    customDir,
+    previousChoice,
+    forbiddenRoots: [app.getAppPath(), process.resourcesPath, dirname(process.execPath), process.cwd()],
+    homeDir: homedir(),
+    persist: (choice) => { writeUiState({ workspace: choice }); },
+  });
+  const fallback = result.source === "user_data_fallback";
+  console.log("[workspace] source=" + result.source
+    + " fallback=" + (fallback ? "true" : "false")
+    + (result.documentsRejectedReason ? " reason=" + result.documentsRejectedReason : "")
+    + (result.documentsErrorCode ? " documents_error_code=" + result.documentsErrorCode : "")
+    + (result.errorCode ? " error_code=" + result.errorCode : "")
+    + (result.stage ? " stage=" + result.stage : ""));
+  return {
+    workspaceDir: result.workspaceDir,
+    source: result.source,
+    unavailable: !result.workspaceDir,
+  };
+}
+
+/**
  * Is the backend *this shell spawned* ready?
  *
  * Ownership is decided by the health payload: it must carry this launch's token
@@ -1263,11 +1310,13 @@ async function startServer() {
     return;
   }
 
-  // A sandbox run must not fall back to the operator real Documents folder.
-  let workspaceDir = sandboxPlan ? sandboxPlan.workspace : innoHome;
-  if (!sandboxPlan) {
-    try { workspaceDir = join(app.getPath("documents"), "My Learning Agent"); } catch { /* keep the data home */ }
-  }
+  // E5.3-A-R2.2 (P0-01): the desktop workspace is chosen once here by the
+  // single owner `selectDesktopWorkspace` — Documents only when it is a safe,
+  // real, writable parent (never a drive root/relative/UNC/link), otherwise
+  // `<userData>/workspace`. The chosen path is handed to the backend through
+  // INNO_WORKSPACE_DIR; the backend does not choose a second path.
+  const workspaceChoice = resolveWorkspaceForLaunch();
+  const workspaceDir = workspaceChoice.workspaceDir ?? join(innoHome, "workspace");
 
   // Fresh secrets for this generation only: the identity token is echoed by
   // /health (non-privileged), the shutdown token authorizes the graceful
@@ -1303,6 +1352,8 @@ async function startServer() {
         INNO_DATA_DIR: dataDir,
         INNO_SKILLS_DIR: skillsDir,
         INNO_WORKSPACE_DIR: workspaceDir,
+        INNO_WORKSPACE_SOURCE: workspaceChoice.source,
+        INNO_WORKSPACE_UNAVAILABLE: workspaceChoice.unavailable ? "1" : "0",
         INNO_PORT: String(port),
         INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS: String(SHUTDOWN_GRACE_TIMEOUT_MS),
         INNO_RUNTIME_TOKEN: identityToken,
