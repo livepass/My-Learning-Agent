@@ -33,12 +33,12 @@
 - 关闭路由仅显式桌面模式（`INNO_DESKTOP=1` + 关闭凭据）启用；CLI / Web 部署 404。校验 `Host == 127.0.0.1:<端口>`、无 `Origin`、无 `Sec-Fetch-*`、回环对端；重复合法请求幂等。
 - 旧代次凭据在新子进程上被拒绝（每代重新生成）。
 
-### 2.3 退出真实性（P0-02）
+### 2.3 退出真实性（P0-02 / R2.1）
 
 Windows 上 `child.kill()` 直接终止进程，**不是**优雅退出。现在：
 
-1. 主进程 `GET /health` 核对 `pid` 与身份 token；不符或不可达则不向该监听者发送关闭请求（`ownership-unknown`）。
-2. 归属确认后带私有关闭凭据 `POST /api/desktop/shutdown`；后端复用 `createGracefulShutdownHandler`：停止接受新连接、立即关闭空闲连接、宽限后切断残留连接、关闭 HTTP/WS、等待 `drainPendingAsyncWrites`（课程 / 学习记录 / 会话 / L2 manifest 等异步写入 settle），按结果选择退出码。
+1. 主进程通过生产关闭客户端 `electron/shutdown-client.js`（`node:http`，**不使用全局 `fetch`**——Node 24.14 Undici 会自动添加 `Sec-Fetch-Mode: cors`，被后端边界拒绝）执行：`GET /health` 核对 `pid` 与身份 token；不符或不可达则不发送关闭请求（`ownership-unknown`）。客户端只连接 `127.0.0.1` 与已确认端口，不跟随重定向、不继承代理/认证，凭据只在 `x-inno-shutdown-token` 头。发送前与健康检查后各核对一次目标（子进程引用、PID、端口、凭据代次、存活）。
+2. 归属确认后带私有关闭凭据 `POST /api/desktop/shutdown`，必须得到 202 且 `{ok:true, shuttingDown:true}`；否则为 `shutdown-not-accepted`。后端复用 `createGracefulShutdownHandler`：停止接受新连接、立即关闭空闲连接、宽限后切断残留连接、关闭 HTTP/WS、等待 `drainPendingAsyncWrites`（课程 / 学习记录 / 会话 / L2 manifest 等异步写入 settle；**排空窗口内任何写入失败**均使排空失败），按结果选择退出码。
 3. 主进程等待真实 `exit` 与端口释放，按退出码与端口释放分类：
 
 | outcome | 条件（退出码） | 是否 clean |
@@ -51,13 +51,15 @@ Windows 上 `child.kill()` 直接终止进程，**不是**优雅退出。现在�
 | `cleanup-failed` | 74：同步清理抛错 | 否 |
 | `duplicate-signal` | 75：关闭进行中又收到重复信号 | 否 |
 | `exited-abnormal` | 其他非 0 退出码或信号终止 | 否 |
+| `shutdown-not-accepted` | 已证明归属，但子进程未接受/未确认关闭请求（404、未确认 202、超时、3xx、连接中断） | 否 |
 | `force-killed` | 父进程宽限超时 → `SIGKILL` → 确认退出且端口释放（即使随后退出码为 0 也不 clean） | 否 |
 | `kill-failed` | 强杀后仍未退出；看门狗保持武装，最终 `app.exit(1)` | 否 |
 | `port-still-listening` | 进程已退出但端口仍被占用 | 否 |
 | `ownership-unknown` | 无法证明监听者归属，仅终止自己持有的子进程句柄 | 否 |
 | `not-running` | 没有子进程或已退出 | 否（未发生停止） |
 
-- 后端 `exit(code)` 同时设置 `process.exitCode`，避免事件循环自然退出把非 0 码变成 0。
+- 后端 `exit(code)` 同时设置 `process.exitCode`，避免事件循环自然退出把非 0 码变成 0；关闭期间的强制退出定时器与排空截止定时器保持引用，结论确定前进程不会以默认 0 提前退出。
+- 排空结果 `{ok, remaining, failures, timedOut}`：仅当无进行中写入且本次排空窗口内无写入拒绝时为 `ok:true`；排空开始前已处理的历史失败不污染后续退出；失败写入重试成功后新的排空为 `ok:true`。
 - 重复 / 并发 `before-quit` 共用一次停止尝试；`kill-failed` / `stop-error` 时不重启、不启动第二个后端（`startServer` 在旧子进程仍存活时拒绝启动）。
 - 看门狗：`app.exit(1)` 并打印 `WATCHDOG forced exit … NOT a clean exit`。
 - 正常退出目标 <10 秒，不计强杀 / 看门狗。
@@ -82,10 +84,11 @@ Windows 上 `child.kill()` 直接终止进程，**不是**优雅退出。现在�
 | 未就绪时托盘 / 第二实例 / activate / Ctrl+K 不开主窗口或搜索窗口 | PASS | 同上 |
 | 端口冲突回退并探测回退端口 | PASS | 同上 |
 | 探测中退出 / 延迟旧响应 / 重启换端口 / pid 不匹配 / 探测抛错不重试 | PASS | 同上 |
-| 退出结果分类与幂等（fake timers；70–75 均非 clean；超时后 0 退出仍 force-killed） | PASS | 同上；`electron/readiness.test.ts`；`process-fallback.test.ts` 17 例 |
+| 退出结果分类与幂等（fake timers；70–75 均非 clean；超时后 0 退出仍 force-killed；请求被拒 `shutdown-not-accepted` 非 clean） | PASS | 同上；`electron/readiness.test.ts`；`process-fallback.test.ts` 18 例 |
+| 生产关闭客户端协议（node:http、无浏览器头、目标变化不发凭据、超时/重定向/未确认失败） | PASS | `electron/shutdown-client.test.ts` 10 例；`server.desktop-shutdown.test.ts` 6 例 |
 | 搜索窗口重启 / 旧结果跨代 / 停止失败不重启 | PASS | `bootstrap.test.ts` |
 | 关闭授权（身份/凭据分离、边界校验、旧代次拒绝、非桌面不可用、合法请求退出 0 并释放端口） | PASS | `server.desktop-shutdown.test.ts` 6 例 |
-| 异步待写入追踪与排空（含课程 / 学习记录 / 会话 / L2 manifest 真实所有者） | PASS | `pending-writes.test.ts` 4 例；`server.desktop-shutdown.test.ts` 课程落盘复核 |
+| 异步待写入追踪与排空（含排空期间失败、快照后新增失败、历史失败不污染、超时只结算一次、真实失败重试、真实所有者并发排空与回读） | PASS | `pending-writes.test.ts` 11 例；`server.desktop-shutdown.test.ts` 课程落盘复核 |
 | 关闭偏好优先级 | PASS | `electron/desktop-runtime.test.ts` |
 | 既有 IPC / 窗口行为未回归 | PASS | `electron/main.test.ts` |
 | 类型检查（含 checkJs） | PASS | 0 错误 |

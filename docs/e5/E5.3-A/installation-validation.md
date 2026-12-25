@@ -11,17 +11,17 @@
 | 项 | 结果 | 方式 |
 | --- | --- | --- |
 | 安装包存在且为有效 PE | PASS | `desktop:verify:win` 检查 MZ 头 |
-| 安装包体积合理 | PASS | 177,825,792 B（169.6 MB） |
+| 安装包体积合理 | PASS | 177,828,984 B（169.6 MB） |
 | 运行文件齐全 | PASS | `electron/main.js`、`preload.cjs`、`apps/learning-agent/dist/server.js`、`web/dist/index.html`、`resources/icon.png` |
 | 测试辅助与编译测试已排除 | PASS | 包内无 `desktop-test-doubles.ts`、`electron/tsconfig.json`、`apps/learning-agent/dist/**/*.test.*` |
 | 无密钥 / 用户数据 / 开发目录 | PASS（有盲区） | 目录检查 + `sk-…` / `apiKey` 模式扫描；盲区见 acceptance-report §3 |
 | 依赖闭包 | PASS | 23 个说明符解析到嵌套 `highlight.js@10.7.3`（根级 10.7.3 存在但未使用）+ 合成高亮 199 字节 |
 | `/health` 含 `pid` 契约；`/api/desktop/shutdown` 已进入构建产物 | PASS | `apps/learning-agent/dist/server.js` 与包内副本已核验 |
 | 关键包文件与源码 / dist SHA256 一致 | PASS | `main.js`、`sandbox.js`、`readiness.js`、`desktop-runtime.js`、`server.js`、`index.html` |
-| SHA256 / 清单 | PASS | `40232daa…`、`build-manifest.json`（校验时 Git 状态单独命名） |
+| SHA256 / 清单 | PASS | `3a86fb76…`、`build-manifest.json`（校验时 Git 状态单独命名） |
 | 数字签名 | NotSigned | 如实标记 |
 
-构建来源：提交 `9275261`（含 `9c48993` 源码）；构建前已跟踪文件无差异，仅未跟踪 `.tmp_maas/`、`.tmp_repro/`（不打包）。上一候选 `462b766c` 存档于 `dist-electron/history/0.8.0-alpha.1-462b766c/`。
+构建来源：提交 `c6aa956`（含 `8e40450` 源码）；构建前已跟踪文件无差异，仅未跟踪 `.tmp_maas/`、`.tmp_repro/`（不打包）。上一候选 `40232daa` 存档于 `dist-electron/history/0.8.0-alpha.1-40232daa/`。
 
 ## 2. 未执行项（全部 NOT RUN）
 
@@ -36,7 +36,7 @@
 ## 3. 独立环境操作要求（下一步的执行前提）
 
 1. **环境**：独立 Windows VM，或已证实系统级隔离的测试账户（注册表、快捷方式、`%APPDATA%`、`Program Files` 都不与操作者共享）。仅改安装目录或 `APPDATA` 环境变量**不算**隔离。
-2. **安装**：EXE 放在仓库外，普通用户安装；分别测默认目录与含中文/空格的目录；先核对 `SHA256SUMS.txt` 与 `40232daa…` 一致。
+2. **安装**：EXE 放在仓库外，普通用户安装；分别测默认目录与含中文/空格的目录；先核对 `SHA256SUMS.txt` 与 `3a86fb76…` 一致。
 3. **启动**：确认主窗口、后端归属（`/health` 的 `pid` 与本轮子进程一致且携带本次 `runtime_token`，且响应不含任何关闭凭据）、`/api/settings` 与 `/api/courses` 200、首屏无模型也可进入；未就绪时托盘 / 第二实例 / activate / Ctrl+K 只显示加载窗口，不恢复旧搜索窗口。
 4. **单实例 / 端口**：重复双击只保留一个实例；3000 被隔离测试服务占用时回退且不连错服务。
 5. **退出**：连续 3 次正常退出，各 < 10s；日志出现 `outcome=clean (clean)`；无残留进程、端口已释放（只按本轮 PID / 创建时间 / 父子关系判定）。另测有活动 SSE 流时退出（`connections-force-closed`）、无响应子进程（`force-killed` / `kill-failed`），均不得记为 clean。

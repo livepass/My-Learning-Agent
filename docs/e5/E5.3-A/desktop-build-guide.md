@@ -74,7 +74,7 @@ dependency closure: OK — 23 highlight.js specifier(s) resolved from the packag
 
 ```
 dist-electron/
-├── My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe   177,825,792 B
+├── My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe   177,828,984 B
 ├── My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe.blockmap
 ├── SHA256SUMS.txt
 ├── build-manifest.json
@@ -84,18 +84,19 @@ dist-electron/
     ├── 0.8.0-alpha.1-ae14d562/   （修复前旧包，仅历史证据）
     ├── 0.8.0-alpha.1-3387572d/   （上一轮候选，仅历史证据）
     ├── 0.8.0-alpha.1-e2ca6aac/   （R1 首次重建，含测试辅助文件，仅历史证据）
-    └── 0.8.0-alpha.1-462b766c/   （R1 交付候选，仅历史证据）
+    ├── 0.8.0-alpha.1-462b766c/   （R1 交付候选，仅历史证据）
+    └── 0.8.0-alpha.1-40232daa/   （R2 交付候选，仅历史证据）
 ```
 
-当前候选（由提交 `9275261` 构建）：
+当前候选（由提交 `c6aa956` 构建）：
 
 | 项 | 值 |
 | --- | --- |
-| 字节 | 177,825,792 |
-| SHA256 | `40232daa5f8c7bd78fc68dded4acebde7e032ef2059dd7a73e96590a70ed8095` |
+| 字节 | 177,828,984 |
+| SHA256 | `3a86fb76cf80a4fc336dcf1ad3a19c7a9eaf8bfb05f81cd1e5c3b72a125abdf1` |
 | 签名 | `NotSigned` |
-| 构建开始 / 结束（UTC） | 2026-12-24T23:39:41Z / 2026-12-24T23:45:28Z |
-| 构建前工作区差异 | 已跟踪文件无差异；仅未跟踪 `.tmp_maas/`、`.tmp_repro/`（不打包）；被打包源码与 `9275261` 一致 |
+| 构建开始 / 结束（UTC） | 2026-12-25T00:24:27Z / 2026-12-25T00:30:22Z |
+| 构建前工作区差异 | 已跟踪文件无差异；仅未跟踪 `.tmp_maas/`、`.tmp_repro/`（不打包）；被打包源码与 `c6aa956` 一致 |
 
 `build-manifest.json` 字段语义：
 
@@ -107,7 +108,7 @@ dist-electron/
 | `installerBytes` / `installerSha256` / `signature` | 产物事实 |
 | `lockfileSha256` | lockfile 摘要 `456ddbf0…` |
 
-不得把校验时的 Git 状态当作构建证据；构建来源以上表"由提交 `9275261` 构建"与包内关键文件 SHA256 对照为准（`main.js b0afbd57…`、`sandbox.js 1a9a0ffb…`、`readiness.js 3926a6ea…`、`server.js 3e7a84e8…`、`process-fallback.js 8b1497da…`、`file-store.js aad336d3…`、`index.html 9dc3a4ca…`）。
+不得把校验时的 Git 状态当作构建证据；构建来源以上表"由提交 `c6aa956` 构建"与包内关键文件 SHA256 对照为准（`main.js de8a1a48…`、`shutdown-client.js ab96ab81…`、`sandbox.js 1a9a0ffb…`、`readiness.js 3926a6ea…`、`server.js 3e7a84e8…`、`process-fallback.js 7d4db362…`、`file-store.js 7ac83f60…`、`index.html 9dc3a4ca…`）。
 
 ## 7. 已知构建告警与检查盲区
 

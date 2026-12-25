@@ -1,8 +1,8 @@
-# E5.3-A-R2 验收报告（关闭授权、退出真实性、搜索窗口与隔离收口）
+# E5.3-A-R2 / R2.1 验收报告（关闭授权、退出真实性、搜索窗口、隔离与两个 P0 补丁）
 
 ## 结论：**PARTIAL**
 
-工程侧在本轮全部通过：类型检查（后端 / 前端 / Electron checkJs）、Electron 116 例（0 跳过）、全量 3499 例（3 例为环境预存跳过）、生产构建、修正后的依赖闭包（23/23 + 6 例负向夹具）、NSIS 安装包重新生成与结构校验。
+工程侧在本轮全部通过：类型检查（后端 / 前端 / Electron checkJs）、Electron 127 例（0 跳过）、全量 3518 例（3 例为环境预存跳过）、生产构建、修正后的依赖闭包（23/23 + 6 例负向夹具）、NSIS 安装包重新生成与结构校验。
 
 **真实安装、启动、退出、卸载、重装与学习数据持久化一项都没有执行**（**NOT RUN**）：当前账户被明确禁止实际启动、安装、卸载或重装桌面程序，直到具备另行授权的独立 Windows VM / 测试账户。
 
@@ -15,9 +15,9 @@
 | 项 | 值 |
 | --- | --- |
 | 分支 | `feat/e53-a-windows-desktop-alpha` |
-| 起点 HEAD | `e81d209`（R1 收尾文档） |
-| 构建基线 | `35241b3`（R1 `build(desktop)`） |
-| 本轮提交 | `9c48993` fix(desktop)、`9275261` test(desktop)、本轮 docs(desktop)（见 `git log`） |
+| 起点 HEAD | `90f76cf`（R2 收尾文档） |
+| R2 提交 | `9c48993` fix、`9275261` test、`90f76cf` docs |
+| R2.1 提交 | `8e40450` fix(desktop)、`c6aa956` test(desktop)、本轮 docs(desktop)（见 `git log`） |
 | 版本 | 0.8.0-alpha.1（最终目标 v0.8.0-beta.1，本轮不升级） |
 | 真实模型调用 | **0** |
 
@@ -31,7 +31,7 @@
   - `INNO_SHUTDOWN_TOKEN`（关闭凭据）：`POST /api/desktop/shutdown` 以 `x-inno-shutdown-token` 提交，**从不出现在健康响应、日志、URL、renderer、preload、持久化、诊断或报告中**。
 - 每次 `startServer` 生成新的一代凭据并绑定到子进程对象（WeakMap），旧代次凭据在新子进程上被拒绝；主进程不再把 token 写进自身 `process.env`。
 - 关闭路由仅在显式桌面模式（`INNO_DESKTOP=1` 且存在关闭凭据）启用；CLI / Web 部署该路径 404 且 `/health` 不含 `runtime_token`。仍只监听 `127.0.0.1`。
-- 若保留 HTTP 的边界校验：`Host` 必须等于 `127.0.0.1:<监听端口>`；拒绝任何 `Origin`（浏览器必带，父进程 fetch 不带）；拒绝 `Sec-Fetch-Site` / `Sec-Fetch-Mode`；对端地址必须是回环。预探测 `/health` 与关闭 POST 使用同一 base 地址与端口。重复的合法请求幂等（只触发一次关闭，仍返回 202）。
+- 若保留 HTTP 的边界校验：`Host` 必须等于 `127.0.0.1:<监听端口>`；拒绝任何 `Origin`（浏览器必带，父进程的 `node:http` 关闭客户端不带；R2 时主进程用全局 `fetch` 导致被自身拒绝，已在 R2.1 修正，见 §2.5）；拒绝 `Sec-Fetch-Site` / `Sec-Fetch-Mode`；对端地址必须是回环。预探测 `/health` 与关闭 POST 使用同一 base 地址与端口。重复的合法请求幂等（只触发一次关闭，仍返回 202）。
 - `server.desktop-shutdown.test.ts` 修正了不正确断言并重写：健康响应不含关闭凭据、无凭据 / 错误 / 身份 token / 旧代次凭据均 404 且进程存活、Host/Origin/Sec-Fetch 越界拒绝、非桌面 / 无凭据部署不可用、合法父进程请求 202 → 退出码 0 → 端口释放、退出后重复请求不再产生效果、保存的合成课程在退出后可从磁盘重新读取一致。子进程环境为最小白名单（不继承完整 `process.env`），使用随机空闲端口与临时 home，不连接任何已有应用服务。
 
 ### 2.2 P0-02 退出真实性（`process-fallback.ts`、`file-store.ts`、`server.ts`、`readiness.js`、`main.js`）
@@ -60,10 +60,32 @@
 - `sandbox.test.ts` 去掉 `expect(true).toBe(true)` 与 `if (!linked) return` 的静默通过：目录 junction 真实创建成功后**必须**被拒绝（创建成功但未拒绝 = FAIL）；环境不允许创建时使用 `ctx.skip(原因)` 明确 SKIP。本轮实际结果：Windows 下目录 junction 创建成功，4 个链接相关用例**全部真实执行并断言通过，SKIP 0**。
 - `server.desktop-shutdown.test.ts` 改为最小白名单环境，不继承完整 `process.env`。
 
-### 2.5 工程验证与产物
+### 2.5 R2.1 两个已复现 P0 补丁（Codex 独立复核 `90f76cf` 后）
+
+**P0-01 关闭请求协议一致性（`electron/shutdown-client.js`、`main.js`）**
+
+- 原始复现（纯内存 / 合成服务，未联网）：Node 24.14.0 + Undici 7.21.0 下，全局 `fetch` 对 `GET http://127.0.0.1:<port>/health` 自动附加 `sec-fetch-mode: cors`（合成 `node:http` 服务器记录的请求头为 `{host, connection, accept, accept-language, sec-fetch-mode: cors, user-agent: node, accept-encoding}`）。而后端 `POST /api/desktop/shutdown` 路由拒绝 `Sec-Fetch-Site` / `Sec-Fetch-Mode`（返回 404）。旧主进程用全局 `fetch` 发关闭请求，生产环境会被自己的路由拒绝并落入强杀路径；原集成测试用原生 `node:http`、Electron mock 用 `fetch` 桩，均未暴露该不一致。
+- 修复：提取最小生产关闭客户端 `electron/shutdown-client.js`（纯 ESM，含 `shutdown-client.d.ts` 类型声明），主进程 `askBackendToShutDown` 与集成测试 `server.desktop-shutdown.test.ts` **调用同一个模块**：
+  - 使用 `node:http`，只连接 `127.0.0.1` 与调用方确认的监听端口（不接受任意 URL 字符串），每次新建非 keep-alive 连接；
+  - 不跟随重定向（`node:http` 不跟随；3xx 一律失败）；不读取代理环境变量、不继承代理/URL 认证；不发送 `Origin` / `Sec-Fetch-*` / 浏览器式 `Accept`/`User-Agent`；
+  - 私有关闭凭据只放在 `x-inno-shutdown-token` 请求头，不进 URL、不进日志；
+  - 发送前两次调用 `isStillCurrent`（`/health` 前与特权 POST 前）：核对当前子进程引用、PID、端口、凭据代次（WeakMap 同一凭据对象）与存活状态；目标身份变化时不发送特权请求；
+  - 协议：`GET /health` 必须 200 JSON 且 `pid`、`runtime_token` 匹配；`POST /api/desktop/shutdown` 必须恰好 202 且确认体为 `{ok:true, shuttingDown:true}`；其他状态码 / 3xx / 未确认 / 超时 / 连接失败 / 响应过大均为失败。
+  - 失败映射：身份 / 可达性 / 目标变化失败 → `ownership-unknown`；已证明归属但子进程未接受/未确认关闭请求 → 新增 `shutdown-not-accepted`（均非 clean，随后才升级到对自有子进程句柄的强制终止）。
+- 集成证据：真实后端（`tsx` 运行 `server.ts`，合成临时 home、最小白名单环境、随机空闲端口）接受生产客户端请求 → 202 → 退出码 0 → 端口释放；错误凭据 / 身份 token / 旧代次 / 浏览器头（Host、Origin、Sec-Fetch-*）仍被拒绝；生产客户端不携带被拒绝的浏览器头；主进程模拟测试断言 normal shutdown 不 `child.kill`，客户端失败/请求被拒不 clean。
+
+**P0-02 异步写入失败判定（`file-store.ts`、`process-fallback.ts`）**
+
+- 原始复现（当前真实函数，纯内存）：`trackPendingAsyncWrite(Promise.reject(...))` 后在 resolve/reject 均从 pending 集合移除，`drainPendingAsyncWrites` 只看集合为空 → 返回 `{ok:true, remaining:0}`，失败的持久化写入被误判为干净退出。
+- 修复：`trackPendingAsyncWrite` 同时观察成功/失败（不产生未处理拒绝；返回原 promise，调用方仍收到拒绝）；失败计数按排空窗口归属：排空开始后发生的拒绝（包括排空快照后新增的写入）使本次排空 `ok:false`，`drainPendingAsyncWrites` 返回 `{ok, remaining, failures, timedOut}`；排空开始前已被调用方处理的历史失败不永久污染后续退出；排空截止定时器保持引用，避免事件循环提前退出 0；`process-fallback` 的强制退出定时器在关闭期间保持引用，关闭结论确定前进程不会以默认 0 自然退出。
+- 失败即非零退出：排空失败 / 超时 / 拒绝在 `createGracefulShutdownHandler` 中映射为 `drain-failed`（73）或 `timeout`（70）；主进程 `classifyBackendShutdown` 即使端口已释放也判非 clean。
+- 关键异步路径核对：课程（`writeJsonDurable`）、学习记录（`writeJsonDurable`/`removeFile`）、会话 meta（`writeJsonDurable`）、L2（`writeTextAsync`/`writeBinaryAsync`/`writeJsonDurable`）、L1 账本（`writeFileDurable`/`appendJsonlDurable`/`renameFile`）全部经过被追踪的 file-store 异步写；L3 为 `node:sqlite` 同步写；无绕过 file-store 的异步数据写入（仅测试 fixture 使用直接 `writeFile`），未做额外补丁。
+- 测试：排空期间拒绝、多笔一失败、排空快照后新写失败、全完成成功、超时只结算一次、历史失败不污染、真实写入失败 + 恢复重试、真实 `CourseStore` 写入未完成时触发排空并成功回读；`process-fallback` 中 `remaining:0, failures>0` 判 `drain-failed`；`bootstrap` 中退出码 73 等非 0 码不 clean。
+
+### 2.6 工程验证与产物
 
 - 定向回归 → `checkJs` / 前后端 tsc → `npm run build` → 一次全量回归（见 engineering-validation.md）。
-- 源码 / 测试提交后（`9275261`）从现有依赖与正常授权范围重新构建 NSIS；上一候选 `462b766c` 已归档 `dist-electron/history/0.8.0-alpha.1-462b766c/`；P6 依赖闭包保持已验证结论（23/23 解析到嵌套 `highlight.js@10.7.3`，6 例夹具通过），未升级依赖。
+- R2.1 源码 / 测试提交后（`c6aa956`）从现有依赖与正常授权范围重新构建 NSIS；上一候选 `40232daa` 已归档 `dist-electron/history/0.8.0-alpha.1-40232daa/`（更早的 `462b766c` 等均保留）；P6 依赖闭包保持已验证结论（23/23 解析到嵌套 `highlight.js@10.7.3`，6 例夹具通过），未升级依赖。
 
 ## 3. 新候选产物
 
@@ -71,19 +93,19 @@
 | --- | --- |
 | 文件 | `dist-electron/My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe` |
 | 绝对路径 | `D:\wo\code\My-Learning-Agent\dist-electron\My-Learning-Agent-Setup-0.8.0-alpha.1-x64.exe` |
-| 字节 | **177,825,792**（169.6 MB） |
-| SHA256 | **`40232daa5f8c7bd78fc68dded4acebde7e032ef2059dd7a73e96590a70ed8095`** |
+| 字节 | **177,828,984**（169.6 MB） |
+| SHA256 | **`3a86fb76cf80a4fc336dcf1ad3a19c7a9eaf8bfb05f81cd1e5c3b72a125abdf1`** |
 | 签名 | `NotSigned`（无证书，不伪造） |
-| 构建来源提交 | `9275261d8948ac2407c659512beaa1c9a876c4ac`（`test(desktop)`，含 `9c48993` 源码） |
+| 构建来源提交 | `c6aa95678a6e8feb77bbec3a72ea081c1b6f8288`（`test(desktop)`，含 `8e40450` 源码） |
 | 构建前工作区 | 已跟踪文件无差异；仅未跟踪 `.tmp_maas/`、`.tmp_repro/`（不打包） |
-| 构建开始 / 结束（UTC） | 2026-12-24T23:39:41Z / 2026-12-24T23:45:28Z |
-| 安装包 mtime（UTC） | 2026-12-24T23:45:26.688Z |
-| 校验时间（UTC） | 2026-12-24T23:45:35.974Z |
-| 校验时 Git 状态（manifest） | `gitCommitAtVerification=9275261…`、`workingTreeDirtyAtVerification=true`（因未跟踪 `.tmp_*`；manifest 字段明确是校验时状态） |
+| 构建开始 / 结束（UTC） | 2026-12-25T00:24:27Z / 2026-12-25T00:30:22Z |
+| 安装包 mtime（UTC） | 2026-12-25T00:30:20.901Z |
+| 校验时间（UTC） | 2026-12-25T00:30:30.929Z |
+| 校验时 Git 状态（manifest） | `gitCommitAtVerification=c6aa956…`、`workingTreeDirtyAtVerification=true`（因未跟踪 `.tmp_*`；manifest 字段明确是校验时状态） |
 | Node / npm / Electron / electron-builder | 24.14.0 / 11.9.0 / 42.3.0 / 26.8.1 |
 | lockfile SHA256 | `456ddbf0d2f93d4d2bc442c624832ec295546e2a3389cff673f93c1eb292425b` |
 
-包内关键文件与源码 / 构建产物 SHA256 一致：`electron/main.js` `b0afbd57…`、`electron/sandbox.js` `1a9a0ffb…`、`electron/readiness.js` `3926a6ea…`、`electron/desktop-runtime.js` `1f853b25…`、`apps/learning-agent/dist/server.js` `3e7a84e8…`、`dist/utils/process-fallback.js` `8b1497da…`、`dist/storage/file-store.js` `aad336d3…`、`web/dist/index.html` `9dc3a4ca…`。包内无 `apps/learning-agent/dist/**/*.test.*`、无 `desktop-test-doubles.ts`、无 `electron/tsconfig.json`。
+包内关键文件与源码 / 构建产物 SHA256 一致：`electron/main.js` `de8a1a48…`、`electron/shutdown-client.js` `ab96ab81…`（`shutdown-client.d.ts` 未打包，运行时不需要）、`electron/sandbox.js` `1a9a0ffb…`、`electron/readiness.js` `3926a6ea…`、`electron/desktop-runtime.js` `1f853b25…`、`apps/learning-agent/dist/server.js` `3e7a84e8…`、`dist/utils/process-fallback.js` `7d4db362…`、`dist/storage/file-store.js` `7ac83f60…`、`web/dist/index.html` `9dc3a4ca…`。包内 `main.js` 已引用 `shutdown-client`；无 `apps/learning-agent/dist/**/*.test.*`、无 `desktop-test-doubles.ts`、无 `electron/tsconfig.json`。
 
 历史归档（仅作证据，不作为本轮交付物）：
 
@@ -93,6 +115,7 @@
 | `history/0.8.0-alpha.1-3387572d/` | 178,331,451 | `3387572d…` | R1 上一轮候选 |
 | `history/0.8.0-alpha.1-e2ca6aac/` | 178,343,448 | `e2ca6aac…` | R1 首次重建（含测试辅助） |
 | `history/0.8.0-alpha.1-462b766c/` | 177,820,376 | `462b766c…` | R1 交付候选 |
+| `history/0.8.0-alpha.1-40232daa/` | 177,825,792 | `40232daa…` | R2 交付候选 |
 
 内容检查盲区（不得宣称"绝对无秘密 / 个人数据"）：`desktop-verify-win.mjs` 只扫描打包的 `electron/` 与 `apps/` 下 ≤4 MB 的 `js/cjs/mjs/json` 文本并匹配两种密钥模式；未扫描 `node_modules`（含上游包自带 `*.test.js`，如 `@llamaindex/liteparse`）、二进制、>4 MB 文件、图片与 `*.map`；`web/dist` 不在扫描范围内。依赖闭包检查只覆盖 `highlight.js` 说明符；未读取真实 Markdown。
 
@@ -103,10 +126,10 @@
 | G01 | R2 前置缺陷修复并回归 | **PASS** | 前序 `ac7e9f3` / `06be5bd`；本轮全量回归通过 |
 | G02 | 前后端类型检查 | **PASS** | 后端 tsc 0 错误；前端 tsc 0 错误；Electron `checkJs` 0 错误 |
 | G03 | `npm run build` | **PASS** | 后端 + 前端构建成功；`dist/server.js` 含 `x-inno-shutdown-token`、`INNO_SHUTDOWN_TOKEN`、`drainPendingAsyncWrites` |
-| G04 | 全量测试无新增失败 | **PASS** | 281 文件通过；3499 通过 / 3 跳过（均为环境预存跳过）/ 0 失败 |
-| G05 | Electron 测试 | **PASS** | 8 文件 / 116 例通过，0 跳过（junction 用例真实执行） |
-| G06 | 一键 Windows 构建 | **PASS** | `npm run desktop:dist:win` exit 0（提交 `9275261`） |
-| G07 | 实际生成 NSIS EXE | **PASS** | 177,825,792 字节，有效 PE，`NotSigned` |
+| G04 | 全量测试无新增失败 | **PASS** | 282 文件通过；3518 通过 / 3 跳过（均为环境预存跳过）/ 0 失败 |
+| G05 | Electron 测试 | **PASS** | 9 文件 / 127 例通过，0 跳过（junction 用例真实执行；含生产关闭客户端 10 例） |
+| G06 | 一键 Windows 构建 | **PASS** | `npm run desktop:dist:win` exit 0（提交 `c6aa956`） |
+| G07 | 实际生成 NSIS EXE | **PASS** | 177,828,984 字节，有效 PE，`NotSigned` |
 | G08 | 安装包内容检查 | **PASS（有盲区）** | 运行文件齐全、无密钥/用户数据/开发目录、依赖闭包 OK；盲区见 §3 |
 | G09 | 实际安装成功 | **NOT RUN** | 安全边界：当前账户禁止安装；无授权隔离 VM / 测试账户 |
 | G10 | 桌面应用独立启动 | **NOT RUN** | 同上；仅模拟测试覆盖 bootstrap → 就绪 → 开窗 |
@@ -140,8 +163,10 @@
 | S07 | 停止失败不重启、不启动第二后端 | **PASS** | `bootstrap.test.ts` "aborts restart…" |
 | S08 | 搜索窗口统一 readiness、旧代次窗口/结果失效 | **PASS** | `bootstrap.test.ts` 4 例 |
 | S09 | 沙箱派生真实写目录与关键文件链接拒绝；主进程环境白名单 | **PASS** | `sandbox.test.ts`（含 4 个真实 junction 用例，0 SKIP）；`desktop-smoke` dry-run |
-| S10 | 新候选由已提交源码构建且关键文件哈希一致 | **PASS** | `9275261`；§3 哈希对照 |
+| S10 | 新候选由已提交源码构建且关键文件哈希一致 | **PASS** | `c6aa956`；§3 哈希对照 |
 | S11 | 真实 Windows 生命周期（安装/启动/退出/卸载/重装） | **NOT RUN** | 受安全边界阻断 |
+| S12 | 生产关闭客户端与真实后端协议一致（node:http，不带被拒绝浏览器头，同一模块被主进程与集成测试使用） | **PASS** | `shutdown-client.test.ts` 10 例；`server.desktop-shutdown.test.ts` 6 例；`bootstrap.test.ts` |
+| S13 | 排空期间写入失败（含快照后新增失败）非 clean；超时不重复结算；历史失败不污染；真实所有者并发排空并回读 | **PASS** | `pending-writes.test.ts` 11 例；`process-fallback.test.ts` 18 例；`bootstrap.test.ts` 退出码 73 非 clean |
 
 **未证明即 PARTIAL。** G09/G10/G15/G17–G22 为运行类门禁，必须真实安装后验收。
 
@@ -158,7 +183,7 @@
 ## 6. 独立 Windows 环境后续最小验收清单
 
 1. 环境：既有、另行授权的独立 Windows VM 或系统级隔离测试账户（隔离注册表、快捷方式、`%APPDATA%`、`Program Files`）；只换安装目录或 `APPDATA` 环境变量不算。不得在本机当前账户执行。
-2. 校验安装包：`SHA256SUMS.txt` 与 `40232daa…` 一致；记录 `NotSigned`。
+2. 校验安装包：`SHA256SUMS.txt` 与 `3a86fb76…` 一致；记录 `NotSigned`。
 3. 安装：EXE 放仓库外；分别测默认目录与含中文/空格的目录；确认快捷方式与卸载入口。
 4. 启动（无 Node/npm、无开发服务器、无 API Key）：`/health` 的 `pid` 与本轮子进程一致且携带本次 `runtime_token`，**且健康响应不含任何关闭凭据**；`/api/settings`、`/api/courses` 200；未就绪时托盘 / 第二实例 / activate / Ctrl+K 只显示加载窗口。
 5. 单实例与端口：重复启动只保留一个实例；隔离占用 3000 时回退到随机端口且不连接外部进程。
