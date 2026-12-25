@@ -180,6 +180,20 @@ describe("graceful shutdown handler", () => {
 		expect(onOutcome).toHaveBeenCalledWith("drain-failed", SHUTDOWN_EXIT_CODES.drainFailed);
 	});
 
+	it("a write that failed during the drain (remaining 0, failures > 0) is drain-failed, not clean", async () => {
+		const drainPendingWrites = vi.fn(async () => ({ ok: false, remaining: 0, failures: 1, timedOut: false }));
+		const { server, wss, exit, onOutcome, shutdown } = setup(false, undefined, { drainPendingWrites });
+		wss.close.mockImplementation((callback) => callback());
+
+		shutdown();
+		server.close.mock.calls[0][0]();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(exit).toHaveBeenCalledExactlyOnceWith(SHUTDOWN_EXIT_CODES.drainFailed);
+		expect(onOutcome).toHaveBeenCalledWith("drain-failed", SHUTDOWN_EXIT_CODES.drainFailed);
+		expect(exit).not.toHaveBeenCalledWith(SHUTDOWN_EXIT_CODES.clean);
+	});
+
 	it("a throwing drain is drain-failed", async () => {
 		const { server, wss, exit, onOutcome, shutdown } = setup(false, undefined, {
 			drainPendingWrites: vi.fn(async () => { throw new Error("drain exploded"); }),

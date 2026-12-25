@@ -5,6 +5,8 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+// The same production client the Electron main process uses (node:http, no browser headers).
+import { requestDesktopShutdown } from "../../../electron/shutdown-client.js";
 
 /**
  * E5.3-A-R2 (P0-01 / P0-02) — desktop shutdown authorization and truthfulness.
@@ -153,6 +155,23 @@ function shutdownRequest(port: number, token: string | null, extraHeaders: Recor
 	});
 }
 
+
+/** Calls the production shutdown client (the exact module main.js uses) against this synthetic child. */
+function shutdownViaProductionClient(
+	port: number,
+	child: ChildProcess,
+	options: { shutdownToken?: string; expectedIdentityToken?: string; expectedPid?: number; isStillCurrent?: () => boolean } = {},
+) {
+	return requestDesktopShutdown({
+		port,
+		expectedPid: options.expectedPid ?? child.pid ?? 0,
+		expectedIdentityToken: options.expectedIdentityToken ?? IDENTITY_TOKEN,
+		shutdownToken: options.shutdownToken ?? SHUTDOWN_TOKEN,
+		isStillCurrent: options.isStillCurrent ?? (() => child.exitCode === null),
+		timeoutMs: 2_000,
+	});
+}
+
 async function waitForExit(child: ChildProcess, timeoutMs: number): Promise<number | null> {
 	if (child.exitCode !== null) return child.exitCode;
 	return new Promise((resolveExit) => {
@@ -193,7 +212,7 @@ describe("desktop shutdown authorization", () => {
 		}
 	});
 
-	it("rejects missing, wrong, identity-token and old-generation credentials, then accepts the private one", async () => {
+	it("rejects missing, wrong, identity-token and old-generation credentials, then accepts the production client", async () => {
 		const { child, port } = await startServer();
 		expect((await shutdownRequest(port, null)).status).toBe(404);
 		expect((await shutdownRequest(port, "")).status).toBe(404);
@@ -202,11 +221,19 @@ describe("desktop shutdown authorization", () => {
 		expect((await shutdownRequest(port, IDENTITY_TOKEN)).status).toBe(404);
 		// A credential from a previous generation is rejected.
 		expect((await shutdownRequest(port, OLD_SHUTDOWN_TOKEN)).status).toBe(404);
+		// The production client with a wrong shutdown credential is rejected too.
+		expect(await shutdownViaProductionClient(port, child, { shutdownToken: "not-the-token" }))
+			.toEqual({ ok: false, reason: "shutdown_404", status: 404 });
+		// A wrong expected identity token fails at the health proof (no POST).
+		expect(await shutdownViaProductionClient(port, child, { expectedIdentityToken: "wrong-identity" }))
+			.toEqual({ ok: false, reason: "identity_mismatch", status: 200 });
+		// A stale target (child changed) sends nothing at all.
+		expect(await shutdownViaProductionClient(port, child, { isStillCurrent: () => false }))
+			.toEqual({ ok: false, reason: "stale_target" });
 		expect(child.exitCode).toBeNull();
 
-		const accepted = await shutdownRequest(port, SHUTDOWN_TOKEN);
-		expect(accepted.status).toBe(202);
-		expect(JSON.parse(accepted.body)).toEqual({ ok: true, shuttingDown: true });
+		// The real backend accepts the production client (no browser headers).
+		expect(await shutdownViaProductionClient(port, child)).toEqual({ ok: true, reason: "accepted", status: 202 });
 		expect(await waitForExit(child, 10_000)).toBe(0);
 		expect(await portIsFree(port)).toBe(true);
 
@@ -227,8 +254,9 @@ describe("desktop shutdown authorization", () => {
 		expect((await shutdownRequest(port, token, { "sec-fetch-mode": "cors" })).status).toBe(404);
 		expect(child.exitCode).toBeNull();
 
-		const accepted = await shutdownRequest(port, token);
-		expect(accepted.status).toBe(202);
+		// The production client passes the same boundary the browser-shaped
+		// requests above were rejected by.
+		expect(await shutdownViaProductionClient(port, child)).toEqual({ ok: true, reason: "accepted", status: 202 });
 		expect(await waitForExit(child, 10_000)).toBe(0);
 	});
 
@@ -237,14 +265,19 @@ describe("desktop shutdown authorization", () => {
 		const second = await startServer({ shutdownToken: SHUTDOWN_TOKEN });
 		// Old generation token against the new child → rejected, still alive.
 		expect((await shutdownRequest(second.port, OLD_SHUTDOWN_TOKEN)).status).toBe(404);
+		expect(await shutdownViaProductionClient(second.port, second.child, { shutdownToken: OLD_SHUTDOWN_TOKEN }))
+			.toEqual({ ok: false, reason: "shutdown_404", status: 404 });
 		expect(second.child.exitCode).toBeNull();
 		// New generation token → accepted and exits cleanly.
-		expect((await shutdownRequest(second.port, SHUTDOWN_TOKEN)).status).toBe(202);
+		expect(await shutdownViaProductionClient(second.port, second.child)).toEqual({ ok: true, reason: "accepted", status: 202 });
 		expect(await waitForExit(second.child, 10_000)).toBe(0);
 		// The first child is unaffected by the second child's token.
 		expect(first.child.exitCode).toBeNull();
 		expect((await shutdownRequest(first.port, SHUTDOWN_TOKEN)).status).toBe(404);
-		expect((await shutdownRequest(first.port, OLD_SHUTDOWN_TOKEN)).status).toBe(202);
+		expect(await shutdownViaProductionClient(first.port, first.child, { shutdownToken: SHUTDOWN_TOKEN }))
+			.toEqual({ ok: false, reason: "shutdown_404", status: 404 });
+		expect(await shutdownViaProductionClient(first.port, first.child, { shutdownToken: OLD_SHUTDOWN_TOKEN }))
+			.toEqual({ ok: true, reason: "accepted", status: 202 });
 		expect(await waitForExit(first.child, 10_000)).toBe(0);
 	});
 
@@ -255,11 +288,16 @@ describe("desktop shutdown authorization", () => {
 		expect(cliHealth.pid).toBeTypeOf("number");
 		expect((await shutdownRequest(cli.port, SHUTDOWN_TOKEN)).status).toBe(404);
 		expect((await shutdownRequest(cli.port, null)).status).toBe(404);
+		// The production client cannot even prove identity: /health has no runtime_token.
+		expect(await shutdownViaProductionClient(cli.port, cli.child))
+			.toEqual({ ok: false, reason: "identity_mismatch", status: 200 });
 		expect(cli.child.exitCode).toBeNull();
 
 		const desktopWithoutCredential = await startServer({ desktop: true, shutdownToken: null });
 		expect((await shutdownRequest(desktopWithoutCredential.port, SHUTDOWN_TOKEN)).status).toBe(404);
 		expect((await shutdownRequest(desktopWithoutCredential.port, null)).status).toBe(404);
+		expect(await shutdownViaProductionClient(desktopWithoutCredential.port, desktopWithoutCredential.child))
+			.toEqual({ ok: false, reason: "shutdown_404", status: 404 });
 		expect(desktopWithoutCredential.child.exitCode).toBeNull();
 	});
 
@@ -272,7 +310,7 @@ describe("desktop shutdown authorization", () => {
 		});
 		expect(created.status).toBe(201);
 		const course = await created.json() as { course_id: string; title: string };
-		expect((await shutdownRequest(port, SHUTDOWN_TOKEN)).status).toBe(202);
+		expect(await shutdownViaProductionClient(port, child)).toEqual({ ok: true, reason: "accepted", status: 202 });
 		expect(await waitForExit(child, 10_000)).toBe(0);
 		expect(await portIsFree(port)).toBe(true);
 		const state = await readFile(join(home, "data", "courses", "state.json"), "utf-8");

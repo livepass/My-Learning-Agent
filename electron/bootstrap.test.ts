@@ -37,6 +37,41 @@ vi.mock("node:net", async () => {
 	return { createServer: () => createFakeNetServer() };
 });
 vi.mock("electron", async () => (await import("./desktop-test-doubles.js")).electronModule());
+// The production shutdown client (node:http) is mocked here so the unit tests
+// never open a real socket; its real protocol is covered by
+// electron/shutdown-client.test.ts and apps/learning-agent/src/server.desktop-shutdown.test.ts.
+// main.js imports this exact module.
+vi.mock("./shutdown-client.js", async () => {
+	const d = await import("./desktop-test-doubles.js");
+	const requestDesktopShutdown = async (options: any) => {
+		d.doubles.shutdownClientCalls.push(options);
+		if (typeof d.doubles.shutdownClientImpl === "function") return d.doubles.shutdownClientImpl(options);
+		if (typeof options?.isStillCurrent === "function" && !options.isStillCurrent()) return { ok: false, reason: "stale_target" };
+		if (d.doubles.fetchHandler) {
+			const custom = await d.doubles.fetchHandler(new URL(`http://127.0.0.1:${options.port}/health`), undefined);
+			if (custom !== undefined) {
+				if (custom.status !== 200) return { ok: false, reason: `health_${custom.status}`, status: custom.status };
+				let payload: any = null;
+				try { payload = await custom.json(); } catch { payload = null; }
+				if (!payload || typeof payload !== "object" || Array.isArray(payload)) return { ok: false, reason: "health_malformed", status: 200 };
+				if (payload.pid !== options.expectedPid || payload.runtime_token !== options.expectedIdentityToken) {
+					return { ok: false, reason: "identity_mismatch", status: 200 };
+				}
+			}
+		}
+		if (typeof options?.isStillCurrent === "function" && !options.isStillCurrent()) return { ok: false, reason: "stale_target" };
+		const current = d.doubles.children.at(-1);
+		if (!current?.shutdownToken || options.shutdownToken !== current.shutdownToken) return { ok: false, reason: "shutdown_404", status: 404 };
+		d.doubles.shutdownClientAccepted += 1;
+		if (current.autoExitOnShutdown) {
+			queueMicrotask(() => {
+				if (current.exitCode === null && current.signalCode === null) d.exitChild(current, current.shutdownExitCode, null);
+			});
+		}
+		return { ok: true, reason: "accepted", status: 202 };
+	};
+	return { requestDesktopShutdown };
+});
 
 let tempBase = "";
 
@@ -262,50 +297,52 @@ describe("bootstrap readiness gate (P2)", () => {
 
 describe("graceful shutdown outcomes (P3)", () => {
 	it("records a clean exit only after the graceful request, exit code 0 and port release", async () => {
-		const fetchMock = await bootMain();
+		await bootMain();
 		const child = doubles.children[0];
 		const log = vi.spyOn(console, "log").mockImplementation(() => {});
 		const beforeQuit = { preventDefault: vi.fn() };
 		fireAppEvent("before-quit", beforeQuit);
 		await flushAsync();
 		expect(beforeQuit.preventDefault).toHaveBeenCalled();
-		const shutdownCall = fetchMock.mock.calls.find((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown");
-		expect(shutdownCall).toBeTruthy();
-		expect(shutdownCall![1]).toMatchObject({ method: "POST", headers: { "x-inno-shutdown-token": child.shutdownToken } });
-		// The identity token returned by /health must never be accepted as the shutdown credential.
-		expect(shutdownCall![1].headers["x-inno-runtime-token"]).toBeUndefined();
+		// main.js called the production shutdown client with the private credential
+		// and the current child's identity/port, plus a still-current check.
+		expect(doubles.shutdownClientCalls).toHaveLength(1);
+		const call = doubles.shutdownClientCalls[0];
+		expect(call).toMatchObject({
+			port: 3000,
+			expectedPid: child.pid,
+			expectedIdentityToken: child.identityToken,
+			shutdownToken: child.shutdownToken,
+		});
+		expect(typeof call.isStillCurrent).toBe("function");
+		expect(call.isStillCurrent()).toBe(false); // the child has exited by now
+		expect(doubles.shutdownClientAccepted).toBe(1);
 		expect(child.kill).not.toHaveBeenCalled();
 		expect(doubles.quit).toHaveBeenCalled();
 		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=clean") && String(args[0]).includes("(clean)"))).toBe(true);
 	});
 
 	it("reports a non-zero exit after the graceful request as abnormal, not clean", async () => {
-		const fetchMock = await bootMain();
+		await bootMain();
 		const child = doubles.children[0];
-		doubles.fetchHandler = (url, init) => {
-			if (url.pathname === "/api/desktop/shutdown" && init?.method === "POST") {
-				queueMicrotask(() => exitChild(child, 3, null));
-				return jsonResponse(202, { ok: true, shuttingDown: true });
-			}
-			return undefined;
-		};
+		child.shutdownExitCode = 3;
 		const log = vi.spyOn(console, "log").mockImplementation(() => {});
 		fireAppEvent("before-quit", { preventDefault: vi.fn() });
 		await flushAsync();
-		expect(fetchMock.mock.calls.some((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown")).toBe(true);
+		expect(doubles.shutdownClientAccepted).toBe(1);
 		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=exited-abnormal"))).toBe(true);
 		expect(log.mock.calls.some((args) => String(args[0]).includes("(clean)"))).toBe(false);
 	});
 
 	it("escalates to a forced kill after the grace bound and still waits for the real exit", async () => {
 		vi.useFakeTimers();
-		const fetchMock = await bootMain();
+		await bootMain();
 		const child = doubles.children[0];
 		child.autoExitOnShutdown = false;
 		const log = vi.spyOn(console, "log").mockImplementation(() => {});
 		fireAppEvent("before-quit", { preventDefault: vi.fn() });
 		await settle();
-		expect(fetchMock.mock.calls.some((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown")).toBe(true);
+		expect(doubles.shutdownClientAccepted).toBe(1);
 		expect(child.kill).not.toHaveBeenCalled();
 		await vi.advanceTimersByTimeAsync(4000);
 		await settle();
@@ -347,8 +384,8 @@ describe("graceful shutdown outcomes (P3)", () => {
 		expect(log.mock.calls.some((args) => String(args[0]).includes("STILL LISTENING"))).toBe(true);
 	});
 
-	it("does not send a shutdown request to a listener that cannot prove ownership", async () => {
-		const fetchMock = await bootMain();
+	it("does not accept a shutdown response from a listener that cannot prove ownership", async () => {
+		await bootMain();
 		const child = doubles.children[0];
 		doubles.fetchHandler = (url) => {
 			if (url.pathname === "/health") return jsonResponse(200, { status: "ok", pid: 999999, runtime_token: doubles.token });
@@ -357,19 +394,32 @@ describe("graceful shutdown outcomes (P3)", () => {
 		const log = vi.spyOn(console, "log").mockImplementation(() => {});
 		fireAppEvent("before-quit", { preventDefault: vi.fn() });
 		await flushAsync();
-		expect(fetchMock.mock.calls.some((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown")).toBe(false);
+		expect(doubles.shutdownClientCalls).toHaveLength(1);
+		expect(doubles.shutdownClientAccepted).toBe(0);
 		expect(child.kill).toHaveBeenCalled();
-		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=ownership-unknown"))).toBe(true);
+		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=ownership-unknown") && String(args[0]).includes("(NOT clean)"))).toBe(true);
+	});
+
+	it("a shutdown request the child does not accept is not clean and falls back to escalation", async () => {
+		await bootMain();
+		const child = doubles.children[0];
+		doubles.shutdownClientImpl = () => ({ ok: false, reason: "shutdown_404", status: 404 });
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		fireAppEvent("before-quit", { preventDefault: vi.fn() });
+		await flushAsync();
+		expect(child.kill).toHaveBeenCalled();
+		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=shutdown-not-accepted") && String(args[0]).includes("(NOT clean)"))).toBe(true);
+		expect(log.mock.calls.some((args) => String(args[0]).includes("(clean)"))).toBe(false);
 	});
 
 	it("shares one stop attempt across repeated before-quit events", async () => {
-		const fetchMock = await bootMain();
+		await bootMain();
 		const log = vi.spyOn(console, "log").mockImplementation(() => {});
 		fireAppEvent("before-quit", { preventDefault: vi.fn() });
 		fireAppEvent("before-quit", { preventDefault: vi.fn() });
 		await flushAsync();
-		const shutdownCalls = fetchMock.mock.calls.filter((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown");
-		expect(shutdownCalls).toHaveLength(1);
+		expect(doubles.shutdownClientCalls).toHaveLength(1);
+		expect(doubles.shutdownClientAccepted).toBe(1);
 		expect(log.mock.calls.filter((args) => String(args[0]).startsWith("[lifecycle] shutdown outcome=clean"))).toHaveLength(1);
 	});
 });
@@ -414,19 +464,19 @@ describe("shutdown truthfulness (P0-02)", () => {
 	});
 
 	it("does not treat the identity token from /health as the shutdown credential", async () => {
-		const fetchMock = await bootMain();
+		await bootMain();
 		const child = doubles.children[0];
 		// The fake backend only accepts the private shutdown credential; if main
-		// sent the identity token instead, the POST would be 404 and the child
+		// sent the identity token instead, the request would be 404 and the child
 		// would never exit on its own.
 		expect(child.identityToken).not.toBe(child.shutdownToken);
 		const log = vi.spyOn(console, "log").mockImplementation(() => {});
 		fireAppEvent("before-quit", { preventDefault: vi.fn() });
 		await flushAsync();
-		const shutdownCall = fetchMock.mock.calls.find((call) => new URL(String(call[0])).pathname === "/api/desktop/shutdown");
-		expect(shutdownCall).toBeTruthy();
-		expect(shutdownCall![1].headers["x-inno-shutdown-token"]).toBe(child.shutdownToken);
-		expect(JSON.stringify(shutdownCall![1])).not.toContain(child.identityToken);
+		const call = doubles.shutdownClientCalls[0];
+		expect(call.shutdownToken).toBe(child.shutdownToken);
+		expect(call.shutdownToken).not.toBe(child.identityToken);
+		expect(call.expectedIdentityToken).toBe(child.identityToken);
 		expect(log.mock.calls.some((args) => String(args[0]).includes("outcome=clean") && String(args[0]).includes("(clean)"))).toBe(true);
 	});
 

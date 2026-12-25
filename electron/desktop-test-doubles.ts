@@ -87,6 +87,12 @@ function createInitialState() {
 		shutdownToken: null as string | null,
 		/** Optional override: (url, init) => response-like object or undefined for the healthy default. */
 		fetchHandler: null as null | ((url: URL, init?: any) => any),
+		/** Options passed to the mocked production shutdown client (one entry per call). */
+		shutdownClientCalls: [] as any[],
+		/** Optional override for the mocked shutdown client result. */
+		shutdownClientImpl: null as null | ((options: any) => Promise<{ ok: boolean; reason: string; status?: number }> | { ok: boolean; reason: string; status?: number }),
+		/** Number of mocked shutdown requests the fake backend accepted. */
+		shutdownClientAccepted: 0,
 		spawnImpl: null as null | ((child: FakeChild) => void),
 	};
 }
@@ -130,6 +136,9 @@ export function resetDoubles() {
 	doubles.token = null;
 	doubles.shutdownToken = null;
 	doubles.fetchHandler = null;
+	doubles.shutdownClientCalls.length = 0;
+	doubles.shutdownClientImpl = null;
+	doubles.shutdownClientAccepted = 0;
 	doubles.spawnImpl = null;
 }
 
