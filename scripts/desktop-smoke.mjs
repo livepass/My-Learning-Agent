@@ -100,7 +100,7 @@ if (existsSync(asarPath)) {
 	const entries = asar.listPackage(asarPath).map((entry) => entry.replace(/\\/g, "/").replace(/^\/+/, ""));
 	if (!entries.includes(serverEntry)) die(`packaged backend missing from app.asar: ${serverEntry}`);
 	packagedServer = `${asarPath}!${serverEntry}`;
-	serverText = asar.extractFile(asarPath, serverEntry).toString("utf-8");
+	serverText = asar.extractFile(asarPath, join(...serverEntry.split("/"))).toString("utf-8");
 } else {
 	packagedServer = join(packagedAppDir, serverEntry);
 	if (!existsSync(packagedServer)) die(`packaged backend missing: ${packagedServer}`);

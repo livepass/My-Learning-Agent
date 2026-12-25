@@ -49,8 +49,8 @@
 
 **根因（测量确认）**：
 
-1. 在隔离环境用 Alpha.4 同源代码构建 `asar=false` 包（`dist-nosar-test`）测量：T01 179ms、T02 254ms、T03 485ms、T04 519ms、T05 5756ms、T06 5768ms、T07 6009ms、T08 6099ms、T09 6102ms、T10 6106ms、T11 6141ms、T12 6589ms、T13 6536ms（首次，后续 3 次 T13 6.08–6.54s）。最慢阶段是 T05 后端静态模块加载（子进程启动到 server 模块执行约 5.2s，占 ~80%）：`@earendil-works/pi-coding-agent` 约 4.1s、`@earendil-works/pi-ai/compat` 约 1.3s，CPU profile 显示主要耗时在 `open`、`internalModuleStat`、`getPackageScopeConfig`、`lstat` 等大量文件系统调用。
-2. `asar=false` 使 `resources/app` 含 **18,377 个文件**（303 MB），其中 `@earendil-works` 9,314 个文件；大量小文件在 Windows 首次启动/Defender 扫描时进一步放大 T05，并直接导致 P5 的安装解压瓶颈。
+1. 在隔离环境用 Alpha.4 同源代码构建 `asar=false` 包测量：全新 profile 首次启动在 30s 窗口内只完成到 T07，其中 T05 后端静态模块加载耗时 **29,760ms**（冷文件扫描，与真实用户 43 秒现象一致）；同一 profile 的 3 次后续启动 T13 为 6,235 / 6,220 / 6,082ms（中位数 6,220ms），T05 中位数 5,432ms，占启动时间约 87%。最慢阶段是 T05 后端静态模块加载：`@earendil-works/pi-coding-agent` 约 4.1s、`@earendil-works/pi-ai/compat` 约 1.3s，CPU profile 显示主要耗时在 `open`、`internalModuleStat`、`getPackageScopeConfig`、`lstat` 等大量文件系统调用。
+2. `asar=false` 使 `resources/app` 含 **18,377–18,538 个文件**（303 MB；Alpha.3 安装归档记录 18,451 个；本轮同源 `asar=false` 构建 18,538 个），其中 `@earendil-works` 9,314 个文件；大量小文件在 Windows 首次启动/Defender 扫描时进一步放大 T05，并直接导致 P5 的安装解压瓶颈。
 3. 此外，未配置占位模型时 bootstrap 仍后台预热 Agent，浪费启动 CPU；本轮已改为未配置时跳过预热（配置模型后由正常路由按需初始化）。
 4. 真实用户报告的 43 秒包含冷缓存/Windows Defender 首次扫描等因素，隔离环境无法完整复现；本轮以同条件 `asar=false` / `asar=true` 对比测量作为可复核证据。
 
@@ -62,7 +62,7 @@
 
 **现象**：Alpha.3 安装包 169.8 MiB，内嵌应用归档 18,451 个文件，`asar=false`，安装进度约 70% 停留 ≥80 秒。
 
-**根因（已确认）**：`package.json` 的 `build.asar` 为 `false`，electron-builder 把约 18k 个 `node_modules` 小文件逐个放入 `resources/app`；NSIS 在安装阶段需要逐个创建/解压这些文件（Windows 文件系统与安全扫描放大了小文件开销）。`node_modules` 中实际运行依赖占绝大部分体积（`@earendil-works` 85 MB、tesseract.js-core 44 MB、tree-sitter-bash 20 MB、@img/sharp 20 MB 等），不能简单裁剪；而 `afterPack` 仍依赖 `resources/app` 目录，直接切 `asar=true` 会使嵌套 `highlight.js` 校验/恢复路径失效。
+**根因（已确认）**：`package.json` 的 `build.asar` 为 `false`，electron-builder 把约 1.8 万个 `node_modules` 小文件逐个放入 `resources/app`（Alpha.3 归档记录 18,451 个文件，本轮同源 `asar=false` 构建 18,538 个）；NSIS 在安装阶段需要逐个创建/解压这些文件（Windows 文件系统与安全扫描放大了小文件开销）。`node_modules` 中实际运行依赖占绝大部分体积（`@earendil-works` 85 MB、tesseract.js-core 44 MB、tree-sitter-bash 20 MB、@img/sharp 20 MB 等），不能简单裁剪；而 `afterPack` 仍依赖 `resources/app` 目录，直接切 `asar=true` 会使嵌套 `highlight.js` 校验/恢复路径失效。
 
 **修复范围**：`package.json` 启用 `asar: true`、增加 `asarUnpack: ["**/*.node"]`（native 依赖由 electron-builder 智能解包，实测解包目录仅 103 个文件/52 MB），并把 `@earendil-works/pi-coding-agent/node_modules` 以显式 `files` `{from,to}` 条目写入归档（原型验证嵌套 `highlight.js@10.7.3` 405 个条目均在 `app.asar` 内）；`scripts/after-pack.cjs` 改为在 asar 模式下校验嵌套 highlight.js 存在；`scripts/desktop-depcheck.mjs` 支持从 `app.asar` 提取子集后做真实 ESM 解析与合成高亮；`scripts/desktop-verify-win.mjs` 与 `scripts/desktop-smoke.mjs` 支持 asar 读取与检查。保留 Alpha.3 已验证的“嵌套依赖必须存在”硬校验，不裁剪运行时依赖。
 

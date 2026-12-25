@@ -91,6 +91,6 @@
 | `electron/depcheck.test.ts` | 新增 asar 正/反夹具（+2 项） |
 | `electron/readiness.test.ts` | 新增分阶段回调（+1 项） |
 
-**全量测试结果**：`{{FULL_TEST_RESULT}}`
+**全量测试结果**：见 `03-regression-report.md`（最终全量结果与首次超时说明）。
 
-**其他验证**：`{{TYPECHECK_BUILD_RESULT}}`
+**其他验证**：`npx tsc -p electron/tsconfig.json --noEmit`、后端/前端 `tsc --noEmit` 通过；`npm run build` 通过；`npm run desktop:dist:win` 与 `npm run desktop:verify:win` 通过。

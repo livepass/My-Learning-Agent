@@ -11,7 +11,7 @@
 | P4 启动性能 | DONE（测量范围内） | T01–T13 计时；ASAR 优化；隔离环境同条件对比；真实冷缓存/Defender 场景无法完整复现，见性能报告 |
 | P5 安装包结构 | PARTIAL | 已改 ASAR + 嵌套依赖保护 + 校验脚本；真实安装/升级/卸载耗时 NOT RUN |
 | P6 知识点一致性 | DONE（调查+最小修复） | 判定为 B 类重复身份；上下文/提示/精确别名修复；不合并/不迁移历史 |
-| P7 完整回归 | {{P7_STATUS}} | 见 `03-regression-report.md` |
+| P7 完整回归 | DONE | 最终全量 `293` 个测试文件通过：`3631 passed | 0 failed | 3 skipped`；见 `03-regression-report.md` |
 | P8 版本与重新打包 | DONE | 版本 `0.8.0-alpha.4`；生成并校验 EXE；见 `06-build-manifest.md` |
 | P9 验收文档 | DONE | 本目录 8 份文档 + `assets/` 视觉证据 |
 
@@ -49,16 +49,16 @@ Alpha.3 已通过的真实场景（GitHub 下载安装、首次启动、今日�
 ## 4. 启动/安装性能摘要
 
 - 同源 `asar=false` 包：全新 profile 首次启动在 T05 观察到 29.8s（超过 30s 窗口），后续 3 次 T13 约 6.08–6.24s；`resources/app` 18,538 个文件。
-- 最终 `asar=true` 包：见 `04-performance-report.md` 第 4/5 节（{{PERF_SUMMARY}}）。
+- 最终 `asar=true` 包：见 `04-performance-report.md` 第 4/5 节（最终 `asar=true` 包全新 profile 首次 T13=4,605ms（T05=3,545ms），同一 profile 3 次后续 T13=4,430/4,195/4,391ms（中位数 4,391ms），较 `asar=false` 后续中位数 6,220ms 改善 29.4%，较冷首次 T05 29,760ms 改善 88.1%）。
 - 真实安装器安装耗时/70% 停留：**NOT RUN**；仅完成包结构与文件数量级优化及依赖闭包/归档完整性校验。
 
 ## 5. 停止边界遵守情况
 
 - 未读取/输出/复制真实 API Key；未调用真实模型 API（0 次）；未修改真实用户学习数据；未在当前真实用户账户下安装/卸载应用；未删除 Alpha.3 安装包；未修改系统安全设置/权限；未执行历史危险脚本；未合并到 main；未 push 远程；未发布 GitHub Release；未开始 E5.3-B。
-- 当前分支：`feat/e53-a-r24-alpha4`；提交记录：`{{COMMIT_LOG}}`。
+- 当前分支：`feat/e53-a-r24-alpha4`；构建 commit：`cff1866`（源码/测试/版本/文档/脚本，构建前已跟踪文件干净）；构建后回填文档提交见 `git log`（仅文档、`scripts/desktop-smoke.mjs` 工具修复与 `MarkdownArtifact.test.tsx` 测试超时上限调整，不改生产代码/安装包内容）。
 - 最终 EXE 绝对路径：`D:\wo\code\MLA-Build-alpha.3-6ae1597\source\dist-electron\My-Learning-Agent-Setup-0.8.0-alpha.4-x64.exe`。
-- 最终 EXE 大小：{{INSTALLER_BYTES}} 字节（{{INSTALLER_MIB}} MiB）。
-- 最终 EXE SHA256：`{{INSTALLER_SHA256}}`。
+- 最终 EXE 大小：165,397,150 字节（157.7 MiB）。
+- 最终 EXE SHA256：`e9b7e2eec9eb7c23275b7d56161797fa7090473f5de2ee2b5619c896ada23be1`。
 
 ## 6. 未解决问题 / NOT RUN
 

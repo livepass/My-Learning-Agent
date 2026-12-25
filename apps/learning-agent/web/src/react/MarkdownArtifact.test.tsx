@@ -9,8 +9,11 @@ import { preloadMermaidMarkdownRuntime } from "../utils/mermaid-runtime.js";
 
 // The Mermaid/SVG cases dynamically load a large renderer. Under the full
 // suite's parallel load a single case can exceed the 5s default, so this file
-// gets a bound that reflects the work instead of a per-test patchwork.
-vi.setConfig({ testTimeout: 20_000 });
+// gets a bound that reflects the work instead of a per-test patchwork. On the
+// 4-core Windows verification machine the SVG sanitize case takes ~1.7s alone
+// but can be starved past 20s while 293 files run in parallel; 60s keeps the
+// unchanged assertions from timing out without masking a product failure.
+vi.setConfig({ testTimeout: 60_000 });
 
 vi.mock("react-i18next", () => ({
 	useTranslation: () => ({

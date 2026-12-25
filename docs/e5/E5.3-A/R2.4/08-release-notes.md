@@ -30,6 +30,6 @@
 
 - 安装包：`dist-electron/My-Learning-Agent-Setup-0.8.0-alpha.4-x64.exe`
 - 版本：`0.8.0-alpha.4`（ProductVersion / FileVersion 见 `06-build-manifest.md`）
-- SHA256：`{{SHA256}}`
+- SHA256：`e9b7e2eec9eb7c23275b7d56161797fa7090473f5de2ee2b5619c896ada23be1`
 - 构建清单：`dist-electron/build-manifest.json`、`dist-electron/SHA256SUMS.txt`
 - 详细验收：`docs/e5/E5.3-A/R2.4/07-acceptance-report.md`

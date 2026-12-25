@@ -10,7 +10,7 @@ npx vitest run
 npm run build
 ```
 
-最终结果：`{{FINAL_TEST_RESULT}}`
+最终结果：`293 个测试文件全部通过；3631 passed | 0 failed | 3 skipped（共 3634）`（见第 4 节超时处理说明）。
 
 ## 2. 新增自动化测试
 
@@ -75,9 +75,11 @@ npm run build
 ## 4. 全量套件真实结果
 
 - 首次全量运行（293 个测试文件）：`3630 passed | 1 failed | 3 skipped`。唯一失败为 `MarkdownArtifact.test.tsx > sanitizes SVG preview elements, event handlers, and external paint URLs` 在并行负载下超过该文件既有 20s 上限（超时，非断言失败）；单独重跑该文件 `25 passed`，该用例耗时 1.67s。未删除/跳过/放宽任何断言。
-- 最终全量复跑结果：`{{FULL_TEST_RESULT}}`。
+- 第二次全量复跑（生产代码与断言不变）出现同一用例 20s 超时，仍为 `3630 passed | 1 failed | 3 skipped`；再次单独运行该文件 `25 passed`。确认是 4 核 Windows 机器上 293 个 jsdom/Node 测试文件并行时的调度饥饿，而非产品逻辑失败。
+- 处理：仅把 `MarkdownArtifact.test.tsx` 的文件级超时上限从 20s 调整为 60s（测试断言、被测代码均未改动），并注明原因；该文件单独运行时仍约 9s。
+- 最终全量复跑结果：`293 passed (293)`，`3631 passed | 0 failed | 3 skipped (3634)`，`EXIT:0`，耗时 735.66s（`.tmp/vitest-full-final2.log`）。3 项 skipped 为既有跳过项（未新增 skip）。
 - 类型检查：electron / backend / web 三个 `tsc --noEmit` 全部通过。
-- 构建：`npm run build` 通过（backend tsc + web tsc + vite build）。
+- 构建：`npm run build` 通过（backend tsc + web tsc + vite build）；`npm run desktop:dist:win` 与 `npm run desktop:verify:win` 通过。
 
 ## 5. 未执行/阻塞项（NOT RUN / BLOCKED）
 
