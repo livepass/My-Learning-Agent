@@ -82,7 +82,7 @@ export interface GracefulShutdownOptions {
 	 * sessions, memory) to settle. Absent in minimal unit tests; when present a
 	 * rejected or timed-out drain makes the exit non-clean.
 	 */
-	drainPendingWrites?: (timeoutMs: number) => Promise<{ ok: boolean; remaining: number }>;
+	drainPendingWrites?: (timeoutMs: number) => Promise<{ ok: boolean; remaining?: number; failures?: number; timedOut?: boolean }>;
 	drainTimeoutMs?: number;
 	/** Observes the final outcome for logging/tests; never receives secrets. */
 	onOutcome?: (outcome: ShutdownOutcome, exitCode: number) => void;
@@ -128,10 +128,13 @@ export function createGracefulShutdownHandler(
 
 		// SSE can keep server.close() pending forever. This bound is a failure
 		// exit, never a success: leaving it means shutdown did not complete.
+		// The timer stays referenced on purpose: while a shutdown is deciding its
+		// outcome (closing, draining tracked writes) the event loop must not empty
+		// and let the process exit naturally with the default code 0. finish()
+		// clears it in every path.
 		const forceExit = setTimeout(() => {
 			finish("timeout", SHUTDOWN_EXIT_CODES.timeout);
 		}, options.exitTimeoutMs ?? 8_000);
-		forceExit.unref();
 
 		// Stop accepting new work: close() stops the listener, and idle
 		// keep-alive sockets are dropped immediately so they cannot hold the

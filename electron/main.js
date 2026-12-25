@@ -16,6 +16,7 @@ import {
   describeReadinessFailure,
   probeOwnedBackend,
 } from "./readiness.js";
+import { requestDesktopShutdown } from "./shutdown-client.js";
 import {
   applySandboxEnvironment,
   buildSandboxEnvironment,
@@ -1088,45 +1089,48 @@ function waitForChildExit(child, timeoutMs) {
  * Ask the child to run its own graceful shutdown (stop accepting new work,
  * close connections, drain tracked writes, release resources, exit 0).
  *
- * Two different secrets are used:
- *   1. /health is read only to prove the listener is this exact child (pid +
- *      the non-privileged identity token echoed by /health);
- *   2. the shutdown request itself carries the private per-generation shutdown
- *      credential in `x-inno-shutdown-token`. That credential is never exposed
- *      by /health, never logged and never placed in a URL.
+ * Delegates to the single production client `requestDesktopShutdown`
+ * (electron/shutdown-client.js, node:http — never global fetch, whose Undici
+ * adds `Sec-Fetch-Mode: cors` that the backend deliberately rejects). The
+ * client re-checks the target identity before /health and again right before
+ * the privileged POST: the same child reference, pid, port and credential
+ * generation must still be current.
  */
 async function askBackendToShutDown(port, childPid, credentials) {
   if (!credentials || credentials.port !== port || !credentials.identityToken || !credentials.shutdownToken) {
     return { ok: false, reason: "no_credentials" };
   }
-  const base = `http://127.0.0.1:${port}`;
-  let payload;
-  try {
-    const health = await fetch(`${base}/health`, {
-      signal: AbortSignal.timeout(SHUTDOWN_ASK_TIMEOUT_MS),
-      redirect: "error",
-    });
-    if (!health.ok) return { ok: false, reason: `health_${health.status}` };
-    payload = await health.json();
-  } catch {
-    return { ok: false, reason: "health_unreachable" };
+  const child = serverProcess;
+  return requestDesktopShutdown({
+    port,
+    expectedPid: childPid,
+    expectedIdentityToken: credentials.identityToken,
+    shutdownToken: credentials.shutdownToken,
+    timeoutMs: SHUTDOWN_ASK_TIMEOUT_MS,
+    isStillCurrent: () => Boolean(child)
+      && serverProcess === child
+      && child.pid === childPid
+      && serverPort === port
+      && childCredentials.get(child) === credentials
+      && !childHasExited(child),
+  });
+}
+
+/**
+ * Which non-clean outcome a failed shutdown request maps to:
+ * - identity / reachability / target-change failures mean ownership could not
+ *   be proven or the child changed underneath us → `ownership-unknown`;
+ * - the child was proven ours but did not accept/confirm the request
+ *   (404, unconfirmed 202, timeout, redirect, dropped connection) →
+ *   `shutdown-not-accepted`.
+ */
+function stopFailureOutcome(reason) {
+  if (reason === "stale_target" || reason === "identity_mismatch" || reason === "no_credentials"
+    || reason === "invalid_port" || reason === "invalid_pid" || reason === "invalid_timeout"
+    || reason.startsWith("health_")) {
+    return "ownership-unknown";
   }
-  if (!payload || payload.pid !== childPid || payload.runtime_token !== credentials.identityToken) {
-    return { ok: false, reason: "identity_mismatch" };
-  }
-  try {
-    const response = await fetch(`${base}/api/desktop/shutdown`, {
-      method: "POST",
-      headers: { "x-inno-shutdown-token": credentials.shutdownToken },
-      signal: AbortSignal.timeout(SHUTDOWN_ASK_TIMEOUT_MS),
-      redirect: "error",
-    });
-    return response.ok
-      ? { ok: true, reason: "accepted" }
-      : { ok: false, reason: `shutdown_${response.status}` };
-  } catch {
-    return { ok: false, reason: "shutdown_unreachable" };
-  }
+  return "shutdown-not-accepted";
 }
 
 async function doStopServerProcess(child, port) {
@@ -1161,7 +1165,7 @@ async function doStopServerProcess(child, port) {
     const exited = await waitForChildExit(child, SHUTDOWN_KILL_WAIT_MS);
     if (!exited) return finish("kill-failed", { reason: asked.reason, forced: true, portReleased: false });
     const portReleased = await waitForPortRelease(port, PORT_RELEASE_WAIT_MS);
-    return finish("ownership-unknown", {
+    return finish(stopFailureOutcome(asked.reason), {
       reason: asked.reason, forced: true, portReleased,
       exitCode: child.exitCode, signal: child.signalCode,
     });

@@ -5,52 +5,102 @@ import { chmod, mkdir, open, readFile, readdir, rename, stat, unlink, writeFile 
 import { logger } from "../logger.js";
 
 /**
- * E5.3-A-R2 (P0-02) — in-flight asynchronous writes.
+ * E5.3-A-R2 (P0-02) / R2.1 — in-flight asynchronous writes and their failures.
  *
  * Graceful shutdown must not report success while a durable write (course
- * state, learning record, session metadata, L2/L3 memory, config) is still in
- * progress and its promise has not settled. Every async mutating operation in
- * this module registers its promise here; the graceful shutdown handler drains
- * this set (bounded by a deadline) before choosing the exit code. Synchronous
- * writes are already durable when they return and are deliberately not tracked.
+ * state, learning record, session metadata, L2 memory, config) is still in
+ * progress — and a write that FAILED during the drain window must also make
+ * the drain fail. Every async mutating operation in this module registers its
+ * promise here. Synchronous writes are already durable when they return and
+ * are deliberately not tracked.
+ *
+ * Failure ownership / recovery semantics:
+ *   - a rejection is attributed to the drain window in which it is observed
+ *     (a tracked write that rejects after `drainPendingAsyncWrites` started,
+ *     including writes started after the drain began, makes that drain fail);
+ *   - a rejection that already happened and was delivered to its caller before
+ *     the drain started is historical: it never permanently poisons a later
+ *     shutdown. The owning store retries the write (same single-writer path);
+ *     a successful retry leaves nothing pending, so the next drain succeeds;
+ *   - the original promise is returned unchanged, so callers still observe the
+ *     rejection; the tracking handler only observes it (no unhandled
+ *     rejection, no logging of content/paths/credentials here).
  */
-const pendingAsyncWrites = new Set<Promise<unknown>>();
+const inFlightAsyncWrites = new Set<Promise<unknown>>();
+const writeChangeWaiters = new Set<() => void>();
+let totalWriteRejections = 0;
 
-/** Register an in-flight write promise; it is removed when it settles. */
+function notifyWriteChange(): void {
+	for (const waiter of Array.from(writeChangeWaiters)) {
+		try { waiter(); } catch { /* a waiter must never break tracking */ }
+	}
+}
+
+/** Register an in-flight write promise; removed when it settles (success or failure). */
 export function trackPendingAsyncWrite<T>(promise: Promise<T>): Promise<T> {
-	pendingAsyncWrites.add(promise);
-	const release = () => { pendingAsyncWrites.delete(promise); };
-	promise.then(release, release);
+	if (inFlightAsyncWrites.has(promise)) return promise;
+	inFlightAsyncWrites.add(promise);
+	const onSettled = (failed: boolean) => {
+		inFlightAsyncWrites.delete(promise);
+		if (failed) totalWriteRejections += 1;
+		notifyWriteChange();
+	};
+	// Observe both outcomes so a rejection never becomes an unhandled rejection;
+	// the returned promise is the original one and still rejects to its caller.
+	promise.then(() => onSettled(false), () => onSettled(true));
 	return promise;
 }
 
 /** Number of async writes that have not settled yet (diagnostics/tests). */
 export function pendingAsyncWriteCount(): number {
-	return pendingAsyncWrites.size;
+	return inFlightAsyncWrites.size;
+}
+
+export interface PendingWriteDrainResult {
+	/** True only when nothing is pending AND no write failed during this drain window. */
+	ok: boolean;
+	/** Writes still in flight when the drain returned (0 when drained/failed-only). */
+	remaining: number;
+	/** Rejections observed during this drain window (including writes added mid-drain). */
+	failures: number;
+	/** True when the deadline passed while writes were still pending. */
+	timedOut: boolean;
 }
 
 /**
  * Wait until every tracked async write has settled, or the deadline passes.
- * Returns `ok: false` (with the remaining count) if writes are still pending —
- * the caller must then treat shutdown as failed rather than clean.
+ * - all writes fulfilled and none failed during the window → { ok: true }
+ * - any tracked write rejected during the window → { ok: false, failures > 0 }
+ * - deadline reached with writes still pending → { ok: false, timedOut: true }
+ * The deadline timer is referenced so the process cannot exit with code 0
+ * while a drain is still deciding its result.
  */
-export async function drainPendingAsyncWrites(timeoutMs: number): Promise<{ ok: boolean; remaining: number }> {
+export async function drainPendingAsyncWrites(timeoutMs: number): Promise<PendingWriteDrainResult> {
+	const baseline = totalWriteRejections;
 	const deadline = Date.now() + Math.max(0, timeoutMs);
-	while (pendingAsyncWrites.size > 0) {
+	while (true) {
+		const failures = totalWriteRejections - baseline;
+		if (inFlightAsyncWrites.size === 0) {
+			if (failures > 0) return { ok: false, remaining: 0, failures, timedOut: false };
+			return { ok: true, remaining: 0, failures: 0, timedOut: false };
+		}
 		const remainingMs = deadline - Date.now();
-		if (remainingMs <= 0) return { ok: false, remaining: pendingAsyncWrites.size };
-		const snapshot = Array.from(pendingAsyncWrites);
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		await Promise.race([
-			Promise.allSettled(snapshot),
-			new Promise<void>((resolveWait) => {
-				timer = setTimeout(resolveWait, Math.min(remainingMs, 25));
-				if (typeof timer.unref === "function") timer.unref();
-			}),
-		]);
-		if (timer) clearTimeout(timer);
+		if (remainingMs <= 0) {
+			return { ok: false, remaining: inFlightAsyncWrites.size, failures, timedOut: true };
+		}
+		await new Promise<void>((resolveWait) => {
+			let done = false;
+			const wake = () => {
+				if (done) return;
+				done = true;
+				clearTimeout(timer);
+				writeChangeWaiters.delete(wake);
+				resolveWait();
+			};
+			const timer = setTimeout(wake, remainingMs);
+			writeChangeWaiters.add(wake);
+		});
 	}
-	return { ok: true, remaining: 0 };
 }
 
 /**
