@@ -1,5 +1,7 @@
 # E5.3-A-R2 / R2.1 工程验证记录
 
+> R2.2（0.8.0-alpha.2）的验证记录见 [R2.2/regression-report.md](./R2.2/regression-report.md)：Electron 10 文件 / 158 例、全量 286 文件 / 3577 通过 / 3 预存跳过 / 0 失败、checkJs 与前后端 tsc 0 错误、构建与 verify 通过。本文件以下为 R2.1 历史记录。
+
 所有命令在仓库根目录执行（Windows 11 Home China；Node 24.14.0 / npm 11.9.0 / Electron 42.3.0 / electron-builder 26.8.1）。只记录真实结果，未执行的项明确标注。测试只使用本地依赖、mock 与合成 fixture，不调用真实模型 / API，不启动打包后的桌面应用，不访问真实学习目录，不连接已有服务。
 
 ## 1. 类型检查

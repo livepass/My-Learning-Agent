@@ -9,7 +9,7 @@
 | npm | 11.9.0 |
 | Electron | 42.3.0（devDependency，锁定） |
 | electron-builder | 26.8.1 |
-| 版本 | 0.8.0-alpha.1（根 / 后端 / 前端 / lock 四处一致） |
+| 版本 | 0.8.0-alpha.2（根 / 后端 / 前端 / lock 四处一致；R2.2 起） |
 | appId | com.mylearningagent.desktop |
 
 `npm config get ignore-scripts` 必须为 `false`，否则 `electron` 的安装脚本不会下载 `node_modules/electron/dist/electron.exe`。缺失时执行 `node node_modules/electron/install.js`。
@@ -85,10 +85,13 @@ dist-electron/
     ├── 0.8.0-alpha.1-3387572d/   （上一轮候选，仅历史证据）
     ├── 0.8.0-alpha.1-e2ca6aac/   （R1 首次重建，含测试辅助文件，仅历史证据）
     ├── 0.8.0-alpha.1-462b766c/   （R1 交付候选，仅历史证据）
-    └── 0.8.0-alpha.1-40232daa/   （R2 交付候选，仅历史证据）
+    ├── 0.8.0-alpha.1-40232daa/   （R2 交付候选，仅历史证据）
+    └── 0.8.0-alpha.1-3a86fb76/   （R2.1 交付候选，仅历史证据）
 ```
 
-当前候选（由提交 `c6aa956` 构建）：
+> R2.2 说明：以下为 R2.1 历史候选记录；0.8.0-alpha.2 当前候选见 [R2.2/build-manifest.md](./R2.2/build-manifest.md)（由 `4fdf358` 构建，`My-Learning-Agent-Setup-0.8.0-alpha.2-x64.exe`，177,839,679 字节，SHA256 `f4fb44a69b820d5d5c598fa7bd21caeb8705d51e5c040c755ffca884d68971fd`），旧 alpha.1 候选 `3a86fb76` 已归档到 `dist-electron/history/0.8.0-alpha.1-3a86fb76/`。
+
+R2.1 候选（由提交 `c6aa956` 构建）：
 
 | 项 | 值 |
 | --- | --- |

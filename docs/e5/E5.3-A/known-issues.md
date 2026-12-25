@@ -2,7 +2,8 @@
 
 ## 交付级状态
 
-- 新候选由提交 `c6aa956` 构建并通过结构 / 依赖闭包校验（177,828,984 B，SHA256 `3a86fb76cf80a4fc336dcf1ad3a19c7a9eaf8bfb05f81cd1e5c3b72a125abdf1`，`NotSigned`）；**真实安装 / 启动 / 退出 / 卸载未验收**。E5.3-A = PARTIAL，E5.3-B = NOT STARTED。
+- 新候选（R2.2，0.8.0-alpha.2）由提交 `4fdf358` 构建并通过结构 / 依赖闭包校验（177,839,679 B，SHA256 `f4fb44a69b820d5d5c598fa7bd21caeb8705d51e5c040c755ffca884d68971fd`，`NotSigned`）；**真实安装 / 启动 / 退出 / 卸载未验收**。E5.3-A = PARTIAL，E5.3-B = NOT STARTED。
+- 0.8.0-alpha.1 候选（`3a86fb76…`）保留归档于 `dist-electron/` 与 `dist-electron/history/0.8.0-alpha.1-3a86fb76/`；其真实安装运行暴露的默认工作区与错误文案问题已在 R2.2 修复（见 `R2.2/root-cause.md`）。
 - 历史用户数据是否因早期脚本受损 = **UNKNOWN**（见 [test-isolation-incident.md](./test-isolation-incident.md)）；未访问真实数据作核实或恢复。
 - 真实模型调用：0 次（含模型列表与密钥探测）。
 
@@ -12,7 +13,7 @@ G09、G10、G15、G17–G22 全部 **NOT RUN**：实际安装、独立启动、�
 
 G11–G14、G16 为 **PARTIAL**：代码与模拟测试支持，缺运行时证据。
 
-R2 / R2.1 补充门禁 S01–S10、S12–S13 为 PASS（见 acceptance-report.md §4.1）；S11（真实 Windows 生命周期）为 NOT RUN。
+R2 / R2.1 补充门禁 S01–S10、S12–S13 为 PASS（见 acceptance-report.md §4.1）；R2.2 门禁 R22-G01–R22-G30 见 `R2.2/acceptance-report.md` 与 `R2.2/regression-report.md`；S11 与 R22-G31/G32（真实 Windows 生命周期 / alpha.1→alpha.2 升级）为 NOT RUN。
 
 G26 为 **PARTIAL（待独立复核）**：分阶段提交与文档已就绪，是否完整由独立复核判定，不提前记 PASS。
 

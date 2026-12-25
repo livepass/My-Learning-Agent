@@ -8,6 +8,8 @@
 
 不得把本报告读成 PASS。历史用户数据是否曾受损：**UNKNOWN**。真实模型 / API 调用：**0**。E5.3-B：**NOT STARTED**。
 
+> **R2.2（0.8.0-alpha.2）更新**：真实安装运行发现默认工作区（Documents 为盘符根时 `mkdir` EPERM）击穿 bootstrap 导致核心接口 500、以及前端 `[object Object]` / `Internal server error` 文案问题，已在 R2.2 修复并生成 `0.8.0-alpha.2` 安装包（SHA256 `f4fb44a69b820d5d5c598fa7bd21caeb8705d51e5c040c755ffca884d68971fd`，177,839,679 字节）。详见 [R2.2/acceptance-report.md](./R2.2/acceptance-report.md)、[R2.2/root-cause.md](./R2.2/root-cause.md)、[R2.2/regression-report.md](./R2.2/regression-report.md)、[R2.2/build-manifest.md](./R2.2/build-manifest.md)。本文件以下 R2/R2.1 记录保留为历史。
+
 ---
 
 ## 1. 基线
