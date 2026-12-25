@@ -1275,7 +1275,10 @@
       "dataCorrupt": "The course or learning record is corrupt; writing has stopped.",
       "readOnly": "Data is temporarily read-only. Try again shortly.",
       "locked": "Another process is writing to the data directory. Try again shortly.",
-      "sessionBusy": "Another conversation is replying. Try again shortly."
+      "sessionBusy": "Another conversation is replying. Try again shortly.",
+      "storageUnavailable": "Cannot access the local learning data folder. Check the storage location or folder permissions.",
+      "workspaceUnavailable": "The current workspace is temporarily unavailable; some file features are limited.",
+      "appInitFailed": "The app could not finish initializing. Try again shortly."
     },
     "success": {
       "created": "Course created",
@@ -2241,5 +2244,9 @@
     "repairSelected": "Selected",
     "repairTargetLabel": "This turn targets one misconception",
     "repairUnavailable": "A formal verification target is not available: {{reason}}"
+  },
+  "workspaceNotice": {
+    "fallback": "The Documents folder is temporarily unavailable, so the app-specific workspace is in use.",
+    "unavailable": "The current workspace is temporarily unavailable; some file features are limited."
   }
 }

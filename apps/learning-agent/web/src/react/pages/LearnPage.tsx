@@ -14,6 +14,7 @@ import { navigate } from "../shell/navigation.js";
 import type { SessionMeta } from "../../api/sessions.js";
 import { isDailyVisible } from "../../utils/session-visibility.js";
 import { useCourseErrorText } from "../courses/use-course-error-text.js";
+import { WorkspaceNotice } from "../WorkspaceNotice.js";
 import { actionIntentFromLocation, type ActionIntentLink } from "../../utils/action-intent.js";
 import type { LearningActionContext, LearningRecommendationReason, MisconceptionRepairTarget } from "../../types/learner.js";
 import { getLearningActionContext } from "../../api/learner.js";
@@ -1006,6 +1007,7 @@ export function LearnPage() {
 	if (!conversationMode) {
 		return (
 			<div className="mla-learn mla-learn--welcome">
+				<WorkspaceNotice />
 				<section className="mla-chat-card mla-chat-card--welcome" aria-label={t("learn.welcome.aria")}>
 					<LearningWorkspace
 						blocked={blocked}

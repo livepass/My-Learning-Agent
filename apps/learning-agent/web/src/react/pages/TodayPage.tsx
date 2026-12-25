@@ -16,6 +16,7 @@ import { CourseCard, pickCurrentTask } from "../courses/CourseCard.js";
 import { CreateCourseDialog } from "../courses/CreateCourseDialog.js";
 import { DeletionDialog, type DeletionTarget } from "../courses/DeletionDialog.js";
 import { useCourseErrorText, useCourseFeedbackText } from "../courses/use-course-error-text.js";
+import { WorkspaceNotice } from "../WorkspaceNotice.js";
 import { TodayHero, type TodayHeroVariant } from "./TodayHero.js";
 import { selectPrimaryCourse } from "./today-primary-course.js";
 import {
@@ -318,6 +319,7 @@ export function TodayPage() {
 	return (
 		<>
 			<div className="mla-today">
+				<WorkspaceNotice />
 				<div className="mla-today-head">
 					<div>
 						<h1>{t("today.header.title")}</h1>

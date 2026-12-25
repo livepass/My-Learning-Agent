@@ -1268,7 +1268,10 @@
       "dataCorrupt": "课程或学习记录已损坏，已停止写入。",
       "readOnly": "数据暂时只读，请稍后重试。",
       "locked": "数据目录正被另一个进程写入，请稍后重试。",
-      "sessionBusy": "另一段对话正在生成回复，请稍后再试。"
+      "sessionBusy": "另一段对话正在生成回复，请稍后再试。",
+      "storageUnavailable": "无法访问本地学习数据目录，请检查存储位置或目录权限。",
+      "workspaceUnavailable": "当前工作区暂时不可用，部分文件功能受到限制。",
+      "appInitFailed": "应用初始化未完成，请稍后重试。"
     },
     "success": {
       "created": "课程已创建",
@@ -2232,5 +2235,9 @@
     "repairSelected": "已选中",
     "repairTargetLabel": "本次教学目标：纠正这条误解",
     "repairUnavailable": "暂不能建立正式验证目标：{{reason}}"
+  },
+  "workspaceNotice": {
+    "fallback": "文档目录暂时不可用，已使用应用专属工作区。",
+    "unavailable": "当前工作区暂时不可用，部分文件功能受到限制。"
   }
 }

@@ -383,6 +383,27 @@ function errnoCode(err: unknown): string | undefined {
 
 export type JsonStrictRead<T> = { found: false } | { found: true; value: T };
 
+/**
+ * Synchronous strict JSON read for small control files that are read from
+ * synchronous registries (workspace registry / session bindings). Missing file
+ * → { found: false }; unreadable or corrupt content raises FileStoreError so
+ * corruption is never silently replaced by an empty default.
+ */
+export function readJsonStrictSync<T>(filePath: string): JsonStrictRead<T> {
+	let raw: string;
+	try {
+		raw = readFileSync(filePath, "utf-8");
+	} catch (err) {
+		if (errnoCode(err) === "ENOENT") return { found: false };
+		throw new FileStoreError("FILE_UNREADABLE", filePath, "存储文件读取失败", errnoCode(err));
+	}
+	try {
+		return { found: true, value: JSON.parse(raw) as T };
+	} catch (err) {
+		throw new FileStoreError("FILE_CORRUPT", filePath, "存储文件格式损坏", errnoCode(err));
+	}
+}
+
 /** Read + parse JSON without substituting a default on corruption. */
 export async function readJsonStrict<T>(filePath: string): Promise<JsonStrictRead<T>> {
 	let raw: string;

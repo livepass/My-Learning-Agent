@@ -195,6 +195,9 @@ const COURSE_ERROR_KEYS: Record<string, string> = {
 	course_writer_lock: "course.error.locked",
 	course_lock_lost: "course.error.locked",
 	session_busy: "course.error.sessionBusy",
+	storage_unavailable: "course.error.storageUnavailable",
+	workspace_unavailable: "course.error.workspaceUnavailable",
+	app_initialization_failed: "course.error.appInitFailed",
 };
 
 function newRequestId(): string {

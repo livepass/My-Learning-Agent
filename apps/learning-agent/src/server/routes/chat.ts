@@ -644,7 +644,12 @@ export async function handleChatRoutes(
 		);
 		if (learningAction === null) return true;
 		const imageWorkspaceId = workspaceRegistry.getSessionWorkspaceId(imageSessionId);
-		const imageWorkspaceRoot = workspaceRegistry.resolveWorkspaceDir(imageWorkspaceId) ?? paths.workspaceDir;
+		const resolvedImageWorkspace = workspaceRegistry.resolveWorkspaceDir(imageWorkspaceId);
+		if (!resolvedImageWorkspace && workspaceRegistry.isUnavailable?.()) {
+			json(res, 503, { error: "workspace_unavailable" });
+			return true;
+		}
+		const imageWorkspaceRoot = resolvedImageWorkspace ?? paths.workspaceDir;
 		const imagePaths = persistInlineImages(images, imageWorkspaceRoot);
 						recordWorkspaceFileAccess(dataDir, {
 			sessionId: imageSessionId,
@@ -937,6 +942,10 @@ export async function handleChatRoutes(
 		const streamWorkspaceId = workspaceRegistry.getSessionWorkspaceId(requestedSessionId);
 		const streamWorkspaceRoot = workspaceRegistry.resolveWorkspaceDir(streamWorkspaceId);
 		if (!streamWorkspaceRoot) {
+			if (workspaceRegistry.isUnavailable?.()) {
+				json(res, 503, { error: "workspace_unavailable" });
+				return true;
+			}
 			json(res, 404, { error: "Session workspace not found" });
 			return true;
 		}

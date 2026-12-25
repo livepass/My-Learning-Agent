@@ -72,7 +72,7 @@ import { createGracefulShutdownHandler, installProcessFallbacks } from "./utils/
 import { questionBridge } from "./agent/question-bridge.js";
 import { permissionBridge } from "./agent/permission-bridge.js";
 import { streamRegistry } from "./chat/stream-registry.js";
-import { TEMP_WORKSPACE_ID, WorkspaceRegistry } from "./workspace/workspace-registry.js";
+import { TEMP_WORKSPACE_ID, WorkspaceRegistry, WorkspaceRegistryError } from "./workspace/workspace-registry.js";
 
 // ---------------------------------------------------------------------------
 // Bootstrap
@@ -131,26 +131,146 @@ let bootstrapPromise: Promise<void> | null = null;
 let agentReadyPromise: Promise<void> | null = null;
 
 /**
+ * E5.3-A-R2.2 (P0-03) — structured bootstrap errors.
+ *
+ * Core storage (learner records, session metadata, config) failing is a real
+ * initialization failure and must be reported as such. A workspace-only
+ * failure is an optional capability failure: the core stores stay usable and
+ * workspace-dependent operations report `workspace_unavailable`.
+ */
+type ApplicationBootstrapErrorCode = "storage_unavailable" | "app_initialization_failed";
+
+class ApplicationBootstrapError extends Error {
+	readonly code: ApplicationBootstrapErrorCode;
+	/** Underlying filesystem error code (EPERM/EACCES/...) only — never a path. */
+	readonly errorCode: string | null;
+
+	constructor(code: ApplicationBootstrapErrorCode, errorCode: string | null = null) {
+		super(code);
+		this.name = "ApplicationBootstrapError";
+		this.code = code;
+		this.errorCode = errorCode;
+	}
+}
+
+class WorkspaceUnavailableError extends Error {
+	readonly code = "workspace_unavailable";
+	constructor() {
+		super("workspace_unavailable");
+		this.name = "WorkspaceUnavailableError";
+	}
+}
+
+interface WorkspaceRuntimeState {
+	available: boolean;
+	source: string;
+	reason: string | null;
+}
+
+let workspaceState: WorkspaceRuntimeState = { available: false, source: "unknown", reason: null };
+let workspaceLastAttemptAt = 0;
+const WORKSPACE_RETRY_COOLDOWN_MS = 2_000;
+const BOOTSTRAP_FAILURE_COOLDOWN_MS = 1_000;
+let bootstrapFailure: { error: ApplicationBootstrapError; at: number } | null = null;
+
+function fsErrorCode(error: unknown): string | null {
+	const code = (error as { code?: unknown } | undefined)?.code;
+	return typeof code === "string" && /^[A-Z0-9_]+$/.test(code) ? code : null;
+}
+
+/** Core persistence directories: failing here is a real startup failure. */
+function ensureCoreDirectory(dirPath: string, stage: string): void {
+	try {
+		ensureDir(dirPath);
+	} catch (err) {
+		const errorCode = fsErrorCode(err);
+		throw new ApplicationBootstrapError("storage_unavailable", errorCode);
+	}
+}
+
+function workspaceSourceLabel(): string {
+	const raw = process.env.INNO_WORKSPACE_SOURCE?.trim() ?? "";
+	return raw && /^[a-z_]+$/.test(raw) ? raw : "unknown";
+}
+
+/**
+ * Workspace initialization is isolated from core bootstrap: a failure here
+ * marks the workspace unavailable (sanitized diagnostic, one log line per
+ * attempt) and lets the core learning APIs initialize normally. Both the
+ * workspace directory creation and the registry bootstrap run inside this
+ * single guard.
+ */
+function initializeWorkspace(): void {
+	workspaceLastAttemptAt = Date.now();
+	const source = workspaceSourceLabel();
+	const registry = new WorkspaceRegistry(paths.workspaceDir, dataDir);
+	if (process.env.INNO_WORKSPACE_UNAVAILABLE === "1") {
+		registry.markUnavailable("workspace_unavailable");
+		workspaceRegistry = registry;
+		workspaceState = { available: false, source, reason: "workspace_unavailable" };
+		logger.warn({ workspaceSource: source, reason: "workspace_unavailable" }, "workspace unavailable; core learning data remains available");
+		return;
+	}
+	try {
+		registry.ensureBootstrapped();
+		workspaceRegistry = registry;
+		const rootMismatch = registry.isRootMismatch();
+		workspaceState = { available: true, source, reason: rootMismatch ? "workspace_root_changed" : null };
+		logger.info({ workspaceSource: source, fallback: source === "user_data_fallback", rootMismatch }, "workspace ready");
+	} catch (err) {
+		const workspaceCode = err instanceof WorkspaceRegistryError ? err.code : "WORKSPACE_INIT_FAILED";
+		const errorCode = err instanceof WorkspaceRegistryError ? (err.errorCode ?? err.code) : fsErrorCode(err);
+		registry.markUnavailable(workspaceCode);
+		workspaceRegistry = registry;
+		workspaceState = { available: false, source, reason: "initialization_failed" };
+		logger.warn({ errorCode: errorCode ?? "UNKNOWN", workspaceCode, stage: "workspace_init", workspaceSource: source }, "workspace_initialization_failed");
+	}
+}
+
+/** Retry a failed workspace initialization with a cooldown (never on every request). */
+function maybeRetryWorkspaceInitialization(): void {
+	if (workspaceState.available) return;
+	if (process.env.INNO_WORKSPACE_UNAVAILABLE === "1") return;
+	if (Date.now() - workspaceLastAttemptAt < WORKSPACE_RETRY_COOLDOWN_MS) return;
+	initializeWorkspace();
+}
+
+/**
  * One-shot lazy bootstrap. Idempotent — concurrent requests while the first
  * bootstrap is still in-flight all await the same promise.
+ *
+ * E5.3-A-R2.2: core storage failures are surfaced as structured
+ * ApplicationBootstrapError and cached for a short cooldown so repeated
+ * requests cannot cause a retry/log storm; after the cooldown a new request
+ * retries (so fixing the underlying problem recovers). Workspace failures do
+ * not fail the bootstrap.
  */
 async function ensureBootstrapped(): Promise<void> {
 	if (bootstrapped) return;
+	if (bootstrapFailure) {
+		if (Date.now() - bootstrapFailure.at < BOOTSTRAP_FAILURE_COOLDOWN_MS) throw bootstrapFailure.error;
+		bootstrapFailure = null;
+	}
 	if (bootstrapPromise) return bootstrapPromise;
 
 	bootstrapPromise = (async () => {
 		logger.info("[inno-server] first meaningful request — bootstrapping...");
+		const startedAt = Date.now();
 
 		// ---- config (loaded lazily, not at process start) ----
 		config = loadConfig(paths.configPath);
 		capabilities = resolveCapabilities(config);
 		applyProviderProxyBypass(config);
 
-		// ---- data directories ----
-		ensureDir(paths.learnerDataDir);
-		ensureDir(paths.sessionDir);
-		ensureDir(paths.skillsDir);
-		ensureDir(paths.workspaceDir);
+		// ---- core data directories (required) ----
+		ensureCoreDirectory(paths.learnerDataDir, "learner");
+		ensureCoreDirectory(paths.sessionDir, "sessions");
+		// Skills are an optional capability; a failure here must not block core data.
+		try {
+			ensureDir(paths.skillsDir);
+		} catch (err) {
+			logger.warn({ errorCode: fsErrorCode(err) ?? "UNKNOWN", stage: "create_skills_dir" }, "skills directory unavailable");
+		}
 
 		// L1 write ownership + crash recovery. A second process on the same data
 		// directory stays read-only; the web server still starts.
@@ -163,8 +283,8 @@ async function ensureBootstrapped(): Promise<void> {
 		// refolds the existing history under the new value.
 		await setDiagnosisPolicy(paths.learnerDataDir, config.memory?.diagnosisState ?? "off");
 
-		workspaceRegistry = new WorkspaceRegistry(paths.workspaceDir, dataDir);
-		workspaceRegistry.ensureBootstrapped();
+		// ---- workspace (optional capability, isolated) ----
+		initializeWorkspace();
 		// Resolve agent cwd per session based on its workspace binding.
 		setWorkspaceCwdResolver((sessionPath: string) => {
 			const id = basename(sessionPath);
@@ -194,14 +314,24 @@ async function ensureBootstrapped(): Promise<void> {
 		// Passive APIs need stores, not extension/MCP session_start hooks. Publish
 		// application readiness before starting the Agent on the next event loop.
 		bootstrapped = true;
-		logger.info("[inno-server] application bootstrap complete");
+		bootstrapFailure = null;
+		logger.info({
+			durationMs: Date.now() - startedAt,
+			workspaceAvailable: workspaceState.available,
+			workspaceSource: workspaceState.source,
+		}, "[inno-server] application bootstrap complete");
 		void ensureAgentReady().catch((err) => {
-			logger.warn({ err }, "[inno-server] background agent initialization failed");
+			logger.warn({ errorCode: fsErrorCode(err) ?? (err instanceof WorkspaceUnavailableError ? "workspace_unavailable" : "UNKNOWN") }, "[inno-server] background agent initialization failed");
 		});
 	})().catch((err) => {
-		logger.error({ err }, "[inno-server] application bootstrap failed");
+		const wrapped = err instanceof ApplicationBootstrapError
+			? err
+			: new ApplicationBootstrapError("app_initialization_failed", fsErrorCode(err));
+		// Sanitized: only codes, never the error object (it can carry paths).
+		logger.error({ code: wrapped.code, errorCode: wrapped.errorCode }, "[inno-server] application bootstrap failed");
+		bootstrapFailure = { error: wrapped, at: Date.now() };
 		bootstrapPromise = null;
-		throw err;
+		throw wrapped;
 	});
 	return bootstrapPromise;
 }
@@ -212,6 +342,9 @@ function ensureAgentReady(): Promise<void> {
 	agentReadyPromise = (async () => {
 		await new Promise<void>((resolve) => setImmediate(resolve));
 		await ensureBootstrapped();
+		// Workspace-dependent runtime work must report a clear unavailable state
+		// instead of running against an invalid/unverified path.
+		if (!workspaceState.available) throw new WorkspaceUnavailableError();
 		// ---- agent session ----
 		logger.info("[inno-server] initializing agent session...");
 		const initialConfig = config;
@@ -919,6 +1052,16 @@ const server = createServer(async (req, response) => {
 		// created until the user actually interacts with the web UI.
 		if (url.startsWith("/api/")) {
 			await ensureBootstrapped();
+			if (method === "GET" && url === "/api/workspace/status") {
+				maybeRetryWorkspaceInitialization();
+				json(res, 200, {
+					available: workspaceState.available,
+					source: workspaceState.source,
+					fallbackActive: workspaceState.available && workspaceState.source === "user_data_fallback",
+					reason: workspaceState.reason,
+				});
+				return;
+			}
 			const disabled = disabledRouteCapability(method, url, capabilities);
 			if (disabled) { json(res, 403, { error: "capability_disabled", capability: disabled }); return; }
 			if (requiresAgent(method, url)) await ensureAgentReady();
@@ -948,8 +1091,19 @@ const server = createServer(async (req, response) => {
 		// --- 404 ---
 		json(res, 404, { error: "Not found" });
 	} catch (err) {
-		logger.error({ err, requestId }, "unhandled error in HTTP handler");
 		if (res.destroyed || res.writableEnded) return;
+		if (err instanceof ApplicationBootstrapError) {
+			// Sanitized: stable code only, never paths or stack details.
+			logger.warn({ code: err.code, errorCode: err.errorCode, requestId }, "request failed: application initialization unavailable");
+			json(res, 500, { error: err.code });
+			return;
+		}
+		if (err instanceof WorkspaceUnavailableError) {
+			logger.warn({ code: err.code, requestId }, "request failed: workspace unavailable");
+			json(res, 503, { error: err.code });
+			return;
+		}
+		logger.error({ err, requestId }, "unhandled error in HTTP handler");
 		// SSE/streaming responses have already sent headers — calling json()
 		// here would throw ERR_HTTP_HEADERS_SENT from inside this catch block
 		// and kill the process. The only safe move is to end the stream.
