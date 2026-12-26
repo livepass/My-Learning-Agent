@@ -1,0 +1,145 @@
+{
+  "scope": "SHA-256 of local files in build parent. Log contents and diagnostic fixtures are excluded from handoff.",
+  "files": [
+    {
+      "filename": "build.log",
+      "bytes": 36872,
+      "sha256": "8e01c20e8d7b9f749438467c5ed8265c3abb1a06beaa49645de3f9458e846ae5"
+    },
+    {
+      "filename": "compare-deps.cjs",
+      "bytes": 3500,
+      "sha256": "3d758c008b7dfa3e00d9ad0491adfe883d53d3fd2fe79ecad89b65c6902c71de"
+    },
+    {
+      "filename": "compare-dist.log",
+      "bytes": 95,
+      "sha256": "1e8f2ce6f4a633a7e4fc64829a2173d42d9f7909ef94905e4c79bcc3917c018e"
+    },
+    {
+      "filename": "dep-comparison.log",
+      "bytes": 244,
+      "sha256": "bcf4845295d424e0231ab1849262757316189491492286e9306dd2fe14bc7004"
+    },
+    {
+      "filename": "doctor.log",
+      "bytes": 703,
+      "sha256": "7e3b938c14539c0ca8849453bc6015abd8a80674cfefa5303ca721411a343769"
+    },
+    {
+      "filename": "final-node.log",
+      "bytes": 412,
+      "sha256": "5387a163862ae2d5d12dc71888a3ca581e3c4da8599e3283f4ef570c9ec066d1"
+    },
+    {
+      "filename": "final-vitest.log",
+      "bytes": 87688,
+      "sha256": "23eefd321df65c60cbf1d9ecebfb81f23d83c6cf3fbbbfc8677063df8c027e4c"
+    },
+    {
+      "filename": "inspect.cjs",
+      "bytes": 6769,
+      "sha256": "1bf22d66a55816d8499716f22b16ca4f83a7bdf4d156e7faef7390401605c1dd"
+    },
+    {
+      "filename": "make-manifest.cjs",
+      "bytes": 4875,
+      "sha256": "bc05c4a3fac89c2ce0a7c042d6501b1be5797317d430f72a94e50646f689aede"
+    },
+    {
+      "filename": "node-tests.log",
+      "bytes": 414,
+      "sha256": "9b76d78d2b0ab52a52b5edf5bf8a61c14744870b7c6e7bea181d42ee6738df9c"
+    },
+    {
+      "filename": "pack.log",
+      "bytes": 40886,
+      "sha256": "cea772699b260ed9b4c7acce2dc4eda495c9c3f5a353ee51c629f77cba9e0ef3"
+    },
+    {
+      "filename": "parse-nsis.cjs",
+      "bytes": 1766,
+      "sha256": "810c1dfce28a97935bae2ad4775bbb7a1d4e92b359bec80fe7baef04e0e1cf88"
+    },
+    {
+      "filename": "payload.log",
+      "bytes": 517,
+      "sha256": "625da4ee857b40019b0e9f09a77a4d40212202a17c749b94d3ecf71732e7ee18"
+    },
+    {
+      "filename": "postbuild-vitest.log",
+      "bytes": 99461,
+      "sha256": "28e2d8b6c2ed916d41741a39c6e35abdd6cc6987ee3139a6c7f99a1f707f0824"
+    },
+    {
+      "filename": "practice-rerun.log",
+      "bytes": 715,
+      "sha256": "28073a2d0bab6c5e20d31db5ee041ac9a2f31f6d340b0f6e50e13f0aba282ded"
+    },
+    {
+      "filename": "probe-fixed.log",
+      "bytes": 5268,
+      "sha256": "721ec4e7c381eb5aebf9c8552606cb4ed0964cd9a7bad8287c871ca16f380ff2"
+    },
+    {
+      "filename": "probe.config.ts",
+      "bytes": 1132,
+      "sha256": "93856cff8064fdbd6548bd42a2de3db000c94bece7eb30902c9dd29596ef5d43"
+    },
+    {
+      "filename": "probe.log",
+      "bytes": 19900,
+      "sha256": "51fabd1379f4e70d08c17bead847710f699faf2fd2001858039becdf2a28c047"
+    },
+    {
+      "filename": "runtime.log",
+      "bytes": 458,
+      "sha256": "677000520efbdb161836346816b6aba702d4cda139a8c85b2dcae68afdaf6c92"
+    },
+    {
+      "filename": "source.txt",
+      "bytes": 334,
+      "sha256": "0a3ffbb4666f7e125dc7eb874106389ee1735f0788afe3d8d030b1143d632141"
+    },
+    {
+      "filename": "static-uninstaller.cjs",
+      "bytes": 1389,
+      "sha256": "e09caea31d3f0edb97f56dc0bc6e57656d44fd1e6859321bdbb58b94ed85b188"
+    },
+    {
+      "filename": "static.log",
+      "bytes": 1228,
+      "sha256": "6b895e7358250c71912c55f80831f1699b5c54deb62e9a585e36b4956194a81c"
+    },
+    {
+      "filename": "test-rebuild.log",
+      "bytes": 36872,
+      "sha256": "309a2997dbac79bac0b2292be1e1cd759907768c5d3198957d492c3f5e60d246"
+    },
+    {
+      "filename": "trace.config.ts",
+      "bytes": 1016,
+      "sha256": "d5e526951a63d10577bc8a10bf3b8489b13bab8313ff267a4e049c7ddd6f445f"
+    },
+    {
+      "filename": "trace.log",
+      "bytes": 1399,
+      "sha256": "3e0e7397f34c0780bf2c30758440648a55b4cf443a04bc6260299e6e925b4628"
+    },
+    {
+      "filename": "verify.log",
+      "bytes": 1492,
+      "sha256": "32ab98d0c0f540f2871b8df3345dfc5ad8a459612730f26b965844392e3549a4"
+    },
+    {
+      "filename": "vitest-repeat.log",
+      "bytes": 114412,
+      "sha256": "6e4be9249e41c4f7df4da8691c0f5ff60b52a23ef713789695bf495394b61712"
+    },
+    {
+      "filename": "vitest.log",
+      "bytes": 116271,
+      "sha256": "6a8e74e34edda2cd15f456d0f990083f3a874ea5ae8bf1a6e3a404cb1eef5598"
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "commit": "5ce14721d84c64295eeca0a47a8bf2b002de7464",
+  "tree": "fe8e5358bbe7bbade4433106601b86bd868cbba6",
+  "version": "0.8.0-alpha.6",
+  "installer": "My-Learning-Agent-Setup-0.8.0-alpha.6-x64.exe",
+  "bytes": 165407420,
+  "sha256": "3b9b3de87a3c0fbd04de05d9304678a7baa4e12cb60f7db454b8d87b6f87e56d",
+  "signature": "NotSigned",
+  "application": {
+    "bytes": 226847744,
+    "sha256": "55dcc440365caba92e0c8896bb9c9dee15ccf984e723038f1b44f4de0d10692a"
+  },
+  "arch": "x64",
+  "appId": "com.mylearningagent.desktop",
+  "derivedGuid": "07fc62f6-4396-5e45-9e6e-1077ee916183",
+  "productName": "My Learning Agent",
+  "alpha5IdentityCompatible": true,
+  "deleteAppDataOnUninstall": false,
+  "projectLicense": {
+    "bytes": 1101,
+    "sha256": "0f85ea6f927238f72fdba58937d847dcb0b34ee5599437595216aba6217ca553"
+  },
+  "copyright": "Copyright (c) 2026 Inno Agent Contributors",
+  "asar": {
+    "bytes": 234315842,
+    "sha256": "fe2913ab98a56e3e67884a93916e7bb21480d7d0b5a6732a5b01cfd4b8a92354"
+  },
+  "entries": 20143,
+  "webFiles": 934,
+  "payloadFiles": 180,
+  "counts": {
+    "packages": 232,
+    "noticeFiles": 213,
+    "withoutOwnNotice": 37,
+    "withoutDeclaration": 0
+  },
+  "scope": "internal only",
+  "release": "NOT PUBLISHED",
+  "sourceEvidence": [
+    "buildStartUTC=2026-12-26T11:38:09.1584786Z commit=5ce14721d84c64295eeca0a47a8bf2b002de7464 tree=fe8e5358bbe7bbade4433106601b86bd868cbba6 clean=true",
+    "buildEndUTC=2026-12-26T11:42:48.5348446Z",
+    "packStartUTC=2026-12-26T11:43:05.5049231Z commit=5ce14721d84c64295eeca0a47a8bf2b002de7464 clean=true",
+    "packEndUTC=2026-12-26T11:49:58.8191368Z"
+  ],
+  "verification": {
+    "name": "My Learning Agent",
+    "version": "0.8.0-alpha.6",
+    "installerMtime": "2026-12-26T11:49:56.538Z",
+    "verifiedAt": "2026-12-26T11:50:02.562Z",
+    "gitCommitAtVerification": "5ce14721d84c64295eeca0a47a8bf2b002de7464",
+    "workingTreeDirtyAtVerification": false,
+    "node": "24.14.0",
+    "npm": "11.9.0",
+    "electron": "42.3.0",
+    "electronBuilder": "26.8.1",
+    "target": {
+      "os": "win32",
+      "arch": "x64"
+    },
+    "packaging": {
+      "asar": true,
+      "asarEntries": 20143,
+      "unpackedFiles": 103
+    },
+    "installer": "My-Learning-Agent-Setup-0.8.0-alpha.6-x64.exe",
+    "installerBytes": 165407420,
+    "installerSha256": "3b9b3de87a3c0fbd04de05d9304678a7baa4e12cb60f7db454b8d87b6f87e56d",
+    "signature": "NotSigned",
+    "lockfileSha256": "5bf1d00d2cbcd166f84a5756d4266236541b6cb4d8bd9d20c4b4651517684f39"
+  },
+  "pe": [
+    {
+      "filename": "My-Learning-Agent-Setup-0.8.0-alpha.6-x64.exe",
+      "fileVersion": "0.8.0-alpha.6",
+      "productVersion": "0.8.0-alpha.6",
+      "productName": "My Learning Agent",
+      "sha256": "3b9b3de87a3c0fbd04de05d9304678a7baa4e12cb60f7db454b8d87b6f87e56d",
+      "signature": "NotSigned"
+    },
+    {
+      "filename": "My Learning Agent.exe",
+      "fileVersion": "0.8.0-alpha.6",
+      "productVersion": "0.8.0.0",
+      "productName": "My Learning Agent",
+      "sha256": "55dcc440365caba92e0c8896bb9c9dee15ccf984e723038f1b44f4de0d10692a",
+      "signature": "NotSigned"
+    }
+  ],
+  "method": "local clean clone, offline npm, local unpacked Electron 42.3.0, NSIS x64, publish never; builder static UninstallerReader only; no installer execution",
+  "electronZipSha256": "01889ff05a2852b86f34e274f0fd7dc41f31ccc500a8d4e07d43f4984b8cec9a",
+  "nsisCRC32": "89db10d6",
+  "alpha5SHA256": "a2d4d65ab06be587d09151209a352ba0ac58ad1f17033d41249742fa209ae637",
+  "dependencyComparison": {
+    "files": 17269,
+    "changed": 0,
+    "scope": "packaged node_modules files vs pinned Alpha.5 app.asar"
+  },
+  "warnings": [
+    "NotSigned",
+    "npm collector ELSPROBLEMS and duplicates including rimraf/xlsx, versions checked",
+    "37 instances without own detected license file, 17 matched supplemental texts, 20 unresolved; compiled frontend and public distribution need further review"
+  ],
+  "tests": {
+    "original": "3 node tests passed; Vitest 382 passed, 1 failed twice; PracticePage alone 97/97. Initial concept effect observed after premature mockClear.",
+    "intermediate": "Test clone run started before build completion: 349 passed, 34 bootstrap failures; rerun after build below.",
+    "testOnlyCommit": "324d78e4a7372ffabf8b35e714fa4000f63458a8",
+    "final": {
+      "node": 3,
+      "vitestFiles": 22,
+      "vitestPassed": 383,
+      "failed": 0,
+      "skipped": 0,
+      "vitestSeconds": 61.45
+    },
+    "diagnostic": "24 repeats after correction, not counted in main total",
+    "rebuiltOutputs": "apps/learning-agent/web/dist 934 different 0 []\r\napps/learning-agent/dist 1026 different 0 []"
+  },
+  "liveApiCalls": 0,
+  "stage": "E5.3-A PARTIAL",
+  "independentWindows": "NOT RUN",
+  "hostDesktopAlpha6": "NOT RUN",
+  "twoNonemptyMisconceptionsLive": "NOT RUN",
+  "upgrade": "NOT RUN",
+  "files": [
+    {
+      "filename": "LICENSE.txt",
+      "bytes": 1101,
+      "sha256": "0f85ea6f927238f72fdba58937d847dcb0b34ee5599437595216aba6217ca553"
+    },
+    {
+      "filename": "My-Learning-Agent-Setup-0.8.0-alpha.6-x64.exe",
+      "bytes": 165407420,
+      "sha256": "3b9b3de87a3c0fbd04de05d9304678a7baa4e12cb60f7db454b8d87b6f87e56d"
+    },
+    {
+      "filename": "My-Learning-Agent-Setup-0.8.0-alpha.6-x64.exe.blockmap",
+      "bytes": 173736,
+      "sha256": "72e71aead85d210f8d004c97f7d8a6246ad2e1006306fae20dfee0f6c101cbb0"
+    },
+    {
+      "filename": "README.md",
+      "bytes": 1703,
+      "sha256": "5d8a09928831262d64313c18d32292ed3989081308a613d0128ffc4147af76e2"
+    },
+    {
+      "filename": "SHA256SUMS.txt",
+      "bytes": 112,
+      "sha256": "3e96e69c5f4a2ece833b73a7961c4df783fbc8d2ef4354593f34312e9118b006"
+    },
+    {
+      "filename": "acceptance.md",
+      "bytes": 8456,
+      "sha256": "66189adc511ff3897d552dc000ce0dcff41acf52c6b8b77f16d76a5085627203"
+    },
+    {
+      "filename": "build-manifest.json",
+      "bytes": 814,
+      "sha256": "54785e9d1cbd82b65e1ef98d6c307ca19bae802a00bf47c53acd9af13e34c339"
+    },
+    {
+      "filename": "closure.json",
+      "bytes": 1214,
+      "sha256": "3346177cb6c07d80cd4453b92ad4912ad306ea2a13fca382f995042df7c0c20c"
+    },
+    {
+      "filename": "dependency-comparison.json",
+      "bytes": 8111,
+      "sha256": "d4f3295ff68d7d27c210dce853841a7d3a85220e446dc2cf6358b3645089c4a1"
+    },
+    {
+      "filename": "evidence-index.json",
+      "bytes": 4411,
+      "sha256": "f967e3b0cdf025be198ada83740e17bfe79ab56162c5fd8a002614df47b15fbb"
+    },
+    {
+      "filename": "lockfile-licenses.json",
+      "bytes": 291797,
+      "sha256": "1bab2447e02ab443de53eee48c3fb8da7db8efb8e45c3f9f475980e656ee949b"
+    },
+    {
+      "filename": "nsis-blocks.json",
+      "bytes": 2231,
+      "sha256": "f1392a65b6aaccfc0b45234118d35795d672eb9c92085601aa8b773bf8bff36c"
+    },
+    {
+      "filename": "payload-files.json",
+      "bytes": 33451,
+      "sha256": "c43654870a1bb26daec26ca544a71fd2cc4168fbaec164aab6c297b90d2fea98"
+    },
+    {
+      "filename": "pe.json",
+      "bytes": 589,
+      "sha256": "eafec5070363359dcebc10fb9e1dac9ef0538901d8264a8261eebbec787ab0ff"
+    },
+    {
+      "filename": "source.txt",
+      "bytes": 334,
+      "sha256": "0a3ffbb4666f7e125dc7eb874106389ee1735f0788afe3d8d030b1143d632141"
+    },
+    {
+      "filename": "static-identity.json",
+      "bytes": 1185,
+      "sha256": "5e4089e6f4164ad362be67370e770bc0a2fc4b39d99671bee7205791827b8913"
+    },
+    {
+      "filename": "supplemental-notices.txt",
+      "bytes": 44450,
+      "sha256": "93fe44c565596a6dd27db0b36d2e8d7f3ddf68eee614adc2fb85e11c0c928f91"
+    },
+    {
+      "filename": "third-party-licenses.json",
+      "bytes": 86495,
+      "sha256": "d53f020b7fb8ab519542b716030196cf055319ccde8cc49e84c9b05661ee5c6c"
+    }
+  ]
+}
