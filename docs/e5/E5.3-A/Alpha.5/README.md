@@ -1,6 +1,8 @@
 # Alpha.5 独立复核记录 · 2026-12-26
 
-**E5.3-A PARTIAL，真实桌面与模型 NOT RUN，E5.3-B 仅设计。** 这份记录不能代替 [Windows 回执](windows-receipt.md)。
+**后续更新**　[宿主机验收与独立复核](host-review.md) 已登记真实模型与安装回执。E5.3-A 仍为 PARTIAL，以下为收到回执之前的工程历史记录。
+
+**前次复核时真实桌面与模型 NOT RUN。** 这份记录不能代替 [Windows 回执](windows-receipt.md)。
 
 ## 版本及证据范围
 

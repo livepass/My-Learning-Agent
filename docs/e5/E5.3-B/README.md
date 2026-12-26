@@ -19,4 +19,6 @@
 
 仅在隔离 Windows 环境使用合成数据。分别验证全新安装、Alpha.5 覆盖升级、迁移中断重试、重启和卸载重装。核对课程、会话、学习证据、设置与工作区均可恢复，旧目录未被新建，未出现重复安装项。验证无文档目录时的回退行为。记录实际路径及测试结论，未执行项单列。
 
-[迁移边界、实现位置与独立验收设计](upgrade-design.md) · [Alpha.5 实际验收回执模板](../E5.3-A/Alpha.5/windows-receipt.md)
+[迁移边界、实现位置与独立验收设计](upgrade-design.md) · [Alpha.5 空白验收回执模板](../E5.3-A/Alpha.5/windows-receipt.md)
+
+[宿主机实测复核](../E5.3-A/Alpha.5/host-review.md) · [独立构建与可移植性预检](preflight.md)
