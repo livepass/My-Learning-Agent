@@ -1371,7 +1371,9 @@ describe("practice page long-term recommendation (C4-B)", () => {
 
 		render(<PracticePage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /记录本次学习结果/ })).toBeTruthy());
-		// The mount already refreshed this concept; count only the finalize path.
+		// The button can render before the initial concept effect runs (PracticePage:312).
+		// Observe that read first so it cannot satisfy or invalidate the finalize assertion.
+		await waitFor(() => expect(learnerStore.loadConceptRecommendation).toHaveBeenCalledWith("concept_closure"));
 		vi.mocked(learnerStore.loadConceptRecommendation).mockClear();
 		fireEvent.click(screen.getByRole("button", { name: /记录本次学习结果/ }));
 
@@ -1399,6 +1401,9 @@ describe("practice page long-term recommendation (C4-B)", () => {
 
 		render(<PracticePage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /记录本次学习结果/ })).toBeTruthy());
+		// The button can render before the initial concept effect runs (PracticePage:312).
+		// Observe that read first so it cannot satisfy or invalidate the finalize assertion.
+		await waitFor(() => expect(learnerStore.loadConceptRecommendation).toHaveBeenCalledWith("concept_closure"));
 		vi.mocked(learnerStore.loadConceptRecommendation).mockClear();
 		fireEvent.click(screen.getByRole("button", { name: /记录本次学习结果/ }));
 
