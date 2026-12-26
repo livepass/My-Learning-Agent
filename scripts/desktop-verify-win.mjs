@@ -114,6 +114,12 @@ if (existsSync(UNPACKED)) {
 		if (packagedHas(relative)) ok(`运行文件 resources/${label}`);
 		else bad(`缺少运行文件 resources/${label}`);
 	}
+	try {
+		require("./project-license.cjs")(ROOT, RESOURCES);
+		ok("resources/LICENSE.txt 与项目 MIT 许可及原作者署名一致");
+	} catch {
+		bad("resources/LICENSE.txt 缺失、非普通文件或与项目 MIT 许可及署名不一致");
+	}
 	if (existsSync(join(RESOURCES, "icon.png"))) ok("托盘图标 resources/icon.png");
 	else bad("缺少 resources/icon.png（托盘与窗口图标会回退）");
 } else {

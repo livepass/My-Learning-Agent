@@ -32,6 +32,12 @@ exports.default = async function afterPack(context) {
   const appDir = join(resourcesDir, "app");
   const asarPath = join(resourcesDir, "app.asar");
 
+  // Alpha.5 included Electron notices but omitted the upstream project MIT text.
+  // Check the actual resource copy before a Windows installer can be produced.
+  if (context.electronPlatformName === "win32") {
+    require("./project-license.cjs")(repoRoot, resourcesDir);
+  }
+
   if (existsSync(asarPath)) {
     const asar = require("@electron/asar");
     const entries = asar.listPackage(asarPath).map((entry) => entry.replace(/\\/g, "/"));
