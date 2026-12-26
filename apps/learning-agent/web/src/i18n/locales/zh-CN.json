@@ -1507,6 +1507,7 @@
     },
     "page": {
       "backToLearn": "返回 AI 学习",
+      "currentCourse": "当前课程 · {{title}}",
       "subtitle": "把「看懂了」，变成一次能独立完成的回答。",
       "title": "练习与反馈"
     },

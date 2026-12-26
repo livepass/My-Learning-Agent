@@ -1384,6 +1384,9 @@ export async function handleSessionsRoutes(
 				// E4.1a: frozen into the question's private provenance and later
 				// into the L1 evidence; `undefined` keeps legacy rows unclassified.
 				courseId: courseContext.status === "course" ? courseContext.courseId : null,
+				// The stored course id scopes evidence, but a model cannot infer the
+				// subject of a shared term like “变量” from that opaque id.
+				courseTitle: courseContext.status === "course" ? courseContext.courseTitle : undefined,
 				allowedSourceIds,
 				// Same path the route already validated: a concurrent delete wins.
 				sessionExists: () => existsSync(sessionPath) && !sessionLifecycle.isBlocked(basename(sessionPath)),

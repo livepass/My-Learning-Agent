@@ -38,6 +38,8 @@ export interface QuestionServiceDeps {
 	 * evidence adapter later reads — never a client-supplied id.
 	 */
 	courseId?: string | null;
+	/** Session-bound subject for generation only. Never accepted from the request body. */
+	courseTitle?: string;
 	/**
 	 * Active L2 source ids of that course. `undefined` = unclassified legacy
 	 * session (global scope); `[]` = course with no material (no candidates).
@@ -330,6 +332,7 @@ export async function generateAndCommitQuestion(
 		{ complete: deps.complete, now: deps.now },
 		{
 			concept_label: conceptLabel,
+			course_title: deps.courseId ? deps.courseTitle : undefined,
 			concept_id: request.concept_id,
 			...(request.goal_id ? { goal_id: request.goal_id } : {}),
 			...(request.kind ? { kind: request.kind } : {}),

@@ -97,15 +97,12 @@ export function PracticePage() {
 		error: learningStore.error,
 	}));
 	const { profile } = useStoreSnapshot(learnerStore, () => ({ profile: learnerStore.profile }));
-	const courseState = useStoreSnapshot(coursesStore, () => {
-		const sessionId = sessionsStore.currentSessionId;
-		const bound = sessionId ? coursesStore.sessionContext(sessionId) : undefined;
-		return {
-			courses: coursesStore.courses,
-			boundCourseId: bound?.context.course?.course_id ?? null,
-			contextKnown: Boolean(bound),
-		};
-	});
+	// Key the binding by the session being rendered. A session switch need
+	// not emit a courses-store change when both contexts are already cached.
+	const courseState = useStoreSnapshot(coursesStore, () => ({
+		courses: coursesStore.courses,
+		contexts: coursesStore.sessionContexts,
+	}));
 	const {
 		conceptRecommendation, conceptRecommendationLoading, conceptRecommendationError,
 	} = useStoreSnapshot(learnerStore, () => ({
@@ -284,10 +281,10 @@ export function PracticePage() {
 	}, [practiceActionIntent]);
 
 	useEffect(() => {
-		if (!practiceActionIntent || !currentSessionId) return;
-		if (coursesStore.sessionContext(currentSessionId)) return;
+		// Manual practice needs the same binding as a recommendation launch.
+		if (!currentSessionId || coursesStore.sessionContext(currentSessionId)) return;
 		void coursesStore.loadSessionContext(currentSessionId);
-	}, [practiceActionIntent, currentSessionId]);
+	}, [currentSessionId]);
 
 	// A review entry names a course too: load the list so the card can show its
 	// title and the "create a conversation in this course" action can name it.
@@ -365,9 +362,20 @@ export function PracticePage() {
 	 * a server `sessionContext` read outranks the cached session row, and
 	 * `null` is the authoritative "unclassified" answer.
 	 */
-	const sessionCourseId = courseState.contextKnown
-		? courseState.boundCourseId
-		: (sessions.find((session) => session.id === currentSessionId)?.course?.course_id ?? null);
+	const binding = currentSessionId ? courseState.contexts[currentSessionId] : undefined;
+	const sessionRow = sessions.find((session) => session.id === currentSessionId);
+	const sessionCourse = binding ? binding.context.course : sessionRow?.course;
+	const sessionCourseId = sessionCourse?.course_id ?? null;
+	// The general profile contains every course. A global first-name match
+	// used to attach a foreign id and trigger the server's correct 409.
+	// Review and action flows retain their own explicit target validation.
+	// A missing session row while the binding loads is not confirmation
+	// of an unclassified session. Only the current question can identify
+	// a continuation then, never a global label lookup.
+	const practiceConcepts = concepts.filter((item) =>
+		(item.course_id ?? null) === sessionCourseId
+		&& (binding !== undefined || sessionRow !== undefined || item.concept_id === question?.concept_id),
+	);
 	/** Only a question still waiting for an answer (or a pending attempt) blocks a new one. */
 	const actionQuestionOpen = Boolean(
 		checkpoint
@@ -984,16 +992,22 @@ export function PracticePage() {
 
 	const onConceptChange = (value: string) => {
 		setConcept(value);
-		const matched = concepts.find((item) => item.concept_name === value.trim());
-		setConceptId(matched?.concept_id);
+		// Only a verified action/continuation can pin a particular identity.
+		// Resolve typed labels at submit time, after any late profile/binding read.
+		setConceptId(undefined);
 	};
 
 	const generate = async () => {
 		const label = concept.trim();
-		if (!label || !canGenerate || looksLikeSyntheticConceptLabel(label)) return;
+		if (!label || !canGenerate || !currentSessionId || looksLikeSyntheticConceptLabel(label)) return;
+		const matches = practiceConcepts.filter((item) => item.concept_name?.trim() === label);
+		const selected = matches.find((item) => item.concept_id === conceptId)
+			?? (matches.length === 1 ? matches[0] : undefined);
+		// Without a proven match the server derives the id from the bound
+		// course and topic. Never borrow a same-name id from another course.
 		const ok = await learningStore.generate({
 			concept: label,
-			...(conceptId ? { concept_id: conceptId } : {}),
+			...(selected ? { concept_id: selected.concept_id } : {}),
 			...(goalId ? { goal_id: goalId } : {}),
 			...(kind ? { kind } : {}),
 			allow_model_fallback: allowModelFallback,
@@ -1002,7 +1016,7 @@ export function PracticePage() {
 			...(generationMode === "continuation" && checkpoint?.last_completed_attempt_id
 				? { after_attempt_id: checkpoint.last_completed_attempt_id }
 				: {}),
-		});
+		}, { sessionId: currentSessionId });
 		if (ok) setNextQuestionOpen(false);
 	};
 
@@ -1020,7 +1034,7 @@ export function PracticePage() {
 		// question is ordinary practice, not a due review the URL still claims.
 		if (reviewQuestionActive) exitReviewMode();
 		if (!concept.trim()) {
-			const matched = concepts.find((item) => item.concept_id === question?.concept_id);
+			const matched = practiceConcepts.find((item) => item.concept_id === question?.concept_id);
 			const label = trustedConceptLabel(matched?.concept_id ?? question?.concept_id ?? "", matched?.concept_name);
 			if (matched && label) {
 				setConcept(label);
@@ -1144,7 +1158,7 @@ export function PracticePage() {
 			kind={kind}
 			goalId={goalId}
 			allowModelFallback={allowModelFallback}
-			concepts={concepts}
+			concepts={practiceConcepts}
 			goals={goals}
 			generating={learning.isGenerating}
 			generateError={learning.generateError}
@@ -1582,7 +1596,9 @@ export function PracticePage() {
 			<div className="mla-page-head">
 				<div>
 					<h1>{t("practice.page.title")}</h1>
-					<p>{t("practice.page.subtitle")}</p>
+					<p>{sessionCourse?.title
+						? t("practice.page.currentCourse", { title: sessionCourse.title })
+						: t("practice.page.subtitle")}</p>
 				</div>
 				<div className="mla-page-meta">
 					<Button onClick={() => navigate("learn", { history: "push" })}>{t("practice.page.backToLearn")}</Button>

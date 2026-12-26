@@ -25,6 +25,7 @@ let port: number;
 let child: ChildProcess;
 let provider: Server;
 let providerCalls = 0;
+let lastProviderBody = "";
 let courseA: string;
 let courseC: string;
 
@@ -76,6 +77,7 @@ beforeAll(async () => {
 		req.on("data", (chunk) => { body += String(chunk); });
 		req.on("end", () => {
 			providerCalls += 1;
+			lastProviderBody = body;
 			const kind = body.includes("题目类型必须是 application")
 				? "application"
 				: body.includes("题目类型必须是 transfer") ? "transfer" : "free_recall";
@@ -221,6 +223,30 @@ it("R108: a declared action for another concept is a client error", async () => 
 	expect(response.status).toBe(400);
 	expect(await response.json()).toMatchObject({ error: "invalid_request" });
 	expect(providerCalls).toBe(callsBefore);
+});
+
+it("grounds the same topic in the bound course, and refuses a foreign id before generation", async () => {
+	const create = async (title: string) => (await (await post("/api/courses", { title })).json() as { course_id: string }).course_id;
+	const python = await create("Python 编程");
+	const math = await create("基础数学");
+	await seed([state({ course_id: math, concept_name: "变量", concept_id: "math.variable" })]);
+	const session = await newSession(python);
+	const calls = providerCalls;
+	const wrong = await generate(session, { concept: "变量", concept_id: "math.variable" }, "wrong_course");
+	expect(wrong.status).toBe(409);
+	expect(await wrong.json()).toMatchObject({ error: "concept_course_mismatch" });
+	expect(providerCalls).toBe(calls);
+	const ids = new Set<string>();
+	for (const [sid, title, other] of [[session, "Python 编程", "基础数学"], [await newSession(math), "基础数学", "Python 编程"]]) {
+		const res = await generate(sid, { concept: "变量", concept_id: undefined }, "same_topic");
+		expect(res.status).toBe(200);
+		const response = await res.json() as { question: { concept_id: string } };
+		ids.add(response.question.concept_id);
+		expect(lastProviderBody).toContain("知识点：变量");
+		expect(lastProviderBody).toContain(title);
+		expect(lastProviderBody).not.toContain(other);
+	}
+	expect(ids.size).toBe(2);
 });
 
 it("R109: ordinary practice without a declaration is still allowed", async () => {
