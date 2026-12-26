@@ -127,16 +127,22 @@ describe("goal archiving: generic topic matching", () => {
 });
 
 describe("mastery deltas", () => {
-	it("applies the documented fixed increments per event type", () => {
+	it("does not award mastery for a bare practice attempt (E5.3-A-R2.4.2 P0-03)", () => {
 		const profile = createDefaultProfile();
 		const ctx = { concept_ids: ["programming.python.decorators"] };
 
-		applyLearningEventToProfile(profile, createLearningEvent("default", "exercise_attempt", ctx, {}), { updateSummary: false });
+		applyLearningEventToProfile(
+			profile,
+			createLearningEvent("default", "exercise_attempt", ctx, { result: "incorrect", score: 0.23 }),
+			{ updateSummary: false },
+		);
 		const after = profile.knowledge_states[0].mastery;
 
-		// Initial mastery is 0.05 (ensureKnowledgeState), then +MASTERY_DELTAS.exercise_attempt.
-		expect(MASTERY_DELTAS.exercise_attempt).toBe(0.03);
-		expect(after).toBeCloseTo(0.05 + 0.03, 6);
+		// The attempt is only a practice fact. Its score comes from the
+		// authoritative evidence projection; a fixed reward here would both
+		// reward a wrong answer and double-count the same answer.
+		expect(MASTERY_DELTAS.exercise_attempt).toBeUndefined();
+		expect(after).toBeCloseTo(0.05, 6);
 	});
 
 	it("prefers an explicit derived_signals.mastery_delta over the defaults", () => {
@@ -195,6 +201,20 @@ describe("E4.1a course attribution of knowledge states", () => {
 		applyLearningEventToProfile(profile, attempt("concept_legacy", "course_python"));
 		expect(profile.knowledge_states).toHaveLength(1);
 		expect(profile.knowledge_states[0].course_id).toBeUndefined();
+		expect(profile.knowledge_states[0].evidence_ids).toHaveLength(2);
+	});
+
+	it("E5.3-A-R2.4.2: a structured event's trusted course_id creates course-owned states", () => {
+		const profile = createDefaultProfile();
+		const explained = createLearningEvent("default", "concept_explained", { concept_ids: ["concept_math_var"] }, { topic: "变量" });
+		explained.course_id = "course_math";
+		applyLearningEventToProfile(profile, explained, { updateSummary: false });
+		const practiced = createLearningEvent("default", "exercise_attempt", { concept_ids: ["concept_math_var"] }, { result: "incorrect" });
+		practiced.course_id = "course_math";
+		applyLearningEventToProfile(profile, practiced, { updateSummary: false });
+
+		expect(profile.knowledge_states).toHaveLength(1);
+		expect(profile.knowledge_states[0]).toMatchObject({ concept_id: "concept_math_var", course_id: "course_math", mastery: 0.05 });
 		expect(profile.knowledge_states[0].evidence_ids).toHaveLength(2);
 	});
 });

@@ -200,6 +200,11 @@ function legacyEvidence(event: LearningEvent, conceptId: string): LearningEviden
 		evaluator: event.event_type === "self_assessed" ? "self" : "model",
 		evaluator_confidence: event.event_type === "self_assessed" ? 0.2 : 0.5,
 		session_id: event.context.session_id,
+		// E5.3-A-R2.4.2: the derived evidence view of a structured event must
+		// carry the same trusted course attribution as the event itself, so
+		// projection, scoring and misconception diagnosis never disagree about
+		// which course owns the concept.
+		...(event.course_id ? { course_id: event.course_id } : {}),
 		metadata: { legacy: true, event_type: event.event_type },
 	};
 }

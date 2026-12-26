@@ -274,13 +274,22 @@ function ensureKnowledgeState(
  * Fixed mastery increments per event type, applied only when an event carries
  * no explicit `derived_signals.mastery_delta`.
  *
+ * E5.3-A-R2.4.2 P0-03: `exercise_attempt` deliberately has NO increment.
+ * An attempt already becomes deterministic evidence through
+ * `evidenceFromEvent`, and the authoritative score comes from the L1 evidence
+ * projection (`record_learning_evidence` / the formal assessment adapter).
+ * Awarding +0.03 here merely because a practice happened would (a) reward an
+ * incorrect answer and (b) score the same answer twice when the formal
+ * evidence record arrives. Keeping the attempt as an exposure/practice fact
+ * preserves the official scoring rules, knowledge states and misconception
+ * diagnosis; only the heuristic reward is removed.
+ *
  * HONESTY NOTE: these are hand-tuned heuristics, not a calibrated model
  * (no forgetting curve, no item difficulty). `mastery` / `confidence` /
  * `stability` in the profile should be read as relative ordering signals
  * ("which concept needs review first"), never as probabilities.
  */
 export const MASTERY_DELTAS: Partial<Record<LearningEvent["event_type"], number>> = {
-	exercise_attempt: 0.03,
 	milestone_reached: 0.02,
 	self_assessed: 0.01,
 };
@@ -299,12 +308,17 @@ function updateKnowledgeFromEvent(profile: LearnerProfile, event: LearningEvent)
 				? event.derived_signals.mastery_delta
 				: (MASTERY_DELTAS[event.event_type] ?? 0);
 
+	// E5.3-A-R2.4.2: a structured learning event carries its trusted course
+	// attribution on the event itself; evidence events keep theirs inside
+	// `evidence`. Replay (including `rebuildLearnerProjection`) reads the same
+	// field, so a state's ownership is reproducible from the ledger.
+	const courseId = event.course_id ?? event.evidence?.course_id;
 	let changed = false;
 	for (const conceptId of conceptIds) {
 		const state = ensureKnowledgeState(
 			profile,
 			conceptId,
-			event.evidence?.course_id,
+			courseId,
 			event.evidence?.concept_label,
 		);
 		const hasSeenEvidence = state.evidence_ids.includes(event.event_id);
