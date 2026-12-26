@@ -4,6 +4,8 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { calculateRetrievability } from "./memory/learner/state-engine.js";
+import { readEventsWithoutRepair } from "./memory/learner/event-log.js";
 import type { LearnerProfile, KnowledgeState } from "./memory/learner/types.js";
 
 /**
@@ -57,7 +59,10 @@ async function startServer(): Promise<void> {
 	const deadline = Date.now() + 80_000;
 	while (Date.now() < deadline) {
 		if (child.exitCode !== null) throw new Error("R1 action-gate server exited before readiness");
-		try { if ((await request("/health")).ok) return; } catch { /* lazy bootstrap */ }
+		try {
+			const health = await request("/health");
+			if (health.ok && (await health.json() as { pid: number }).pid === child.pid) return;
+		} catch { /* lazy bootstrap */ }
 		await new Promise((yes) => setTimeout(yes, 200));
 	}
 	throw new Error("R1 action-gate server readiness timeout");
@@ -89,7 +94,13 @@ beforeAll(async () => {
 				hints: [],
 			};
 			res.writeHead(200, { "Content-Type": "text/event-stream" });
-			const json = JSON.stringify(question);
+			// The fixture grades the submitted answer, never a course name or a guessed turn order.
+			const incorrect = body.includes("answer_wrong_fixture");
+			const json = JSON.stringify(body.includes("judgment") ? {
+				result: incorrect ? "incorrect" : "correct",
+				feedback: incorrect ? "未满足标准" : "满足标准",
+				criteria: [{ criterion_id: "c1", judgment: incorrect ? "not_met" : "met", explanation: "说明" }],
+			} : question);
 			res.write(`data: ${sseChunk(json.slice(0, 60), null)}\n\n`);
 			res.write(`data: ${sseChunk(json.slice(60), null)}\n\n`);
 			res.write(`data: ${sseChunk("", "stop")}\n\n`);
@@ -184,6 +195,77 @@ async function generate(
 		...payload,
 	});
 }
+
+it("Alpha.5: grading a wrong Python answer leaves the math namesake intact across backend restart", async () => {
+	const profile = async () => {
+		const response = await request("/api/learner/profile");
+		expect(response.status).toBe(200);
+		return await response.json() as LearnerProfile;
+	};
+	const attempt = async (title: string, other: string, wrong: boolean) => {
+		const course = await post("/api/courses", { title });
+		expect(course.status).toBe(201);
+		const { course_id } = await course.json() as { course_id: string };
+		const sid = await newSession(course_id);
+		const generated = await generate(sid, { concept: "变量", concept_id: undefined }, "a5_same_label");
+		expect(generated.status).toBe(200);
+		expect(lastProviderBody).toContain(title);
+		expect(lastProviderBody).not.toContain(other);
+		expect(lastProviderBody).toContain("知识点：变量");
+		const { question, checkpoint } = await generated.json() as {
+			question: { question_id: string; question_version: string; concept_id: string };
+			checkpoint: { revision: number };
+		};
+		const base = `/api/sessions/${sid}/learning/attempts`;
+		const attemptId = wrong ? "a5_python" : "a5_math";
+		const saved = await post(base, {
+			attempt_id: attemptId, question_id: question.question_id, question_version: question.question_version,
+			answer: wrong ? "answer_wrong_fixture" : "answer_right_fixture", expected_revision: checkpoint.revision,
+		});
+		expect(saved.status).toBe(200);
+		const savedBody = await saved.json() as { checkpoint: { revision: number } };
+		const evaluated = await post(`${base}/${attemptId}/evaluate`, { revision: savedBody.checkpoint.revision });
+		expect(evaluated.status).toBe(200);
+		const graded = await evaluated.json() as { assessment: { result: string }; checkpoint: { revision: number } };
+		const result = wrong ? "incorrect" : "correct";
+		expect(graded.assessment.result).toBe(result);
+		const finalized = await post(`${base}/${attemptId}/finalize`, { revision: graded.checkpoint.revision });
+		expect(finalized.status).toBe(200);
+		return { course_id, concept_id: question.concept_id, session_id: sid, result };
+	};
+	const math = await attempt("初中数学", "Python 编程", false);
+	const before = (await profile()).knowledge_states.find(k => k.concept_id === math.concept_id);
+	expect(before?.course_id).toBe(math.course_id);
+	expect(before?.evidence_ids.length).toBeGreaterThan(0);
+	const python = await attempt("Python 编程", "初中数学", true);
+	expect(python.concept_id).not.toBe(math.concept_id);
+	const check = async () => {
+		const { knowledge_states, projection } = await profile();
+		// projectKnowledge advances the global clock for every course. Only the
+		// clock-derived recall estimate may differ from the original math state.
+		expect(projection?.as_of).toBeTruthy();
+		const retrievability = calculateRetrievability(
+			before!.last_successful_retrieval_at, before!.stability_days!, new Date(projection!.as_of!),
+		);
+		expect(retrievability).toBeDefined();
+		expect(knowledge_states.find(k => k.concept_id === math.concept_id)).toEqual({ ...before, retrievability });
+		const py = knowledge_states.find(k => k.concept_id === python.concept_id);
+		expect(py?.course_id).toBe(python.course_id);
+		expect(py?.evidence_ids.length).toBeGreaterThan(0);
+		expect(py?.evidence_ids.some(id => before!.evidence_ids.includes(id))).toBe(false);
+		const ledger = await readEventsWithoutRepair(join(home, "data", "learner"));
+		expect(ledger.complete).toBe(true);
+		for (const expected of [math, python]) {
+			const rows = ledger.events.filter(e => e.evidence?.session_id === expected.session_id);
+			expect(rows).toHaveLength(1);
+			expect(rows[0].evidence).toMatchObject(expected);
+		}
+	};
+	await check();
+	await stopServer();
+	await startServer();
+	await check();
+});
 
 it("R101/R108: allows the matching action and refuses a stale action or kind", async () => {
 	await seed([state()]);

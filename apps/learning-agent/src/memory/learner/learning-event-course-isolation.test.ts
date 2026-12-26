@@ -519,6 +519,42 @@ describe("E5.3-A-R2.4.2: learning event & evidence course isolation", () => {
 			.toEqual([env.python.course_id, env.math.course_id, env.math.course_id]);
 	});
 
+	it("Alpha.5: identical misconception text in both courses stays independent after a Python mistake and replay", async () => {
+		const env = await makeRealExtensionEnv();
+		const mistake = () => eventParams(["变量"], {
+			derived_signals: { misconception_candidates: ["认为变量的值不能变化"] },
+		});
+		await run(env, "record_learning_event", mistake(), MATH_SESSION, "a5_math_event");
+		await run(env, "record_learning_evidence", evidenceParams("变量"), MATH_SESSION, "a5_math_grade");
+		const baseline = await loadProfile(env.learnerDir);
+		const math = baseline.misconceptions.filter(m => m.concept_id === env.mathId);
+		expect(math).toHaveLength(1);
+		expect(math[0].evidence_ids.length).toBeGreaterThan(0);
+		const before = stateSnapshot(baseline, env.mathId);
+		expect(before?.course_id).toBe(env.math.course_id);
+
+		await run(env, "record_learning_event", mistake(), PY_SESSION, "a5_py_event");
+		await run(env, "record_learning_evidence", evidenceParams("变量", { result: "incorrect", score: 0 }),
+			PY_SESSION, "a5_py_grade");
+		const check = async () => {
+			const profile = await loadProfile(env.learnerDir);
+			// Projection rebuild folds events and derived legacy evidence in
+			// different passes. Compare every ID including duplicates, ignoring order.
+			const current = stateSnapshot(profile, env.mathId)!;
+			expect({ ...current, evidence_ids: current.evidence_ids.slice().sort() })
+				.toEqual({ ...before, evidence_ids: before!.evidence_ids.slice().sort() });
+			expect(profile.misconceptions.filter(m => m.concept_id === env.mathId)).toEqual(math);
+			const py = profile.misconceptions.filter(m => m.concept_id === env.pythonId);
+			expect(py).toHaveLength(1);
+			expect(py[0].misconception_id).not.toBe(math[0].misconception_id);
+			expect(py[0].evidence_ids.length).toBeGreaterThan(0);
+			expect(py[0].evidence_ids.some(id => math[0].evidence_ids.includes(id))).toBe(false);
+		};
+		await check();
+		await rebuildLearnerProjection(env.learnerDir);
+		await check();
+	});
+
 	it("F30: two same-name concepts complete explain → practice → grading → evidence → profile → restart independently", async () => {
 		const env = await makeRealExtensionEnv();
 		const snapshot = async () => {
