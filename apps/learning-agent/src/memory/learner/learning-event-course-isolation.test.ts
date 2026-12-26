@@ -1,7 +1,7 @@
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExtensionAPI, ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { deriveConceptId } from "../../shared/concept-id.js";
@@ -553,6 +553,60 @@ describe("E5.3-A-R2.4.2: learning event & evidence course isolation", () => {
 		await check();
 		await rebuildLearnerProjection(env.learnerDir);
 		await check();
+	});
+
+	it("LearnSpace rehearsal: a synthetic L1 snapshot relocated to a new root preserves both course bindings and non-empty misconceptions", async () => {
+		// Only freshDir fixtures are involved. This tests data portability, not
+		// the installer or a production migration. No source discovery or merge.
+		const env = await makeRealExtensionEnv();
+		const plan = await env.courseStore.createPlan(env.math.course_id, { title: "数学变量验收计划" });
+		for (const [session, suffix] of [[MATH_SESSION, "math"], [PY_SESSION, "python"]] as const) {
+			await run(env, "record_learning_event", eventParams(["变量"], {
+				derived_signals: { misconception_candidates: ["变量的值不能变化"] },
+			}), session, "relocate_event_" + suffix);
+			await run(env, "record_learning_evidence", evidenceParams("变量", session === PY_SESSION
+				? { result: "incorrect", score: 0 } : { result: "correct", score: 1 }), session, "relocate_grade_" + suffix);
+		}
+		const original = await loadProfile(env.learnerDir);
+		const events = await loadEvents(env.learnerDir);
+		const courses = await env.courseStore.readState();
+		expect(original.knowledge_states).toHaveLength(2);
+		expect(original.misconceptions).toHaveLength(2);
+		expect(events).toHaveLength(4);
+		await env.courseStore.close();
+
+		const destination = join(await freshDir(), "中文 空格", "LearnSpace", "data");
+		await mkdir(destination, { recursive: true });
+		// Only the three generated fixture subtrees are eligible. Runtime locks
+		// must never be used as a new owner's identity.
+		for (const name of ["courses", "sessions", "learner"]) {
+			await cp(join(env.dir, "data", name), join(destination, name), {
+				recursive: true, force: false, errorOnExist: true,
+				filter: source => basename(source) !== ".writer.lock",
+			});
+		}
+		const next = new CourseStore({ dataDir: destination });
+		const learner = join(destination, "learner");
+		try {
+			expect(await next.readState()).toEqual(courses);
+			expect(await next.getPlan(env.math.course_id, plan.plan_id)).toEqual(plan);
+			for (const [session, expected] of [[MATH_SESSION, env.math], [PY_SESSION, env.python]] as const) {
+				const binding = await resolveCourseContext(next, session);
+				expect(binding).toMatchObject({ status: "course", courseId: expected.course_id });
+				expect(existsSync(join(destination, "sessions", session))).toBe(true);
+			}
+			expect(await loadEvents(learner)).toEqual(events);
+			const loaded = await loadProfile(learner);
+			expect(loaded.knowledge_states).toEqual(original.knowledge_states);
+			expect(loaded.misconceptions).toEqual(original.misconceptions);
+			// A new write in the rehearsal copy must leave the original untouched.
+			await next.createCourse({ title: "仅在副本中创建" });
+			expect(await next.listCourses()).toHaveLength(3);
+			expect(await env.courseStore.readState()).toEqual(courses);
+			expect(await loadEvents(env.learnerDir)).toEqual(events);
+		} finally {
+			await next.close();
+		}
 	});
 
 	it("F30: two same-name concepts complete explain → practice → grading → evidence → profile → restart independently", async () => {
