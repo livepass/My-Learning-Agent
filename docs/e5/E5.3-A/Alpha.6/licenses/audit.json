@@ -1,0 +1,639 @@
+{
+  "installerSHA256": "3b9b3de87a3c0fbd04de05d9304678a7baa4e12cb60f7db454b8d87b6f87e56d",
+  "asarSHA256": "fe2913ab98a56e3e67884a93916e7bb21480d7d0b5a6732a5b01cfd4b8a92354",
+  "instances": [
+    {
+      "dir": "node_modules/@aws-sdk/credential-provider-http",
+      "name": "@aws-sdk/credential-provider-http",
+      "version": "3.972.74",
+      "license": "Apache-2.0",
+      "identity": "aws-release",
+      "repo": "aws/aws-sdk-js-v3",
+      "commit": "c68e50e4a6e0469a20c2894fe8a29c140553ebb8",
+      "manifest": "packages-internal/credential-provider-http/package.json",
+      "manifestSha256": "e65a964f5417bbf3b6ac8f42d0bc996a8443fc091c33fa472ba9e549494afd19",
+      "text": "aws",
+      "locks": [
+        "node_modules/@aws-sdk/credential-provider-http"
+      ],
+      "integrity": "sha512-u91E/hT8f4d1xy0Jl7VG4nVKJ3lxbrZkoBTeSVoJdWBiSEUMwMS/9+e0H/aJVQV//Lt5wuzP+E69v4aRSsNTmw==",
+      "registry": "https://registry.npmjs.org/@aws-sdk%2fcredential-provider-http/3.972.74",
+      "count": 10,
+      "fileListSHA256": "12dc9ca1627b8f16c224c77177f1176bcc8b689b88854f92d1f1d5ae0b8e8f4d",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@aws-sdk/credential-provider-login",
+      "name": "@aws-sdk/credential-provider-login",
+      "version": "3.972.79",
+      "license": "Apache-2.0",
+      "identity": "aws-release",
+      "repo": "aws/aws-sdk-js-v3",
+      "commit": "c68e50e4a6e0469a20c2894fe8a29c140553ebb8",
+      "manifest": "packages-internal/credential-provider-login/package.json",
+      "manifestSha256": "4dbbed7ecb863d91aa157a2764897372779130b4d41ba8ceae72f4832cb4ce34",
+      "text": "aws",
+      "locks": [
+        "node_modules/@aws-sdk/credential-provider-login"
+      ],
+      "integrity": "sha512-L+Z85anONJd8MaiuraO4wRxATCdEejBZ3K3eymzWI5JPXa9sOS9CkIm72PBKqXKX+Z9p9NGMX5AIMXm0LEflgw==",
+      "registry": "https://registry.npmjs.org/@aws-sdk%2fcredential-provider-login/3.972.79",
+      "count": 6,
+      "fileListSHA256": "00d3d2a7298f8479aa30db6a351b2461674c5bc1f0243920db82b84cafeff200",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@aws-sdk/nested-clients",
+      "name": "@aws-sdk/nested-clients",
+      "version": "3.997.46",
+      "license": "Apache-2.0",
+      "identity": "aws-release",
+      "repo": "aws/aws-sdk-js-v3",
+      "commit": "c68e50e4a6e0469a20c2894fe8a29c140553ebb8",
+      "manifest": "packages-internal/nested-clients/package.json",
+      "manifestSha256": "e4bec31375b34f2fb7ed9bf36b53a3c0137a04204723255fd2b2481438a15f75",
+      "text": "aws",
+      "locks": [
+        "node_modules/@aws-sdk/nested-clients"
+      ],
+      "integrity": "sha512-oRxtBcka/JGHGs9l9p9IVajGoTP8vTPmoAzdHGy4Qcy9P5vPnDf6nhIeM/COQNY9k/OahImTRaLkHftoXvfcmQ==",
+      "registry": "https://registry.npmjs.org/@aws-sdk%2fnested-clients/3.997.46",
+      "count": 125,
+      "fileListSHA256": "a3ab210660f596d0590869236fcf4d22802776f04f5e67058da3b05bdd632051",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/chord",
+      "name": "@earendil-works/chord",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/chord/package.json",
+      "manifestSha256": "eefa3ab9a2aa9a58e0076ba4b66e5524819e6f1445da230daa1740dd52e0fa0b",
+      "text": "pi",
+      "locks": [
+        "node_modules/@earendil-works/chord"
+      ],
+      "integrity": "sha512-gsHzKfyQ3t0ZIQ3cLBjJ5Vqy1TYnFyruHIV3g3BwmulCDYe5BW4yT9vaJk9QzN6YANILIO75uzuq+Gdxtzz1og==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fchord/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fchord@1.1.0",
+      "count": 30,
+      "fileListSHA256": "7c9f42ce676f44c882c01cc4ab599e5e4903aff60bf678758aa7ffc0dec27e97",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-agent-core",
+      "name": "@earendil-works/pi-agent-core",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/agent/package.json",
+      "manifestSha256": "424f45867d4aacd6466729cb915bdfc145c1160bcfbf83ece429ed0982fa606b",
+      "text": "pi",
+      "locks": [
+        "node_modules/@earendil-works/pi-agent-core"
+      ],
+      "integrity": "sha512-aX1KZomNCPmwYnXa3OivF3VYLJ+WPUkIJlEIZTgwdOZdY/+oToWTQ334WYpQeOz9POpiYFNMJLPwIhXQ4e48kg==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-agent-core/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-agent-core@1.1.0",
+      "count": 7,
+      "fileListSHA256": "15d5001a96c8e3e0cd09548b835ab2186aa92fc184a08c3bd9b8d975e438a2de",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-ai",
+      "name": "@earendil-works/pi-ai",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/ai/package.json",
+      "manifestSha256": "a8f10d5157b335379ae00edf9c25ae7a15bfc0f3a76107d4376a3779bb5b2995",
+      "text": "pi",
+      "locks": [
+        "apps/learning-agent/node_modules/@earendil-works/pi-ai",
+        "node_modules/@earendil-works/pi-agent-core/node_modules/@earendil-works/pi-ai",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai"
+      ],
+      "integrity": "sha512-1T7LAkc/5Bvc0v6w4vAGVdCrli0o/E0pEmYKTnixu95vSFArBjvbhS/G4ZwI0RUePgf0Imcu0VyqlM4EcXxqfw==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-ai/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-ai@1.1.0",
+      "count": 240,
+      "fileListSHA256": "df1309af280f6c640b06cb908efcffe92da8605084bf82129e4e74bd67a3c4b3",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai",
+      "name": "@earendil-works/pi-ai",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/ai/package.json",
+      "manifestSha256": "a8f10d5157b335379ae00edf9c25ae7a15bfc0f3a76107d4376a3779bb5b2995",
+      "text": "pi",
+      "locks": [
+        "apps/learning-agent/node_modules/@earendil-works/pi-ai",
+        "node_modules/@earendil-works/pi-agent-core/node_modules/@earendil-works/pi-ai",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai"
+      ],
+      "integrity": "sha512-1T7LAkc/5Bvc0v6w4vAGVdCrli0o/E0pEmYKTnixu95vSFArBjvbhS/G4ZwI0RUePgf0Imcu0VyqlM4EcXxqfw==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-ai/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-ai@1.1.0",
+      "count": 829,
+      "fileListSHA256": "ea2e4ae220a112ed1e721d9c3db717c89e7d6796bdb1462b9d18e361b52f5c36",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-codemode",
+      "name": "@earendil-works/pi-codemode",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/codemode/package.json",
+      "manifestSha256": "db29ead32ca3101649e20b6c9bacfdbf1196bd8e95248b66ed621c48440acf03",
+      "text": "pi",
+      "locks": [
+        "node_modules/@earendil-works/pi-codemode"
+      ],
+      "integrity": "sha512-8Asc2AzhoNaXS1snmRFa96OhcWIlFM5k1Kuiz6p2DvIYgi5QHQccRAmDVY9oO92TzWrizpvQpconZGQ7JhlI7Q==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-codemode/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-codemode@1.1.0",
+      "count": 11,
+      "fileListSHA256": "8149f64adeceec74ad25965036f2d5ef8d7211d146729268ebcd6a48a938e317",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-coding-agent",
+      "name": "@earendil-works/pi-coding-agent",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/coding-agent/package.json",
+      "manifestSha256": "c662a36f8bc47843393a60dc8616a34dfcc8376e8fcc96dbc2f1020c60e38e2a",
+      "text": "pi",
+      "locks": [
+        "node_modules/@earendil-works/pi-coding-agent"
+      ],
+      "integrity": "sha512-SeEi/4hdcHNgA9UWlefZl7ZZpm3dzi2OoxNjDHsBJ9o298LNOtbL4DGKgitlEj6uCTccvtw6f2hlCkTPVJ2RXg==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-coding-agent/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-coding-agent@1.1.0",
+      "count": 338,
+      "fileListSHA256": "ec29d851dcee2d656f15e67174ba58717b7137b3b96e7bd7f515d5e423f00c47",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-mcp",
+      "name": "@earendil-works/pi-mcp",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/mcp/package.json",
+      "manifestSha256": "b61c43c796932f5ac9b7762be0e2fe0e6bdd3d0a9cdba8d5297442ead22aa387",
+      "text": "pi",
+      "locks": [
+        "node_modules/@earendil-works/pi-mcp"
+      ],
+      "integrity": "sha512-xGKwvu3SvVTeoIx8Z7UGoJprB4VK20wKORMhufcWGx61fIauhu3J+UqfB5eeoF1oE/geYBA598K6nh1SdABQkg==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-mcp/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-mcp@1.1.0",
+      "count": 20,
+      "fileListSHA256": "0510a285e97d559deda810093a5a2d1c94a08d37d831c36ab18ac2687550a500",
+      "shippedNotices": [
+        {
+          "key": "LICENSES/modelcontextprotocol-typescript-sdk.txt",
+          "bytes": 1071,
+          "sha256": "5e13dbbc1d120fc2a03cecde7c91424ae2d7de11b63d58ded2f4431e261ee50d"
+        }
+      ],
+      "tarNotices": [
+        "LICENSES/modelcontextprotocol-typescript-sdk.txt"
+      ],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-telemetry",
+      "name": "@earendil-works/pi-telemetry",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/telemetry/package.json",
+      "manifestSha256": "60409cbe4a3d9c15c681ea5020709c31b95f2a854c35ee78f531f19bcd99d8e7",
+      "text": "pi",
+      "locks": [
+        "node_modules/@earendil-works/pi-telemetry"
+      ],
+      "integrity": "sha512-8gAK05/2pPozZZz6hCLOi8x2vsqzvsmO9gG92kbvuvTPm0qMHaFlaXX98ndXsrOi5pmzha7vNLguuG4+0Rgxjw==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-telemetry/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-telemetry@1.1.0",
+      "count": 7,
+      "fileListSHA256": "79a8df2c3b0baa6ada219f23986d69ff829330bff0c5daa864c48d0f7cd0b49e",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@earendil-works/pi-tui",
+      "name": "@earendil-works/pi-tui",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "earendil-works/pi",
+      "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+      "manifest": "packages/tui/package.json",
+      "manifestSha256": "25d27adb55392f5bfa4f354f5b5e070f1d5dcb1bb3ef92af244b08541a3ba51d",
+      "text": "pi",
+      "locks": [
+        "node_modules/@earendil-works/pi-tui"
+      ],
+      "integrity": "sha512-v7wkS0y2ErZvZkSfemqd9RrBZJ5x6p8Ujsv7NdJj01IXJyFM0kNL6rMdcKcvTe7EVTd6ugvDB9VPZSoaBF9QxQ==",
+      "registry": "https://registry.npmjs.org/@earendil-works%2fpi-tui/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/@earendil-works%2fpi-tui@1.1.0",
+      "count": 62,
+      "fileListSHA256": "03e49a5d777f561a65de47a67ce5edd89bae6508084def373758b2a024a976dc",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/@esbuild/win32-x64",
+      "name": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "identity": "gitHead",
+      "repo": "evanw/esbuild",
+      "commit": "609683d892977362a0f99026cb74b96263d728a9",
+      "manifest": "npm/@esbuild/win32-x64/package.json",
+      "manifestSha256": "89382df45735edcd917c492a810ab514920fa07d36c653cdc122bdfd8f526964",
+      "text": "esbuild",
+      "locks": [
+        "node_modules/@esbuild/win32-x64"
+      ],
+      "integrity": "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==",
+      "registry": "https://registry.npmjs.org/@esbuild%2fwin32-x64/0.28.2",
+      "count": 2,
+      "fileListSHA256": "5bbc52fb4b7ea95ec1c22fb189164a3cdda617ce6206af6f76a724abad441ff3",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": []
+    },
+    {
+      "dir": "node_modules/@tokenizer/token",
+      "name": "@tokenizer/token",
+      "version": "0.3.0",
+      "license": "MIT",
+      "identity": "gitHead",
+      "repo": "Borewit/tokenizer-token",
+      "commit": "e068a455370090f44c757946b8571bb3fb1f117e",
+      "manifest": "package.json",
+      "manifestSha256": "17a56b5bea3a89c3fc67b4b75769414c6c4910e483cd47da1d2a2b02c3ffaa69",
+      "text": "token",
+      "locks": [
+        "node_modules/@tokenizer/token"
+      ],
+      "integrity": "sha512-OvjF+z51L3ov0OyAU0duzsYuvO01PH7x4t6DJx+guahgTnBHkhJdG7soQeTSFLWN3efnHyibZ4Z8l2EuWwJN3A==",
+      "registry": "https://registry.npmjs.org/@tokenizer%2ftoken/0.3.0",
+      "count": 1,
+      "fileListSHA256": "907ad7efd1f0f720cc71be8d89579429a40f552c75df57b40bbbc4971744c7a3",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "bugs",
+        "keywords"
+      ]
+    },
+    {
+      "dir": "node_modules/axios/node_modules/agent-base",
+      "name": "agent-base",
+      "version": "6.0.2",
+      "license": "MIT",
+      "identity": "gitHead",
+      "repo": "TooTallNate/node-agent-base",
+      "commit": "c4b8ea2e1a11bae023bb09b708050a50418204e9",
+      "manifest": "package.json",
+      "manifestSha256": "05daa619e51686fd21d15f987f943f6692c56b9f489f555cbaf42a4263d5c5e8",
+      "text": "agent-base",
+      "locks": [
+        "node_modules/axios/node_modules/agent-base"
+      ],
+      "integrity": "sha512-RZNwNclF7+MS/8bDg70amg32dyeZGZxiDuQmZxKLAlQjr3jGyLx+4Kkk58UO7D2QdgFIQCovuSuZESne6RG6XQ==",
+      "registry": "https://registry.npmjs.org/agent-base/6.0.2",
+      "count": 3,
+      "fileListSHA256": "7af956ec65ce8f62685ed212fad9acefff9ad356aca12ffd0581e767d8c4b641",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "bugs",
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/axios/node_modules/https-proxy-agent",
+      "name": "https-proxy-agent",
+      "version": "5.0.1",
+      "license": "MIT",
+      "identity": "gitHead",
+      "repo": "TooTallNate/node-https-proxy-agent",
+      "commit": "d0d80cc0482f20495aa8595f802e1a9f3b1b3409",
+      "manifest": "package.json",
+      "manifestSha256": "d41d9127cbed43df8e2d404bfaf41361942a8afeb82eb57ccf8515e04eb33d1d",
+      "text": "https-proxy-agent",
+      "locks": [
+        "node_modules/axios/node_modules/https-proxy-agent"
+      ],
+      "integrity": "sha512-dFcAjpTQFgoLMzC2VwU+C/CbS7uRL0lWmxDITmqm7C+7F0Odmj6s9l6alZc6AELXhrnggM2CeWSXHGOdX2YtwA==",
+      "registry": "https://registry.npmjs.org/https-proxy-agent/5.0.1",
+      "count": 4,
+      "fileListSHA256": "ef79f42fa830bd6c3bf9e0434747d45fd70e73ab3b6232fbff63f75077f1271a",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "bugs",
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/data-uri-to-buffer",
+      "name": "data-uri-to-buffer",
+      "version": "4.0.1",
+      "license": "MIT",
+      "identity": "gitHead",
+      "repo": "TooTallNate/node-data-uri-to-buffer",
+      "commit": "85cd8c854aefbf1bb636789d80364cfac8ea1583",
+      "manifest": "package.json",
+      "manifestSha256": "ad4f90a737ab5d8af4dad265e9218456e3779ca5beb70df38dd5feecf80121dd",
+      "text": "data-uri-to-buffer",
+      "locks": [
+        "node_modules/data-uri-to-buffer"
+      ],
+      "integrity": "sha512-0R9ikRb668HB7QDxT1vkpuUBtqc53YyAwMwGeUFKRojY/NWKvdZ+9UYtRfGmhqNbRkTSVpMbmyhXipFFv2cb/A==",
+      "registry": "https://registry.npmjs.org/data-uri-to-buffer/4.0.1",
+      "count": 2,
+      "fileListSHA256": "365ddb373ad6e3ca7ee523719a5a694ffbde713fc1b28005c9cd8e7c9636a14a",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "bugs",
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/proxy-agent-negotiate",
+      "name": "proxy-agent-negotiate",
+      "version": "1.1.0",
+      "license": "MIT",
+      "identity": "npm-provenance",
+      "repo": "TooTallNate/proxy-agents",
+      "commit": "b7e5f7ccce1a3ac5b339cc4c587974e8989cbc16",
+      "manifest": "packages/negotiate/package.json",
+      "manifestSha256": "22afa667fffb3ada1f7d56955ed59f396936f80c55ce09a229fe0afb3247c77a",
+      "text": null,
+      "locks": [
+        "node_modules/proxy-agent-negotiate"
+      ],
+      "integrity": "sha512-N8IBcM3UgCVzz2L2Lqv8DVntDnnC8/hiV4nEDUPkqq72TPUgYWjQc+bdZlBPZK9LzPAvOY//gAt0S0DApoOXWQ==",
+      "registry": "https://registry.npmjs.org/proxy-agent-negotiate/1.1.0",
+      "provenance": "https://registry.npmjs.org/-/npm/v1/attestations/proxy-agent-negotiate@1.1.0",
+      "count": 2,
+      "fileListSHA256": "9304f30b08ee51a167051f03e461882b428e19ff82d116537e950e15329336ee",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/standardwebhooks",
+      "name": "standardwebhooks",
+      "version": "1.1.1",
+      "license": "MIT",
+      "identity": "gitHead",
+      "repo": "standard-webhooks/standard-webhooks",
+      "commit": "b4d2c14fc5b4ccff3ff271e3b087dff812254c59",
+      "manifest": "libraries/javascript/package.json",
+      "manifestSha256": "686397f0f0202e0b693cfd3f6241d7a8da3df326f9642867a484fbbd295690b6",
+      "text": "standardwebhooks",
+      "locks": [
+        "node_modules/standardwebhooks"
+      ],
+      "integrity": "sha512-bCbX9ZEyFkWPsRz7Bl3NuQUJohmwGSev/yhr7vhaGPlc4AfIrspIRa6cPTBuI1ItmrTDJ4d/S2hCsfe4+vQGnQ==",
+      "registry": "https://registry.npmjs.org/standardwebhooks/1.1.1",
+      "count": 3,
+      "fileListSHA256": "277e8a412782c568de9bec5bc1bb2f6f58eee9a9dd026e33b8abea186d1dac14",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "keywords",
+        "scripts"
+      ]
+    },
+    {
+      "dir": "node_modules/tr46",
+      "name": "tr46",
+      "version": "0.0.3",
+      "license": "MIT",
+      "identity": "gitHead",
+      "repo": "Sebmaster/tr46.js",
+      "commit": "a8009f9ce80ff5dbe71dd71e203afe4e4c878d28",
+      "manifest": "package.json",
+      "manifestSha256": "615087f58ee138fd35c2b414c355b72e36e5919725b8aecc1c34f6a5585b9779",
+      "text": null,
+      "locks": [
+        "node_modules/tr46"
+      ],
+      "integrity": "sha512-N3WMsuqV66lT30CrXNbEjx4GEwlow3v6rr4mCcv6prnfwhS01rkgyFdjPNBYd9br7LpXV1+Emh01fHnq2Gdgrw==",
+      "registry": "https://registry.npmjs.org/tr46/0.0.3",
+      "count": 3,
+      "fileListSHA256": "4ca12393f4cf077ebf376a1eeff98c110679b8750933a3e80ddc3492b2520ee9",
+      "shippedNotices": [],
+      "tarNotices": [],
+      "packedJsonChanges": [
+        "bugs",
+        "keywords",
+        "scripts"
+      ]
+    }
+  ],
+  "texts": {
+    "aws": {
+      "location": "https://raw.githubusercontent.com/aws/aws-sdk-js-v3/c68e50e4a6e0469a20c2894fe8a29c140553ebb8/LICENSE",
+      "sourceSHA256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+      "sha256": "edea91454b811f127fbdea3d86f378f6719bd372ed440abf82b232f6fca06c3d",
+      "bytes": 11352
+    },
+    "pi": {
+      "location": "https://raw.githubusercontent.com/earendil-works/pi/abe508e1b89912adde45528136c3221eb69acdd7/LICENSE",
+      "sourceSHA256": "0457f5bcec3b3b211605dfb5d1a49042fd638f3686a410fe099c24a25af13c48",
+      "sha256": "0457f5bcec3b3b211605dfb5d1a49042fd638f3686a410fe099c24a25af13c48",
+      "bytes": 1069
+    },
+    "esbuild": {
+      "location": "https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/LICENSE.md",
+      "sourceSHA256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "bytes": 1069
+    },
+    "xxhash": {
+      "location": "https://raw.githubusercontent.com/evanw/esbuild/609683d892977362a0f99026cb74b96263d728a9/internal/xxhash/LICENSE.txt",
+      "sourceSHA256": "f566a9f97bacdaf00d9f21dd991e81dc11201c4e016c86b470799429a1c9a79c",
+      "sha256": "f566a9f97bacdaf00d9f21dd991e81dc11201c4e016c86b470799429a1c9a79c",
+      "bytes": 1068
+    },
+    "token": {
+      "location": "https://raw.githubusercontent.com/Borewit/tokenizer-token/e068a455370090f44c757946b8571bb3fb1f117e/README.md",
+      "sourceSHA256": "844148fa5d91a03c6ada823a207f43aabdcd4c79d73ceb2276571127787c9228",
+      "sha256": "5afe81139ac26493b81d65ccb95527ead465918e2490bd464d695789f53676cc",
+      "bytes": 1069
+    },
+    "agent-base": {
+      "location": "https://raw.githubusercontent.com/TooTallNate/node-agent-base/c4b8ea2e1a11bae023bb09b708050a50418204e9/README.md",
+      "sourceSHA256": "f1425c3b72330fe4fb2aa5a2fb152e939bdf534692a32b5f0b38f74147b98556",
+      "sha256": "ab672126b3ed9cb54d8daa42e04c5d64ea2ffccd51f106f3999b8164fc9d3c76",
+      "bytes": 1107
+    },
+    "https-proxy-agent": {
+      "location": "https://raw.githubusercontent.com/TooTallNate/node-https-proxy-agent/d0d80cc0482f20495aa8595f802e1a9f3b1b3409/README.md",
+      "sourceSHA256": "32f0856d2c43df7d05cca960fdee84e1e38ab545bd7b2186433dfa41aa90a712",
+      "sha256": "ab672126b3ed9cb54d8daa42e04c5d64ea2ffccd51f106f3999b8164fc9d3c76",
+      "bytes": 1107
+    },
+    "data-uri-to-buffer": {
+      "location": "https://raw.githubusercontent.com/TooTallNate/node-data-uri-to-buffer/85cd8c854aefbf1bb636789d80364cfac8ea1583/README.md",
+      "sourceSHA256": "a7cc4332acfa1f9b6530e01aac77fefe74f2efa32579215fddaa473013f9a25c",
+      "sha256": "ba2491b7586f4c41bfcc52d2b9a954b7798d8e3e096cb4d1c4adf73edef119c9",
+      "bytes": 1107
+    },
+    "standardwebhooks": {
+      "location": "https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/b4d2c14fc5b4ccff3ff271e3b087dff812254c59/libraries/LICENSE",
+      "sourceSHA256": "5ec8c7b26b64d881a6706617bed25c049f97f2f35de034c756de8546fd6dbe27",
+      "sha256": "5ec8c7b26b64d881a6706617bed25c049f97f2f35de034c756de8546fd6dbe27",
+      "bytes": 1088
+    }
+  },
+  "unicode": {
+    "url": "https://www.unicode.org/Public/idna/8.0.0/IdnaMappingTable.txt",
+    "sourceSHA256": "5e9f5929130b713e698162ac5b60a99ccfb831606686b1c50777cd920b55dee2",
+    "key": "node_modules/tr46/lib/mappingTable.json",
+    "sha256": "b6b39724dca9011113a08d9d6910204062b58169e98952acdfbd19bf2c31bbff",
+    "count": 8179
+  },
+  "extra": {
+    "evidence": {
+      "go": {
+        "url": "https://raw.githubusercontent.com/golang/go/c19862e5f8415b4f24b189d065ed739517c548ba/LICENSE",
+        "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+      },
+      "sys": {
+        "url": "https://raw.githubusercontent.com/golang/sys/c0bba94af5f85fbad9f6dc2e04ed5b8fac9696cf/LICENSE",
+        "sha256": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067"
+      },
+      "unicodeCurrent": {
+        "url": "https://www.unicode.org/license.txt",
+        "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+      }
+    },
+    "noticeFileCount": 213,
+    "normalizedMatches": {
+      "aws": [
+        "node_modules/@aws-sdk/core/LICENSE"
+      ],
+      "pi": [],
+      "esbuild": [],
+      "xxhash": [],
+      "standardwebhooks": [],
+      "token": [],
+      "agent-base": [
+        "node_modules/@earendil-works/pi-ai/node_modules/https-proxy-agent/LICENSE",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/agent-base/LICENSE",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/http-proxy-agent/LICENSE",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/https-proxy-agent/LICENSE",
+        "node_modules/agent-base/LICENSE",
+        "node_modules/http-proxy-agent/LICENSE",
+        "node_modules/https-proxy-agent/LICENSE",
+        "node_modules/https-proxy-agent/node_modules/agent-base/LICENSE"
+      ],
+      "https-proxy-agent": [
+        "node_modules/@earendil-works/pi-ai/node_modules/https-proxy-agent/LICENSE",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/agent-base/LICENSE",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/http-proxy-agent/LICENSE",
+        "node_modules/@earendil-works/pi-coding-agent/node_modules/https-proxy-agent/LICENSE",
+        "node_modules/agent-base/LICENSE",
+        "node_modules/http-proxy-agent/LICENSE",
+        "node_modules/https-proxy-agent/LICENSE",
+        "node_modules/https-proxy-agent/node_modules/agent-base/LICENSE"
+      ],
+      "data-uri-to-buffer": []
+    }
+  }
+}

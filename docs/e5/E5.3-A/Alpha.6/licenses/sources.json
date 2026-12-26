@@ -1,0 +1,211 @@
+[
+  {
+    "name": "@aws-sdk/credential-provider-http",
+    "version": "3.972.74",
+    "license": "Apache-2.0",
+    "identity": "aws-release",
+    "repo": "aws/aws-sdk-js-v3",
+    "commit": "c68e50e4a6e0469a20c2894fe8a29c140553ebb8",
+    "manifest": "packages-internal/credential-provider-http/package.json",
+    "manifestSha256": "e65a964f5417bbf3b6ac8f42d0bc996a8443fc091c33fa472ba9e549494afd19",
+    "text": "aws"
+  },
+  {
+    "name": "@aws-sdk/credential-provider-login",
+    "version": "3.972.79",
+    "license": "Apache-2.0",
+    "identity": "aws-release",
+    "repo": "aws/aws-sdk-js-v3",
+    "commit": "c68e50e4a6e0469a20c2894fe8a29c140553ebb8",
+    "manifest": "packages-internal/credential-provider-login/package.json",
+    "manifestSha256": "4dbbed7ecb863d91aa157a2764897372779130b4d41ba8ceae72f4832cb4ce34",
+    "text": "aws"
+  },
+  {
+    "name": "@aws-sdk/nested-clients",
+    "version": "3.997.46",
+    "license": "Apache-2.0",
+    "identity": "aws-release",
+    "repo": "aws/aws-sdk-js-v3",
+    "commit": "c68e50e4a6e0469a20c2894fe8a29c140553ebb8",
+    "manifest": "packages-internal/nested-clients/package.json",
+    "manifestSha256": "e4bec31375b34f2fb7ed9bf36b53a3c0137a04204723255fd2b2481438a15f75",
+    "text": "aws"
+  },
+  {
+    "name": "@earendil-works/chord",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/chord/package.json",
+    "manifestSha256": "eefa3ab9a2aa9a58e0076ba4b66e5524819e6f1445da230daa1740dd52e0fa0b",
+    "text": "pi"
+  },
+  {
+    "name": "@earendil-works/pi-agent-core",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/agent/package.json",
+    "manifestSha256": "424f45867d4aacd6466729cb915bdfc145c1160bcfbf83ece429ed0982fa606b",
+    "text": "pi"
+  },
+  {
+    "name": "@earendil-works/pi-ai",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/ai/package.json",
+    "manifestSha256": "a8f10d5157b335379ae00edf9c25ae7a15bfc0f3a76107d4376a3779bb5b2995",
+    "text": "pi"
+  },
+  {
+    "name": "@earendil-works/pi-codemode",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/codemode/package.json",
+    "manifestSha256": "db29ead32ca3101649e20b6c9bacfdbf1196bd8e95248b66ed621c48440acf03",
+    "text": "pi"
+  },
+  {
+    "name": "@earendil-works/pi-coding-agent",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/coding-agent/package.json",
+    "manifestSha256": "c662a36f8bc47843393a60dc8616a34dfcc8376e8fcc96dbc2f1020c60e38e2a",
+    "text": "pi"
+  },
+  {
+    "name": "@earendil-works/pi-mcp",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/mcp/package.json",
+    "manifestSha256": "b61c43c796932f5ac9b7762be0e2fe0e6bdd3d0a9cdba8d5297442ead22aa387",
+    "text": "pi"
+  },
+  {
+    "name": "@earendil-works/pi-telemetry",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/telemetry/package.json",
+    "manifestSha256": "60409cbe4a3d9c15c681ea5020709c31b95f2a854c35ee78f531f19bcd99d8e7",
+    "text": "pi"
+  },
+  {
+    "name": "@earendil-works/pi-tui",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "earendil-works/pi",
+    "commit": "abe508e1b89912adde45528136c3221eb69acdd7",
+    "manifest": "packages/tui/package.json",
+    "manifestSha256": "25d27adb55392f5bfa4f354f5b5e070f1d5dcb1bb3ef92af244b08541a3ba51d",
+    "text": "pi"
+  },
+  {
+    "name": "@esbuild/win32-x64",
+    "version": "0.28.2",
+    "license": "MIT",
+    "identity": "gitHead",
+    "repo": "evanw/esbuild",
+    "commit": "609683d892977362a0f99026cb74b96263d728a9",
+    "manifest": "npm/@esbuild/win32-x64/package.json",
+    "manifestSha256": "89382df45735edcd917c492a810ab514920fa07d36c653cdc122bdfd8f526964",
+    "text": "esbuild"
+  },
+  {
+    "name": "@tokenizer/token",
+    "version": "0.3.0",
+    "license": "MIT",
+    "identity": "gitHead",
+    "repo": "Borewit/tokenizer-token",
+    "commit": "e068a455370090f44c757946b8571bb3fb1f117e",
+    "manifest": "package.json",
+    "manifestSha256": "17a56b5bea3a89c3fc67b4b75769414c6c4910e483cd47da1d2a2b02c3ffaa69",
+    "text": "token"
+  },
+  {
+    "name": "agent-base",
+    "version": "6.0.2",
+    "license": "MIT",
+    "identity": "gitHead",
+    "repo": "TooTallNate/node-agent-base",
+    "commit": "c4b8ea2e1a11bae023bb09b708050a50418204e9",
+    "manifest": "package.json",
+    "manifestSha256": "05daa619e51686fd21d15f987f943f6692c56b9f489f555cbaf42a4263d5c5e8",
+    "text": "agent-base"
+  },
+  {
+    "name": "https-proxy-agent",
+    "version": "5.0.1",
+    "license": "MIT",
+    "identity": "gitHead",
+    "repo": "TooTallNate/node-https-proxy-agent",
+    "commit": "d0d80cc0482f20495aa8595f802e1a9f3b1b3409",
+    "manifest": "package.json",
+    "manifestSha256": "d41d9127cbed43df8e2d404bfaf41361942a8afeb82eb57ccf8515e04eb33d1d",
+    "text": "https-proxy-agent"
+  },
+  {
+    "name": "data-uri-to-buffer",
+    "version": "4.0.1",
+    "license": "MIT",
+    "identity": "gitHead",
+    "repo": "TooTallNate/node-data-uri-to-buffer",
+    "commit": "85cd8c854aefbf1bb636789d80364cfac8ea1583",
+    "manifest": "package.json",
+    "manifestSha256": "ad4f90a737ab5d8af4dad265e9218456e3779ca5beb70df38dd5feecf80121dd",
+    "text": "data-uri-to-buffer"
+  },
+  {
+    "name": "proxy-agent-negotiate",
+    "version": "1.1.0",
+    "license": "MIT",
+    "identity": "npm-provenance",
+    "repo": "TooTallNate/proxy-agents",
+    "commit": "b7e5f7ccce1a3ac5b339cc4c587974e8989cbc16",
+    "manifest": "packages/negotiate/package.json",
+    "manifestSha256": "22afa667fffb3ada1f7d56955ed59f396936f80c55ce09a229fe0afb3247c77a",
+    "text": null
+  },
+  {
+    "name": "standardwebhooks",
+    "version": "1.1.1",
+    "license": "MIT",
+    "identity": "gitHead",
+    "repo": "standard-webhooks/standard-webhooks",
+    "commit": "b4d2c14fc5b4ccff3ff271e3b087dff812254c59",
+    "manifest": "libraries/javascript/package.json",
+    "manifestSha256": "686397f0f0202e0b693cfd3f6241d7a8da3df326f9642867a484fbbd295690b6",
+    "text": "standardwebhooks"
+  },
+  {
+    "name": "tr46",
+    "version": "0.0.3",
+    "license": "MIT",
+    "identity": "gitHead",
+    "repo": "Sebmaster/tr46.js",
+    "commit": "a8009f9ce80ff5dbe71dd71e203afe4e4c878d28",
+    "manifest": "package.json",
+    "manifestSha256": "615087f58ee138fd35c2b414c355b72e36e5919725b8aecc1c34f6a5585b9779",
+    "text": null
+  }
+]
