@@ -1,3 +1,4 @@
+import { sessionDisplayName } from "../session-display-name.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appStore } from "../../stores/app-store.js";
@@ -723,7 +724,7 @@ export function LearnPage() {
 
 	/** One row, shared by the welcome history and the conversation sidebar. */
 	const renderSessionRow = (session: SessionMeta) => {
-		const name = session.name || t("learn.history.unnamed");
+		const name = sessionDisplayName(session, t("learn.history.unnamed"));
 		return (
 			<LearnSessionRow
 				key={session.id}

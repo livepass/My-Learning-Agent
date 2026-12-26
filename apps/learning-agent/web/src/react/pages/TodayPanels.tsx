@@ -1,3 +1,4 @@
+import { sessionDisplayName } from "../session-display-name.js";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -328,7 +329,7 @@ export function TodaySessions({
 			) : (
 				<div className="mla-today-session-list">
 					{sessions.map((session) => {
-						const name = session.name || t("today.rail.untitledSession");
+						const name = sessionDisplayName(session, t("today.rail.untitledSession"));
 						const preview = session.preview && session.preview !== name
 							? session.preview
 							: t("today.rail.messageCount", { count: session.messageCount });

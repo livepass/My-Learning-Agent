@@ -1,3 +1,4 @@
+import { KnowledgeSource } from "./KnowledgeSource.js";
 import { useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDown } from "lucide-react";
@@ -131,7 +132,7 @@ export function KnowledgeRow({
 				 */}
 				<div className="mla-knowledge-row__identity">
 					<div className="mla-knowledge-row__name">{state.concept_name}</div>
-					<div className="mla-knowledge-row__domain">{state.domain || state.concept_id}</div>
+					<div className="mla-knowledge-row__domain"><KnowledgeSource state={state} fallback={state.concept_id} /></div>
 				</div>
 				<div className="mla-knowledge-row__mastery">
 					<div className="mla-knowledge-row__progress">

@@ -1,3 +1,4 @@
+import { sessionDisplayName } from "../../session-display-name.js";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -314,11 +315,11 @@ export function LearnStartPanel(props: LearnStartPanelProps) {
 							<button
 								type="button"
 								className="mla-welcome-recent-card"
-								aria-label={t("learn.welcome.resumeRecent", { name: recent.name || t("learn.history.unnamed") })}
+								aria-label={t("learn.welcome.resumeRecent", { name: sessionDisplayName(recent, t("learn.history.unnamed")) })}
 								onClick={() => props.onResumeRecent(recent)}
 							>
 								<span className="mla-welcome-recent-copy">
-									<strong>{recent.name || t("learn.history.unnamed")}</strong>
+									<strong>{sessionDisplayName(recent, t("learn.history.unnamed"))}</strong>
 									<span>{recent.preview || t("learn.history.noMessages")}</span>
 								</span>
 								<ChevronRight size={16} aria-hidden="true" />

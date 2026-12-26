@@ -1,3 +1,4 @@
+import { sessionDisplayName } from "../session-display-name.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { recommendationReasonText } from "./recommendation-copy.js";
@@ -1441,7 +1442,7 @@ export function PracticePage() {
 									<option value="">{t("practice.review.selectSession")}</option>
 									{sessions.map((session) => (
 										<option key={session.id} value={session.id}>
-											{session.name || session.preview || session.id}
+											{sessionDisplayName(session, session.preview || t("learn.history.unnamed"))}
 										</option>
 									))}
 								</select>

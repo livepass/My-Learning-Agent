@@ -1,3 +1,4 @@
+import { QuestionPrompt } from "../QuestionPrompt.js";
 import { useTranslation } from "react-i18next";
 import { Loader2, Pause, Play, RotateCcw, X } from "lucide-react";
 import type {
@@ -182,7 +183,7 @@ export function LearnContextPanel({
 					{question ? (
 						<div>
 							<span className="mla-overline">{t("learn.status.currentQuestion")}</span>
-							<p className="mla-text" style={{ margin: "6px 0 0" }}>{question.prompt}</p>
+							<QuestionPrompt prompt={question.prompt} compact />
 							<span className="mla-small mla-muted">
 								{t("learn.status.questionMeta", {
 									id: question.question_id,

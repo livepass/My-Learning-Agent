@@ -372,6 +372,29 @@ describe("practice page answering and evaluation", () => {
 		expect(screen.getByRole("button", { name: /提交作答/ })).toBeTruthy();
 	});
 
+	it("submits the original identity and answer without presenting prompt markup to scoring", async () => {
+		const prompt = "预测输出\n```python\nx = 5\nprint(x)\n```";
+		const frozen = Object.freeze({ ...savedQuestion, prompt });
+		api.getLearningState.mockResolvedValue({ exists: true, checkpoint: awaitingCheckpoint(2), questions: [frozen] });
+		api.submitAnswer.mockResolvedValue({
+			created: true,
+			attempt: { attempt_id: "a1", question_id: "q_saved", question_version: "1", accepted_at: "x" },
+			checkpoint: awaitingCheckpoint(3, "a1"),
+		});
+		render(<PracticePage />);
+		const input = await screen.findByLabelText("你的回答");
+		expect(document.querySelector(".mla-practice-prompt pre code")?.textContent).toBe("x = 5\nprint(x)");
+		fireEvent.change(input, { target: { value: "5" } });
+		fireEvent.click(screen.getByRole("button", { name: /提交作答/ }));
+		await screen.findByRole("button", { name: /开始评分/ });
+		expect(api.submitAnswer).toHaveBeenCalledTimes(1);
+		const [id, payload] = api.submitAnswer.mock.calls[0];
+		expect(id).toBe("s1.jsonl");
+		expect(payload).toEqual({ attempt_id: expect.any(String), question_id: "q_saved", question_version: "1", answer: "5", expected_revision: 2 });
+		expect(payload).not.toHaveProperty("prompt");
+		expect(frozen.prompt).toBe(prompt);
+	});
+
 	it("submits the answer and reveals the evaluate button", async () => {
 		api.getLearningState.mockResolvedValue({
 			exists: true,

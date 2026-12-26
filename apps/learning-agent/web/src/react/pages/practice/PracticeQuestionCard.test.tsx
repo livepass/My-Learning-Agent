@@ -142,3 +142,44 @@ describe("PracticeQuestionCard — i18n", () => {
 		expect(screen.getByText("Review")).toBeTruthy();
 	});
 });
+
+describe("structured practice prompts", () => {
+	afterEach(() => document.documentElement.removeAttribute("data-theme"));
+
+	it.each(["light", "dark"])("keeps code indentation, prose and the original question in %s", theme => {
+		document.documentElement.dataset.theme = theme;
+		const prompt = [
+			"预测输出，不运行程序。", "  ```python", "x = [1, 2]", "if x:", "    x.append(3)", "  ```",
+			"第二段", "```", "print(x)", "```", "请解释原因。",
+		].join("\r\n");
+		const frozen = Object.freeze({ ...question, prompt });
+		card({ question: frozen });
+		const view = document.querySelector(".mla-practice-prompt")!;
+		expect(Array.from(view.children, el => el.tagName)).toEqual(["P", "PRE", "P", "PRE", "P"]);
+		expect(Array.from(view.querySelectorAll("pre > code"), el => el.textContent))
+			.toEqual(["x = [1, 2]\nif x:\n    x.append(3)", "print(x)"]);
+		expect(view.textContent).not.toContain("```");
+		expect(view.textContent).toContain("第二段");
+		expect(frozen.prompt).toBe(prompt);
+		expect(screen.getByTestId("answer-slot")).toBeTruthy();
+	});
+
+	it.each(["不完整\n```python\n    print(1)", "仅行内 ```python```", "```python title\nx = 3\n```"])(
+		"leaves unpaired or unsupported input as text: %s", prompt => {
+			card({ question: { ...question, prompt } });
+			const view = document.querySelector(".mla-practice-prompt")!;
+			expect(view.textContent).toBe(prompt);
+			expect(view.querySelector("pre")).toBeNull();
+		},
+	);
+
+	it("does not enable links, media or HTML and preserves an incomplete trailing block", () => {
+		const raw = '[text](https://example.invalid) ![x](x) <img src=x> <script>bad()</script>';
+		const tail = "```python\n\tincomplete";
+		card({ question: { ...question, prompt: [raw, "```html", raw, "```", tail].join("\n") } });
+		const view = document.querySelector(".mla-practice-prompt")!;
+		expect(view.querySelector("a,img,video,script,iframe")).toBeNull();
+		expect(view.querySelector("code")?.textContent).toBe(raw);
+		expect(view.lastElementChild?.textContent).toBe(tail);
+	});
+});

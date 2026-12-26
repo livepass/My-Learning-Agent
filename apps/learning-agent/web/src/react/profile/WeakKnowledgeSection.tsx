@@ -1,3 +1,4 @@
+import { KnowledgeSource } from "./KnowledgeSource.js";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle } from "lucide-react";
 import type { KnowledgeState } from "../../types/learner.js";
@@ -108,9 +109,9 @@ export function WeakKnowledgeSection({ weakConcepts, totalConcepts, unknownCount
 								{displayName(state, t("profile.weak.namePending"))}
 							</strong>
 							<KnowledgeStateBadge stateLabel={state.state_label} />
-							{state.domain ? (
-								<span className="text-xs text-[var(--inno-text-subtle)]">{state.domain}</span>
-							) : null}
+							<span className="text-xs text-[var(--inno-text-muted)] [overflow-wrap:anywhere] empty:hidden">
+								<KnowledgeSource state={state} />
+							</span>
 						</div>
 						{action ? (
 							<p className="m-0 text-[13px] leading-relaxed text-[var(--inno-text-muted)] [overflow-wrap:anywhere]">

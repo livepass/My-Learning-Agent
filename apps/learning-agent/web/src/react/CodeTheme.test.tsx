@@ -97,6 +97,22 @@ afterEach(() => {
 });
 
 describe("E5.3-A-R2.4 P1: code rendering follows the app theme", () => {
+	it.each(["light", "dark"])("uses readable theme tokens for structured questions and course labels (%s)", theme => {
+		const src = resolve(process.cwd(), "apps/learning-agent/web/src");
+		const css = readFileSync(resolve(src, "react/shell/shell.css"), "utf-8");
+		const themes = readFileSync(resolve(src, "themes.css"), "utf-8");
+		const palette = themes.split(':root[data-theme="' + theme + '"]')[1].split("}")[0];
+		const color = (key: string) => palette.split("--inno-" + key + ":")[1].split(";")[0].trim();
+		const pre = css.split(".mla-question-blocks > pre {")[1].split("}")[0];
+		expect(pre).toContain("color: var(--inno-text)");
+		expect(pre).toContain("background: var(--inno-surface-muted)");
+		expect(pre).toContain("overflow-x: auto");
+		expect(css).toMatch(/\.mla-question-blocks > pre > code\s*\{[^}]*color:\s*inherit/);
+		expect(css).toMatch(/\.mla-knowledge-row__domain\s*\{[^}]*color:\s*var\(--inno-text-muted\)/);
+		expect(contrast(color("text"), color("surface-muted"))).toBeGreaterThanOrEqual(4.5);
+		expect(contrast(color("text-muted"), color("surface"))).toBeGreaterThanOrEqual(4.5);
+	});
+
 	it("A01/A02: light and dark palettes are readable with >= 4.5:1 contrast", async () => {
 		const light = render(<MarkdownArtifact content={PYTHON_SAMPLE} />);
 		await waitForHighlight(light.container);
