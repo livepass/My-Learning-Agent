@@ -88,7 +88,7 @@ export function MisconceptionsSection({ title }: { title: string }) {
 	 * flow uses. `resume_question` / `resume_attempt` only open the conversation
 	 * that already holds the work — nothing is re-generated or re-submitted.
 	 */
-	const continueRepair = async (item: Misconception) => {
+	const continueRepair = async (item: Misconception, allowModel: boolean) => {
 		const key = recordKey(item);
 		if (inFlightRef.current.has(key)) return;
 		inFlightRef.current.add(key);
@@ -151,7 +151,7 @@ export function MisconceptionsSection({ title }: { title: string }) {
 				concept: view.concept_id,
 				concept_id: view.concept_id,
 				kind: "application",
-				allow_model_fallback: true,
+				allow_model_fallback: allowModel,
 				intent: "misconception_verification",
 				repair_offer_id: offer.offer_id,
 				...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),
@@ -261,7 +261,7 @@ export function MisconceptionsSection({ title }: { title: string }) {
 							summaryUnavailable={!summary && !state.evidenceLoading}
 							onRequestReview={requestReview}
 							onContinuePractice={continuePractice}
-							onContinueRepair={(target) => void continueRepair(target)}
+							onContinueRepair={(target, allowModel) => void continueRepair(target, allowModel)}
 							continueRepairBusy={continuationState?.busy === true}
 							{...(continuationState?.message ? { continueRepairMessage: continuationState.message } : {})}
 						/>

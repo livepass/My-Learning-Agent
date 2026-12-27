@@ -98,6 +98,7 @@ function SourceRow({ courseId, source, busy }: { courseId: string; source: Cours
 						{source.source?.title || source.source_id}
 					</strong>
 					{statusBadge(source)}
+					{status === "indexed" && !source.source?.sealed ? <Badge>{t("materials.legacy")}</Badge> : null}
 					<Badge>{source.source?.source_type || t("course.library.unknownType")}</Badge>
 				</div>
 				<div className="mla-source-meta">
@@ -307,6 +308,7 @@ export function CourseLibraryPanel({ courseId }: { courseId: string }) {
 						<h2>{t("course.library.title")}</h2>
 						<span className="mla-small mla-muted">
 							{t("course.library.indexedSummary", { indexed, total: state.sources.length })}
+							{" · "}{t("materials.ingest")}
 						</span>
 					</div>
 					<div className="mla-toolbar">

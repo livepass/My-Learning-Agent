@@ -291,25 +291,22 @@ function GeneratePlanDialog({
 	onGenerate: (input: { basis: PlanBasis; daily_minutes: number; target_date?: string; foundation?: string }) => Promise<boolean>;
 }) {
 	const { t } = useTranslation();
-	const [basis, setBasis] = useState<PlanBasis>(hasMaterial ? "course_material" : "model_knowledge");
+	const [basis, setBasis] = useState<PlanBasis>("course_material");
 	const [minutes, setMinutes] = useState(String(defaultMinutes));
 	const [targetDate, setTargetDate] = useState("");
 	const [foundation, setFoundation] = useState("");
 	const [localError, setLocalError] = useState<string | null>(null);
 
-	// `hasMaterial` is false while the source list is still loading, so a
-	// mount-time default would silently pick "model general knowledge" for a
-	// course that does have indexed material. Follow the loaded answer until the
-	// learner picks a basis themselves.
-	const [basisChosen, setBasisChosen] = useState(false);
-	useEffect(() => {
-		if (!open || basisChosen) return;
-		setBasis(hasMaterial ? "course_material" : "model_knowledge");
-	}, [open, hasMaterial, basisChosen]);
+	// Missing or loading sources never grant consent to model-only generation.
+	useEffect(() => { if (!open) setBasis("course_material"); }, [open]);
 
 	if (!open) return null;
 
 	const submit = async () => {
+		if (basis === "course_material" && !hasMaterial) {
+			setLocalError(t("course.plan.noMaterial"));
+			return;
+		}
 		const minutesValue = Number(minutes);
 		if (!Number.isFinite(minutesValue) || minutesValue < 5 || minutesValue > 720) {
 			setLocalError(t("course.plan.errors.minutesRange"));
@@ -337,7 +334,7 @@ function GeneratePlanDialog({
 				</p>
 				<label className="mla-field">
 					<span>{t("course.plan.basisLabel")}</span>
-					<Select value={basis} disabled={pending} onValueChange={(value) => { setBasisChosen(true); setBasis(value as PlanBasis); }}>
+					<Select value={basis} disabled={pending} onValueChange={(value) => { setBasis(value as PlanBasis); }}>
 						<SelectTrigger aria-label={t("course.plan.basisLabel")}><SelectValue /></SelectTrigger>
 						<SelectContent>
 							<SelectOption value="course_material" label={t("course.plan.basisMaterial")}
@@ -602,7 +599,7 @@ export function CoursePlanPanel({ courseId }: { courseId: string }) {
 		void coursesStore.loadSuggestions(courseId, selectedPlanId);
 	}, [courseId, selectedPlanId]);
 
-	const hasMaterial = state.sources.some((source) => source.source?.status === "indexed");
+	const hasMaterial = state.sources.some(source => source.source?.status === "indexed" && source.source.sealed);
 	const defaultMinutes = state.courseSettings?.daily_minutes ?? 30;
 	const editing = editingPlanId !== null && editingPlanId === selectedPlanId;
 	const goalOptions = (state.courseLearner?.goals ?? []).map((goal) => ({ goal_id: goal.goal_id, title: goal.title }));
@@ -923,7 +920,7 @@ export function CoursePlanPanel({ courseId }: { courseId: string }) {
 				}}
 			/>
 
-			<GeneratePlanDialog
+			<GeneratePlanDialog key={courseId}
 				open={generateOpen}
 				pending={state.pendingAction === "generate_plan"}
 				error={coursesStore.feedback?.tone === "error" ? courseFeedbackText(coursesStore.feedback) : null}

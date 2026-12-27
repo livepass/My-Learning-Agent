@@ -8,7 +8,7 @@ import { learnerStore } from "../../stores/learner-store.js";
 import { sessionsStore } from "../../stores/sessions-store.js";
 import { coursesStore } from "../../stores/courses-store.js";
 import { useStoreSnapshot } from "../hooks.js";
-import { Badge, Button, Card, EmptyState, Textarea, inputCls } from "../ui/index.js";
+import { Badge, Button, Card, EmptyState, Switch, Textarea, inputCls } from "../ui/index.js";
 import { navigate } from "../shell/navigation.js";
 import type { PublicLearningQuestion } from "../../api/learning.js";
 import { getLearningActionContext, getLearningRecommendations } from "../../api/learner.js";
@@ -119,7 +119,7 @@ export function PracticePage() {
 	const [conceptId, setConceptId] = useState<string | undefined>(undefined);
 	const [goalId, setGoalId] = useState("");
 	const [kind, setKind] = useState<PublicLearningQuestion["kind"] | "">("");
-	const [allowModelFallback, setAllowModelFallback] = useState(true);
+	const [allowModelFallback, setAllowModelFallback] = useState(false);
 	const [nextQuestionOpen, setNextQuestionOpen] = useState(false);
 	// C4-C: review preparation. The URL names the intent; this state only mirrors
 	// it for rendering and is re-read on back/forward.
@@ -153,7 +153,7 @@ export function PracticePage() {
 	const [reviewLabel, setReviewLabel] = useState("");
 	const [reviewLabelConfirmed, setReviewLabelConfirmed] = useState(false);
 	const [reviewKind, setReviewKind] = useState<"free_recall" | "application" | "transfer">("free_recall");
-	const [reviewFallback, setReviewFallback] = useState(true);
+	const [reviewFallback, setReviewFallback] = useState(false);
 	const [reviewGenerating, setReviewGenerating] = useState(false);
 	const [reviewActionError, setReviewActionError] = useState<string | null>(null);
 	const [creatingReviewSession, setCreatingReviewSession] = useState(false);
@@ -367,6 +367,16 @@ export function PracticePage() {
 	const sessionRow = sessions.find((session) => session.id === currentSessionId);
 	const sessionCourse = binding ? binding.context.course : sessionRow?.course;
 	const sessionCourseId = sessionCourse?.course_id ?? null;
+	const [actionFallback, setActionFallback] = useState(false);
+	const [verificationFallback, setVerificationFallback] = useState(false);
+	useEffect(() => {
+		setAllowModelFallback(false);
+		setReviewFallback(false);
+		setActionFallback(false);
+		setVerificationFallback(false);
+	}, [currentSessionId, sessionCourseId, reviewIntent?.conceptId, reviewIntent?.courseId,
+		misconceptionReview.courseId, misconceptionReview.sessionId, practiceActionIntent?.conceptId,
+		practiceActionIntent?.courseId, practiceActionIntent?.action, misconceptionReview.intent?.misconceptionId]);
 	// The general profile contains every course. A global first-name match
 	// used to attach a foreign id and trigger the server's correct 409.
 	// Review and action flows retain their own explicit target validation.
@@ -784,7 +794,7 @@ export function PracticePage() {
 				concept: freshLabel,
 				concept_id: fresh.concept.concept_id,
 				...(kind ? { kind } : {}),
-				allow_model_fallback: true,
+				allow_model_fallback: actionFallback,
 				...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),
 				...(verification ?? {}),
 				// Verification practice is ordinary practice tied to the teaching
@@ -1189,7 +1199,7 @@ export function PracticePage() {
 			if (reviewGeneratingMisconception) return;
 			setReviewGeneratingMisconception(true);
 			try {
-				const result = await misconceptionReview.generate();
+				const result = await misconceptionReview.generate(verificationFallback);
 				if (!result.ok) return;
 				const sessionId = misconceptionReview.sessionId;
 				navigate("practice", {
@@ -1219,7 +1229,12 @@ export function PracticePage() {
 						</Button>
 					</div>
 				</div>
-				<MisconceptionReviewPrep
+				<div className="mla-inline mla-small">
+						<Switch checked={verificationFallback} disabled={reviewGeneratingMisconception} onChange={setVerificationFallback}
+							aria-label={t("practice.generator.allowFallback")} />
+						{t("practice.generator.allowFallback")}
+					</div>
+					<MisconceptionReviewPrep
 					state={misconceptionReview}
 					generating={reviewGeneratingMisconception}
 					onGenerate={() => void generateReview()}
@@ -1245,6 +1260,11 @@ export function PracticePage() {
 					</div>
 				</div>
 				<div className="mla-practice mla-review-prep">
+					<div className="mla-inline mla-small">
+						<Switch checked={actionFallback} disabled={actionBusy} onChange={setActionFallback}
+							aria-label={t("practice.generator.allowFallback")} />
+						{t("practice.generator.allowFallback")}
+					</div>
 					<PracticeActionPrep
 						intent={practiceActionIntent}
 						state={effectiveActionContext}

@@ -84,6 +84,7 @@ export interface CourseSourceBinding {
 
 /** Public manifest summary; `status` is processing state, never ownership. */
 export interface CourseSourceSummary {
+	sealed?: boolean;
 	title: string;
 	status: ManifestStatus;
 	source_type: string;
@@ -1064,4 +1065,20 @@ export function conflictRevision(error: unknown): number | undefined {
 export function courseErrorCode(error: unknown): string | undefined {
 	const code = (error as { data?: { error?: unknown } } | undefined)?.data?.error;
 	return typeof code === "string" ? code : undefined;
+}
+
+export interface MaterialAnswer {
+	course_id: string;
+	status: "ok" | "empty" | "l2_disabled" | "changed" | "uncited" | "not_ready" | "failed";
+	points?: Array<{ id: string; quote: string; explanation: string }>;
+	results: Array<{
+		id: string; source_id: string; title: string; version: string; ordinal: number;
+		page_start?: number; heading_path?: string; excerpt: string;
+	}>;
+}
+
+export function materialAnswer(courseId: string, query: string, mode: "lookup" | "lesson", sessionId?: string) {
+	return apiFetch<MaterialAnswer>('/api/courses/' + encodeURIComponent(courseId) + '/material-answer', {
+		method: "POST", body: JSON.stringify({ query, mode, session_id: sessionId }),
+	});
 }

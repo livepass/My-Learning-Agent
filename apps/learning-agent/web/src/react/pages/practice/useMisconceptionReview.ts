@@ -69,7 +69,7 @@ export interface MisconceptionReviewState {
 	 * handle is the server's, and the request carries no concept, course or
 	 * misconception identity beyond what the stored target already fixes.
 	 */
-	generate: () => Promise<{ ok: true; questionId: string | null } | { ok: false; message: string }>;
+	generate: (allowModel?: boolean) => Promise<{ ok: true; questionId: string | null } | { ok: false; message: string }>;
 }
 
 export function useMisconceptionReview(): MisconceptionReviewState {
@@ -292,7 +292,7 @@ export function useMisconceptionReview(): MisconceptionReviewState {
 	 * frozen target, not from this field. Sending the description as the topic
 	 * would let a misconception statement become the question's subject.
 	 */
-	const generate = useCallback(async () => {
+	const generate = useCallback(async (allowModel = false) => {
 		const live = intentRef.current;
 		const target = offer;
 		if (!live || !target || !sessionId || busy) {
@@ -321,7 +321,7 @@ export function useMisconceptionReview(): MisconceptionReviewState {
 				concept: live.conceptId,
 				concept_id: live.conceptId,
 				kind: "application",
-				allow_model_fallback: true,
+				allow_model_fallback: allowModel,
 				intent: "misconception_verification",
 				repair_offer_id: target.offer_id,
 				...(afterAttemptId ? { after_attempt_id: afterAttemptId } : {}),

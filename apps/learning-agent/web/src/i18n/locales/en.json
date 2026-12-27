@@ -1,4 +1,28 @@
 {
+  "materials": {
+    "only": "Course materials only",
+    "local": "Lookup stays local. An AI lesson sends your keyword and up to three excerpts to the model and may incur costs. Neither is added to chat.",
+    "query": "Exact phrase from the text (2–200 characters)",
+    "find": "Find excerpts",
+    "useAI": "Allow AI chat to use model knowledge",
+    "ai": "AI generated · May go beyond the materials",
+    "failed": "Request incomplete. Check the course materials and model status.",
+    "confirm": "Allow model knowledge before starting this AI lesson.",
+    "legacy": "Missing version digest. Upload the original again.",
+    "ingest": "Chat attachments are not course sources. Upload a text-bearing file and wait for indexing. Searchable does not mean cited.",
+    "mixed": "Model knowledge allowed if no match is found. Questions show their source.",
+    "practice": "Course materials only. Matching excerpts are sent to the model. Citations do not guarantee correctness.",
+    "lesson": "Explain using course excerpts",
+    "attribution": "AI lesson · Quotes match this snapshot. Verify the explanation yourself.",
+    "errors": {
+      "empty": "No reliable match. Try another phrase or add materials. No model request.",
+      "changed": "Course or material unavailable or changed. Result withheld. Search again.",
+      "l2_disabled": "Course search unavailable. No model request.",
+      "uncited": "Insufficient evidence or invalid citations. Lesson withheld.",
+      "not_ready": "Model unavailable. Local lookup is still available.",
+      "failed": "No usable model response. Try again later."
+    }
+  },
   "common": {
     "save": "Save",
     "cancel": "Cancel",
@@ -43,8 +67,8 @@
   },
   "desktop": {
     "closeDialog": {
-      "title": "Close My Learning Agent",
-      "message": "How would you like to close My Learning Agent?",
+      "title": "Close LearnSpace",
+      "message": "How would you like to close LearnSpace?",
       "detail": "Choose “Close window” to keep the app running in the background, or “Quit app” to stop the background service. Check “Remember my choice” to use it next time. You can change it later in Settings > General.",
       "buttons": {
         "hide": "Close window",
@@ -1135,7 +1159,7 @@
       "basisLabel": "Planning basis",
       "basisMaterial": "Based on course materials (each task cites a material location)",
       "basisModel": "Based on general model knowledge (no citations)",
-      "noMaterial": "This course has no usable materials, so planning can only use general model knowledge.",
+      "noMaterial": "Upload searchable course materials or explicitly choose general model knowledge.",
       "foundationOptional": "Additional notes (optional)",
       "foundationPlaceholder": "e.g. I already know basic syntax and want to focus on decorators and async.",
       "generating": "Generating…",

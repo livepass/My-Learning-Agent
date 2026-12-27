@@ -310,8 +310,8 @@ ipcMain.handle("inno-set-theme-preference", (event, preference) => {
 });
 
 let closeDialogCopy = {
-  title: "关闭 My Learning Agent",
-  message: "要如何关闭 My Learning Agent？",
+  title: "关闭 LearnSpace",
+  message: "要如何关闭 LearnSpace？",
   detail: "选择“关闭窗口”会让应用继续在后台运行；选择“退出应用”会停止后台服务。勾选“记住我的选择”后，下次将直接使用该选择，也可以在设置 > 通用中修改。",
   buttons: {
     hide: "关闭窗口",
@@ -499,7 +499,7 @@ function openSearchWindow(theme = "light") {
     center: true,
     minWidth: 560,
     minHeight: 420,
-    title: "My Learning Agent Search",
+    title: "LearnSpace Search",
     modal: false,
     titleBarStyle: process.platform === "darwin" ? "hidden" : undefined,
     trafficLightPosition: process.platform === "darwin" ? { x: 16, y: 12 } : undefined,
@@ -829,7 +829,7 @@ function openMainWindow() {
     // The old native 800px floor blocked shrinking before renderer layout ran.
     minWidth: 612,
     minHeight: 600,
-    title: "My Learning Agent",
+    title: "LearnSpace",
     // Keep the macOS traffic lights, but let the renderer own the area below
     // them so the app no longer gets the separate native title-bar strip.
     titleBarStyle: process.platform === "darwin" ? "hidden" : undefined,
@@ -1086,7 +1086,7 @@ async function reportStartupFailure(message) {
   try {
     const result = await dialog.showMessageBox({
       type: "error",
-      title: "My Learning Agent 启动失败",
+      title: "LearnSpace 启动失败",
       message: "本地学习服务未能启动",
       detail: `${message}\n\n日志目录：${logsDir}`,
       buttons: ["重试", "打开日志目录", "退出应用"],
@@ -1530,10 +1530,10 @@ function createTray() {
     return;
   }
   tray = new Tray(image);
-  tray.setToolTip("My Learning Agent");
+  tray.setToolTip("LearnSpace");
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: "打开 My Learning Agent", click: showMainWindow },
+      { label: "打开 LearnSpace", click: showMainWindow },
       { type: "separator" },
       { label: "退出", click: () => quitApplication() },
     ]),
@@ -1559,7 +1559,7 @@ async function offerLegacyImport() {
     const result = await dialog.showMessageBox({
       type: "question",
       title: "发现旧版本数据",
-      message: "检测到旧版 Inno Agent 的学习数据",
+      message: "检测到旧版应用的学习数据",
       detail: `来源：${legacyHome}\n目标：${innoHome}\n\n导入会复制配置、学习记录与资料，原数据保持不动；同名文件不会被覆盖。是否导入？`,
       buttons: ["导入", "暂不导入"],
       defaultId: 1,
