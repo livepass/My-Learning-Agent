@@ -1372,6 +1372,7 @@ export async function handleSessionsRoutes(
 			: undefined;
 
 		const allowedSourceIds = retrievalSourceScope(courseContext);
+		let sourceRevision: string | undefined;
 		let result: QuestionServiceResult;
 		try {
 			result = await generateAndCommitQuestion({
@@ -1388,6 +1389,24 @@ export async function handleSessionsRoutes(
 				// subject of a shared term like “变量” from that opaque id.
 				courseTitle: courseContext.status === "course" ? courseContext.courseTitle : undefined,
 				allowedSourceIds,
+				courseStillCurrent: async () => {
+					const live = await resolveCourseContext(ctx.courseStore, basename(sessionPath));
+					return courseContext.status === "course" && live.status === "course"
+						&& live.courseId === courseContext.courseId && live.courseTitle === courseContext.courseTitle
+						&& !live.courseArchived && live.courseStatus === "in_progress";
+				},
+				sourceStillBound: async (id) => {
+					const live = await resolveCourseContext(ctx.courseStore, basename(sessionPath));
+					if (courseContext.status !== "course" || live.status !== "course"
+						|| live.courseId !== courseContext.courseId || live.courseArchived
+						|| live.courseStatus !== "in_progress" || !live.sourceIds.includes(id)) return false;
+					const binding = await ctx.courseStore?.getSourceBinding(live.courseId, id);
+					if (binding?.status !== "active") return false;
+					// Re-attaching a detached source is also a new authorization.
+					const revision = JSON.stringify([id, binding.binding_id, binding.updated_at]);
+					sourceRevision ??= revision;
+					return sourceRevision === revision;
+				},
 				// Same path the route already validated: a concurrent delete wins.
 				sessionExists: () => existsSync(sessionPath) && !sessionLifecycle.isBlocked(basename(sessionPath)),
 				// E5.2-B1-G11: existence is not write eligibility. This is evaluated

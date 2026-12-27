@@ -112,7 +112,7 @@ export function resolveContainedPath(baseDir: string, userPath: string): string 
 }
 
 /** Async counterpart for request-time reads; dangling links still fail closed. */
-export async function resolveContainedPathAsync(baseDir: string, userPath: string): Promise<string | null> {
+export async function resolveContainedPathAsync(baseDir: string, userPath: string, exactPath = false): Promise<string | null> {
 	const canonicalize = async (target: string): Promise<string | null> => {
 		let ancestor = target;
 		for (;;) {
@@ -134,5 +134,9 @@ export async function resolveContainedPathAsync(baseDir: string, userPath: strin
 	const target = resolve(base, userPath);
 	if (!isWithin(base, target)) return null;
 	const [canonicalBase, canonicalTarget] = await Promise.all([canonicalize(base), canonicalize(target)]);
-	return canonicalBase && canonicalTarget && isWithin(canonicalBase, canonicalTarget) ? target : null;
+	if (!canonicalBase || !canonicalTarget || !isWithin(canonicalBase, canonicalTarget)) return null;
+	// For protected data trees, an alias to a different file *inside* the
+	// allowed root (e.g. a junction from wiki/notes to passages) is unsafe too.
+	if (exactPath && relative(canonicalBase, canonicalTarget) !== relative(base, target)) return null;
+	return target;
 }

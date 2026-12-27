@@ -1,5 +1,5 @@
 import { readManifestAsync } from "../memory/l2/manifest-store.js";
-import { parseFrontmatter } from "../memory/l2/wiki-maintainer.js";
+import { indexedPassage, materialMatch, passageDigest, sourceIntact, verifiedPassage } from "../memory/l2/verified-passage.js";
 import type { L2SearchResult } from "../memory/l2/l2-search.js";
 import type { ManifestEntry } from "../memory/l2/types.js";
 import { readTextAsync } from "../storage/file-store.js";
@@ -15,9 +15,7 @@ import { resolveContainedPathAsync } from "../utils/path-safety.js";
  * not one of these units is rejected later, which is what makes fabricated
  * chapters/pages impossible to store.
  *
- * Reading order is the fallback, not the ranking: when the course index is
- * available, passages that actually match the course goals come first. A
- * search failure is reported, never disguised as "no material".
+ * Only lexical hits supported by the supplied excerpt can become units.
  */
 
 export const MAX_MATERIAL_SOURCES = 12;
@@ -86,7 +84,7 @@ export interface CollectCourseMaterialOptions {
 	l2DataDir: string;
 	courseTitle: string;
 	goalTitles: readonly string[];
-	/** Learner-declared background; used only as a retrieval hint. */
+	/** Legacy input. A learner background statement cannot establish subject evidence. */
 	focus?: string;
 	/** Active source bindings of the course — the only readable scope. */
 	sourceIds: readonly string[];
@@ -109,7 +107,7 @@ async function readPassages(
 	const passages: PassageMeta[] = [];
 	let partial = (entry.passagePages?.length ?? 0) > paths.length;
 	for (const path of paths) {
-		const absolute = await resolveContainedPathAsync(l2DataDir, path);
+		const absolute = await resolveContainedPathAsync(l2DataDir, path, true);
 		if (!absolute) {
 			partial = true;
 			continue;
@@ -119,11 +117,11 @@ async function readPassages(
 			partial = true;
 			continue;
 		}
-		const parsed = parseFrontmatter(content);
-		const passage = parsed.frontmatter?.passage;
+		const parsed = verifiedPassage(entry, path, content);
+		const passage = parsed?.locator;
 		// A page whose locator does not name this source is not usable material:
 		// attaching its text to this source would invent provenance.
-		if (!passage || passage.source_id !== entry.id) {
+		if (!parsed || !passage) {
 			partial = true;
 			continue;
 		}
@@ -135,7 +133,7 @@ async function readPassages(
 			...(passage.page_start !== undefined ? { page_start: passage.page_start } : {}),
 			...(passage.page_end !== undefined ? { page_end: passage.page_end } : {}),
 			ordinal: passage.ordinal,
-			text: excerptOf(parsed.body),
+			text: parsed.text,
 		});
 	}
 	return { passages, partial };
@@ -192,6 +190,7 @@ export async function collectCourseMaterial(options: CollectCourseMaterialOption
 		.slice(0, MAX_MATERIAL_SOURCES);
 	if (entries.length === 0) return empty;
 
+	const byId = new Map(entries.map(entry => [entry.id, entry]));
 	const sources: CourseMaterialSource[] = entries.map((entry) => ({
 		source_id: entry.id,
 		title: entry.title,
@@ -200,7 +199,7 @@ export async function collectCourseMaterial(options: CollectCourseMaterialOption
 	// A plan must not be reused after the underlying material changed. The
 	// fingerprint sees content hash + manifest update time, not only the ids.
 	const materialVersion = entries
-		.map((entry) => `${entry.id}:${entry.contentHash}:${entry.updatedAt}:${entry.passageCount ?? entry.passagePages?.length ?? 0}`)
+		.map((entry) => `${entry.id}:${entry.uploadHash}:${entry.extractedHash}:${entry.contentHash}:${entry.updatedAt}:${entry.passageCount ?? entry.passagePages?.length ?? 0}`)
 		.sort()
 		.join("|");
 
@@ -221,7 +220,7 @@ export async function collectCourseMaterial(options: CollectCourseMaterialOption
 	const chosen: number[] = [];
 	const seen = new Set<number>();
 	let retrieval: CourseMaterialResult["retrieval"] = options.search ? "ok" : "unsupported";
-	const queries = [options.courseTitle, ...options.goalTitles.slice(0, 3), ...(options.focus ? [options.focus] : [])]
+	const queries = (options.goalTitles.length ? options.goalTitles.slice(0, 10) : [options.courseTitle])
 		.map((query) => query.trim())
 		.filter((query) => query.length > 0);
 	if (options.search) {
@@ -239,28 +238,34 @@ export async function collectCourseMaterial(options: CollectCourseMaterialOption
 			}
 			for (const hit of hits) {
 				const index = byPath.get(hit.path);
-				if (index === undefined || seen.has(index)) continue;
+				if (index === undefined || seen.has(index) || !hit.via.includes("lexical")
+					|| hit.sourceIds.length !== 1 || hit.sourceIds[0] !== considered[index].source_id
+					|| !indexedPassage(byId.get(considered[index].source_id)!, hit)
+					|| !materialMatch(considered[index].text, query)) continue;
+				// Keep the matched keyword in the actual excerpt sent to the model.
+				const page = considered[index];
+				const offset = page.text.toLowerCase().indexOf(query.toLowerCase());
+				const excerpt = excerptOf(page.text.slice(Math.max(0, offset - 100)));
+				if (!materialMatch(excerpt, query)) continue;
+				page.text = excerpt;
 				seen.add(index);
 				chosen.push(index);
-				if (chosen.length >= 10) break;
+				if (chosen.length >= (options.maxUnits ?? MAX_MATERIAL_UNITS)) break;
 			}
-			if (chosen.length >= 10) break;
+			if (chosen.length >= (options.maxUnits ?? MAX_MATERIAL_UNITS)) break;
 		}
 	}
 
-	// Reading order fills the rest: a short document is fully available, and a
-	// long one is a bounded, disclosed sample rather than "the textbook".
-	const ordered = [...considered]
-		.map((passage, index) => ({ passage, index }))
-		.sort((a, b) => a.passage.source_id.localeCompare(b.passage.source_id)
-			|| a.passage.ordinal - b.passage.ordinal);
-	for (const entry of ordered) {
-		if (chosen.length >= (options.maxUnits ?? MAX_MATERIAL_UNITS)) break;
-		if (seen.has(entry.index)) continue;
-		seen.add(entry.index);
-		chosen.push(entry.index);
+	// Never replace a failed or empty search with an arbitrary page.
+	if (retrieval !== "ok" || !chosen.length) {
+		return { ...empty, status: retrieval === "ok" ? "no_material" : "unavailable", retrieval, partial };
 	}
 
+	// Only hash originals selected for this prompt, never the entire library.
+	for (const id of new Set(chosen.map(index => considered[index].source_id))) {
+		const entry = entries.find(e => e.id === id);
+		if (!entry || !await sourceIntact(options.l2DataDir, entry)) return { ...empty, status: "unavailable" };
+	}
 	const units: CourseMaterialUnit[] = chosen.map((index, position) => {
 		const passage = considered[index];
 		return {
@@ -279,12 +284,12 @@ export async function collectCourseMaterial(options: CollectCourseMaterialOption
 	return {
 		status: "ok",
 		units,
-		toc: tocOf(considered),
+		toc: tocOf(chosen.map(index => considered[index])),
 		sources,
 		considered_passages: passages.length,
-		truncated: passages.length > (options.maxUnits ?? MAX_MATERIAL_UNITS),
+		truncated: passages.length > units.length,
 		retrieval,
 		partial,
-		material_version: materialVersion,
+		material_version: passageDigest(materialVersion + JSON.stringify(units)),
 	};
 }

@@ -4,12 +4,10 @@ import { existsSync, mkdirSync, statSync, watch, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import {
 	abortPromptForTurnToken,
-	getCurrentSessionId,
 	getLoadedSkills,
 	persistCancelledQueuedTurn,
 	persistPendingUserTurn,
 	runPromptInSession,
-	runPromptSerialized,
 	runPromptStreamingInSession,
 	SessionEditError,
 	type PromptRunOutcome,
@@ -512,6 +510,24 @@ function createWorkspaceChangeMonitor(
  * the request was handled. Extracted verbatim from server.ts during the P2
  * route split — behavior unchanged.
  */
+// Only explicit general AI turns may enter the tool-enabled session runner.
+// Material-only requests have their own history-free, citation-checked route.
+async function allowGeneralChat(ctx: ChatRouteContext, res: ServerResponse, body: Record<string, unknown>): Promise<boolean> {
+	const allowed = new Set(["prompt", "sessionId", "clientRequestId", "images", "attachments",
+		"branchMarkerId", "learning_action", "knowledge_mode", "course_id"]);
+	if (!body || body.knowledge_mode !== "model_knowledge" || typeof body.course_id !== "string"
+		|| typeof body.sessionId !== "string" || !body.sessionId || Object.keys(body).some(key => !allowed.has(key))) {
+		json(res, 400, { error: "knowledge_mode_required", message: "请明确选择模型知识并指定课程和会话。仅教材讲解请使用课程材料入口。" });
+		return false;
+	}
+	const binding = await ctx.courseStore?.getSessionContext(body.sessionId);
+	if (!binding || binding.course.course_id !== body.course_id || binding.course.status !== "in_progress") {
+		json(res, 409, { error: "course_changed", message: "会话所属课程或状态已变化，请刷新。" });
+		return false;
+	}
+	return true;
+}
+
 /**
  * E4.8a — one guard for every chat write.
  *
@@ -611,7 +627,8 @@ export async function handleChatRoutes(
 	// --- Chat API ---
 	if (method === "POST" && url === "/api/chat") {
 		const body = (await readBody(req)) as Record<string, unknown>;
-				const prompt = body.prompt as string | undefined;
+		if (!await allowGeneralChat(ctx, res, body)) return true;
+		const prompt = body.prompt as string | undefined;
 		if (!prompt) {
 			json(res, 400, { error: "Missing prompt" });
 			return true;
@@ -621,36 +638,23 @@ export async function handleChatRoutes(
 			.filter((img): img is { data: string; mimeType: string } =>
 				img && typeof img.data === "string" && typeof img.mimeType === "string")
 			.map((img) => ({ type: "image" as const, data: img.data, mimeType: img.mimeType }));
-		const requestedSessionId = typeof body.sessionId === "string" ? body.sessionId : null;
+		const requestedSessionId = body.sessionId as string;
 		// E1.1: a replacement message may only be appended while the branch the
 		// client created is still the active head.
 		const branchMarkerId = typeof body.branchMarkerId === "string" && body.branchMarkerId.trim()
 			? body.branchMarkerId.trim()
 			: undefined;
-		if (branchMarkerId && !requestedSessionId) {
-			json(res, 400, { error: "branch_marker_requires_session" });
+		const state = sessionLifecycle.status(requestedSessionId);
+		if (state === "deleting") {
+			json(res, 409, { error: "session_deleting", id: requestedSessionId });
 			return true;
 		}
-		// An explicitly addressed session is never optional. Falling back to the
-		// runtime's current session (the old behaviour) would deliver the prompt
-		// to B when A was just deleted, corrupting an unrelated conversation.
-		if (requestedSessionId) {
-			const state = sessionLifecycle.status(requestedSessionId);
-			if (state === "deleting") {
-				json(res, 409, { error: "session_deleting", id: requestedSessionId });
-				return true;
-			}
-			if (state === "deleted") {
-				json(res, 404, { error: "Session not found" });
-				return true;
-			}
-			const requestedPath = sessionFileFromId(join(dataDir, "sessions"), requestedSessionId);
-			if (!requestedPath || !existsSync(requestedPath)) {
-				json(res, 404, { error: "Session not found" });
-				return true;
-			}
+		const sessionPath = sessionFileFromId(join(dataDir, "sessions"), requestedSessionId);
+		if (state === "deleted" || !sessionPath || !existsSync(sessionPath)) {
+			json(res, 404, { error: "Session not found" });
+			return true;
 		}
-		const imageSessionId = requestedSessionId || getCurrentSessionId();
+		const imageSessionId = requestedSessionId;
 		if (refuseUnconfiguredModel(ctx, res)) return true;
 		if (imageSessionId && await refusesChatWrite(ctx, imageSessionId, res)) return true;
 		// E5.1: a recommendation-driven turn is validated before any model call.
@@ -705,9 +709,6 @@ export async function handleChatRoutes(
 				attachments,
 			});
 		}
-		// Use atomic switch+prompt when a specific session is requested. Only a
-		// request that genuinely omitted `sessionId` may use the runtime's
-		// current session.
 		// E5.2-B1-Final F02: record the teaching target before the model runs.
 		// Only a persisted conversation may host one; the claim is abandoned on
 		// every failure path below, so it never becomes an invitation by itself.
@@ -722,22 +723,9 @@ export async function handleChatRoutes(
 		}
 		let output: string;
 		try {
-			if (requestedSessionId) {
-				const sessionPath = sessionFileFromId(join(dataDir, "sessions"), requestedSessionId);
-				if (!sessionPath) {
-					json(res, 404, { error: "Session not found" });
-					return true;
-				}
-				output = await runPromptInSession(
-					sessionPath,
-					prompt,
-					images.length ? images : undefined,
-					attachmentContext || undefined,
-					branchMarkerId,
-				);
-			} else {
-				output = await runPromptSerialized(prompt, images.length ? images : undefined, attachmentContext || undefined);
-			}
+			output = await runPromptInSession(
+				sessionPath, prompt, images.length ? images : undefined, attachmentContext || undefined, branchMarkerId,
+			);
 		} catch (err) {
 			if (teachingExecutionId && requestedSessionId && ctx.learningRecordStore) {
 				await ctx.learningRecordStore.abandonTeachingTarget(requestedSessionId, teachingExecutionId).catch(() => undefined);
@@ -775,7 +763,7 @@ export async function handleChatRoutes(
 			});
 		}
 		recordCurrentSessionChannel("web", requestedSessionId || undefined, { setOriginIfEmpty: true });
-		maybeAutoGenerateTopic(requestedSessionId || getCurrentSessionId());
+		maybeAutoGenerateTopic(requestedSessionId);
 		json(res, 200, { response: output });
 		return true;
 	}
@@ -800,7 +788,7 @@ export async function handleChatRoutes(
 			// tell the client to resubmit the answer as a fresh chat turn — the
 			// agent then picks the answer up from the session history.
 			const questionMeta = readSessionQuestionMetadata();
-			const persistedEntry = Object.entries(questionMeta).find(([, q]) => q.questionId === questionId);
+			const persistedEntry = Object.entries(questionMeta).find(([id, q]) => id === sessionId && q.questionId === questionId);
 			if (persistedEntry) {
 				delete questionMeta[persistedEntry[0]];
 				writeSessionQuestionMetadata(questionMeta);
@@ -926,7 +914,8 @@ export async function handleChatRoutes(
 	// --- Chat Streaming (SSE) ---
 	if (method === "POST" && url === "/api/chat/stream") {
 		const body = (await readBody(req)) as Record<string, unknown>;
-				const prompt = body.prompt as string | undefined;
+		if (!await allowGeneralChat(ctx, res, body)) return true;
+		const prompt = body.prompt as string | undefined;
 		const requestedSessionId = typeof body.sessionId === "string" ? body.sessionId : "";
 		const clientRequestId = typeof body.clientRequestId === "string" ? body.clientRequestId : "";
 		// Set only by the edit flow: the session branch this prompt belongs to.

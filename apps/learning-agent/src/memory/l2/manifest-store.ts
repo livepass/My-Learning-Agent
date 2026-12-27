@@ -1,6 +1,26 @@
-import { join } from "node:path";
-import { appendJsonl, readJsonl, readJsonlAsync, writeText, writeTextAsync } from "../../storage/file-store.js";
+import { join, resolve } from "node:path";
+import { resolveContainedPathAsync } from "../../utils/path-safety.js";
+import { appendJsonl, readJsonl, parseJsonlStrict, readTextAsync, writeText, writeTextAsync } from "../../storage/file-store.js";
 import type { ManifestEntry } from "./types.js";
+
+// One queue per L2 directory. Serializing only the final write loses rows
+// when course ingestion and archive tools read the same JSONL snapshot.
+const archiveQueueTails = new Map<string, Promise<void>>();
+
+export function enqueueArchive<T>(l2DataDir: string, task: () => Promise<T>): Promise<T> {
+	const queueKey = resolve(l2DataDir);
+	const previous = archiveQueueTails.get(queueKey) ?? Promise.resolve();
+	const run = previous.then(task, task);
+	const tail = run.then(
+		() => undefined,
+		() => undefined,
+	);
+	archiveQueueTails.set(queueKey, tail);
+
+	return run.finally(() => {
+		if (archiveQueueTails.get(queueKey) === tail) archiveQueueTails.delete(queueKey);
+	});
+}
 
 const MANIFEST_FILE = "manifest.jsonl";
 
@@ -24,7 +44,7 @@ export function upsertManifest(l2DataDir: string, entry: ManifestEntry): void {
 
 /** Async upsert for request paths (upload/retry). Same single-writer file. */
 export async function upsertManifestAsync(l2DataDir: string, entry: ManifestEntry): Promise<void> {
-	const entries = await readJsonlAsync<ManifestEntry>(getManifestPath(l2DataDir));
+	const entries = await readManifestAsync(l2DataDir);
 	const index = entries.findIndex((candidate) => candidate.id === entry.id);
 	if (index >= 0) entries[index] = entry;
 	else entries.push(entry);
@@ -38,7 +58,19 @@ export function readManifest(l2DataDir: string): ManifestEntry[] {
 
 /** Async variant for request paths (no sync file IO on the HTTP side). */
 export async function readManifestAsync(l2DataDir: string): Promise<ManifestEntry[]> {
-	return readJsonlAsync<ManifestEntry>(getManifestPath(l2DataDir));
+	// A permissive JSONL reader drops broken lines. Rewriting that partial
+	// result during a retry would silently delete older sources. Accept a
+	// complete legacy last row even when its final newline is missing.
+	const path = await resolveContainedPathAsync(l2DataDir, MANIFEST_FILE, true);
+	if (!path) throw new Error("Invalid L2 manifest path");
+	const raw = await readTextAsync(path);
+	const { records } = parseJsonlStrict<ManifestEntry>(raw && !raw.endsWith("\n") ? raw + "\n" : raw, path);
+	const ids = new Set<string>();
+	for (const row of records) {
+		if (!row?.id || typeof row.id !== "string" || ids.has(row.id)) throw new Error("Invalid L2 manifest identity");
+		ids.add(row.id);
+	}
+	return records;
 }
 
 /**
@@ -47,8 +79,8 @@ export async function readManifestAsync(l2DataDir: string): Promise<ManifestEntr
  * becomes empty (the source record is still valid).
  * Returns true if any entry was modified.
  */
-export function removeWikiPathFromManifest(l2DataDir: string, wikiPath: string): boolean {
-	const entries = readManifest(l2DataDir);
+export async function removeWikiPathFromManifest(l2DataDir: string, wikiPath: string): Promise<boolean> {
+	const entries = await readManifestAsync(l2DataDir);
 	let changed = false;
 	for (const entry of entries) {
 		if (entry.wikiPages.includes(wikiPath)) {
@@ -58,7 +90,7 @@ export function removeWikiPathFromManifest(l2DataDir: string, wikiPath: string):
 	}
 	if (changed) {
 		const lines = entries.map((e) => JSON.stringify(e)).join("\n") + "\n";
-		writeText(getManifestPath(l2DataDir), lines);
+		await writeTextAsync(getManifestPath(l2DataDir), lines);
 	}
 	return changed;
 }

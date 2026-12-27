@@ -1262,13 +1262,14 @@ export class CourseStore {
 		if (!isSafeRecordId(courseId)) throw invalid("课程 ID 不合法");
 		if (!isSafeRecordId(sourceId)) throw invalid("资料来源 ID 不合法");
 		return this.mutate((state) => {
-			findCourse(state, courseId);
+			assertCourseNotArchived(state, courseId, "关联资料");
 			const existing = state.source_bindings.find(
 				(binding) => binding.course_id === courseId && binding.source_id === sourceId,
 			);
 			if (existing) {
 				if (existing.status === "active") return { binding: existing, created: false };
-				const now = this.now().toISOString();
+				// A detach/reattach in the same millisecond must still invalidate a snapshot.
+				const now = nextSourceRevision(this.now(), existing.updated_at);
 				existing.status = "active";
 				existing.updated_at = now;
 				delete existing.detached_at;
@@ -1303,7 +1304,7 @@ export class CourseStore {
 					&& candidate.status === "active",
 			);
 			if (!binding) return false;
-			const now = this.now().toISOString();
+			const now = nextSourceRevision(this.now(), binding.updated_at);
 			binding.status = "detached";
 			binding.updated_at = now;
 			binding.detached_at = now;
@@ -1677,7 +1678,7 @@ export class CourseStore {
 	async saveGeneratedPlanDraft(
 		courseId: string,
 		input: SaveGeneratedPlanInput,
-		options: { force?: boolean } = {},
+		options: { force?: boolean; expectedBindings?: CourseSourceBinding[]; expectedCourseVersion?: string } = {},
 	): Promise<SaveGeneratedPlanResult> {
 		if (!isSafeRecordId(courseId)) throw invalid("课程 ID 不合法");
 		const title = normalizeTitle(input.title, "计划标题", MAX_PLAN_TITLE);
@@ -1717,6 +1718,26 @@ export class CourseStore {
 						created: false,
 					},
 				};
+			}
+			// A detached source invalidates a new draft, never an idempotent replay.
+			if (generation.basis === "course_material") {
+				const course = findCourse(state, courseId);
+				const active = state.source_bindings.filter(b => b.course_id === courseId && b.status === "active");
+				const expected = options.expectedBindings;
+				// A detach + reattach reuses binding_id. Compare its revision as well.
+				if (course.status !== "in_progress" || (options.expectedCourseVersion && course.updated_at !== options.expectedCourseVersion)
+					|| (expected && (active.length !== expected.length || expected.some(b => !active.some(a =>
+						a.source_id === b.source_id && a.binding_id === b.binding_id && a.updated_at === b.updated_at))))
+					|| !generation.source_ids.length || generation.source_ids.some(id => !active.some(b => b.source_id === id))) {
+					throw invalid("课程资料已变化，本次计划未保存。");
+				}
+				for (const stage of stagesInput) for (const task of stage.tasks) {
+					if (!task.sourceRefs?.length || task.sourceRefs.some(ref => !generation.source_ids.includes(ref.source_id)
+						|| !generation.units.some(unit => unit.unit_id === ref.unit_id && unit.source_id === ref.source_id
+							&& unit.page_path === ref.page_path && unit.excerpt.trim()))) {
+						throw invalid("计划任务缺少有效的教材引用。");
+					}
+				}
 			}
 			// Only a new plan needs a currently bound goal; a replay of a plan
 			// saved before the binding was removed must still return its result.
@@ -3166,6 +3187,11 @@ function assertGoalBound(state: CourseStateFile, courseId: string, goalId: strin
 	if (!bound) {
 		throw new CourseStoreError("COURSE_CONFLICT", "学习目标未与该课程建立关联");
 	}
+}
+
+function nextSourceRevision(now: Date, previous: string): string {
+	const last = Date.parse(previous);
+	return Number.isFinite(last) && now.getTime() <= last ? new Date(last + 1).toISOString() : now.toISOString();
 }
 
 function findCourse(state: CourseStateFile, courseId: string): Course {

@@ -51,6 +51,11 @@ export interface ManifestEntry {
 	wikiPages: string[];
 	/** E4.2c: retrieval units derived from the full text (wiki-relative paths). */
 	passagePages?: string[];
+	/** Digest of each complete, serialized source passage at ingestion. */
+	passageHashes?: Record<string, string>;
+	/** Original upload bytes, distinct from the normalized text hash. */
+	uploadHash?: string;
+	extractedHash?: string;
 	passageCount?: number;
 	/** PDF/document page count when the parser reported it. */
 	pageCount?: number;

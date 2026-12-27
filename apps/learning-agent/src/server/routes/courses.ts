@@ -6,8 +6,10 @@ import { LearnerStoreError, forgetCourseProfileData, loadProfile } from "../../m
 import { loadPrerequisiteEdgesAsync } from "../../memory/learner/prerequisite-store.js";
 import { ingestCourseDocument, reingestSource, CourseIngestError } from "../../memory/l2/course-ingest.js";
 import { getL2Memory } from "../../memory/l2/l2-memory.js";
+import { explainEvidence, readLessonEvidence } from "../../courses/material-lesson.js";
 import { parseFrontmatter } from "../../memory/l2/wiki-maintainer.js";
 import { readTextAsync } from "../../storage/file-store.js";
+import { indexedPassage, sealedSource } from "../../memory/l2/verified-passage.js";
 import { resolveContainedPathAsync } from "../../utils/path-safety.js";
 import { listDirectory } from "../../storage/file-store.js";
 import type { L2SearchResult } from "../../memory/l2/l2-search.js";
@@ -61,7 +63,7 @@ import { buildDailyPlans } from "../../courses/daily-plan.js";
 import { buildPlanSuggestions } from "../../courses/plan-adjustments.js";
 import { startLearning, type LearningStartOutcome } from "../../courses/learning-start.js";
 import { json, matchRoute, readBody, UPLOAD_MAX_BODY_BYTES } from "../http-helpers.js";
-import { readSessionArchiveFlags } from "../session-archive-store.js";
+import { readSessionArchiveFlags, readSessionArchiveStateAsync } from "../session-archive-store.js";
 
 /**
  * /api/courses/* route domain (E4.1).
@@ -255,6 +257,7 @@ function sourceSummary(entry: ManifestEntry | undefined) {
 	return {
 		title: entry.title,
 		status: entry.status,
+		sealed: sealedSource(entry) && Boolean(entry.passagePages?.length && entry.passagePages.every(path => entry.passageHashes?.[path])),
 		source_type: entry.sourceType,
 		passage_count: entry.passageCount ?? entry.passagePages?.length ?? 0,
 		...(entry.pageCount !== undefined ? { page_count: entry.pageCount } : {}),
@@ -271,11 +274,11 @@ async function readSourceSections(l2DataDir: string, entry: ManifestEntry | unde
 		path: string; ordinal: number; heading_path?: string; page_start?: number; page_end?: number;
 	}> = [];
 	for (const path of entry.passagePages.slice(0, 500)) {
-		const abs = await resolveContainedPathAsync(l2DataDir, path);
+		const abs = await resolveContainedPathAsync(l2DataDir, path, true);
 		if (!abs) continue;
 		const content = await readTextAsync(abs);
 		const passage = parseFrontmatter(content).frontmatter?.passage;
-		if (!passage) continue;
+		if (!passage || passage.source_id !== entry.id) continue;
 		sections.push({
 			path,
 			ordinal: passage.ordinal,
@@ -1256,15 +1259,25 @@ export async function handleCoursesRoutes(
 			if (basis === "course_material" && ctx.l2Enabled === false) {
 				return sendPlanGenerationError(res, "l2_disabled", "知识库能力已关闭，无法按教材生成计划；可改为基于模型一般知识规划。", 409);
 			}
+			const readMaterial = () => collectCourseMaterial({
+				l2DataDir: paths.l2DataDir,
+				courseTitle: course.title,
+				goalTitles,
+				sourceIds,
+				search: ctx.searchL2 ?? null,
+			});
+			const unchanged = async (version: string) => {
+				// Check the binding *after* potentially slow reads of selected originals.
+				const next = await readMaterial();
+				const current = await courseStore.getCourse(course.course_id);
+				if (!current || current.status !== "in_progress" || current.updated_at !== course.updated_at) return false;
+				const live = await courseStore.listSourceBindings(course.course_id);
+				if (live.length !== bindings.length || bindings.some(b => !live.some(other =>
+					other.source_id === b.source_id && other.binding_id === b.binding_id && other.updated_at === b.updated_at))) return false;
+				return next.status === "ok" && next.material_version === version;
+			};
 			const material = basis === "course_material"
-				? await collectCourseMaterial({
-					l2DataDir: paths.l2DataDir,
-					courseTitle: course.title,
-					goalTitles,
-					...(typeof body.foundation === "string" ? { focus: body.foundation } : {}),
-					sourceIds,
-					search: ctx.searchL2 ?? null,
-				})
+				? await readMaterial()
 				: {
 					status: "no_material" as const,
 					units: [],
@@ -1277,7 +1290,7 @@ export async function handleCoursesRoutes(
 					material_version: "",
 				};
 			if (basis === "course_material" && material.status === "no_material") {
-				return sendPlanGenerationError(res, "no_course_material", "这门课程还没有可用的教材：请先上传资料，或明确选择「基于模型一般知识」规划。", 409);
+				return sendPlanGenerationError(res, "no_course_material", "未命中已校验的教材正文。请补充资料，并使用正文中出现的学习目标或课程名。未请求模型。", 409);
 			}
 			if (basis === "course_material" && material.status === "unavailable") {
 				return sendPlanGenerationError(res, "material_unavailable", "课程资料暂时无法读取，请稍后重试。", 503);
@@ -1322,6 +1335,9 @@ export async function handleCoursesRoutes(
 				return sendPlanGenerationError(res, "model_not_ready", "模型尚未就绪，请先完成模型配置。", 503);
 			}
 
+			if (basis === "course_material" && !await unchanged(material.material_version)) {
+				return sendPlanGenerationError(res, "material_unavailable", "课程资料已改变，请重新检索。未请求模型。", 409);
+			}
 			const generated = await singleFlightPlanGeneration(
 				`${course.course_id}\u0000${fingerprint}`,
 				() => generateStudyPlan({ complete: ctx.completeModel! }, {
@@ -1349,6 +1365,9 @@ export async function handleCoursesRoutes(
 				return sendPlanGenerationError(res, generated.code, generated.message, status);
 			}
 
+			if (basis === "course_material" && !await unchanged(material.material_version)) {
+				return sendPlanGenerationError(res, "material_unavailable", "生成期间课程资料已改变或脱绑，未保存计划。", 409);
+			}
 			const saved = await courseStore.saveGeneratedPlanDraft(course.course_id, {
 				title: generated.plan.title,
 				description: generated.plan.description,
@@ -1370,7 +1389,10 @@ export async function handleCoursesRoutes(
 						rationale: task.rationale,
 					})),
 				})),
-			}, { force: body.force === true });
+			}, {
+				force: body.force === true,
+				...(basis === "course_material" ? { expectedBindings: bindings, expectedCourseVersion: course.updated_at } : {}),
+			});
 
 			json(res, saved.created ? 201 : 200, publicPlanDetail(saved.plan, saved.stages, saved.tasks, {
 				duplicate: !saved.created,
@@ -1967,6 +1989,10 @@ export async function handleCoursesRoutes(
 				json(res, 404, { error: "course_not_found", category: "courses" });
 				return true;
 			}
+			if (course.status === "archived") {
+				json(res, 409, { error: "course_archived", message: "请先恢复课程再上传资料。" });
+				return true;
+			}
 			let body: Record<string, unknown>;
 			try {
 				body = bodyRecord(await readBody(req, { maxBytes: UPLOAD_MAX_BODY_BYTES }));
@@ -2001,6 +2027,12 @@ export async function handleCoursesRoutes(
 					title: typeof body.title === "string" ? body.title : undefined,
 				});
 			} catch (err) {
+				// A failed new upload has no binding. Never advertise a retry-by-id
+				// the course cannot authorize or expose another course's artifacts.
+				if (err instanceof CourseIngestError && err.retryable) {
+					sendIngestError(res, new CourseIngestError(err.code, "资料未加入课程，请稍后重新上传原文件。原因为" + err.message));
+					return true;
+				}
 				if (sendIngestError(res, err)) return true;
 				throw err;
 			}
@@ -2063,12 +2095,17 @@ export async function handleCoursesRoutes(
 				return true;
 			}
 			const binding = await courseStore.getSourceBinding(sourceRetryMatch.courseId, sourceRetryMatch.sourceId);
-			if (!binding) {
+			if (binding?.status !== "active") {
 				json(res, 404, { error: "source_not_found", category: "courses" });
 				return true;
 			}
 			try {
-				const retried = await reingestSource(paths.l2DataDir, sourceRetryMatch.sourceId);
+				const retried = await reingestSource(paths.l2DataDir, sourceRetryMatch.sourceId, async () => {
+					const course = await courseStore.getCourse(binding.course_id);
+					if (!course || course.status === "archived") return false;
+					const live = await courseStore.getSourceBinding(binding.course_id, binding.source_id);
+					return live?.status === "active" && live.binding_id === binding.binding_id && live.updated_at === binding.updated_at;
+				});
 				json(res, 200, {
 					source_id: retried.sourceId,
 					status: retried.status,
@@ -2084,6 +2121,58 @@ export async function handleCoursesRoutes(
 		}
 
 		// --- Course-scoped retrieval (E4.2e): same SQL scope as l2_query/C1 ---
+		// The local lookup and the explicitly requested lesson share the same
+		// course checks. No request on this path can enter general chat.
+		const evidence = matchRoute("POST", method, url, "/api/courses/:courseId/material-answer");
+		if (evidence) {
+			const body = bodyRecord(await readBody(req));
+			if (Object.keys(body).some(k => !["query", "session_id", "mode"].includes(k))
+				|| (body.mode !== undefined && body.mode !== "lookup" && body.mode !== "lesson")) return badRequest(res);
+			const query = typeof body.query === "string" ? body.query.trim() : "";
+			const session = body.session_id;
+			const teaching = body.mode === "lesson";
+			const id = evidence.courseId;
+			if (!query || query.length > 200 || (session !== undefined && !isSafeRecordId(session))) return badRequest(res);
+			const respond = (status: string) => {
+				json(res, 200, { course_id: id, query, status, results: [] });
+				return true;
+			};
+			const search = ctx.searchL2;
+			if (ctx.l2Enabled === false || !search) return respond("l2_disabled");
+			const load = async () => {
+				const course = await courseStore.getCourse(id);
+				if (!course || (teaching && course.status !== "in_progress")) return null;
+				if (typeof session === "string" && (!await ctx.sessionExists(session)
+					|| (await courseStore.getSessionContext(session))?.course.course_id !== id
+					|| (teaching && (ctx.learningRuntime?.sessionState(session)
+						|| await readSessionArchiveStateAsync(paths.dataDir, session) !== "writable")))) return null;
+				const bindings = await courseStore.listSourceBindings(id);
+				if (!bindings.length) return { results: [], revisions: [] };
+				const hits = await search(query, { sourceIds: bindings.map(b => b.source_id) });
+				if (!hits) return null;
+				const result = await readLessonEvidence(paths.l2DataDir, query, bindings, hits);
+				const live = await courseStore.listSourceBindings(id);
+				if (bindings.length !== live.length || bindings.some(b => !live.some(a =>
+					a.binding_id === b.binding_id && a.source_id === b.source_id && a.updated_at === b.updated_at))) return null;
+				const after = await courseStore.getCourse(id);
+				if (!after || after.updated_at !== course.updated_at || (teaching && after.status !== "in_progress")) return null;
+				return result;
+			};
+			const snapshot = await load();
+			if (!snapshot) return respond("changed");
+			if (!snapshot.results.length) return respond("empty");
+			const current = async () => JSON.stringify(await load()) === JSON.stringify(snapshot);
+			if (!teaching) {
+				if (!await current()) return respond("changed");
+				json(res, 200, { course_id: id, query, status: "ok", results: snapshot.results });
+				return true;
+			}
+			if (!ctx.completeModel) return respond("not_ready");
+			const lesson = await explainEvidence(query, snapshot, current, ctx.completeModel);
+			if (lesson.status !== "ok") return respond(lesson.status);
+			json(res, 200, { course_id: id, query, status: "ok", results: snapshot.results, points: lesson.points });
+			return true;
+		}
 		const searchMatch = matchRoute("GET", method, url, "/api/courses/:courseId/search");
 		if (searchMatch) {
 			const query = (new URL(url, "http://localhost").searchParams.get("q") ?? "").trim();
@@ -2116,11 +2205,21 @@ export async function handleCoursesRoutes(
 				json(res, 503, { error: "l2_unavailable", message: "检索索引暂不可用", category: "l2" });
 				return true;
 			}
+			// The library also displays historical documents. Never let a stale
+			// search row read a different course's file at the same old path.
+			const entries = await readManifestAsync(paths.l2DataDir);
 			const results = [];
 			for (const hit of hits) {
-				const abs = await resolveContainedPathAsync(paths.l2DataDir, hit.path);
+				if (hit.sourceIds.length !== 1 || !sourceIds.includes(hit.sourceIds[0])) continue;
+				const owner = entries.find(e => e.id === hit.sourceIds[0]);
+				if (!owner || owner.status !== "indexed"
+					|| (!owner.wikiPages.includes(hit.path) && !owner.passagePages?.includes(hit.path))) continue;
+				if (owner.passageHashes && owner.passagePages?.includes(hit.path) && !indexedPassage(owner, hit)) continue;
+				const abs = await resolveContainedPathAsync(paths.l2DataDir, hit.path, true);
 				const content = abs ? await readTextAsync(abs) : "";
 				const parsed = content ? parseFrontmatter(content) : { frontmatter: null, body: "" };
+				if (!parsed.frontmatter || parsed.frontmatter.source_ids.length !== 1
+					|| parsed.frontmatter.source_ids[0] !== owner.id) continue;
 				results.push({
 					path: hit.path,
 					title: hit.title,
@@ -2131,6 +2230,11 @@ export async function handleCoursesRoutes(
 					...(parsed.frontmatter?.passage ? { locator: parsed.frontmatter.passage } : {}),
 					excerpt: parsed.body.trim().slice(0, 500),
 				});
+			}
+			const live = await courseStore.listSourceBindings(course.course_id);
+			if (bindings.some(b => !live.some(a => a.binding_id === b.binding_id && a.updated_at === b.updated_at))) {
+				json(res, 409, { error: "course_changed", message: "课程资料已改变，请重新检索。" });
+				return true;
 			}
 			json(res, 200, { course_id: course.course_id, query, status: results.length > 0 ? "ok" : "empty", results });
 			return true;

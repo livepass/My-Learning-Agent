@@ -11,6 +11,8 @@ import { parseQuestionRequest, type QuestionGenerationRequest } from "./question
 import { questionContentFingerprint } from "../shared/question-content.js";
 import type { ModelCompletion, ModelCompletionOutcome } from "../shared/model-completion.js";
 import type { L2SearchResult } from "../memory/l2/l2-search.js";
+import { ingestCourseDocument } from "../memory/l2/course-ingest.js";
+import { readManifestAsync } from "../memory/l2/manifest-store.js";
 import { closeL2Memory, getL2Memory } from "../memory/l2/l2-memory.js";
 import type { LearningModelIdentity } from "../memory/learner/types.js";
 
@@ -29,7 +31,18 @@ const validReply = {
 	hints: ["先想想变量存在哪里"],
 };
 
-const PAGE = "---\ntitle: 闭包\nstatus: draft\n---\n\n闭包捕获的是变量本身，而不是变量在创建时的值。\n";
+// Exercise the same import/manifest/index path as the HTTP route. An old,
+ // unsealed wiki summary must no longer be able to stand in for an upload.
+async function seedL2(): Promise<L2SearchResult> {
+	const l2 = join(dir, "l2");
+	const { sourceId } = await ingestCourseDocument({
+		l2DataDir: l2, fileName: "闭包笔记.md", data: Buffer.from("Python 闭包捕获的是变量本身，而不是变量在创建时的值。"),
+	});
+	const hits = await getL2Memory(l2).search("Python 闭包", 8, { sourceIds: [sourceId] });
+	const hit = hits?.find(row => row.path.startsWith("wiki/passages/") && row.via.includes("lexical"));
+	if (!hit) throw new Error("Missing synthetic closure passage");
+	return hit;
+}
 
 let dir: string;
 let meta: SessionMetaStore;
@@ -40,6 +53,8 @@ function deps(overrides: Partial<QuestionServiceDeps> = {}): QuestionServiceDeps
 	return {
 		learningRecordStore: store,
 		l2DataDir: join(dir, "l2"),
+		courseId: "course_python",
+		sourceStillBound: async () => true,
 		l2Enabled: false,
 		search: null,
 		complete: async () => ({ status: "ok", text: JSON.stringify(validReply), model: MODEL }),
@@ -73,6 +88,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+	closeL2Memory(join(dir, "l2"));
 	await store.close();
 	await meta.close();
 	await rm(dir, { recursive: true, force: true });
@@ -115,27 +131,10 @@ describe("model-knowledge generation", () => {
 });
 
 describe("L2 knowledge grounding", () => {
-	async function seedL2(options: { sourceIds?: string[] } = {}): Promise<L2SearchResult> {
-		const l2 = join(dir, "l2");
-		await mkdir(join(l2, "wiki", "concepts"), { recursive: true });
-		await writeFile(join(l2, "manifest.jsonl"), JSON.stringify({
-			id: "src_closure", title: "闭包笔记", sourceType: "markdown",
-			rawPath: "raw/closures.md", wikiPages: ["wiki/concepts/闭包.md"], tags: [],
-			contentHash: "aaaaaaaaaaaaaaaa", status: "indexed",
-			source: { origin: "user_upload", identity: "闭包笔记.md" },
-			createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
-		}) + "\n", "utf-8");
-		await writeFile(join(l2, "wiki", "concepts", "闭包.md"), PAGE, "utf-8");
-		return {
-			path: "wiki/concepts/闭包.md", title: "闭包", type: "concept",
-			sourceIds: options.sourceIds ?? ["src_closure"], score: 6.25, via: ["lexical"],
-		};
-	}
-
 	it("prefers a document the user named and stores the excerpt", async () => {
-		await seedL2();
-		const result = await generateAndCommitQuestion(deps(), "s1.jsonl", request({
-			designated: { by: "source_id", value: "src_closure" },
+		const hit = await seedL2();
+		const result = await generateAndCommitQuestion(deps({ allowedSourceIds: hit.sourceIds, l2Enabled: true, search: async () => [hit] }), "s1.jsonl", request({
+			designated: { by: "source_id", value: hit.sourceIds[0] },
 		}));
 		if (!result.ok) throw new Error(`expected success, got ${result.error}`);
 
@@ -143,10 +142,10 @@ describe("L2 knowledge grounding", () => {
 		const knowledge = result.question.knowledge;
 		expect(knowledge?.kind).toBe("l2_document");
 		if (knowledge?.kind !== "l2_document") return;
-		expect(knowledge.source_id).toBe("src_closure");
-		expect(knowledge.original_content_hash).toBe("aaaaaaaaaaaaaaaa");
+		expect(knowledge.source_id).toBe(hit.sourceIds[0]);
+		expect(knowledge.original_content_hash).toBe((await readManifestAsync(join(dir, "l2")))[0].contentHash);
 		expect(knowledge.source_identity).toBe("闭包笔记.md");
-		expect(knowledge.page_path).toBe("wiki/concepts/闭包.md");
+		expect(knowledge.page_path).toBe(hit.path);
 		// The private excerpt is stored so a later page edit cannot rewrite history.
 		expect(knowledge.snippet_text).toContain("闭包捕获的是变量本身");
 		expect(knowledge.snippet_hash).toMatch(/^[0-9a-f]{16}$/);
@@ -155,7 +154,7 @@ describe("L2 knowledge grounding", () => {
 	it("uses retrieval when nothing is designated", async () => {
 		const hit = await seedL2();
 		const result = await generateAndCommitQuestion(
-			deps({ l2Enabled: true, search: async () => [hit] }),
+			deps({ allowedSourceIds: hit.sourceIds, l2Enabled: true, search: async () => [hit] }),
 			"s1.jsonl",
 			request(),
 		);
@@ -164,11 +163,11 @@ describe("L2 knowledge grounding", () => {
 	});
 
 	it("refuses a designation owned by another course", async () => {
-		await seedL2();
+		const hit = await seedL2();
 		const result = await generateAndCommitQuestion(
 			deps({ allowedSourceIds: ["src_other"] }),
 			"s1.jsonl",
-			request({ designated: { by: "source_id", value: "src_closure" } }),
+			request({ designated: { by: "source_id", value: hit.sourceIds[0] } }),
 		);
 		expect(result.ok).toBe(false);
 		if (result.ok) return;
@@ -182,7 +181,7 @@ describe("L2 knowledge grounding", () => {
 		const result = await generateAndCommitQuestion(
 			deps({
 				l2Enabled: true,
-				allowedSourceIds: ["src_closure"],
+				allowedSourceIds: [hit.sourceIds[0]],
 				search: async (_query, options) => {
 					scopes.push(options?.sourceIds);
 					return [hit];
@@ -194,12 +193,12 @@ describe("L2 knowledge grounding", () => {
 		expect(result.ok).toBe(true);
 		// The scope reached the retrieval function itself: candidates are limited
 		// before ranking, not removed from a global result list afterwards.
-		expect(scopes).toEqual([["src_closure"]]);
+		expect(scopes).toEqual([hit.sourceIds, hit.sourceIds, hit.sourceIds]);
 	});
 
 	it("does not pretend a missing designation was used", async () => {
-		await seedL2();
-		const result = await generateAndCommitQuestion(deps(), "s1.jsonl", request({
+		const hit = await seedL2();
+		const result = await generateAndCommitQuestion(deps({ allowedSourceIds: [...hit.sourceIds, "src_missing"], l2Enabled: true, search: async () => [hit] }), "s1.jsonl", request({
 			designated: { by: "source_id", value: "src_missing" },
 		}));
 		expect(result.ok).toBe(false);
@@ -262,7 +261,7 @@ describe("L2 read safety", () => {
 			createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
 		}) + "\n", "utf-8");
 
-		const result = await generateAndCommitQuestion(deps(), "s1.jsonl", request({
+		const result = await generateAndCommitQuestion(deps({ allowedSourceIds: ["src_escape"] }), "s1.jsonl", request({
 			designated: { by: "source_id", value: "src_escape" },
 		}));
 		// The page cannot be resolved inside the L2 dir, so the source is
@@ -297,7 +296,7 @@ describe("L2 read safety", () => {
 			createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
 		}) + "\n", "utf-8");
 
-		const result = await generateAndCommitQuestion(deps(), "s1.jsonl", request({
+		const result = await generateAndCommitQuestion(deps({ allowedSourceIds: ["src_link"] }), "s1.jsonl", request({
 			designated: { by: "source_id", value: "src_link" },
 		}));
 		expect(result.ok).toBe(false);
@@ -581,30 +580,9 @@ function deferred<T>() {
  * the index-empty / index-unavailable distinction survive the real store.
  */
 describe("real L2 retrieval through the singleton", () => {
-	// A real page needs `source_ids` frontmatter so the indexer can attribute it
-	// to exactly one manifest entry (the same rule retrieval enforces).
-	const realPage = (sourceId: string) => `---
-title: 闭包
-type: concept
-status: draft
-source_ids: ["${sourceId}"]
----
-
-闭包捕获的是变量本身，而不是变量在创建时的值。
-`;
-
 	it("indexes a real page and grounds the question on it", async () => {
 		const l2 = join(dir, "l2");
-		await mkdir(join(l2, "wiki", "concepts"), { recursive: true });
-		await writeFile(join(l2, "manifest.jsonl"), JSON.stringify({
-			id: "src_real", title: "闭包笔记", sourceType: "markdown",
-			rawPath: "raw/closures.md", wikiPages: ["wiki/concepts/闭包.md"], tags: [],
-			contentHash: "dddddddddddddddd", status: "indexed",
-			source: { origin: "user_upload", identity: "闭包笔记.md" },
-			createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
-		}) + "\n", "utf-8");
-		await writeFile(join(l2, "wiki", "concepts", "闭包.md"), realPage("src_real"), "utf-8");
-
+		const hit = await seedL2();
 		const memory = getL2Memory(l2);
 		try {
 			// The same singleton the HTTP server would share.
@@ -617,7 +595,7 @@ source_ids: ["${sourceId}"]
 			expect(hits!.length).toBeGreaterThan(0);
 
 			const result = await generateAndCommitQuestion(
-				deps({ l2Enabled: true, search: async (q) => memory.search(q, 5) }),
+				deps({ allowedSourceIds: hit.sourceIds, l2Enabled: true, search: async (q, scope) => memory.search(q, 5, scope) }),
 				"s1.jsonl",
 				request(),
 			);
@@ -626,7 +604,7 @@ source_ids: ["${sourceId}"]
 			const knowledge = result.question.knowledge;
 			expect(knowledge?.kind).toBe("l2_document");
 			if (knowledge?.kind !== "l2_document") return;
-			expect(knowledge.source_id).toBe("src_real");
+			expect(knowledge.source_id).toBe(hit.sourceIds[0]);
 		} finally {
 			closeL2Memory(l2);
 		}
@@ -660,29 +638,21 @@ source_ids: ["${sourceId}"]
 
 	it("does not conflate an un-synced index with an empty one", async () => {
 		const l2 = join(dir, "l2");
-		await mkdir(join(l2, "wiki", "concepts"), { recursive: true });
-		await writeFile(join(l2, "manifest.jsonl"), JSON.stringify({
-			id: "src_sync", title: "同步笔记", sourceType: "markdown",
-			rawPath: "raw/sync.md", wikiPages: ["wiki/concepts/sync.md"], tags: [],
-			contentHash: "eeeeeeeeeeeeeeee", status: "indexed",
-			source: { origin: "user_upload", identity: "sync.md" },
-			createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z",
-		}) + "\n", "utf-8");
-		await writeFile(join(l2, "wiki", "concepts", "sync.md"), realPage("src_sync"), "utf-8");
-
+		const hit = await seedL2();
 		const memory = getL2Memory(l2);
 		try {
+			await memory.removePage(hit.path);
 			// Do NOT backfill up front: the page is on disk but the index is stale.
 			// A search that assumed "index already synced" would return [] and
 			// misread a populated wiki as empty. The server wrapper must backfill
 			// first — mirror that here.
 			const searchWithSync = async (q: string) => {
 				await memory.backfill();
-				return memory.search(q, 5);
+				return memory.search(q, 5, { sourceIds: hit.sourceIds });
 			};
 
 			const result = await generateAndCommitQuestion(
-				deps({ l2Enabled: true, search: searchWithSync }),
+				deps({ allowedSourceIds: hit.sourceIds, l2Enabled: true, search: searchWithSync }),
 				"s1.jsonl",
 				request(),
 			);
@@ -934,10 +904,25 @@ describe("E4.1a course provenance", () => {
 		});
 	});
 
-	it("keeps a question generated without a course unclassified", async () => {
-		const generated = await generateAndCommitQuestion(deps(), "s1.jsonl", request({ concept: "极限" }));
-		expect(generated.ok).toBe(true);
-		if (!generated.ok) return;
+	it("refuses new unbound generation but replays a historical unclassified question", async () => {
+		const payload = request({ concept: "极限" });
+		const complete = vi.fn<ModelCompletion>();
+		const unbound = deps({ courseId: null, complete });
+		expect(await generateAndCommitQuestion(unbound, "s1.jsonl", payload)).toMatchObject({ ok: false, error: "course_changed" });
+		// Seed a pre-course record through the existing record owner.
+		await store.create("template.jsonl");
+		const template = await generateAndCommitQuestion(deps(), "template.jsonl", payload);
+		if (!template.ok || !template.question.generation) throw new Error("Missing template question");
+		const legacy = structuredClone(template.question);
+		delete legacy.generation!.course_id;
+		await store.commitQuestion("s1.jsonl", {
+			requestId: payload.request_id, fingerprint: legacy.generation!.fingerprint,
+			expectedRevision: payload.expected_revision, question: legacy, sessionExists: () => true,
+		});
+		const generated = await generateAndCommitQuestion(unbound, "s1.jsonl", payload);
+		if (!generated.ok) throw new Error(generated.message);
+		expect(generated.created).toBe(false);
+		expect(complete).not.toHaveBeenCalled();
 		expect(generated.question.generation?.course_id).toBeUndefined();
 
 		const saved = await saveAnswer(answerDeps(), "s1.jsonl", {

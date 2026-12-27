@@ -1,3 +1,4 @@
+import { resolveContainedPathAsync } from "../../utils/path-safety.js";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import { ensureDir, writeText, writeTextAsync } from "../../storage/file-store.js";
@@ -10,7 +11,7 @@ function extractedRelativePath(title: string): string {
 		.replace(/[^a-z0-9\u4e00-\u9fff]+/g, "-")
 		.replace(/^-|-$/g, "")
 		.slice(0, 50);
-	return ["extracted", `${slug}-${randomUUID().slice(0, 6)}.md`].join("/");
+	return ["extracted", `${slug}-${randomUUID()}.md`].join("/");
 }
 
 /** Async variant for request paths. Same naming and conversion as the sync owner. */
@@ -23,7 +24,9 @@ export async function convertToExtractedAsync(
 	const markdown = convertContent(content, sourceType);
 	// writeTextAsync creates the parent directory atomically.
 	const relative = extractedRelativePath(title);
-	await writeTextAsync(join(l2DataDir, relative), markdown);
+	const target = await resolveContainedPathAsync(l2DataDir, relative, true);
+	if (!target) throw new Error("Invalid L2 output path");
+	await writeTextAsync(target, markdown);
 	return relative;
 }
 

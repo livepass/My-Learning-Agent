@@ -191,6 +191,16 @@ describe("knowledge binding", () => {
 		score: 3.5,
 	};
 
+	it.each([undefined, "", "   ", "已替换的材料"])("rejects an unavailable or stale excerpt before completion (%s)", async text => {
+		let calls = 0;
+		const result = await generateQuestion(
+			{ complete: async () => { calls++; throw new Error("unexpected provider call"); } },
+			{ concept_label: "闭包", concept_id: "concept_closure", knowledge: l2Source, snippet_text: text },
+		);
+		expect(calls).toBe(0);
+		expect(result).toMatchObject({ ok: false, code: "invalid_output" });
+	});
+
 	it("stores a bounded private excerpt for an L2 source", () => {
 		const knowledge = toStoredKnowledge(l2Source, pageText, MODEL, new Date("2026-11-02T00:00:00.000Z"));
 		expect(knowledge.kind).toBe("l2_document");

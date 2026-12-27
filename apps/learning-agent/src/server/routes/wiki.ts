@@ -1,14 +1,16 @@
 import type { EffectiveCapabilities } from "../../shared/capabilities.js";
 import type { IncomingMessage as HttpReq, ServerResponse } from "node:http";
-import { existsSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { unlink } from "node:fs/promises";
+import { resolveContainedPathAsync } from "../../utils/path-safety.js";
+import { existsSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { logger } from "../../logger.js";
 import { getL2Memory } from "../../memory/l2/l2-memory.js";
-import { readManifest, removeWikiPathFromManifest } from "../../memory/l2/manifest-store.js";
+import { enqueueArchive, readManifest, removeWikiPathFromManifest } from "../../memory/l2/manifest-store.js";
 import { buildWikiGraph } from "../../memory/l2/wiki-graph.js";
 import { parseFrontmatter, rebuildIndex } from "../../memory/l2/wiki-maintainer.js";
 import type { WikiIngestReview } from "../../memory/l2/wiki-generator.js";
-import { ensureDir, readJsonl, readText, writeText } from "../../storage/file-store.js";
+import { ensureDir, readJsonl, readText, writeTextAsync } from "../../storage/file-store.js";
 import { safeJoinReal } from "../file-helpers.js";
 import { json, readBody, UPLOAD_MAX_BODY_BYTES } from "../http-helpers.js";
 import { listWikiPagePaths } from "../../memory/l2/wiki-page-files.js";
@@ -32,6 +34,13 @@ function manifestSourceIdByWikiPath(l2DataDir: string): Map<string, string> {
 		}
 	}
 	return map;
+}
+
+async function mutableWikiPage(dir: string, path: string) {
+	if (!/^(wiki|notes)\/[A-Za-z0-9_\-./\u0080-\uffff]+\.md$/.test(path)
+		|| path.split("/").some(segment => !segment || segment.endsWith("."))
+		|| /^wiki\/passages\//i.test(path)) return null;
+	return resolveContainedPathAsync(dir, path, true);
 }
 
 function sanitizeUploadName(name: string): string {
@@ -127,17 +136,21 @@ export async function handleWikiRoutes(
 		const body = (await readBody(req)) as Record<string, unknown>;
 		const path = body.path as string | undefined;
 		const content = body.content as string | undefined;
-		if (!path || content === undefined) {
+		if (typeof path !== "string" || typeof content !== "string") {
 			json(res, 400, { error: "Missing path or content" });
 			return true;
 		}
-		const fullPath = safeJoinReal(l2DataDir, path);
-		if (!fullPath) {
-			json(res, 400, { error: "Invalid wiki path" });
+		const saved = await enqueueArchive(l2DataDir, async () => {
+			const target = await mutableWikiPage(l2DataDir, path);
+			if (!target) return false;
+			await writeTextAsync(target, content);
+			await getL2Memory(l2DataDir).indexPageByPath(path);
+			return true;
+		});
+		if (!saved) {
+			json(res, 403, { error: "protected_wiki_path" });
 			return true;
 		}
-		writeText(fullPath, content);
-		await getL2Memory(l2DataDir).indexPageByPath(path);
 		try {
 			rebuildIndex(l2DataDir, readManifest(l2DataDir));
 		} catch (err) {
@@ -154,19 +167,19 @@ export async function handleWikiRoutes(
 			json(res, 400, { error: "Missing path parameter" });
 			return true;
 		}
-		const fullPath = safeJoinReal(l2DataDir, path);
-		if (!fullPath) {
-			json(res, 400, { error: "Invalid wiki path" });
-			return true;
-		}
-		if (!existsSync(fullPath)) {
-			json(res, 404, { error: "Wiki page not found" });
-			return true;
-		}
 		try {
-			rmSync(fullPath);
-			removeWikiPathFromManifest(l2DataDir, path);
-			await getL2Memory(l2DataDir).removePage(path);
+			const deleted = await enqueueArchive(l2DataDir, async () => {
+				const target = await mutableWikiPage(l2DataDir, path);
+				if (!target) return false;
+				await unlink(target);
+				await removeWikiPathFromManifest(l2DataDir, path);
+				await getL2Memory(l2DataDir).removePage(path);
+				return true;
+			});
+			if (!deleted) {
+				json(res, 403, { error: "protected_wiki_path" });
+				return true;
+			}
 			try {
 				rebuildIndex(l2DataDir, readManifest(l2DataDir));
 			} catch (err) {
@@ -174,7 +187,11 @@ export async function handleWikiRoutes(
 			}
 			json(res, 200, { path, deleted: true });
 		} catch (err) {
-			logger.warn({ err }, "failed to delete wiki page");
+			if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+				json(res, 404, { error: "Wiki page not found" });
+				return true;
+			}
+			logger.warn({ code: (err as NodeJS.ErrnoException).code }, "failed to delete wiki page");
 			json(res, 500, { error: "Failed to delete wiki page" });
 		}
 		return true;

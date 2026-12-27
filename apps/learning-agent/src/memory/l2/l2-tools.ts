@@ -8,7 +8,7 @@ import { unlinkSync } from "node:fs";
 import type { ManifestEntry, RawSourceType } from "./types.js";
 import { saveRaw, saveRawFile } from "./raw-store.js";
 import { convertToExtracted } from "./source-converter.js";
-import { findManifestByHash, findManifestBySourceIdentity, upsertManifest } from "./manifest-store.js";
+import { enqueueArchive, findManifestByHash, findManifestBySourceIdentity, upsertManifestAsync } from "./manifest-store.js";
 import {
 	createSourcePage,
 	getSourcePagePath,
@@ -29,24 +29,6 @@ import { readFile } from "node:fs/promises";
 import { getL2Memory, type L2Memory } from "./l2-memory.js";
 import { formatL2LintReport, runL2Lint } from "./l2-lint.js";
 import { logger } from "../../logger.js";
-
-// PI may dispatch several archive tool calls from one turn concurrently.
-const archiveQueueTails = new Map<string, Promise<void>>();
-
-function enqueueArchive<T>(l2DataDir: string, task: () => Promise<T>): Promise<T> {
-	const queueKey = resolve(l2DataDir);
-	const previous = archiveQueueTails.get(queueKey) ?? Promise.resolve();
-	const run = previous.then(task, task);
-	const tail = run.then(
-		() => undefined,
-		() => undefined,
-	);
-	archiveQueueTails.set(queueKey, tail);
-
-	return run.finally(() => {
-		if (archiveQueueTails.get(queueKey) === tail) archiveQueueTails.delete(queueKey);
-	});
-}
 
 function throwIfAborted(signal?: AbortSignal): void {
 	if (!signal?.aborted) return;
@@ -229,6 +211,14 @@ export function createL2Tools(
 					// second provenance identity for the same source page.
 					const existing = findManifestByHash(l2DataDir, contentHash)
 						?? (params.force ? findManifestBySourceIdentity(l2DataDir, promptSourceIdentity) : undefined);
+				// Course-owned pages are sealed. A later tool run with the same
+				// filename must not replace their provenance or inherit stale hashes.
+				if (existing?.uploadHash || existing?.passagePages?.length || existing?.passageHashes) {
+					return {
+						content: [{ type: "text" as const, text: "该来源属于课程资料，请通过课程资料入口管理版本。" }],
+						details: { error: "course_source_protected" },
+					};
+				}
 				const completedArtifactsExist = Boolean(
 					existing?.rawPath
 					&& fileExists(join(l2DataDir, existing.rawPath))
@@ -296,7 +286,7 @@ export function createL2Tools(
 					createdAt: existing?.createdAt ?? new Date().toISOString(),
 					updatedAt: new Date().toISOString(),
 					};
-				upsertManifest(l2DataDir, entry);
+				await upsertManifestAsync(l2DataDir, entry);
 
 				let wikiPagePath = "";
 				let ingestWarnings: string[] = [];
@@ -447,7 +437,7 @@ export function createL2Tools(
 
 					entry.status = "indexed";
 					entry.updatedAt = new Date().toISOString();
-					upsertManifest(l2DataDir, entry);
+					await upsertManifestAsync(l2DataDir, entry);
 
 					// Retrieval is downstream of the same completeness gate as
 					// The reference flow does not index partial writes. A
@@ -476,7 +466,7 @@ export function createL2Tools(
 				} catch (err) {
 					entry.status = "error";
 					entry.updatedAt = new Date().toISOString();
-					upsertManifest(l2DataDir, entry);
+					await upsertManifestAsync(l2DataDir, entry);
 					throw err;
 					}
 
