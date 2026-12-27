@@ -167,6 +167,8 @@ describe("E5.3-A-R2.4 P2: model configuration preflight", () => {
 		const startedAt = Date.now();
 		const stream = await post("/api/chat/stream", {
 			sessionId,
+			course_id: courseId,
+			knowledge_mode: "model_knowledge",
 			clientRequestId: "req-unconfigured-stream",
 			prompt: "请简要解释 Python 变量，并给一个例子。",
 		});
@@ -182,7 +184,7 @@ describe("E5.3-A-R2.4 P2: model configuration preflight", () => {
 		expect(elapsed).toBeLessThan(1000);
 
 		const nonStreamStart = Date.now();
-		const plain = await post("/api/chat", { sessionId, prompt: "请简要解释 Python 变量" });
+		const plain = await post("/api/chat", { sessionId, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "请简要解释 Python 变量" });
 		expect(plain.status).toBe(409);
 		expect(Date.now() - nonStreamStart).toBeLessThan(1000);
 		expect(await plain.json()).toMatchObject({ code: "model_not_configured" });
@@ -212,6 +214,8 @@ describe("E5.3-A-R2.4 P2: model configuration preflight", () => {
 
 		const stream = await post("/api/chat/stream", {
 			sessionId,
+			course_id: courseId,
+			knowledge_mode: "model_knowledge",
 			clientRequestId: "req-configured-stream",
 			prompt: "请简要解释 Python 变量",
 		});
@@ -221,14 +225,14 @@ describe("E5.3-A-R2.4 P2: model configuration preflight", () => {
 		expect(text).toContain("\"type\":\"done\"");
 		expect(providerRequests).toBeGreaterThan(baselineRequests);
 
-		const plain = await post("/api/chat", { sessionId, prompt: "再举一个例子" });
+		const plain = await post("/api/chat", { sessionId, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "再举一个例子" });
 		expect(plain.status).toBe(200);
 		expect(JSON.stringify(await plain.json())).toContain("Configured model reply");
 	});
 
 	it("B04: an invalid API key is classified without leaking the raw provider message or key", async () => {
 		expect((await post("/api/settings/model", { provider: "fixture", model: "bad-key" })).status).toBe(200);
-		const response = await post("/api/chat", { sessionId, prompt: "测试错误分类" });
+		const response = await post("/api/chat", { sessionId, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "测试错误分类" });
 		expect(response.status).toBe(502);
 		const body = await response.json() as { error: string; code: string; message: string };
 		expect(body.code).toBe("invalid_api_key");
@@ -242,7 +246,7 @@ describe("E5.3-A-R2.4 P2: model configuration preflight", () => {
 
 	it("B06: a rate limit response is reported as rate_limit, not a key or network error", async () => {
 		expect((await post("/api/settings/model", { provider: "fixture", model: "rate-limit" })).status).toBe(200);
-		const response = await post("/api/chat", { sessionId, prompt: "测试频率限制" });
+		const response = await post("/api/chat", { sessionId, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "测试频率限制" });
 		expect(response.status).toBe(429);
 		const body = await response.json() as { code: string; message: string };
 		expect(body.code).toBe("rate_limit");

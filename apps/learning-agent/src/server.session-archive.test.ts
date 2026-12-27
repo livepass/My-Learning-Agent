@@ -132,6 +132,14 @@ async function createSession(): Promise<string> {
 	return ((await created.json()) as { id: string }).id;
 }
 
+async function createBoundSession(): Promise<string> {
+	const id = await createSession();
+	const course = await post("/api/courses", { title: "归档测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
+	return id;
+}
+
 type SessionList = Array<{ id: string; archived?: boolean; messageCount: number }>;
 
 async function listSessions(): Promise<SessionList> {
@@ -223,7 +231,7 @@ it("brings a restored zero-message session back into the daily list", async () =
 }, 60_000);
 
 it("archives and restores without touching chat, B2 or L1 bytes", async () => {
-	const id = await createSession();
+	const id = await createBoundSession();
 	expect((await post(`/api/sessions/${encodeURIComponent(id)}/learning`)).status).toBe(200);
 
 	const generated = await post(`/api/sessions/${encodeURIComponent(id)}/learning/questions/generate`, {

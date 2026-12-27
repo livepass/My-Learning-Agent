@@ -236,7 +236,7 @@ describe("DELETE active session under concurrency", () => {
 
 		const chatRes = responseFixture();
 		await handleChatRoutes(
-			requestFixture({ sessionId: aId, prompt: "must not be written" }),
+			requestFixture({ sessionId: aId, course_id: "course_1", knowledge_mode: "model_knowledge", prompt: "must not be written" }),
 			chatRes as unknown as ServerResponse, "POST", "/api/chat", chatContext(),
 		);
 		expect(chatRes.writeHead).toHaveBeenCalledWith(409, expect.any(Object));
@@ -485,7 +485,7 @@ describe("explicit chat validation", () => {
 		sessionLifecycle.completeDeletion(lease);
 		const res = responseFixture();
 		await handleChatRoutes(
-			requestFixture({ sessionId: aId, prompt: "no fallback" }),
+			requestFixture({ sessionId: aId, course_id: "course_1", knowledge_mode: "model_knowledge", prompt: "no fallback" }),
 			res as unknown as ServerResponse, "POST", "/api/chat", chatContext(),
 		);
 		expect(res.writeHead).toHaveBeenCalledWith(404, expect.any(Object));
@@ -493,14 +493,16 @@ describe("explicit chat validation", () => {
 		expect(runner.runPromptSerialized).not.toHaveBeenCalled();
 	});
 
-	it("still uses the runtime session when sessionId is genuinely absent", async () => {
+	it("refuses chat when sessionId, course_id or knowledge_mode is absent", async () => {
 		runner.runPromptSerialized.mockResolvedValue("ok");
 		const res = responseFixture();
 		await handleChatRoutes(
 			requestFixture({ prompt: "use the current runtime" }),
 			res as unknown as ServerResponse, "POST", "/api/chat", chatContext(),
 		);
-		expect(runner.runPromptSerialized).toHaveBeenCalledTimes(1);
+		expect(res.writeHead).toHaveBeenCalledWith(400, expect.any(Object));
+		expect(bodyOf(res)).toMatchObject({ error: "knowledge_mode_required" });
+		expect(runner.runPromptSerialized).not.toHaveBeenCalled();
 		expect(runner.runPromptInSession).not.toHaveBeenCalled();
 	});
 });

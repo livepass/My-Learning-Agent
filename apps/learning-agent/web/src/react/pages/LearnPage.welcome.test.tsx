@@ -74,7 +74,14 @@ function setUrl(query: string) {
 	window.history.replaceState(null, "", `/?${query}`);
 }
 
-const composer = () => screen.getByRole("textbox", { name: "学习问题" }) as HTMLTextAreaElement;
+const openAI = () => {
+	const btn = screen.queryByRole("button", { name: "允许 AI 对话使用模型知识" });
+	if (btn) fireEvent.click(btn);
+};
+const composer = () => {
+	openAI();
+	return screen.getByRole("textbox", { name: "学习问题" }) as HTMLTextAreaElement;
+};
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -218,6 +225,7 @@ describe("learn welcome home (E4.8b)", () => {
 
 		render(<LearnPage />);
 		fireEvent.click(await screen.findByRole("button", { name: "选择课程：Python 编程" }));
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.change(await screen.findByRole("textbox", { name: "学习问题" }), { target: { value: "讲讲闭包" } });
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
 
@@ -225,7 +233,7 @@ describe("learn welcome home (E4.8b)", () => {
 			"course_python",
 			{ task_id: null, request_id: expect.any(String) },
 		));
-		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("讲讲闭包"));
+		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("讲讲闭包", undefined, "s_new.jsonl", undefined, undefined, undefined, "course_python"));
 	});
 
 	it("shows the course conversation list only after a conversation is open", async () => {

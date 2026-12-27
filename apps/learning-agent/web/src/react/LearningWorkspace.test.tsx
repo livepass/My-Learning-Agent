@@ -73,9 +73,10 @@ describe.each(["light", "dark"])("learning shell in %s", (theme) => {
 
 		expect(screen.queryByRole("button", { name: /终端|上传|权限|MCP|Office/ })).toBeNull();
 
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.change(await screen.findByRole("textbox", { name: "学习问题" }), { target: { value: "解释工具调用" } });
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
-		await waitFor(() => expect(send).toHaveBeenCalledWith("解释工具调用"));
+		await waitFor(() => expect(send).toHaveBeenCalledWith("解释工具调用", undefined, "fixture.jsonl", undefined, undefined, undefined, "course_python"));
 	});
 
 	it("navigates the four learning pages from the main navigation", async () => {
@@ -90,6 +91,8 @@ describe.each(["light", "dark"])("learning shell in %s", (theme) => {
 		// The in-app navigation keeps the open conversation, so the workbench comes
 		// back with its composer (a URL without one is still the course-gate case,
 		// covered by LearnPage.workbench.test.tsx).
+		await waitFor(() => expect(screen.getByRole("button", { name: "允许 AI 对话使用模型知识" })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		await waitFor(() => expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy());
 		expect(new URL(window.location.href).searchParams.get("page")).toBe("learn");
 	});
@@ -120,6 +123,7 @@ describe.each(["light", "dark"])("learning shell in %s", (theme) => {
 
 	it("keeps the composer draft when switching pages", async () => {
 		render(<App />);
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.change(screen.getByRole("textbox", { name: "学习问题" }), { target: { value: "未发送的草稿" } });
 		expect(appStore.chatDraft).toBe("未发送的草稿");
 
@@ -127,6 +131,7 @@ describe.each(["light", "dark"])("learning shell in %s", (theme) => {
 		await waitFor(() => expect(screen.getAllByText("今日学习").length).toBeGreaterThan(0));
 
 		navigate("learn", { history: "replace", learn: { courseId: "course_python", session: null } });
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		await waitFor(() => expect(screen.getByRole("textbox", { name: "学习问题" })).toHaveProperty("value", "未发送的草稿"));
 	});
 });

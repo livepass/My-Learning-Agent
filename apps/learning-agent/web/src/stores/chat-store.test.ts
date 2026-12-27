@@ -80,7 +80,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		const sending = store.send("hello");
+		const sending = store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		await vi.waitFor(() => expect(store.isSending).toBe(true));
 		store.cancel();
 		await vi.waitFor(() => expect(mocks.abortChat).toHaveBeenCalledWith("session.jsonl", "turn-1"));
@@ -104,7 +104,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		await store.send("hello");
+		await store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		expect(mocks.streamSessionEvents).toHaveBeenCalledWith("session.jsonl", "turn-1", 3, expect.any(AbortSignal));
 		expect(store.messages.at(-1)).toMatchObject({ role: "assistant", content: "AB", transient: true });
 	});
@@ -126,7 +126,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		await store.send("hello");
+		await store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		expect(attempts).toBe(4); // the automatic backoff budget is exhausted
 		expect(store.canReconnect).toBe(true);
 
@@ -150,7 +150,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		void store.send("hello");
+		void store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		await vi.waitFor(() => expect(store.streamingText).toBe("A"));
 		const nowSpy = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 11_000);
 		await store.handleAppResume();
@@ -168,7 +168,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		void store.send("hello");
+		void store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		await vi.waitFor(() => expect(store.streamingText).toBe("A"));
 		await store.handleAppResume();
 		expect(mocks.streamSessionEvents).not.toHaveBeenCalled();
@@ -184,7 +184,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		await store.send("hello");
+		await store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 
 		expect(store.messages.at(-1)?.tools?.[0]).toMatchObject({
 			toolCallId: "question-1",
@@ -209,7 +209,7 @@ describe("ChatStore stream ownership", () => {
 				sawPreparingRow = true;
 			}
 		});
-		const sending = store.send("hello");
+		const sending = store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		try {
 			await vi.waitFor(() => expect(sawPreparingRow).toBe(true));
 		} finally {
@@ -247,7 +247,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		const sending = store.send("hello");
+		const sending = store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		await vi.waitFor(() => expect(store.pendingQuestion?.questionId).toBe("question-card"));
 		await store.submitQuestionResponse("question-card", result);
 
@@ -289,7 +289,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		const sending = store.send("hello");
+		const sending = store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		await vi.waitFor(() => expect(store.pendingQuestion?.questionId).toBe("question-card"));
 		const submitting = store.submitQuestionResponse("question-card", result);
 		await vi.waitFor(() => expect(store.completedTools).toHaveLength(1));
@@ -331,7 +331,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		const sending = store.send("hello");
+		const sending = store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 		await vi.waitFor(() => expect(store.pendingQuestion?.questionId).toBe("question-card"));
 		const submitting = store.submitQuestionResponse("question-card", result);
 		releaseTool();
@@ -366,7 +366,7 @@ describe("ChatStore stream ownership", () => {
 			});
 
 			const store = new ChatStoreImpl();
-			const sending = store.send("hello");
+			const sending = store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 			await vi.waitFor(() => expect(mocks.getSession).toHaveBeenCalled());
 			await vi.runAllTimersAsync();
 			await sending;
@@ -388,7 +388,7 @@ describe("ChatStore stream ownership", () => {
 		});
 		const images = [{ data: "aW1hZ2U=", mimeType: "image/png" }];
 		const store = new ChatStoreImpl();
-		const sending = store.send("describe", images, "created-session.jsonl");
+		const sending = store.send("describe", images, "created-session.jsonl", undefined, undefined, undefined, "course_1");
 
 		await vi.waitFor(() => expect(mocks.streamChat).toHaveBeenCalled());
 		expect(mocks.streamChat).toHaveBeenCalledWith(
@@ -400,6 +400,7 @@ describe("ChatStore stream ownership", () => {
 			undefined,
 			undefined,
 			undefined,
+			"course_1",
 		);
 
 		store.detach();
@@ -424,7 +425,7 @@ describe("ChatStore stream ownership", () => {
 		});
 
 		const store = new ChatStoreImpl();
-		await store.send("hello");
+		await store.send("hello", undefined, undefined, undefined, undefined, undefined, "course_1");
 
 		expect(generatedRequestId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
 		expect(store.isSending).toBe(false);
@@ -473,8 +474,8 @@ describe("ChatStore stream ownership", () => {
 			await gate;
 		});
 		const store = new ChatStoreImpl();
-		const first = store.send("first");
-		const second = store.send("second");
+		const first = store.send("first", undefined, undefined, undefined, undefined, undefined, "course_1");
+		const second = store.send("second", undefined, undefined, undefined, undefined, undefined, "course_1");
 
 		await vi.waitFor(() => expect(mocks.streamChat).toHaveBeenCalledTimes(1));
 		expect(store.messages.filter((message) => message.role === "user")).toHaveLength(1);
@@ -504,9 +505,9 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 			yield envelope(1, { type: "done", fullText: "ok", persisted: true, finalMessageCount: 2, finalSessionRevision: "2:1" });
 		});
 		const store = new ChatStoreImpl();
-		await store.send("修改后的问题", undefined, undefined, undefined, "marker-1");
+		await store.send("修改后的问题", undefined, undefined, undefined, "marker-1", undefined, "course_1");
 		expect(mocks.streamChat).toHaveBeenCalledWith(
-			"修改后的问题", "session.jsonl", expect.any(String), expect.any(AbortSignal), undefined, undefined, "marker-1", undefined,
+			"修改后的问题", "session.jsonl", expect.any(String), expect.any(AbortSignal), undefined, undefined, "marker-1", undefined, "course_1",
 		);
 		expect(store.lastSendOutcome).toBe("completed");
 		expect(store.lastTerminalCode).toBeNull();
@@ -523,7 +524,7 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 			});
 		});
 		const store = new ChatStoreImpl();
-		await store.send("修改后的问题", undefined, undefined, undefined, "marker-1");
+		await store.send("修改后的问题", undefined, undefined, undefined, "marker-1", undefined, "course_1");
 		expect(store.lastSendOutcome).toBe("aborted");
 		expect(store.lastTerminalCode).toBe("stale_branch");
 	});
@@ -540,10 +541,10 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 			reason_code: "active_misconception" as const,
 			course_id: "course_english",
 		};
-		await store.send("针对性学习", undefined, undefined, undefined, undefined, action);
+		await store.send("针对性学习", undefined, undefined, undefined, undefined, action, "course_english");
 		expect(mocks.streamChat).toHaveBeenLastCalledWith(
 			"针对性学习", "session.jsonl", expect.any(String), expect.any(AbortSignal),
-			undefined, undefined, undefined, action,
+			undefined, undefined, undefined, action, "course_english",
 		);
 
 		// The retry of the same turn must not silently lose the action: the
@@ -551,7 +552,7 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 		await store.retry();
 		expect(mocks.streamChat).toHaveBeenLastCalledWith(
 			"针对性学习", "session.jsonl", expect.any(String), expect.any(AbortSignal),
-			undefined, undefined, undefined, action,
+			undefined, undefined, undefined, action, "course_english",
 		);
 	});
 
@@ -560,7 +561,7 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 			yield envelope(1, { type: "aborted", message: "Stopped", persisted: false });
 		});
 		const store = new ChatStoreImpl();
-		await store.send("first");
+		await store.send("first", undefined, undefined, undefined, undefined, undefined, "course_1");
 		expect(store.lastTerminalCode).toBeNull();
 	});
 
@@ -570,7 +571,7 @@ describe("ChatStore edit branch commit check (E1.1)", () => {
 			throw new ApiError(409, message, { error: "model_not_configured", code: "model_not_configured", message, action: "open_model_settings" });
 		});
 		const store = new ChatStoreImpl();
-		const outcome = await store.send("请解释 Python 变量");
+		const outcome = await store.send("请解释 Python 变量", undefined, undefined, undefined, undefined, undefined, "course_1");
 		expect(outcome).toMatchObject({ attempted: true, outcome: "error", terminalCode: "model_not_configured" });
 		expect(store.messages).toEqual([]);
 		expect(store.streamingError).toBe(message);

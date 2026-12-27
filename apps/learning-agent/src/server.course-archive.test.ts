@@ -370,12 +370,16 @@ describe("E4.7-R1 final — resume, archive-centre delete and history-only sessi
 		expect((await request(`/api/sessions/${encodeURIComponent(created.id)}`)).status).toBe(200);
 		expect(await sessionRow(created.id)).toMatchObject({ archived: true, daily_visible: false });
 
-		const chat = await post("/api/chat", { prompt: "继续讲一下", sessionId: created.id });
+		const chat = await post("/api/chat", {
+			prompt: "继续讲一下", sessionId: created.id, course_id: "course_archived_check", knowledge_mode: "model_knowledge",
+		});
 		expect(chat.status).toBe(409);
 		expect(await chat.json()).toMatchObject({ error: "session_archived" });
 		const stream = await post("/api/chat/stream", {
 			prompt: "继续讲一下",
 			sessionId: created.id,
+			course_id: "course_archived_check",
+			knowledge_mode: "model_knowledge",
 			clientRequestId: "req_archived_stream",
 		});
 		expect(stream.status).toBe(409);

@@ -194,6 +194,8 @@ describe("practice page question generation", () => {
 		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习题/ })).toBeTruthy());
 
 		fireEvent.change(screen.getByLabelText("知识点"), { target: { value: "Python 闭包" } });
+		// Explicit opt-in required since model fallback now defaults to off.
+		fireEvent.click(screen.getByLabelText("没有可用资料时，允许使用模型知识出题"));
 		fireEvent.click(screen.getByRole("button", { name: /生成练习题/ }));
 
 		await waitFor(() => expect(screen.getByText("新生成的题目：闭包捕获的是什么？")).toBeTruthy());
@@ -245,6 +247,8 @@ describe("practice page question generation", () => {
 		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习题/ })).toBeTruthy());
 
 		fireEvent.change(screen.getByLabelText("知识点"), { target: { value: "Python 闭包" } });
+		// Explicit opt-in required since model fallback now defaults to off.
+		fireEvent.click(screen.getByLabelText("没有可用资料时，允许使用模型知识出题"));
 		fireEvent.click(screen.getByRole("button", { name: /生成练习题/ }));
 
 		await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("当前已有待作答的题目"));
@@ -1496,7 +1500,8 @@ describe("practice page review preparation (C4-C)", () => {
 		const payload = api.generateLearningQuestion.mock.calls[0][1];
 		expect(payload).toMatchObject({
 			concept: "Python 闭包", concept_id: reviewConcept, kind: "free_recall",
-			allow_model_fallback: true,
+			// Model fallback defaults off until the learner explicitly opts in.
+			allow_model_fallback: false,
 		});
 		expect(payload.after_attempt_id).toBeUndefined();
 		// The due check is repeated immediately before generating.

@@ -145,7 +145,7 @@ describe("E1 user message editing", () => {
 		fireEvent.change(editor, { target: { value: "新问题" } });
 		fireEvent.click(screen.getByRole("button", { name: "发送修改" }));
 
-		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("新问题", undefined, undefined, undefined, "m1"));
+		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("新问题", undefined, "s1.jsonl", undefined, "m1", undefined, undefined));
 		expect(api.branch).toHaveBeenCalledWith("s1.jsonl", "u1");
 		expect(api.branch.mock.invocationCallOrder[0]).toBeLessThan(
 			(chatStore.send as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0],
@@ -222,7 +222,7 @@ describe("E1 user message editing", () => {
 
 		expect(await screen.findByText(/新分支已建立，但修改后的消息发送失败/)).toBeTruthy();
 		expect((screen.getByRole("textbox", { name: "编辑消息内容" }) as HTMLTextAreaElement).value).toBe("新问题");
-		expect(chatStore.send).toHaveBeenCalledWith("新问题", undefined, undefined, undefined, "m1");
+		expect(chatStore.send).toHaveBeenCalledWith("新问题", undefined, "s1.jsonl", undefined, "m1", undefined, undefined);
 		expect(screen.queryByText("旧回答")).toBeNull();
 	});
 
@@ -270,7 +270,7 @@ describe("E1 user message editing", () => {
 		expect(chatStore.send).not.toHaveBeenCalled();
 
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
-		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("换行优先"));
+		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("换行优先", undefined, "s1.jsonl", undefined, undefined, undefined, undefined));
 	});
 
 	it("disables model switching and sending while a model switch is in flight", async () => {

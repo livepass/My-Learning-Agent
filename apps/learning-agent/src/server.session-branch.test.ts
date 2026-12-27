@@ -151,6 +151,7 @@ afterAll(async () => {
 }, 20_000);
 
 let courseSeq = 0;
+const sessionCourse = new Map<string, string>();
 
 /**
  * E4.8: a Web learning conversation must belong to a course — chat refuses the
@@ -167,11 +168,18 @@ async function createSession(): Promise<string> {
 		request_id: `req_branch_${courseSeq}`,
 	});
 	expect(started.status).toBe(201);
-	return ((await started.json()) as { session: { session_id: string } }).session.session_id;
+	const sessionId = ((await started.json()) as { session: { session_id: string } }).session.session_id;
+	sessionCourse.set(sessionId, courseId);
+	return sessionId;
 }
 
 async function chat(sessionId: string, prompt: string): Promise<void> {
-	const response = await post("/api/chat", { sessionId, prompt });
+	const response = await post("/api/chat", {
+		sessionId,
+		course_id: sessionCourse.get(sessionId),
+		knowledge_mode: "model_knowledge",
+		prompt,
+	});
 	expect(response.status).toBe(200);
 }
 
@@ -379,6 +387,8 @@ it("appends the replacement only while the branch marker is still the head", asy
 
 	const sent = await post("/api/chat", {
 		sessionId: id,
+		course_id: sessionCourse.get(id),
+		knowledge_mode: "model_knowledge",
 		prompt: "修改后的问题：闭包捕获变量绑定",
 		branchMarkerId,
 	});
@@ -406,6 +416,8 @@ it("rejects a replacement whose branch was replaced by another request", async (
 
 	const stale = await post("/api/chat", {
 		sessionId: id,
+		course_id: sessionCourse.get(id),
+		knowledge_mode: "model_knowledge",
 		prompt: "过期分支的修改",
 		branchMarkerId,
 	});
@@ -432,6 +444,8 @@ it("rejects a stale branch marker on the streaming path used by the editor", asy
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
 			sessionId: id,
+			course_id: sessionCourse.get(id),
+			knowledge_mode: "model_knowledge",
 			clientRequestId: `stale-branch-${Date.now()}`,
 			prompt: "过期分支的流式修改",
 			branchMarkerId,

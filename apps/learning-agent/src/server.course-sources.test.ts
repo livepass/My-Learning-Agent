@@ -162,8 +162,8 @@ it("keeps two courses' material isolated from upload through retrieval", async (
 	const reboundBody = await rebound.json() as { binding_id: string; status: string };
 	expect(reboundBody.status).toBe("active");
 
-	// 7. A duplicate upload is idempotent: same source, no second manifest row.
-	const duplicate = await upload(python.course_id, "python-copy.md", PYTHON_TEXT);
+	// 7. A duplicate upload is idempotent only when name, title, type and bytes match.
+	const duplicate = await upload(python.course_id, "python.md", PYTHON_TEXT);
 	expect(duplicate.status).toBe(201);
 	const duplicateBody = await duplicate.json() as { source_id: string; duplicate: boolean };
 	expect(duplicateBody).toMatchObject({ source_id: pythonSource.source_id, duplicate: true });

@@ -272,6 +272,7 @@ describe("learn page conversation resume", () => {
 		// 「?page=learn&course=…」 selects a course; it never opens (or creates) a
 		// conversation, so a refresh cannot silently resume the wrong one.
 		expect(open).not.toHaveBeenCalled();
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy();
 	});
 

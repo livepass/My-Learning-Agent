@@ -405,6 +405,8 @@ it("injects the verified course, concept and misconception into the teaching tur
 	const plain = await post("/api/chat/stream", {
 		prompt: "先用自己的话讲讲 significant 和 important 的区别。",
 		sessionId: englishSession,
+		course_id: english.course_id,
+		knowledge_mode: "model_knowledge",
 		clientRequestId: "e51_chat_plain",
 	});
 	expect(plain.status).toBe(200);
@@ -416,6 +418,8 @@ it("injects the verified course, concept and misconception into the teaching tur
 	const streamed = await post("/api/chat/stream", {
 		prompt: "请针对「significant 与 important 的语境区别」做一次针对性学习。",
 		sessionId: englishSession,
+		course_id: english.course_id,
+		knowledge_mode: "model_knowledge",
 		clientRequestId: "e51_chat_action",
 		learning_action: {
 			concept_id: conceptId,
@@ -450,6 +454,8 @@ it("refuses the same teaching turn when it is aimed at the other course", async 
 	const refused = await post("/api/chat/stream", {
 		prompt: "请讲一下 significant。",
 		sessionId: mathSession,
+		course_id: math.course_id,
+		knowledge_mode: "model_knowledge",
 		clientRequestId: "e51_chat_wrong_course",
 		learning_action: {
 			concept_id: conceptId,
@@ -473,7 +479,7 @@ it("refuses a learning action without an explicit session", async () => {
 		},
 	});
 	expect(refused.status).toBe(400);
-	expect(await refused.json()).toMatchObject({ error: "learning_action_requires_session" });
+	expect(await refused.json()).toMatchObject({ error: "knowledge_mode_required" });
 });
 
 it("closes the weak-knowledge loop: first evidence → practice advice → application question → new evidence → re-read advice", async () => {

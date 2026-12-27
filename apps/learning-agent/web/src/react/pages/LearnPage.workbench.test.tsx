@@ -141,9 +141,10 @@ describe("learn workbench — course gate", () => {
 		// Creating a course selects it but never opens a chat file.
 		await waitFor(() => expect(window.location.search).toContain("course=course_new"));
 		expect(coursesApi.startCourseLearning).not.toHaveBeenCalled();
-		// The welcome swaps to the course's own greeting and quick starts.
+		// The welcome swaps to the course's own greeting and starts in material mode.
 		expect(await screen.findByRole("heading", { name: "你想在「线性代数」中学习什么？" })).toBeTruthy();
 		expect(screen.getByRole("button", { name: /讲解知识点/ })).toBeTruthy();
+		fireEvent.click(screen.getByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		expect((screen.getByRole("textbox", { name: "学习问题" }) as HTMLTextAreaElement).disabled).toBe(false);
 	});
 
@@ -173,6 +174,7 @@ describe("learn workbench — course gate", () => {
 		await waitFor(() => expect(window.location.search).toContain("course=course_math"));
 		expect(coursesApi.startCourseLearning).not.toHaveBeenCalled();
 		expect(sessionsStore.currentSessionId).toBeNull();
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		const composer = screen.getByRole("textbox", { name: "学习问题" }) as HTMLTextAreaElement;
 		expect(composer.disabled).toBe(false);
 		expect(composer.placeholder).toBe("在「高等数学」中输入你的问题");
@@ -194,6 +196,7 @@ describe("learn workbench — course gate", () => {
 		});
 
 		render(<LearnPage />);
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		const input = await screen.findByRole("textbox", { name: "学习问题" });
 		fireEvent.change(input, { target: { value: "讲讲闭包" } });
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
@@ -203,8 +206,8 @@ describe("learn workbench — course gate", () => {
 			{ task_id: null, request_id: expect.any(String) },
 		));
 		await waitFor(() => expect(sessionsStore.openSession).toHaveBeenCalledWith("s_new.jsonl", { historyMode: "replace" }));
-		// The message leaves only after the binding exists.
-		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("讲讲闭包"));
+		// The message leaves only after the binding exists, scoped to the course.
+		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("讲讲闭包", undefined, "s_new.jsonl", undefined, undefined, undefined, "course_python"));
 	});
 
 	it("clears the draft when switching courses, so it cannot be sent elsewhere", async () => {
@@ -215,6 +218,7 @@ describe("learn workbench — course gate", () => {
 		]);
 
 		render(<LearnPage />);
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.change(await screen.findByRole("textbox", { name: "学习问题" }), {
 			target: { value: "写给 Python 的问题" },
 		});
@@ -322,6 +326,7 @@ describe("learn page — empty conversation (E4.8f)", () => {
 		learningApi.getLearningState.mockResolvedValue(learningState);
 		chatStore.messages = [];
 		render(<LearnPage />);
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		return await screen.findByRole("textbox", { name: "学习问题" });
 	};
 
@@ -377,6 +382,7 @@ describe("learn workbench — first send races (E4.8a)", () => {
 			course("course_math", "高等数学"),
 		]);
 		render(<LearnPage />);
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		return await screen.findByRole("textbox", { name: "学习问题" });
 	};
 
@@ -425,7 +431,7 @@ describe("learn workbench — first send races (E4.8a)", () => {
 		coursesApi.startCourseLearning.mockResolvedValueOnce(startedConversation("s_python.jsonl"));
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
 
-		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("重试的问题"));
+		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("重试的问题", undefined, "s_python.jsonl", undefined, undefined, undefined, "course_python"));
 		// The retry is the same intent: one idempotency key, no duplicate session.
 		expect(coursesApi.startCourseLearning.mock.calls[1]?.[1]?.request_id).toBe(firstRequestId);
 		expect(createUnbound).not.toHaveBeenCalled();

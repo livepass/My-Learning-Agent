@@ -106,21 +106,21 @@ describe("learning checkpoint HTTP API", () => {
 	 * history is read-only. These cases chat, so they start the session through
 	 * `learning/start` exactly as the workbench does.
 	 */
-	async function createCourseSession(title: string): Promise<string> {
+	async function createCourseSession(title: string): Promise<{ id: string; courseId: string }> {
 		const course = await post("/api/courses", { title });
 		const courseId = ((await course.json()) as { course_id: string }).course_id;
 		const started = await post(`/api/courses/${courseId}/learning/start`, {
 			task_id: null,
 			request_id: `req_http_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
 		});
-		return ((await started.json()) as { session: { session_id: string } }).session.session_id;
+		return { id: ((await started.json()) as { session: { session_id: string } }).session.session_id, courseId };
 	}
 
 	it("persists the first auto-generated title for a brand-new session", async () => {
-		const id = await createCourseSession("标题测试课程一");
+		const { id, courseId } = await createCourseSession("标题测试课程一");
 
 		// One chat turn gives the auto-title task its >=2 messages.
-		const chat = await post("/api/chat", { sessionId: id, prompt: "帮我理解闭包" });
+		const chat = await post("/api/chat", { sessionId: id, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "帮我理解闭包" });
 		expect(chat.status).toBe(200);
 
 		// The title task is fire-and-forget; poll for the observable result instead
@@ -142,7 +142,7 @@ describe("learning checkpoint HTTP API", () => {
 	}, 120_000);
 
 	it("persists the first auto title after the learning record was initialised first", async () => {
-		const id = await createCourseSession("标题测试课程二");
+		const { id, courseId } = await createCourseSession("标题测试课程二");
 
 		// Initialise the learning record BEFORE any title exists: this creates a
 		// metadata entry that only carries the `learning` projection. That must not
@@ -150,7 +150,7 @@ describe("learning checkpoint HTTP API", () => {
 		const init = await post(`/api/sessions/${id}/learning`, {});
 		expect(init.status).toBe(200);
 
-		const chat = await post("/api/chat", { sessionId: id, prompt: "讲讲闭包" });
+		const chat = await post("/api/chat", { sessionId: id, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "讲讲闭包" });
 		expect(chat.status).toBe(200);
 
 		const deadline = Date.now() + 45_000;

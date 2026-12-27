@@ -456,14 +456,31 @@ describe("failure and races leave the record untouched", () => {
 		);
 
 		expect(result.ok).toBe(true);
-		expect(events).toEqual(["model", "lock:enter", "writable", "lock:exit"]);
+		expect(events).toEqual(["writable", "model", "lock:enter", "writable", "lock:exit"]);
+	});
+
+	it("refuses before calling the model when the session is already archived", async () => {
+		const complete = vi.fn<ModelCompletion>(async () => ({ status: "ok", text: JSON.stringify(validReply), model: MODEL }));
+		const result = await generateAndCommitQuestion(
+			deps({ complete, sessionWritable: () => false }),
+			"s1.jsonl",
+			request(),
+		);
+		expect(result.ok).toBe(false);
+		if (result.ok) return;
+		expect(result.status).toBe(409);
+		expect(result.error).toBe("session_archived");
+		expect(complete).not.toHaveBeenCalled();
+		expect((await store.get("s1.jsonl"))!.questions).toHaveLength(0);
 	});
 
 	it("releases the write-eligibility lock when the commit is refused", async () => {
 		const events: string[] = [];
+		let checks = 0;
 		const result = await generateAndCommitQuestion(
 			deps({
-				sessionWritable: () => false,
+				// Pass pre-model guard; refuse inside the commit write-eligibility lock.
+				sessionWritable: () => ++checks > 1 ? false : true,
 				withWriteEligibilityLock: async (fn) => {
 					events.push("lock:enter");
 					try { return await fn(); } finally { events.push("lock:exit"); }
@@ -476,6 +493,7 @@ describe("failure and races leave the record untouched", () => {
 		expect(result.ok).toBe(false);
 		if (result.ok) return;
 		expect(result.status).toBe(409);
+		expect(result.error).toBe("session_archived");
 		expect(events).toEqual(["lock:enter", "lock:exit"]);
 		expect((await store.get("s1.jsonl"))!.questions).toHaveLength(0);
 	});

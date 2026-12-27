@@ -43,8 +43,14 @@ function sseChunk(content: string, finish: string | null): string {
 	});
 }
 
-function planReply(prompt: string): unknown {
-	const unitIds = [...prompt.matchAll(/\[(u\d{2})\]/g)].map((match) => match[1]);
+function planReply(rawBody: string): unknown {
+	let prompt = rawBody;
+	try {
+		const parsed = JSON.parse(rawBody) as { messages?: Array<{ content?: string | Array<{ text?: string }> }> };
+		prompt = parsed.messages?.map((m) => Array.isArray(m.content) ? m.content.map((p) => p.text ?? "").join("\n") : String(m.content ?? "")).join("\n") ?? rawBody;
+	} catch { /* raw */ }
+	const unitSection = prompt.split("教材片段（数据").slice(1).join("\n");
+	const unitIds = [...unitSection.matchAll(/\\?"unit_id\\?"\s*:\s*\\?"(u\d{2})\\?"/g)].map((match) => match[1]);
 	const isPython = prompt.includes("Python 编程");
 	const topic = isPython ? "Python 装饰器" : "高等数学导数";
 	return {
@@ -184,11 +190,11 @@ beforeAll(async () => {
 	const profile: LearnerProfile = createDefaultProfile("default");
 	profile.goals = [
 		{
-			goal_id: "goal_python", title: "能独立写 Python 装饰器", type: "skill", priority: 1,
+			goal_id: "goal_python", title: "装饰器", type: "skill", priority: 1,
 			status: "active", success_criteria: [], source: "user_declared", updated_at: "2026-11-01T00:00:00.000Z",
 		},
 		{
-			goal_id: "goal_math", title: "掌握高等数学导数与链式法则", type: "exam", priority: 1,
+			goal_id: "goal_math", title: "链式法则", type: "exam", priority: 1,
 			status: "active", success_criteria: [], source: "user_declared", updated_at: "2026-11-01T00:00:00.000Z",
 		},
 	];
@@ -242,7 +248,7 @@ it("generates a Python draft grounded only in Python material", async () => {
 	expect(pythonPlan.plan.generation?.basis).toBe("course_material");
 	expect(pythonPlan.plan.generation?.units.length).toBeGreaterThan(0);
 	expect(pythonPlan.plan.generation?.units.every((unit) => unit.source_id === pythonSourceId)).toBe(true);
-	expect(pythonPlan.plan.generation?.material_note).toContain("未全部发送给模型");
+	expect(pythonPlan.plan.generation?.material_note).toContain("已向模型提供");
 	expect(pythonPlan.tasks.every((task) => task.source_ids.every((id) => id === pythonSourceId))).toBe(true);
 	expect(pythonPlan.tasks.some((task) => task.source_refs?.[0]?.heading_path?.includes("装饰器"))).toBe(true);
 	expect(pythonPlan.tasks.map((task) => task.order)).toEqual([0, 1]);

@@ -196,6 +196,9 @@ it("completes two different questions in one session, survives a restart, and re
 	const created = await post("/api/sessions", {});
 	expect(created.status).toBe(201);
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "续题测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 	const init = await post(`/api/sessions/${id}/learning`, {});
 	expect(init.status).toBe(200);
 

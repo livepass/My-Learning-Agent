@@ -253,6 +253,12 @@ describe("learn action entry (E5.1)", () => {
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
 
+		// Unconfirmed click refuses without calling the model or starting a session.
+		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
+		expect(coursesApi.startCourseLearning).not.toHaveBeenCalled();
+		expect(sendSpy).not.toHaveBeenCalled();
+
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
@@ -260,8 +266,9 @@ describe("learn action entry (E5.1)", () => {
 			"course_english",
 			expect.objectContaining({ task_id: null }),
 		);
-		const [prompt, , sessionId, , , action] = sendSpy.mock.calls[0]!;
+		const [prompt, , sessionId, , , action, modelCourseId] = sendSpy.mock.calls[0]!;
 		expect(sessionId).toBe("s_new.jsonl");
+		expect(modelCourseId).toBe("course_english");
 		expect(prompt).toContain("significant 与 important 的语境区别");
 		expect(prompt).toContain("把 significant 当成 important 的同义强调");
 		expect(action).toEqual({
@@ -278,6 +285,7 @@ describe("learn action entry (E5.1)", () => {
 		mockServerInvitation();
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
@@ -296,6 +304,7 @@ describe("learn action entry (E5.1)", () => {
 		learningApi.getTeachingVerificationOffer.mockResolvedValue(null);
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 
 		await waitFor(() => expect(learningApi.getTeachingVerificationOffer).toHaveBeenCalled());
@@ -308,6 +317,7 @@ describe("learn action entry (E5.1)", () => {
 		mockServerInvitation();
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 		await waitFor(() => expect(screen.getByRole("button", { name: /进行验证练习/ })).toBeTruthy());
 
@@ -325,6 +335,8 @@ describe("learn action entry (E5.1)", () => {
 		setUrl("page=learn&session=s_new.jsonl");
 		sessionsStore.currentSessionId = "s_new.jsonl";
 		render(<LearnPage />);
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "输入原文中的连续关键词（2–200 字）" })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		await waitFor(() => expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy());
 		expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull();
 	});
@@ -334,6 +346,7 @@ describe("learn action entry (E5.1)", () => {
 		mockServerInvitation();
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 		await waitFor(() => expect(screen.getByRole("button", { name: /进行验证练习/ })).toBeTruthy());
 
@@ -358,6 +371,7 @@ describe("learn action entry (E5.1)", () => {
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
 
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 
 		await waitFor(() => expect(screen.getByText("这条建议已经更新")).toBeTruthy());
@@ -405,6 +419,7 @@ describe("learn action entry (E5.1)", () => {
 
 		fireEvent.change(screen.getByLabelText(/请先确认主题/), { target: { value: "自定义主题" } });
 		fireEvent.click(screen.getByLabelText("我已确认这个名称"));
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
@@ -462,6 +477,7 @@ describe("learn action entry (E5.1)", () => {
 		setUrl(ACTION_URL);
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
 
@@ -493,6 +509,7 @@ describe("learn action entry (E5.1)", () => {
 		setUrl(ACTION_URL);
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
 
@@ -517,6 +534,8 @@ describe("learn action entry (E5.1)", () => {
 		sessionsStore.currentSessionId = "s_new.jsonl";
 		render(<LearnPage />);
 
+		await waitFor(() => expect(screen.getByRole("textbox", { name: "输入原文中的连续关键词（2–200 字）" })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		await waitFor(() => expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy());
 		expect(screen.queryByRole("button", { name: /进行验证练习/ })).toBeNull();
 	});
@@ -532,6 +551,7 @@ describe("learn action entry (E5.1)", () => {
 		setUrl(ACTION_URL);
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
 
@@ -555,6 +575,7 @@ describe("learn action entry (E5.1)", () => {
 		setUrl(ACTION_URL);
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
 
@@ -567,6 +588,7 @@ describe("learn action entry (E5.1)", () => {
 		setUrl(ACTION_URL);
 		render(<LearnPage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /开始针对性学习/ })).toBeTruthy());
+		fireEvent.click(screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" }));
 		fireEvent.click(screen.getByRole("button", { name: /开始针对性学习/ }));
 		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
 

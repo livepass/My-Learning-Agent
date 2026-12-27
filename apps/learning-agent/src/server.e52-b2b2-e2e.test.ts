@@ -257,6 +257,8 @@ describe("E5.2-B2-B2 full production chain", () => {
 		const taught = await post("/api/chat/stream", {
 			prompt: "请针对这条误区做一次针对性讲解。",
 			sessionId,
+			course_id: courseId,
+			knowledge_mode: "model_knowledge",
 			clientRequestId: "req_b2b2_teach",
 			learning_action: {
 				concept_id: CONCEPT,
@@ -453,6 +455,8 @@ describe("E5.2-B2-B2 full production chain", () => {
 		const taught = await post("/api/chat/stream", {
 			prompt: "请再讲一次这条误区。",
 			sessionId: third,
+			course_id: courseId,
+			knowledge_mode: "model_knowledge",
 			clientRequestId: "req_b2b2_teach_third",
 			learning_action: {
 				concept_id: CONCEPT,

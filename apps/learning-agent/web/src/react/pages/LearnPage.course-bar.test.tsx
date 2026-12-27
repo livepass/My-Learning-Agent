@@ -611,7 +611,8 @@ describe("learn page — conversation permission authority", () => {
 		await waitFor(() => expect(window.location.search).toContain("course=course_english"));
 		expect(window.location.search).not.toContain("course=course_python");
 
-		// And the composer is open for B, the course the server actually bound.
+		// And the composer opens for B once AI mode is explicitly enabled.
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy();
 	});
 
@@ -619,13 +620,14 @@ describe("learn page — conversation permission authority", () => {
 		render(<LearnPage />);
 
 		await screen.findByLabelText("当前课程任务");
+		fireEvent.click(await screen.findByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		const composer = screen.getByRole("textbox", { name: "学习问题" }) as HTMLTextAreaElement;
 		expect(composer.disabled).toBe(false);
 		expect(screen.queryByText(/正在确认课程权限/)).toBeNull();
 
 		fireEvent.change(composer, { target: { value: "继续讲装饰器" } });
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
-		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("继续讲装饰器"));
+		await waitFor(() => expect(chatStore.send).toHaveBeenCalledWith("继续讲装饰器", undefined, "s1.jsonl", undefined, undefined, undefined, "course_python"));
 	});
 
 	it("T05 — an archived conversation stays read-only even when its course is in progress", async () => {
@@ -670,6 +672,8 @@ describe("learn page — conversation permission authority", () => {
 			await Promise.resolve();
 		});
 
+		await waitFor(() => expect(screen.getByRole("button", { name: "允许 AI 对话使用模型知识" })).toBeTruthy());
+		fireEvent.click(screen.getByRole("button", { name: "允许 AI 对话使用模型知识" }));
 		await waitFor(() => expect(screen.getByRole("textbox", { name: "学习问题" })).toBeTruthy());
 		expect(screen.queryByText(/正在确认课程权限/)).toBeNull();
 	});

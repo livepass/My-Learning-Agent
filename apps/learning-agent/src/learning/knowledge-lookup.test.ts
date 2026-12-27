@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adoptableExcerpt, designatedCandidates, resolveDesignation, retrievalCandidates } from "./knowledge-lookup.js";
+import { passageDigest } from "../memory/l2/verified-passage.js";
 import type { ManifestEntry } from "../memory/l2/types.js";
 
 const PAGE = `---
@@ -205,19 +206,52 @@ describe("E4.1a course source scope", () => {
 	});
 
 	it("drops retrieval hits outside the scope even if the search returned them", async () => {
-		const result = (sourceIds: string[], path: string) => ({
-			path, title: "函数", type: "concept", sourceIds, score: 7, via: ["lexical" as const],
+		const closurePath = "wiki/passages/l2src_closure/p0001.md";
+		// Explicit LF so parseFrontmatter matches even when this file uses CRLF.
+		const closurePage = [
+			"---",
+			"title: 函数与闭包",
+			"type: passage",
+			"status: verified",
+			"contested: false",
+			"source_ids:",
+			"  - l2src_closure",
+			"passage:",
+			"  source_id: l2src_closure",
+			"  extracted_path: extracted/closure.md",
+			"  ordinal: 1",
+			"---",
+			"# 函数与闭包",
+			"",
+			"闭包捕获函数作用域中的变量。",
+			"",
+		].join("\n");
+		const closureDigest = passageDigest(closurePage);
+		const extractedHash = "c".repeat(64);
+		const closureEntry = entry({
+			id: "l2src_closure",
+			rawPath: "raw/uploads/closure.md",
+			extractedPath: "extracted/closure.md",
+			uploadHash: "d".repeat(64),
+			extractedHash,
+			contentHash: extractedHash.slice(0, 16),
+			passagePages: [closurePath],
+			passageHashes: { [closurePath]: closureDigest },
+		});
+		const result = (sourceIds: string[], path: string, contentHash?: string) => ({
+			path, title: "函数", type: "passage", sourceIds, score: 7, via: ["lexical" as const], contentHash,
 		});
 		const scoped = {
-			...bothDeps,
-			allowedSourceIds: ["src_closure"],
+			manifest: async () => [closureEntry, entry(mathEntry)],
+			page: async (_dir: string, path: string) => (path === closurePath ? closurePage : mathPages[path] ?? null),
+			allowedSourceIds: ["l2src_closure"],
 			search: async () => [
 				result(["src_math"], "wiki/concepts/函数.md"),
-				result(["src_closure"], "wiki/concepts/闭包.md"),
+				result(["l2src_closure"], closurePath, closureDigest.slice(0, 16)),
 			],
 		};
 		const retrieval = await retrievalCandidates("/l2", "函数", scoped);
-		expect(retrieval.candidates.map((candidate) => candidate.provenance.source_id)).toEqual(["src_closure"]);
+		expect(retrieval.candidates.map((candidate) => candidate.provenance.source_id)).toEqual(["l2src_closure"]);
 	});
 
 	it("returns nothing when the course has no sources", async () => {

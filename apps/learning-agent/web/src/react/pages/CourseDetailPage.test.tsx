@@ -299,7 +299,7 @@ describe("course detail page", () => {
 			binding_id: "b1", course_id: "course_python", source_id: "src_ok", status: "active",
 			created_at: "2026-11-02T00:00:00.000Z", updated_at: "2026-11-02T00:00:00.000Z",
 			source: {
-				title: "Python 教程.md", status: "indexed", source_type: "markdown",
+				title: "Python 教程.md", status: "indexed", sealed: true, source_type: "markdown",
 				passage_count: 5, updated_at: "2026-11-02T00:00:00.000Z",
 				indexed_at: "2026-11-02T00:00:00.000Z",
 			},
@@ -357,6 +357,15 @@ describe("course detail page", () => {
 
 	it("does not carry one dialog's failure into the other dialog (E4.6b)", async () => {
 		setUrl("page=course&course=course_python&view=plan");
+		api.listCourseSources.mockResolvedValue([{
+			binding_id: "b1", course_id: "course_python", source_id: "src_ok", status: "active",
+			created_at: "2026-11-02T00:00:00.000Z", updated_at: "2026-11-02T00:00:00.000Z",
+			source: {
+				title: "Python 教程.md", status: "indexed", sealed: true, source_type: "markdown",
+				passage_count: 5, updated_at: "2026-11-02T00:00:00.000Z",
+				indexed_at: "2026-11-02T00:00:00.000Z",
+			},
+		}]);
 		api.generatePlan.mockRejectedValueOnce(new ApiError(502, "模型调用失败，请重试。"));
 
 		render(<CourseDetailPage />);

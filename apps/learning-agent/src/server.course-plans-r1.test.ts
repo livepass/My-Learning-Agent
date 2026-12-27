@@ -39,8 +39,14 @@ function sseChunk(content: string, finish: string | null): string {
 	});
 }
 
-function planReply(prompt: string): unknown {
-	const unitIds = [...prompt.matchAll(/\[(u\d{2})\]/g)].map((match) => match[1]);
+function planReply(rawBody: string): unknown {
+	let prompt = rawBody;
+	try {
+		const parsed = JSON.parse(rawBody) as { messages?: Array<{ content?: string | Array<{ text?: string }> }> };
+		prompt = parsed.messages?.map((m) => Array.isArray(m.content) ? m.content.map((p) => p.text ?? "").join("\n") : String(m.content ?? "")).join("\n") ?? rawBody;
+	} catch { /* raw */ }
+	const unitSection = prompt.split("教材片段（数据").slice(1).join("\n");
+	const unitIds = [...unitSection.matchAll(/\\?"unit_id\\?"\s*:\s*\\?"(u\d{2})\\?"/g)].map((match) => match[1]);
 	return {
 		title: "R1 计划",
 		description: "R1 回归计划",
@@ -145,7 +151,7 @@ beforeAll(async () => {
 	}));
 	const profile: LearnerProfile = createDefaultProfile("default");
 	profile.goals = [{
-		goal_id: "goal_python", title: "学会装饰器", type: "skill", priority: 1,
+		goal_id: "goal_python", title: "装饰器", type: "skill", priority: 1,
 		status: "active", success_criteria: [], source: "user_declared", updated_at: "2026-11-01T00:00:00.000Z",
 	}];
 	await writeFile(join(home, "data", "learner", "profile.json"), JSON.stringify(profile, null, 2), "utf-8");
@@ -390,15 +396,16 @@ it("rejects cross-course goals and sources and client-made citations", async () 
 
 it("regenerates after material changes instead of reusing the old fingerprint", async () => {
 	const manifestPath = join(home, "data", "l2", "manifest.jsonl");
-	const lines = (await readFile(manifestPath, "utf-8")).trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
+	const originalManifest = await readFile(manifestPath, "utf-8");
+	const lines = originalManifest.trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>);
 	const entry = lines.find((item) => item.id === pythonSourceId)!;
 	entry.contentHash = "changed-content-hash";
 	entry.updatedAt = "2026-11-07T12:00:00.000Z";
 	await writeFile(manifestPath, lines.map((line) => JSON.stringify(line)).join("\n") + "\n", "utf-8");
 
+	// Tampered manifest is rejected before calling the model, while an idempotent replay still works.
 	providerMode = "plan";
 	providerCalls = 0;
-	// Same request id is still an intent replay even though material changed.
 	const replayAfterChange = await post(`/api/courses/${python.course_id}/plans/generate`, {
 		request_id: "req_base",
 		daily_minutes: 45,
@@ -406,6 +413,17 @@ it("regenerates after material changes instead of reusing the old fingerprint", 
 	expect(replayAfterChange.status).toBe(200);
 	expect((await replayAfterChange.json() as PlanDetail).plan.plan_id).toBe(basePlan.plan.plan_id);
 	expect(providerCalls).toBe(0);
+	const tampered = await post(`/api/courses/${python.course_id}/plans/generate`, {
+		request_id: "req_tampered_manifest",
+		daily_minutes: 45,
+	});
+	expect(tampered.status).toBe(409);
+	expect(providerCalls).toBe(0);
+
+	// Restore valid manifest and upload an updated material document to test regeneration.
+	await writeFile(manifestPath, originalManifest, "utf-8");
+	const updated = await upload(python.course_id, "python-v2.md", `${PYTHON_MATERIAL}\n带参数的装饰器使用三层嵌套函数。\n`);
+	expect(updated.status).toBe(201);
 
 	const regenerated = await post(`/api/courses/${python.course_id}/plans/generate`, {
 		request_id: "req_after_material_change",

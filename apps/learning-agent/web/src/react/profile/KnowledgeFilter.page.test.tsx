@@ -115,9 +115,13 @@ function filterButton(label: string): HTMLButtonElement {
 /** Concept names currently visible in the knowledge list. */
 function visibleNames(): string[] {
 	return [...knowledgeSection().querySelectorAll("button[aria-expanded]")]
-		.map((button) => button.textContent ?? "")
-		.filter((text) => /项$/.test(text.split("cet4")[0] ?? ""))
-		.map((text) => text.split("cet4")[0]!.trim());
+		.map((button) => {
+			// Skip the expandable section header itself; rows end their name with `项`
+			// before either the course badge (e.g. `未归类`) or the domain (`cet4`).
+			const match = (button.textContent ?? "").match(/^(.+?项)(?:未归类|缺失课程|cet4|同义替换)/);
+			return match ? match[1]!.trim() : "";
+		})
+		.filter(Boolean);
 }
 
 async function openDirtyEditor(conceptName: string) {

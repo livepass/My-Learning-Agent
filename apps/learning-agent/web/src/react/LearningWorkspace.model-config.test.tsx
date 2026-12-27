@@ -129,7 +129,7 @@ describe("E5.3-A-R2.4 P2: learning composer model configuration gate", () => {
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
 
 		await waitFor(() => expect(screen.getByRole("alert").textContent).toContain(NOT_CONFIGURED));
-		expect(send).toHaveBeenCalledWith("继续讲变量赋值");
+		expect(send).toHaveBeenCalledWith("继续讲变量赋值", undefined, "fixture.jsonl", undefined, undefined, undefined, undefined);
 		expect(appStore.chatDraft).toBe("继续讲变量赋值");
 		expect((textbox as HTMLTextAreaElement).value).toBe("继续讲变量赋值");
 		expect(chatStore.messages).toEqual([]);
@@ -157,6 +157,6 @@ describe("E5.3-A-R2.4 P2: learning composer model configuration gate", () => {
 		expect(settingsStore.settings?.configuredModels).toHaveLength(1);
 
 		fireEvent.click(screen.getByRole("button", { name: "发送" }));
-		await waitFor(() => expect(send).toHaveBeenCalledWith("配置后再问"));
+		await waitFor(() => expect(send).toHaveBeenCalledWith("配置后再问", undefined, "fixture.jsonl", undefined, undefined, undefined, undefined));
 	});
 });
