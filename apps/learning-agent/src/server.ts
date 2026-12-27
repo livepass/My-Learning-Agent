@@ -68,11 +68,23 @@ import { getL3Memory } from "./memory/l3/l3-tools.js";
 import { LearningRecordStore, countFormalEvidence, recordHasFormalEvidence } from "./learning/record-store.js";
 import { logger } from "./logger.js";
 import { applyRuntimeEnvironment, parseRuntimeArgs, resolveRuntimePaths } from "./runtime.js";
+import { getModelConfigStatus } from "./shared/model-config.js";
 import { createGracefulShutdownHandler, installProcessFallbacks } from "./utils/process-fallback.js";
 import { questionBridge } from "./agent/question-bridge.js";
 import { permissionBridge } from "./agent/permission-bridge.js";
 import { streamRegistry } from "./chat/stream-registry.js";
 import { TEMP_WORKSPACE_ID, WorkspaceRegistry, WorkspaceRegistryError } from "./workspace/workspace-registry.js";
+
+// Startup timing (E5.3-A-R2.4 P4): sanitized phase timings on the Electron
+// clock. T05 marks the end of static module loading; T06 listening; T08
+// bootstrap (config + core stores); T09/T10 are logged by the parent readiness
+// probe after the first real settings/courses responses.
+const startupBaseMs = Number.parseInt(process.env.INNO_DESKTOP_START_MS ?? "", 10) || Date.now();
+function logStartupTiming(phase: string, detail?: Record<string, unknown>): void {
+	const payload = { phase, elapsedMs: Date.now() - startupBaseMs, ...(detail ? { detail } : {}) };
+	console.log(`[startup-timing] ${JSON.stringify(payload)}`);
+}
+logStartupTiming("T05");
 
 // ---------------------------------------------------------------------------
 // Bootstrap
@@ -263,11 +275,14 @@ async function ensureBootstrapped(): Promise<void> {
 	bootstrapPromise = (async () => {
 		logger.info("[inno-server] first meaningful request — bootstrapping...");
 		const startedAt = Date.now();
+		let configDoneAt = startedAt;
+		let learnerDoneAt = startedAt;
 
 		// ---- config (loaded lazily, not at process start) ----
 		config = loadConfig(paths.configPath);
 		capabilities = resolveCapabilities(config);
 		applyProviderProxyBypass(config);
+		configDoneAt = Date.now();
 
 		// ---- core data directories (required) ----
 		ensureCoreDirectory(paths.learnerDataDir, "learner");
@@ -289,6 +304,7 @@ async function ensureBootstrapped(): Promise<void> {
 		// off. Setting it after ownership is acquired means a policy change also
 		// refolds the existing history under the new value.
 		await setDiagnosisPolicy(paths.learnerDataDir, config.memory?.diagnosisState ?? "off");
+		learnerDoneAt = Date.now();
 
 		// ---- workspace (optional capability, isolated) ----
 		await initializeWorkspace();
@@ -322,14 +338,26 @@ async function ensureBootstrapped(): Promise<void> {
 		// application readiness before starting the Agent on the next event loop.
 		bootstrapped = true;
 		bootstrapFailure = null;
+		const bootstrapDoneAt = Date.now();
 		logger.info({
-			durationMs: Date.now() - startedAt,
+			durationMs: bootstrapDoneAt - startedAt,
 			workspaceAvailable: workspaceState.available,
 			workspaceSource: workspaceState.source,
 		}, "[inno-server] application bootstrap complete");
-		void ensureAgentReady().catch((err) => {
-			logger.warn({ errorCode: fsErrorCode(err) ?? (err instanceof WorkspaceUnavailableError ? "workspace_unavailable" : "UNKNOWN") }, "[inno-server] background agent initialization failed");
+		logStartupTiming("T08", {
+			configMs: configDoneAt - startedAt,
+			learnerMs: learnerDoneAt - configDoneAt,
+			workspaceMs: bootstrapDoneAt - learnerDoneAt,
+			totalMs: bootstrapDoneAt - startedAt,
 		});
+		// The first-run placeholder model is not usable: do not prewarm the
+		// Agent/extensions against it. The first chat turn (after the learner
+		// configures a model) awaits ensureAgentReady through the normal route.
+		if (getModelConfigStatus(config).configured) {
+			void ensureAgentReady().catch((err) => {
+				logger.warn({ errorCode: fsErrorCode(err) ?? (err instanceof WorkspaceUnavailableError ? "workspace_unavailable" : "UNKNOWN") }, "[inno-server] background agent initialization failed");
+			});
+		}
 	})().catch((err) => {
 		const wrapped = err instanceof ApplicationBootstrapError
 			? err
@@ -963,6 +991,9 @@ const { dispatch: dispatchRoutes } = createRouteDispatcher({
 		// E5.2-B1-Final F02: a completed teaching turn becomes a server-side
 		// invitation in the session's learning record.
 		learningRecordStore,
+		// Independent model preflight: unconfigured turns are refused before any
+		// write or provider request.
+		getModelStatus: () => getModelConfigStatus(config),
 	}),
 });
 
@@ -1071,7 +1102,15 @@ const server = createServer(async (req, response) => {
 			}
 			const disabled = disabledRouteCapability(method, url, capabilities);
 			if (disabled) { json(res, 403, { error: "capability_disabled", capability: disabled }); return; }
-			if (requiresAgent(method, url)) await ensureAgentReady();
+			if (requiresAgent(method, url)) {
+				// An unconfigured chat request is refused by the route itself; do not
+				// wait for Agent/extension startup just to return that 409.
+				const routePath = url.split("?", 1)[0];
+				const chatTurn = method === "POST" && (routePath === "/api/chat" || routePath === "/api/chat/stream");
+				if (!(chatTurn && !getModelConfigStatus(config).configured)) {
+					await ensureAgentReady();
+				}
+			}
 			if (res.destroyed) return;
 		}
 
@@ -1194,6 +1233,7 @@ process.on("SIGTERM", gracefulShutdown);
 process.on("SIGINT", gracefulShutdown);
 
 server.listen(port, "127.0.0.1", () => {
+	logStartupTiming("T06");
 	// Prewarm outside the request path; the HTTP server remains immediately usable.
 	console.log(`[inno-server] listening on http://localhost:${port}`);
 	console.log(`[inno-server] config: ${paths.configPath}`);

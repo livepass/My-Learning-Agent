@@ -29,6 +29,16 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<void
 	await expect(promise).rejects.toMatchObject({ code });
 }
 
+const UNIT = {
+	unit_id: "u01",
+	source_id: "l2src_python",
+	source_title: "Python 教材",
+	page_path: "wiki/passages/l2src_python/p0001.md",
+	ordinal: 1,
+	excerpt: "Python 变量绑定对象。",
+};
+const TASK_REF = [{ source_id: UNIT.source_id, page_path: UNIT.page_path, unit_id: UNIT.unit_id }];
+
 function generation(overrides: Partial<PlanGeneration> = {}): PlanGeneration {
 	return {
 		request_id: "req_1",
@@ -37,9 +47,9 @@ function generation(overrides: Partial<PlanGeneration> = {}): PlanGeneration {
 		model: { provider_id: "fixture", model_id: "dummy", model_version: null, version_source: "unavailable" },
 		generated_at: "2026-11-07T00:00:00.000Z",
 		goal_ids: [],
-		source_ids: [],
-		provided_units: 0,
-		units: [],
+		source_ids: [UNIT.source_id],
+		provided_units: 1,
+		units: [UNIT],
 		assumptions: [],
 		uncertainties: [],
 		material_note: "test",
@@ -57,11 +67,12 @@ describe("generation idempotency", () => {
 		const { store, dataDir } = await makeStore();
 		const course = await store.createCourse({ title: "Python 编程" });
 		await store.bindGoal(course.course_id, "goal_python");
+		await store.bindSource(course.course_id, UNIT.source_id);
 		const input = {
 			title: "草稿",
 			goalId: "goal_python",
 			generation: generation(),
-			stages: [{ title: "基础", tasks: [{ title: "A", conceptIds: ["concept_a"] }] }],
+			stages: [{ title: "基础", tasks: [{ title: "A", conceptIds: ["concept_a"], sourceRefs: TASK_REF }] }],
 		};
 		const first = await store.saveGeneratedPlanDraft(course.course_id, input);
 		const revisionAfterFirst = await revisionOf(dataDir);
@@ -76,16 +87,17 @@ describe("generation idempotency", () => {
 	it("reports a request-id conflict for a different fingerprint and rejects unbound goals", async () => {
 		const { store } = await makeStore();
 		const course = await store.createCourse({ title: "Python 编程" });
+		await store.bindSource(course.course_id, UNIT.source_id);
 		await expectCode(store.saveGeneratedPlanDraft(course.course_id, {
 			title: "草稿",
 			goalId: "goal_other",
 			generation: generation(),
-			stages: [{ title: "基础", tasks: [{ title: "A" }] }],
+			stages: [{ title: "基础", tasks: [{ title: "A", sourceRefs: TASK_REF }] }],
 		}), "COURSE_CONFLICT");
 		await store.saveGeneratedPlanDraft(course.course_id, {
 			title: "草稿",
 			generation: generation(),
-			stages: [{ title: "基础", tasks: [{ title: "A" }] }],
+			stages: [{ title: "基础", tasks: [{ title: "A", sourceRefs: TASK_REF }] }],
 		});
 		const lookup = await store.lookupGeneratedPlan(course.course_id, "req_1", "fp_other");
 		expect(lookup.status).toBe("conflict");

@@ -190,3 +190,11 @@ describe("hasRealCheckpoint", () => {
 		})).toBe(true);
 	});
 });
+
+it("uses text-only code blocks in the learning sidebar too", () => {
+	const state = activeState();
+	state.questions![0].prompt = "观察输出\n```python\nx = 3\nprint(x)\n```";
+	const { container } = panel({ learning: { state, isLoading: false, isSaving: false, error: null } });
+	expect(container.querySelector("pre > code")?.textContent).toBe("x = 3\nprint(x)");
+	expect(container.textContent).not.toContain("```python");
+});

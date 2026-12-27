@@ -25,6 +25,8 @@ import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:
 import { createInnoExtension, expandInnoSlashCommand, INNO_SLASH_COMMAND_NAMES, type ConfigHolder, type InnoExtensionDeps } from "./inno-extension.js";
 import { manualThinkingLevelMap, sideChannelThinking } from "./thinking-settings.js";
 import { createObservabilityExtension, createPromptObserver, obsLogger } from "./observability-extension.js";
+import { getModelConfigStatus } from "../shared/model-config.js";
+import { ModelNotConfiguredError } from "../shared/model-errors.js";
 import type { InnoConfig } from "../config.js";
 import type { RuntimePaths } from "../runtime.js";
 import { ensureDir } from "../storage/file-store.js";
@@ -507,6 +509,26 @@ export function getSessionIfInitialized(): AgentSession | null {
 export function getSession(): AgentSession {
 	if (!_runtime) throw new Error("Session not initialized. Call initSession() first.");
 	return _runtime.session;
+}
+
+/** Whether the live config points at a real model (not the first-run placeholder). */
+export function isModelConfigured(): boolean {
+	const config = _configHolder?.current;
+	if (!config) return false;
+	return getModelConfigStatus(config).configured;
+}
+
+/**
+ * Refuse a model call before it reaches the provider when no real model is
+ * configured. The first-run placeholder points at a discard port; letting a
+ * turn run against it burns the retry budget and reports a misleading
+ * connection error. Callers map ModelNotConfiguredError to the settings prompt.
+ */
+function assertModelConfigured(): void {
+	const config = _configHolder?.current;
+	if (!config) return;
+	const status = getModelConfigStatus(config);
+	if (!status.configured) throw new ModelNotConfiguredError(status.message);
 }
 
 export interface SlashCommandItem {
@@ -1552,6 +1574,7 @@ export async function runPrompt(
 	// be expanded too: text-only models run prompt, and the
 	// routes always build it from the raw (unexpanded) text.
 	prompt = expandInnoSlashCommand(prompt) ?? prompt;
+	assertModelConfigured();
 	const session = getSession();
 
 	let output = "";
@@ -1715,6 +1738,7 @@ export function currentModelIdentity(): LearningModelIdentity | null {
  */
 export async function isCompletionModelReady(): Promise<boolean> {
 	if (!_runtime) return false;
+	if (!isModelConfigured()) return false;
 	const model = _runtime.session.model;
 	if (!model) return false;
 	const auth = await registryOf(_runtime.session).getApiKeyAndHeaders(model);
@@ -1724,6 +1748,7 @@ export async function isCompletionModelReady(): Promise<boolean> {
 export async function runSideChannelCompletion(request: ModelCompletionRequest): Promise<ModelCompletionOutcome> {
 	if (request.signal?.aborted) return { status: "aborted" };
 	if (!_runtime) return { status: "not_ready", reason: "agent_not_initialized" };
+	if (!isModelConfigured()) return { status: "not_ready", reason: "not_configured" };
 	const session = _runtime.session;
 	const model = session.model;
 	if (!model) return { status: "not_ready", reason: "no_model" };
@@ -2021,6 +2046,7 @@ export function runPromptStreaming(
 ): Promise<string> {
 	prompt = expandInnoSlashCommand(prompt) ?? prompt;
 	return enqueue(async () => {
+		assertModelConfigured();
 		const session = getSession();
 		let output = "";
 		let streamError: string | undefined;
@@ -2135,6 +2161,7 @@ export function runPromptStreamingInSession(
 		let streamError: string | undefined;
 		let outcome: PromptRunOutcome = { type: "error", error: new Error("Prompt did not start") };
 		try {
+			assertModelConfigured();
 			assertSessionFileUsable(sessionPath);
 			await switchToSession(sessionPath, { cwdOverride });
 			assertActiveBranchMarker(expectedBranchMarkerId);

@@ -37,6 +37,8 @@ function outcomeMessage(outcome: ModelVerifyResult, t: Translate): string | null
 			switch (outcome.reason) {
 				case "agent_not_initialized":
 					return t("settings.models.verify.starting", "模型服务尚未就绪，请稍后重试。");
+				case "not_configured":
+					return t("settings.models.verify.notConfigured", "尚未配置 AI 模型，请先完成模型设置。");
 				case "no_model":
 					return t("settings.models.verify.noModel", "当前没有选中的模型。");
 				default:
@@ -134,7 +136,9 @@ export function CurrentModelCard({ settings }: { settings: InnoSettings }) {
 						</>
 					) : (
 						<p className="mt-1 text-sm text-[var(--inno-text-muted)]">
-							{t("settings.models.noCurrent", "当前模型不在已保存的配置中，请在下方重新选择。")}
+							{models.length === 0
+								? t("settings.models.notConfiguredHint", "尚未配置 AI 模型，请在下方添加模型服务。")
+								: t("settings.models.noCurrent", "当前模型不在已保存的配置中，请在下方重新选择。")}
 						</p>
 					)}
 				</div>

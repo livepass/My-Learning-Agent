@@ -4,7 +4,7 @@ import { ChevronDown, TriangleAlert } from "lucide-react";
 import type { Misconception, MisconceptionStatus } from "../../types/learner.js";
 import type { MisconceptionEvidenceSummary } from "../../api/learner.js";
 import { learnerStore } from "../../stores/learner-store.js";
-import { Badge, Button, Select, SelectContent, SelectOption, SelectTrigger, SelectValue, Textarea } from "../ui/index.js";
+import { Badge, Button, Switch, Select, SelectContent, SelectOption, SelectTrigger, SelectValue, Textarea } from "../ui/index.js";
 import { formatReviewDate } from "./knowledge-format.js";
 import { MisconceptionEvidence } from "./MisconceptionEvidence.js";
 import {
@@ -55,7 +55,7 @@ export interface MisconceptionCardProps {
 	 * card never decides that itself. Absent means the page cannot offer the
 	 * action, so the card must not draw a button that leads nowhere.
 	 */
-	onContinueRepair?: (item: Misconception) => void;
+	onContinueRepair?: (item: Misconception, allowModel: boolean) => void;
 	/** True while this card's continuation query is in flight. */
 	continueRepairBusy?: boolean;
 	/** The server's reason the continuation cannot start, shown in place. */
@@ -77,6 +77,8 @@ export function MisconceptionCard({
 }: MisconceptionCardProps) {
 	const { t } = useTranslation();
 	const evidenceId = useId();
+	const [allowModel, setAllowModel] = useState(false);
+	useEffect(() => { setAllowModel(false); }, [item.misconception_id, item.concept_id, item.status]);
 	const [evidenceOpen, setEvidenceOpen] = useState(false);
 	const [confirming, setConfirming] = useState(false);
 	const [confirmError, setConfirmError] = useState<string | null>(null);
@@ -236,12 +238,17 @@ export function MisconceptionCard({
 					<p id={`${evidenceId}-continuation`} className="mla-small" style={{ margin: 0 }}>
 						{t("profile.misconceptions.continuation.need")}
 					</p>
+					<div className="mla-inline mla-small">
+						<Switch checked={allowModel} disabled={continueRepairBusy}
+							aria-label={t("practice.generator.allowFallback")} onChange={setAllowModel} />
+						{t("practice.generator.allowFallback")}
+					</div>
 					<div className="mla-inline" style={{ gap: 8, flexWrap: "wrap" }}>
 						<Button
 							variant="primary"
 							size="xs"
 							disabled={continueRepairBusy}
-							onClick={() => onContinueRepair?.(item)}
+							onClick={() => onContinueRepair?.(item, allowModel)}
 						>
 							{continueRepairBusy
 								? t("profile.misconceptions.continuation.checking")

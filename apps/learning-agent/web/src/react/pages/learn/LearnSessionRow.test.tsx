@@ -158,3 +158,14 @@ describe("LearnSessionRow", () => {
 		expect(onDelete).toHaveBeenCalledTimes(1);
 	});
 });
+
+it("hides an empty parser filename but preserves an explicitly recorded title", () => {
+	const id = "2026-12-26T00-00-00Z_fixture.jsonl";
+	const entry = session({ id, name: id, messageCount: 0, preview: "", hasTopic: false });
+	const view = renderRow({ session: entry });
+	expect(view.container.querySelector("strong")?.textContent).toBe("未命名对话");
+	expect(screen.getByRole("button", { name: /会话操作：未命名对话/ })).toBeTruthy();
+	view.unmount();
+	const named = renderRow({ session: { ...entry, hasTopic: true } });
+	expect(named.container.querySelector("strong")?.textContent).toBe(id);
+});

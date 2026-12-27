@@ -43,7 +43,7 @@ async function readJson(response) {
  * "failed" means our child answered, but wrongly - retrying is pointless.
  */
 export async function probeOwnedBackend(options) {
-	const { port, expectedToken, expectedPid, isChildAlive, fetchImpl = fetch } = options;
+	const { port, expectedToken, expectedPid, isChildAlive, fetchImpl = fetch, onStage } = options;
 
 	if (typeof isChildAlive === "function" && !isChildAlive()) {
 		return { state: "failed", reason: "child_exited" };
@@ -78,6 +78,7 @@ export async function probeOwnedBackend(options) {
 	if (!Number.isInteger(expectedPid) || payload.pid !== expectedPid) {
 		return { state: "foreign", reason: "pid_mismatch" };
 	}
+	if (typeof onStage === "function") onStage("health");
 
 	let settings;
 	try {
@@ -104,6 +105,7 @@ export async function probeOwnedBackend(options) {
 	) {
 		return { state: "failed", reason: "settings_shape" };
 	}
+	if (typeof onStage === "function") onStage("settings");
 
 	// The course list is the smallest real read of the local store: it needs the
 	// course state file on disk, not just the in-memory config.
@@ -124,6 +126,7 @@ export async function probeOwnedBackend(options) {
 	if (!Array.isArray(coursesRead.value?.courses)) {
 		return { state: "failed", reason: "business_shape" };
 	}
+	if (typeof onStage === "function") onStage("courses");
 
 	return { state: "ready", reason: "ready", backendPid: payload.pid };
 }

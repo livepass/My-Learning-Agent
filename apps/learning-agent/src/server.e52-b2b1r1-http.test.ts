@@ -218,6 +218,8 @@ beforeAll(async () => {
 	const taught = await post("/api/chat/stream", {
 		prompt: "请针对这条误区做一次针对性讲解。",
 		sessionId,
+		course_id: courseId,
+		knowledge_mode: "model_knowledge",
 		clientRequestId: "req_r1_teach",
 		learning_action: {
 			concept_id: CONCEPT,

@@ -32,12 +32,14 @@ export interface MarkdownRuntimeProps {
 
 const BLOCKED_RAW_ELEMENTS = ["script", "iframe", "object", "embed", "form", "input", "button"];
 const REMARK_PLUGINS = [...Object.values(defaultRemarkPlugins), remarkAlert];
-// Streamdown switches token colors with Tailwind `dark:` classes, which follow
-// the OS prefers-color-scheme — but every inno theme is a light palette, so an
-// OS in dark mode ends up painting dark-theme (light) token colors on the
-// light code-block background and the code is unreadable. Pin both slots to
-// the light theme so highlight colors always match the app's light surfaces.
-const SHIKI_THEMES: NonNullable<React.ComponentProps<typeof Streamdown>["shikiTheme"]> = ["github-light", "github-light"];
+// Streamdown uses two Shiki slots (light, dark) and selects between them with
+// Tailwind's `dark:` variant, which is compiled to `prefers-color-scheme`.
+// The app theme is driven by `data-theme` / `html.dark` instead, so the active
+// palette is resolved from themeStore in EnhancedCodeRenderer (and pinned by
+// scoped CSS for the stock renderer). Keep both slots real themes: github-dark's
+// comment color (#6A737D) only reaches 2.74:1 on the dark code surface
+// (#303030), so the accessible high-contrast variant is used for dark.
+const SHIKI_THEMES: NonNullable<React.ComponentProps<typeof Streamdown>["shikiTheme"]> = ["github-light", "github-dark-high-contrast"];
 
 type SanitizeAttribute = string | [string, ...unknown[]];
 interface SanitizeSchema {

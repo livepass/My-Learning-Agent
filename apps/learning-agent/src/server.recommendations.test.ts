@@ -225,6 +225,9 @@ async function completeOneQuestion(
 it("recommends from the latest real L1 evidence without writing anything", async () => {
 	const created = await post("/api/sessions", {});
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "推荐测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 	await post(`/api/sessions/${id}/learning`, {});
 
 	// 1. No evidence yet: an explicit empty state, never fabricated advice.

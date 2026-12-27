@@ -29,6 +29,16 @@ async function expectCode(promise: Promise<unknown>, code: string): Promise<void
 	await expect(promise).rejects.toMatchObject({ code });
 }
 
+const UNIT = {
+	unit_id: "u01",
+	source_id: "l2src_python",
+	source_title: "Python 教材",
+	page_path: "wiki/passages/l2src_python/p0001.md",
+	ordinal: 1,
+	excerpt: "Python 变量绑定对象。",
+};
+const TASK_REF = [{ source_id: UNIT.source_id, page_path: UNIT.page_path, unit_id: UNIT.unit_id }];
+
 function generation(overrides: Partial<PlanGeneration> = {}): PlanGeneration {
 	return {
 		request_id: "req_1",
@@ -37,9 +47,9 @@ function generation(overrides: Partial<PlanGeneration> = {}): PlanGeneration {
 		model: { provider_id: "fixture", model_id: "dummy", model_version: null, version_source: "unavailable" },
 		generated_at: "2026-11-07T00:00:00.000Z",
 		goal_ids: [],
-		source_ids: ["l2src_python"],
+		source_ids: [UNIT.source_id],
 		provided_units: 1,
-		units: [],
+		units: [UNIT],
 		assumptions: [],
 		uncertainties: [],
 		material_note: "依据课程教材",
@@ -131,10 +141,11 @@ describe("generated drafts", () => {
 	it("saves as draft and is idempotent by request id and fingerprint", async () => {
 		const { store } = await makeStore();
 		const course = await store.createCourse({ title: "Python 编程" });
+		await store.bindSource(course.course_id, UNIT.source_id);
 		const first = await store.saveGeneratedPlanDraft(course.course_id, {
 			title: "AI 草稿",
 			generation: generation(),
-			stages: [{ title: "基础", tasks: [{ title: "复习闭包", conceptIds: ["concept_closure"] }] }],
+			stages: [{ title: "基础", tasks: [{ title: "复习闭包", conceptIds: ["concept_closure"], sourceRefs: TASK_REF }] }],
 		});
 		expect(first.created).toBe(true);
 		expect(first.plan.status).toBe("draft");
@@ -143,7 +154,7 @@ describe("generated drafts", () => {
 		const retry = await store.saveGeneratedPlanDraft(course.course_id, {
 			title: "AI 草稿",
 			generation: generation(),
-			stages: [{ title: "基础", tasks: [{ title: "另一个", conceptIds: ["concept_x"] }] }],
+			stages: [{ title: "基础", tasks: [{ title: "另一个", conceptIds: ["concept_x"], sourceRefs: TASK_REF }] }],
 		});
 		expect(retry.created).toBe(false);
 		expect(retry.plan.plan_id).toBe(first.plan.plan_id);
@@ -152,14 +163,14 @@ describe("generated drafts", () => {
 		const secondRequest = await store.saveGeneratedPlanDraft(course.course_id, {
 			title: "重复指纹",
 			generation: generation({ request_id: "req_2" }),
-			stages: [{ title: "基础", tasks: [{ title: "重复" }] }],
+			stages: [{ title: "基础", tasks: [{ title: "重复", sourceRefs: TASK_REF }] }],
 		});
 		expect(secondRequest.plan.plan_id).toBe(first.plan.plan_id);
 
 		const forced = await store.saveGeneratedPlanDraft(course.course_id, {
 			title: "重新生成",
 			generation: generation({ request_id: "req_3" }),
-			stages: [{ title: "基础", tasks: [{ title: "新任务" }] }],
+			stages: [{ title: "基础", tasks: [{ title: "新任务", sourceRefs: TASK_REF }] }],
 		}, { force: true });
 		expect(forced.created).toBe(true);
 		expect(forced.plan.plan_id).not.toBe(first.plan.plan_id);
@@ -168,7 +179,7 @@ describe("generated drafts", () => {
 		await expectCode(store.saveGeneratedPlanDraft(course.course_id, {
 			title: "冲突",
 			generation: generation({ fingerprint: "fp_other" }),
-			stages: [{ title: "基础", tasks: [{ title: "冲突" }] }],
+			stages: [{ title: "基础", tasks: [{ title: "冲突", sourceRefs: TASK_REF }] }],
 		}), "COURSE_CONFLICT");
 	});
 });
@@ -177,14 +188,15 @@ describe("draft editing and confirmation", () => {
 	async function draftSetup() {
 		const { store } = await makeStore();
 		const course = await store.createCourse({ title: "Python 编程" });
+		await store.bindSource(course.course_id, UNIT.source_id);
 		const saved = await store.saveGeneratedPlanDraft(course.course_id, {
 			title: "AI 草稿",
 			generation: generation(),
 			stages: [{
 				title: "基础",
 				tasks: [
-					{ title: "复习闭包", conceptIds: ["concept_closure"] },
-					{ title: "写装饰器", conceptIds: ["concept_decorator"], estimatedMinutes: 40 },
+					{ title: "复习闭包", conceptIds: ["concept_closure"], sourceRefs: TASK_REF },
+					{ title: "写装饰器", conceptIds: ["concept_decorator"], estimatedMinutes: 40, sourceRefs: TASK_REF },
 				],
 			}],
 		});

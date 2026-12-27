@@ -1,3 +1,4 @@
+import { sessionDisplayName } from "../session-display-name.js";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../../i18n/index.js";
@@ -59,7 +60,7 @@ type Group = ArchiveGroup | UnclassifiedGroup;
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 function sessionName(session: SessionMeta, t: Translate): string {
-	return session.name || t("archive.session.untitled");
+	return sessionDisplayName(session, t("archive.session.untitled"));
 }
 
 /** The reason a conversation is in the archive centre, in display order. */

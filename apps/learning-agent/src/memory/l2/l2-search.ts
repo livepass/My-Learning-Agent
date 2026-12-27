@@ -52,6 +52,8 @@ export interface L2SearchOptions {
 }
 
 export interface L2SearchResult {
+	/** Existing SQLite page digest. Required for strict retrieval. */
+	contentHash?: string;
 	path: string;
 	title: string;
 	type: string;
@@ -180,6 +182,7 @@ export async function searchL2(
 				title: p?.title ?? pageStem(path),
 				type: p?.type ?? "",
 				sourceIds: p?.sourceIds ?? [],
+				...(p?.contentHash ? { contentHash: p.contentHash } : {}),
 				score,
 				via: [...(via.get(path) ?? [])],
 			};

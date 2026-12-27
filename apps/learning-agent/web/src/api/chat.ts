@@ -13,11 +13,14 @@ export async function postChat(
 	images?: InlineImage[],
 	attachments?: ChatAttachments,
 	branchMarkerId?: string,
+	modelCourseId?: string,
 ): Promise<string> {
 	const res = await apiFetch<{ response: string }>("/api/chat", {
 		method: "POST",
 		body: JSON.stringify({
 			prompt,
+			knowledge_mode: modelCourseId ? "model_knowledge" : undefined,
+			course_id: modelCourseId,
 			sessionId: sessionId ?? undefined,
 			images: images?.length ? images : undefined,
 			attachments: attachments && (attachments.bindings.length || attachments.loose.length) ? attachments : undefined,
@@ -41,9 +44,12 @@ export function streamChat(
 	 * nothing about it is trusted as fact.
 	 */
 	learningAction?: LearningActionIntentInput,
+	modelCourseId?: string,
 ): AsyncGenerator<StreamEventEnvelope> {
 	return streamSSE<StreamEventEnvelope>("/api/chat/stream", {
 		prompt,
+		knowledge_mode: modelCourseId ? "model_knowledge" : undefined,
+		course_id: modelCourseId,
 		sessionId,
 		clientRequestId,
 		images: images?.length ? images : undefined,

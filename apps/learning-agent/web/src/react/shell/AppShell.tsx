@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 						</svg>
 					</span>
 					<span className="mla-brand-text">
-						<strong>My Learning Agent</strong>
+						<strong>LearnSpace</strong>
 						<span>{t(meta.labelKey)}</span>
 					</span>
 				</div>

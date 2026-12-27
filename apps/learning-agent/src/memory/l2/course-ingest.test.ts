@@ -1,9 +1,12 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { closeL2Memory, getL2Memory } from "./l2-memory.js";
 import { ingestCourseDocument, reingestSource, CourseIngestError } from "./course-ingest.js";
+import { readManifestAsync } from "./manifest-store.js";
+import { readLessonEvidence } from "../../courses/material-lesson.js";
+import { sourceIntact } from "./verified-passage.js";
 import { parseFrontmatter } from "./wiki-maintainer.js";
 
 /**
@@ -83,6 +86,33 @@ describe("course document ingest", () => {
 		expect(scoped!.every((hit) => hit.sourceIds.includes(result.sourceId))).toBe(true);
 		const other = await getL2Memory(l2).search("装饰器", 5, { sourceIds: ["l2src_other"] });
 		expect(other).toEqual([]);
+	});
+
+	it("isolates same-name uploads, refuses stale hits and preserves originals on re-import", async () => {
+		const l2 = await makeDir();
+		const input = { l2DataDir: l2, fileName: "变量.md", data: Buffer.from("\uFEFF  变量在 Python 中绑定对象，重新赋值改变绑定。\r\n") };
+		const a = await ingestCourseDocument(input);
+		const b = await ingestCourseDocument({ ...input, data: Buffer.from("变量在方程中表示可变化的数量。") });
+		const entries = await readManifestAsync(l2);
+		const first = entries.find(e => e.id === a.sourceId)!;
+		const second = entries.find(e => e.id === b.sourceId)!;
+		expect(first.wikiPages[0]).not.toBe(second.wikiPages[0]);
+		expect(await readFile(join(l2, first.rawPath))).toEqual(input.data);
+		const binding = { binding_id: "b1", course_id: "python", source_id: a.sourceId,
+			status: "active" as const, created_at: "t1", updated_at: "t1" };
+		const hits = await getL2Memory(l2).search("变量", 10, { sourceIds: [a.sourceId, b.sourceId] });
+		const read = (rows = hits!) => readLessonEvidence(l2, "变量", [binding], rows);
+		const evidence = await read();
+		expect(evidence.results.map(r => r.source_id)).toEqual([a.sourceId]);
+		expect(evidence.results[0].excerpt).toContain("Python");
+		expect((await read(hits!.map(row => ({ ...row, contentHash: "stale" })))).results).toEqual([]);
+		await writeFile(join(l2, first.rawPath), "changed");
+		expect(await sourceIntact(l2, first)).toBe(false);
+		expect((await read()).results).toEqual([]);
+		const replacement = await ingestCourseDocument(input);
+		expect(replacement.sourceId).not.toBe(a.sourceId);
+		expect(await readFile(join(l2, first.rawPath), "utf8")).toBe("changed");
+		expect(await sourceIntact(l2, second)).toBe(true);
 	});
 
 	it("deduplicates identical content without adding a second manifest row", async () => {

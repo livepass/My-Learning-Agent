@@ -356,6 +356,38 @@
 	overflow-wrap: anywhere;
 }
 
+.mla-question-blocks {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
+	max-width: 100%;
+	gap: 8px;
+}
+
+.mla-question-blocks > p {
+	margin: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.mla-question-blocks > pre {
+	margin: 0;
+	overflow-x: auto;
+	padding: 12px;
+	border-radius: var(--radius-lg);
+	background: var(--inno-surface-muted);
+	color: var(--inno-text);
+	white-space: pre;
+	overflow-wrap: normal;
+	tab-size: 4;
+}
+
+.mla-question-blocks > pre > code {
+	color: inherit;
+	background: transparent;
+	white-space: inherit;
+}
+
 .mla-practice-hint {
 	margin: 0;
 }
@@ -2484,6 +2516,14 @@ button.mla-archive-group-head:hover,
 	color: var(--inno-text-muted);
 }
 
+.mla-model-config-notice {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
 .mla-composer-model {
 	display: flex;
 	align-items: center;
@@ -4544,11 +4584,10 @@ button.mla-archive-group-head:hover,
 }
 
 .mla-knowledge-row__domain {
-	overflow: hidden;
 	font-size: 12px;
-	color: var(--inno-text-subtle);
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	color: var(--inno-text-muted);
+	overflow-wrap: anywhere;
+	white-space: normal;
 }
 
 .mla-knowledge-row__badge {

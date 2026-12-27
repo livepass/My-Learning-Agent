@@ -52,6 +52,13 @@ describe("probeOwnedBackend", () => {
 		expect(result).toEqual({ state: "ready", reason: "ready", backendPid: PID });
 	});
 
+	it("reports staged readiness for startup timing without changing the verdict", async () => {
+		const stages: string[] = [];
+		const result = await probe({ onStage: (stage: string) => stages.push(stage) });
+		expect(result).toMatchObject({ state: "ready", reason: "ready" });
+		expect(stages).toEqual(["health", "settings", "courses"]);
+	});
+
 	it("never calls the backend ready while its child is dead", async () => {
 		const fetchImpl = fetchRouting({});
 		const result = await probe({ isChildAlive: () => false, fetchImpl });

@@ -160,6 +160,8 @@ let courseSeq = 0;
  * E4.8: sessions created here are chatted in, so they must be course-bound —
  * the chat route refuses the first turn of an unbound Web conversation.
  */
+const sessionCourse = new Map<string, string>();
+
 async function createSession(): Promise<string> {
 	courseSeq += 1;
 	const course = await post("/api/courses", { title: `删除审计课程 ${courseSeq}` });
@@ -172,6 +174,7 @@ async function createSession(): Promise<string> {
 	expect(started.status).toBe(201);
 	const id = ((await started.json()) as { session: { session_id: string } }).session.session_id;
 	known.add(id);
+	sessionCourse.set(id, courseId);
 	return id;
 }
 
@@ -182,16 +185,19 @@ async function activate(id: string): Promise<void> {
 }
 
 async function chat(sessionId: string, prompt: string): Promise<string> {
-	const response = await post("/api/chat", { sessionId, prompt });
+	const response = await post("/api/chat", {
+		sessionId,
+		course_id: sessionCourse.get(sessionId),
+		knowledge_mode: "model_knowledge",
+		prompt,
+	});
 	expect(response.status).toBe(200);
 	return ((await response.json()) as { response: string }).response;
 }
 
-/** A request that genuinely omits `sessionId`: only this may use the runtime. */
-async function chatUnscoped(prompt: string): Promise<string> {
-	const response = await post("/api/chat", { prompt });
-	expect(response.status).toBe(200);
-	return ((await response.json()) as { response: string }).response;
+/** An unscoped request omitting `sessionId` is rejected under the explicit-course contract. */
+async function chatUnscoped(prompt: string): Promise<Response> {
+	return post("/api/chat", { prompt });
 }
 
 /** Delete every known session except the ids we want to keep. */
@@ -297,8 +303,11 @@ it("deleting a non-active session does not move the runtime or the view", async 
 	expect(existsSync(chatFile(other))).toBe(false);
 	expect(await readText(chatFile(keep))).toBe(aBefore);
 
-	// The runtime is still A: an unscoped request lands in A, not in a new one.
-	expect(await chatUnscoped("只属于 A 的后续")).toBe("收到。");
+	// Unscoped requests without course/session/knowledge_mode are refused without touching A.
+	const unscoped = await chatUnscoped("只属于 A 的后续");
+	expect(unscoped.status).toBe(400);
+	expect(await unscoped.json()).toMatchObject({ error: "knowledge_mode_required" });
+	expect(await readText(chatFile(keep))).toBe(aBefore);
 }, 60_000);
 
 it("never falls back to the runtime's current session for an explicit deleted id", async () => {
@@ -315,16 +324,19 @@ it("never falls back to the runtime's current session for an explicit deleted id
 	expect(deleted.status).toBe(200);
 	expect(((await deleted.json()) as { newActiveId: string }).newActiveId).toBe(b);
 
-	const explicit = await post("/api/chat", { sessionId: a, prompt: "这条消息绝不能落到 B" });
+	const explicit = await post("/api/chat", {
+		sessionId: a, course_id: sessionCourse.get(a), knowledge_mode: "model_knowledge", prompt: "这条消息绝不能落到 B",
+	});
 	expect(explicit.status).toBe(404);
 	const stream = await post("/api/chat/stream", {
-		sessionId: a, prompt: "stream must not fall back", clientRequestId: "deleted-a-stream",
+		sessionId: a, course_id: sessionCourse.get(a), knowledge_mode: "model_knowledge",
+		prompt: "stream must not fall back", clientRequestId: "deleted-a-stream",
 	});
 	expect(stream.status).toBe(404);
 	expect(await readText(chatFile(b))).toBe(bBefore);
 
-	// B is still the live runtime and accepts a new turn; no fallback needed.
-	expect(await chat("", "B 的后续")).toBe("收到。");
+	// B is still the live runtime and accepts a new turn with explicit scope.
+	expect(await chat(b, "B 的后续")).toBe("收到。");
 	expect(await readText(chatFile(b))).not.toBe(bBefore);
 }, 60_000);
 
@@ -370,7 +382,13 @@ it("refuses to delete a session with a live stream, and the file survives", asyn
 	const stream = await fetch(`http://127.0.0.1:${port}/api/chat/stream`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ prompt: "slow-delete", sessionId: streamed, clientRequestId: "delete-stream-1" }),
+		body: JSON.stringify({
+			prompt: "slow-delete",
+			sessionId: streamed,
+			course_id: sessionCourse.get(streamed),
+			knowledge_mode: "model_knowledge",
+			clientRequestId: "delete-stream-1",
+		}),
 	});
 	expect(stream.ok).toBe(true);
 
@@ -447,7 +465,10 @@ it("keeps the deleted id gone after a restart and the replacement usable", async
 	await stopServer();
 	await startServer();
 
-	const explicit = await post("/api/chat", { sessionId: deletedA, prompt: "restart must not revive it" });
+	const explicit = await post("/api/chat", {
+		sessionId: deletedA, course_id: deletedA ? sessionCourse.get(deletedA) : undefined,
+		knowledge_mode: "model_knowledge", prompt: "restart must not revive it",
+	});
 	expect(explicit.status).toBe(404);
 	expect(existsSync(chatFile(deletedA!))).toBe(false);
 

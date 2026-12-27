@@ -2,6 +2,7 @@ import { listFileApplications, openFileInApplication } from "./open-with.js";
 import { getWindowResizeBounds, WINDOW_RESIZE_EDGES } from "./window-resize.js";
 import {
   DESKTOP_HOME_DIR_NAME,
+  LEGACY_ALPHA_HOME_DIR_NAME,
   clampWindowBounds,
   defaultFirstRunConfig,
   importLegacyHome,
@@ -10,6 +11,12 @@ import {
   resolveDesktopServerScript,
   resolveTrayIconPath,
 } from "./desktop-runtime.js";
+import {
+  MIGRATION_MARKER_FILE,
+  inspectAlphaMigration,
+  recoverInterruptedMigration,
+  runAlphaMigration,
+} from "./learnspace-migration.js";
 import {
   SHUTDOWN_TIMEOUT_MS,
   classifyBackendShutdown,
@@ -38,6 +45,22 @@ import { fileURLToPath } from "node:url";
 app.commandLine.appendSwitch("use-mock-keychain");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+
+// ── Startup timing (E5.3-A-R2.4 P4) ──────────────────────────────────────────
+// Sanitized phase timings only: phase id, milliseconds since process start and
+// a small non-identifying detail object (never paths, tokens or user content).
+// The same base timestamp is passed to the backend child so T05–T10 line up on
+// one clock.
+const startupStartMs = Date.now() - Math.round(process.uptime() * 1000);
+const startupPhases = new Map();
+function markStartup(phase, detail) {
+  const elapsedMs = Date.now() - startupStartMs;
+  startupPhases.set(phase, elapsedMs);
+  const payload = { phase, elapsedMs, ...(detail && typeof detail === "object" ? { detail } : {}) };
+  console.log("[startup-timing] " + JSON.stringify(payload));
+  return elapsedMs;
+}
+markStartup("T01");
 
 function normalizePath(value) {
   const resolved = resolve(String(value));
@@ -294,8 +317,8 @@ ipcMain.handle("inno-set-theme-preference", (event, preference) => {
 });
 
 let closeDialogCopy = {
-  title: "关闭 My Learning Agent",
-  message: "要如何关闭 My Learning Agent？",
+  title: "关闭 LearnSpace",
+  message: "要如何关闭 LearnSpace？",
   detail: "选择“关闭窗口”会让应用继续在后台运行；选择“退出应用”会停止后台服务。勾选“记住我的选择”后，下次将直接使用该选择，也可以在设置 > 通用中修改。",
   buttons: {
     hide: "关闭窗口",
@@ -406,6 +429,13 @@ ipcMain.on("inno-close-dialog-copy", (_event, copy) => {
   };
 });
 
+// Renderer-owned phases: T12 first screen painted, T13 initial page interactive.
+// Only the main window may report, and only the two fixed phase names.
+ipcMain.on("inno-startup-phase", (event, phase) => {
+  if (!mainWindow || mainWindow.isDestroyed() || event.sender !== mainWindow.webContents) return;
+  if (phase === "T12" || phase === "T13") markStartup(phase);
+});
+
 function isSearchResult(value) {
   if (!value || typeof value !== "object") return false;
   if (typeof value.id !== "string" || typeof value.title !== "string"
@@ -476,7 +506,7 @@ function openSearchWindow(theme = "light") {
     center: true,
     minWidth: 560,
     minHeight: 420,
-    title: "My Learning Agent Search",
+    title: "LearnSpace Search",
     modal: false,
     titleBarStyle: process.platform === "darwin" ? "hidden" : undefined,
     trafficLightPosition: process.platform === "darwin" ? { x: 16, y: 12 } : undefined,
@@ -682,15 +712,15 @@ function quitApplication() {
 }
 
 /**
- * Probe a port using the same wildcard bind as the HTTP server. The probe is
- * closed before returning; the server child receives the selected port and
- * owns the real listener.
+ * Probe a port on 127.0.0.1 to match apps/learning-agent/src/server.ts and
+ * portIsFree(). Probing without a host binds [::] on Windows, which misses an
+ * IPv4-only listener on 127.0.0.1 and causes server.js to collide on startup.
  */
 function probePort(port) {
   return new Promise((resolve, reject) => {
     const probe = createNetServer();
     probe.once("error", reject);
-    probe.listen(port, () => {
+    probe.listen(port, "127.0.0.1", () => {
       const address = probe.address();
       const selectedPort = address && typeof address === "object" ? address.port : port;
       probe.close((error) => {
@@ -806,7 +836,7 @@ function openMainWindow() {
     // The old native 800px floor blocked shrinking before renderer layout ran.
     minWidth: 612,
     minHeight: 600,
-    title: "My Learning Agent",
+    title: "LearnSpace",
     // Keep the macOS traffic lights, but let the renderer own the area below
     // them so the app no longer gets the separate native title-bar strip.
     titleBarStyle: process.platform === "darwin" ? "hidden" : undefined,
@@ -847,6 +877,7 @@ function openMainWindow() {
     return false;
   }
   mainWindow.loadURL(`http://127.0.0.1:${expected.port}`);
+  markStartup("T11");
 
   // Chromium remembers per-origin page zoom. Reset it for the local app so a
   // previous Ctrl +/- does not compound Windows display scaling on restart.
@@ -998,6 +1029,11 @@ async function probeBackend(generation, child, port, identityToken) {
     // undefined binding, TS18004): a ReferenceError here used to be swallowed
     // by the readiness catch and turned into a silent 60-second hang.
     isChildAlive: () => childIsAlive(child) && backendGeneration === generation && serverPort === port,
+    onStage: (stage) => {
+      if (stage === "health") markStartup("T07");
+      else if (stage === "settings") markStartup("T09");
+      else if (stage === "courses") markStartup("T10");
+    },
   });
 }
 
@@ -1057,7 +1093,7 @@ async function reportStartupFailure(message) {
   try {
     const result = await dialog.showMessageBox({
       type: "error",
-      title: "My Learning Agent 启动失败",
+      title: "LearnSpace 启动失败",
       message: "本地学习服务未能启动",
       detail: `${message}\n\n日志目录：${logsDir}`,
       buttons: ["重试", "打开日志目录", "退出应用"],
@@ -1320,6 +1356,7 @@ async function startServer() {
   // `<userData>/workspace`. The chosen path is handed to the backend through
   // INNO_WORKSPACE_DIR; the backend does not choose a second path.
   const workspaceChoice = resolveWorkspaceForLaunch();
+  markStartup("T03", { source: workspaceChoice.source, unavailable: Boolean(workspaceChoice.unavailable) });
   const workspaceDir = workspaceChoice.workspaceDir ?? join(innoHome, "workspace");
 
   // Fresh secrets for this generation only: the identity token is echoed by
@@ -1359,6 +1396,7 @@ async function startServer() {
         INNO_WORKSPACE_SOURCE: workspaceChoice.source,
         INNO_WORKSPACE_UNAVAILABLE: workspaceChoice.unavailable ? "1" : "0",
         INNO_PORT: String(port),
+        INNO_DESKTOP_START_MS: String(startupStartMs),
         INNO_DESKTOP_SHUTDOWN_TIMEOUT_MS: String(SHUTDOWN_GRACE_TIMEOUT_MS),
         INNO_RUNTIME_TOKEN: identityToken,
         INNO_SHUTDOWN_TOKEN: shutdownToken,
@@ -1374,6 +1412,7 @@ async function startServer() {
   }
   serverProcess = child;
   childCredentials.set(child, { generation, port, identityToken, shutdownToken });
+  markStartup("T04");
 
   if (child.stdout) {
     child.stdout.on("data", (d) => {
@@ -1389,6 +1428,8 @@ async function startServer() {
   }
   child.on("error", (error) => {
     appendServerOutput(error.stack || error.message);
+    const errorCode = /** @type {NodeJS.ErrnoException} */ (error)?.code ?? "unknown";
+    console.error("[server] child process error code=" + errorCode);
   });
   child.on("exit", (code, signal) => {
     // Any exit invalidates readiness for this generation immediately; a stale
@@ -1446,6 +1487,7 @@ async function startServer() {
     return;
   }
   const tail = serverOutput.trim();
+  console.error("[server] startup failed reason=" + (ready.reason ?? "unknown") + (ready.detail ? " detail=" + ready.detail : "") + (ready.code !== undefined ? " code=" + ready.code : ""));
   await reportStartupFailure(
     ready.reason === "timeout"
       ? "本地服务在 60 秒内未能就绪。"
@@ -1495,10 +1537,10 @@ function createTray() {
     return;
   }
   tray = new Tray(image);
-  tray.setToolTip("My Learning Agent");
+  tray.setToolTip("LearnSpace");
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: "打开 My Learning Agent", click: showMainWindow },
+      { label: "打开 LearnSpace", click: showMainWindow },
       { type: "separator" },
       { label: "退出", click: () => quitApplication() },
     ]),
@@ -1506,11 +1548,119 @@ function createTray() {
   tray.on("click", showMainWindow);
 }
 
+// ── Alpha (My Learning Agent) → LearnSpace 一次性校验迁移 ──────────────────
+async function offerAlphaMigration() {
+  // Recover any interrupted migration journal before classifying or booting.
+  try {
+    const recovery = await recoverInterruptedMigration({ targetHome: innoHome });
+    if (recovery.action !== "none") {
+      console.log("[migration] recovery=" + recovery.action);
+    }
+    if (recovery.action === "already_migrated" || recovery.action === "recovered_commit") {
+      return true;
+    }
+  } catch (error) {
+    console.warn("[migration] recovery failed", error?.code ?? "unknown");
+    return false;
+  }
+
+  // In sandbox mode never probe real %APPDATA%\My Learning Agent.
+  const sourceHome = sandboxPlan
+    ? sandboxPlan.legacyUserData
+    : app.isPackaged
+      ? join(dirname(innoHome), LEGACY_ALPHA_HOME_DIR_NAME)
+      : null;
+  if (!sourceHome) return false;
+
+  let inspection;
+  try {
+    inspection = await inspectAlphaMigration({ sourceHome, targetHome: innoHome });
+  } catch (error) {
+    console.warn("[migration] inspect failed", error?.code ?? "unknown");
+    return false;
+  }
+
+  if (inspection.state === "already_migrated") return true;
+  if (inspection.state !== "ready_to_offer") {
+    if (inspection.state === "conflict" || inspection.state === "unsafe_path") {
+      console.warn("[migration] skipped state=" + inspection.state + (inspection.reason ? " reason=" + inspection.reason : ""));
+    }
+    return false;
+  }
+
+  let choice = 1;
+  try {
+    const result = await dialog.showMessageBox({
+      type: "question",
+      title: "发现旧版 My Learning Agent 数据",
+      message: "检测到旧版 My Learning Agent 的学习数据",
+      detail: "LearnSpace 可以将课程、教材资料、学习记录、技能与模型配置只读复制到新目录，原目录保持完全不动。\n\n说明：\n• 浏览器本地主题与语言偏好需在新版重新设置；\n• 若存在系统加密凭据，可能需要重新输入；\n• 迁移校验通过并在 LearnSpace 确认课程完整后，您可手动卸载旧版“My Learning Agent”。",
+      buttons: ["迁移旧版数据", "全新开始（暂不迁移）"],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true,
+    });
+    choice = result.response;
+  } catch {
+    return false;
+  }
+  if (choice !== 0) return false;
+
+  while (true) {
+    try {
+      const outcome = await runAlphaMigration({ sourceHome, targetHome: innoHome });
+      if (outcome.migrated) {
+        console.log("[migration] completed files=" + outcome.marker.fileCount + " courses=" + outcome.marker.summary.courses);
+        return true;
+      }
+      if (outcome.reason === "locked") {
+        let retry = 1;
+        try {
+          const res = await dialog.showMessageBox({
+            type: "warning",
+            title: "旧版应用仍在运行或文件被锁定",
+            message: "请先退出旧版 My Learning Agent 后重试",
+            detail: "检测到旧版进程仍在运行或数据目录存在锁文件。为确保数据一致，迁移已暂停，未修改任何文件。",
+            buttons: ["重试", "取消（退出）"],
+            defaultId: 0,
+            cancelId: 1,
+            noLink: true,
+          });
+          retry = res.response;
+        } catch {
+          quitApplication();
+          return false;
+        }
+        if (retry === 0) continue;
+        quitApplication();
+        return false;
+      }
+      console.warn("[migration] not completed reason=" + outcome.reason);
+      return false;
+    } catch (error) {
+      console.error("[migration] failed code=" + (error?.code ?? "unknown"));
+      try {
+        await dialog.showMessageBox({
+          type: "error",
+          title: "数据迁移失败",
+          message: "无法完成从旧版 My Learning Agent 的数据迁移",
+          detail: "原目录未受任何影响。请检查磁盘空间与目录权限后重试。\n错误代码：" + (error?.code ?? "unknown"),
+          buttons: ["确定"],
+          noLink: true,
+        });
+      } catch { /* ignore */ }
+      return false;
+    }
+  }
+}
+
 // ── 旧数据导入（复制，不移动、不覆盖） ────────────────────────────────────────
 async function offerLegacyImport() {
   if (!app.isPackaged) return;
   // A sandbox run must not even look at the real legacy home.
   if (sandboxPlan) return;
+  // Mutually exclusive with Alpha → LearnSpace migration.
+  if (existsSync(join(innoHome, MIGRATION_MARKER_FILE))) return;
   let plan;
   try {
     plan = await planLegacyImport({ legacyDir: legacyHome, home: innoHome });
@@ -1524,7 +1674,7 @@ async function offerLegacyImport() {
     const result = await dialog.showMessageBox({
       type: "question",
       title: "发现旧版本数据",
-      message: "检测到旧版 Inno Agent 的学习数据",
+      message: "检测到旧版应用的学习数据",
       detail: `来源：${legacyHome}\n目标：${innoHome}\n\n导入会复制配置、学习记录与资料，原数据保持不动；同名文件不会被覆盖。是否导入？`,
       buttons: ["导入", "暂不导入"],
       defaultId: 1,
@@ -1545,20 +1695,23 @@ async function offerLegacyImport() {
 
 // ── 应用生命周期 ──────────────────────────────────────────────────────────────
 async function bootstrap() {
-  if (typeof app.setAppUserModelId === "function") app.setAppUserModelId("com.mylearningagent.desktop");
+  if (typeof app.setAppUserModelId === "function") app.setAppUserModelId("com.learnspace.desktop");
 
   // Order matters three ways:
   //   1. the tray and loading window exist before any modal, so a first launch
   //      never sits on a blank screen while a question waits for an answer;
-  //   2. the old-data question runs *before* the first-run config is written:
-  //      ensureConfig() creates config.json, which makes the new home look
-  //      already configured and would silently cancel the import forever;
+  //   2. Alpha → LearnSpace migration and legacy .inno-agent import run *before*
+  //      ensureConfig() creates config.json (which would mark target non-empty);
   //   3. the backend starts last, because copying files underneath a live
   //      backend would race it.
   createTray();
   openLoadingWindow();
 
-  await offerLegacyImport();
+  const alphaMigrated = await offerAlphaMigration();
+  if (isQuitting) return;
+  if (!alphaMigrated) {
+    await offerLegacyImport();
+  }
   ensureConfig();
   void startServer();
 }
@@ -1573,7 +1726,10 @@ if (!hasSingleInstanceLock) {
   app.quit();
 } else {
   app.on("second-instance", () => { showMainWindow(); });
-  app.whenReady().then(bootstrap).catch((error) => {
+  app.whenReady().then(() => {
+    markStartup("T02");
+    return bootstrap();
+  }).catch((error) => {
     console.error("[app] bootstrap failed", error);
     void reportStartupFailure(error instanceof Error ? error.message : String(error));
   });

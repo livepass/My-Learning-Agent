@@ -116,6 +116,7 @@ export function PracticeGeneratorForm({
 			 * `goalId`, `kind` and `allowModelFallback` live in the page, so
 			 * collapsing and re-expanding shows exactly what was chosen before.
 			 */}
+			<p className="mla-small mla-muted">{t(allowModelFallback ? "materials.mixed" : "materials.practice")}</p>
 			<details className="mla-generator-advanced">
 				<summary>{t("practice.generator.advanced")}</summary>
 				<div className="mla-generator-advanced-body">

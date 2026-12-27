@@ -192,6 +192,8 @@ async function teach(sessionId: string, conceptId: string, courseId: string, mis
 	const response = await post("/api/chat/stream", {
 		prompt: "请针对这条误区做一次针对性讲解。",
 		sessionId,
+		course_id: courseId,
+		knowledge_mode: "model_knowledge",
 		clientRequestId: `req_teach_${tag}`,
 		learning_action: {
 			concept_id: conceptId,
@@ -501,6 +503,8 @@ describe("E5.2-B1 real HTTP: offer → frozen question → answer", () => {
 		const refused = await post("/api/chat/stream", {
 			prompt: "请讲一下 Python 对象模型。",
 			sessionId: thirdSession,
+			course_id: courseA,
+			knowledge_mode: "model_knowledge",
 			clientRequestId: "req_teach_cross_course",
 			learning_action: {
 				concept_id: CONCEPT_B,

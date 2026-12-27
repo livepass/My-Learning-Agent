@@ -72,7 +72,7 @@ it("supports real local-provider chat, session replacements and configuration sa
 	});
 	const { session: startedSession } = await started.json() as { session: { session_id: string } };
 	const id = startedSession.session_id;
-	const chat = await post("/api/chat", { sessionId: id, prompt: "Connection check" }); expect(chat.status).toBe(200);
+	const chat = await post("/api/chat", { sessionId: id, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "Connection check" }); expect(chat.status).toBe(200);
 	expect(JSON.stringify(await chat.json())).toContain("Learning connection verified");
 	const saved = await request("/api/settings/theme", { method: "PUT", body: JSON.stringify({ theme: "dark" }) });
 	expect(saved.status).toBe(200);

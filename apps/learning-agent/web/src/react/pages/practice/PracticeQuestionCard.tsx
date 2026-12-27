@@ -1,3 +1,4 @@
+import { QuestionPrompt } from "../QuestionPrompt.js";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
@@ -136,9 +137,7 @@ export function PracticeQuestionCard({
 							<p className="mla-text" style={{ margin: 0 }}>{verification.description}</p>
 						</div>
 					) : null}
-					{/* The prompt is rendered verbatim: never reworded, never split by
-					    the UI, and it keeps its own line breaks. */}
-					<p className="mla-practice-prompt">{question.prompt}</p>
+					<QuestionPrompt prompt={question.prompt} />
 					<p className="mla-small mla-muted mla-practice-hint">
 						{reviewActive
 							? t(reviewKind === "misconception_review"

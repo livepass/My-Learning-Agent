@@ -850,6 +850,15 @@ export interface LearningEvent {
 	};
 	payload: Record<string, unknown>;
 	dedupe_key?: string;
+	/**
+	 * E5.3-A-R2.4.2: trusted course attribution of the *executing* session,
+	 * assigned by the server from the persisted session binding. Structured
+	 * learning events (explanation, practice, goal, ...) have no `evidence`
+	 * object, so without this field their knowledge states would be created
+	 * unclassified and a later course-scoped evidence record could never reuse
+	 * them. Absent means unclassified; never adopt legacy data retroactively.
+	 */
+	course_id?: string;
 	evidence?: LearningEvidence;
 	/** Append-only correction of an earlier evidence record; never a re-attempt. */
 	correction?: LearningEvidenceCorrection;

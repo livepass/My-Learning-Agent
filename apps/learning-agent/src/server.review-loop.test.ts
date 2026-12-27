@@ -200,6 +200,9 @@ async function makeDue(conceptId: string): Promise<void> {
 it("completes a due review through the real C2/C3 path and updates L1 exactly once", async () => {
 	const created = await post("/api/sessions", {});
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "复习测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 	await post(`/api/sessions/${id}/learning`, {});
 
 	// 1. Build a real evidence-backed concept through the normal flow.

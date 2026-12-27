@@ -5,6 +5,8 @@ import i18n from "../../i18n/index.js";
 import { sessionsStore } from "../../stores/sessions-store.js";
 import { learningStore } from "../../stores/learning-store.js";
 import { learnerStore } from "../../stores/learner-store.js";
+import { coursesStore } from "../../stores/courses-store.js";
+import * as coursesApi from "../../api/courses.js";
 import type { LearningState } from "../../api/learning.js";
 
 const nav = vi.hoisted(() => ({ navigate: vi.fn() }));
@@ -48,6 +50,7 @@ const savedQuestion = {
 beforeEach(() => {
 	vi.clearAllMocks();
 	vi.spyOn(sessionsStore, "load").mockResolvedValue(undefined);
+	vi.spyOn(coursesApi, "getSessionCourseContext").mockRejectedValue(new Error("No fixture binding"));
 	vi.spyOn(learnerStore, "load").mockResolvedValue(undefined);
 	vi.spyOn(learnerStore, "loadRecommendations").mockResolvedValue(undefined);
 	vi.spyOn(learnerStore, "loadConceptRecommendation").mockResolvedValue(undefined);
@@ -71,6 +74,83 @@ afterEach(async () => {
 	// A case that switches the UI to English must not leak that language into
 	// the next one: the shared i18n instance is process-wide.
 	await i18n.changeLanguage("zh-CN");
+});
+
+describe("ordinary practice course scope", () => {
+	afterEach(() => { coursesStore.sessionContexts = {}; });
+
+	const math = { course_id: "math", concept_id: "math.variable", concept_name: "变量" };
+	const python = { course_id: "python", concept_id: "python.variable", concept_name: "变量" };
+
+	async function open(states: typeof math[], course: { course_id: string; title: string } | null | undefined) {
+		learnerStore.profile = { knowledge_states: states, goals: [] } as never;
+		sessionsStore.sessions = course === undefined ? [] : [{ id: "s1.jsonl", course: { course_id: "math", title: "数学" } }] as never;
+		coursesStore.sessionContexts = course === undefined ? {} : {
+			"s1.jsonl": { context: { course }, warnings: [] },
+			"s2.jsonl": { context: { course: { course_id: "math", title: "基础数学" } }, warnings: [] },
+		} as never;
+		api.getLearningState.mockResolvedValue({ exists: true, checkpoint: checkpoint(1), questions: [] });
+		api.generateLearningQuestion.mockRejectedValue(new Error("fixture"));
+		render(<PracticePage />);
+		fireEvent.change(await screen.findByLabelText("知识点"), { target: { value: "变量" } });
+	}
+
+	async function submit() {
+		fireEvent.click(screen.getByRole("button", { name: /生成练习题/ }));
+		await waitFor(() => expect(api.generateLearningQuestion).toHaveBeenCalledOnce());
+		return api.generateLearningQuestion.mock.calls[0][1];
+	}
+
+	it.each(["light", "dark"])("uses only the bound course even when a foreign name comes first (%s)", async (theme) => {
+		const wasDark = document.documentElement.classList.contains("dark");
+		document.documentElement.classList.toggle("dark", theme === "dark");
+		try {
+			await open([math, python], { course_id: "python", title: "Python 编程" });
+			expect((await submit()).concept_id).toBe(python.concept_id);
+			expect(document.querySelectorAll("#practice-concept-options option")).toHaveLength(1);
+			expect(screen.getByText(/Python 编程/)).toBeTruthy();
+		} finally {
+			document.documentElement.classList.toggle("dark", wasDark);
+		}
+	});
+
+	it("leaves a new topic for the server to derive when only another course knows it", async () => {
+		await open([math], { course_id: "python", title: "Python 编程" });
+		expect(await submit()).not.toHaveProperty("concept_id");
+		expect(document.querySelectorAll("#practice-concept-options option")).toHaveLength(0);
+	});
+
+	it("does not borrow an unclassified id while the session context is still unknown", async () => {
+		await open([{ ...math, course_id: undefined, concept_id: "legacy.variable" } as never], undefined);
+		expect(await submit()).not.toHaveProperty("concept_id");
+	});
+
+	it("uses the binding that arrives after typing", async () => {
+		let release!: (value: coursesApi.SessionCourseContext) => void;
+		vi.mocked(coursesApi.getSessionCourseContext).mockReturnValueOnce(
+			new Promise<coursesApi.SessionCourseContext>((resolve) => { release = resolve; }),
+		);
+		await open([math, python], undefined);
+		expect(coursesApi.getSessionCourseContext).toHaveBeenCalledWith("s1.jsonl", expect.anything());
+		await act(async () => {
+			release({ course: { course_id: "python", title: "Python 编程" } } as coursesApi.SessionCourseContext);
+		});
+		expect((await submit()).concept_id).toBe(python.concept_id);
+	});
+
+	it("rebinds the same label when switching to another cached session", async () => {
+		await open([math, python], { course_id: "python", title: "Python 编程" });
+		act(() => { sessionsStore.selectSession("s2.jsonl"); });
+		expect(await screen.findByText(/基础数学/)).toBeTruthy();
+		fireEvent.change(await screen.findByLabelText("知识点"), { target: { value: "变量" } });
+		expect((await submit()).concept_id).toBe(math.concept_id);
+		expect(api.generateLearningQuestion.mock.calls[0][0]).toBe("s2.jsonl");
+	});
+
+	it("respects an explicitly unclassified session despite a cached course", async () => {
+		await open([math, python], null);
+		expect(await submit()).not.toHaveProperty("concept_id");
+	});
 });
 
 describe("practice page question generation", () => {
@@ -114,6 +194,8 @@ describe("practice page question generation", () => {
 		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习题/ })).toBeTruthy());
 
 		fireEvent.change(screen.getByLabelText("知识点"), { target: { value: "Python 闭包" } });
+		// Explicit opt-in required since model fallback now defaults to off.
+		fireEvent.click(screen.getByLabelText("没有可用资料时，允许使用模型知识出题"));
 		fireEvent.click(screen.getByRole("button", { name: /生成练习题/ }));
 
 		await waitFor(() => expect(screen.getByText("新生成的题目：闭包捕获的是什么？")).toBeTruthy());
@@ -165,6 +247,8 @@ describe("practice page question generation", () => {
 		await waitFor(() => expect(screen.getByRole("button", { name: /生成练习题/ })).toBeTruthy());
 
 		fireEvent.change(screen.getByLabelText("知识点"), { target: { value: "Python 闭包" } });
+		// Explicit opt-in required since model fallback now defaults to off.
+		fireEvent.click(screen.getByLabelText("没有可用资料时，允许使用模型知识出题"));
 		fireEvent.click(screen.getByRole("button", { name: /生成练习题/ }));
 
 		await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("当前已有待作答的题目"));
@@ -290,6 +374,29 @@ describe("practice page answering and evaluation", () => {
 		render(<PracticePage />);
 		await waitFor(() => expect(screen.getByLabelText("你的回答")).toBeTruthy());
 		expect(screen.getByRole("button", { name: /提交作答/ })).toBeTruthy();
+	});
+
+	it("submits the original identity and answer without presenting prompt markup to scoring", async () => {
+		const prompt = "预测输出\n```python\nx = 5\nprint(x)\n```";
+		const frozen = Object.freeze({ ...savedQuestion, prompt });
+		api.getLearningState.mockResolvedValue({ exists: true, checkpoint: awaitingCheckpoint(2), questions: [frozen] });
+		api.submitAnswer.mockResolvedValue({
+			created: true,
+			attempt: { attempt_id: "a1", question_id: "q_saved", question_version: "1", accepted_at: "x" },
+			checkpoint: awaitingCheckpoint(3, "a1"),
+		});
+		render(<PracticePage />);
+		const input = await screen.findByLabelText("你的回答");
+		expect(document.querySelector(".mla-practice-prompt pre code")?.textContent).toBe("x = 5\nprint(x)");
+		fireEvent.change(input, { target: { value: "5" } });
+		fireEvent.click(screen.getByRole("button", { name: /提交作答/ }));
+		await screen.findByRole("button", { name: /开始评分/ });
+		expect(api.submitAnswer).toHaveBeenCalledTimes(1);
+		const [id, payload] = api.submitAnswer.mock.calls[0];
+		expect(id).toBe("s1.jsonl");
+		expect(payload).toEqual({ attempt_id: expect.any(String), question_id: "q_saved", question_version: "1", answer: "5", expected_revision: 2 });
+		expect(payload).not.toHaveProperty("prompt");
+		expect(frozen.prompt).toBe(prompt);
 	});
 
 	it("submits the answer and reveals the evaluate button", async () => {
@@ -1268,7 +1375,9 @@ describe("practice page long-term recommendation (C4-B)", () => {
 
 		render(<PracticePage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /记录本次学习结果/ })).toBeTruthy());
-		// The mount already refreshed this concept; count only the finalize path.
+		// The button can render before the initial concept effect runs (PracticePage:312).
+		// Observe that read first so it cannot satisfy or invalidate the finalize assertion.
+		await waitFor(() => expect(learnerStore.loadConceptRecommendation).toHaveBeenCalledWith("concept_closure"));
 		vi.mocked(learnerStore.loadConceptRecommendation).mockClear();
 		fireEvent.click(screen.getByRole("button", { name: /记录本次学习结果/ }));
 
@@ -1296,6 +1405,9 @@ describe("practice page long-term recommendation (C4-B)", () => {
 
 		render(<PracticePage />);
 		await waitFor(() => expect(screen.getByRole("button", { name: /记录本次学习结果/ })).toBeTruthy());
+		// The button can render before the initial concept effect runs (PracticePage:312).
+		// Observe that read first so it cannot satisfy or invalidate the finalize assertion.
+		await waitFor(() => expect(learnerStore.loadConceptRecommendation).toHaveBeenCalledWith("concept_closure"));
 		vi.mocked(learnerStore.loadConceptRecommendation).mockClear();
 		fireEvent.click(screen.getByRole("button", { name: /记录本次学习结果/ }));
 
@@ -1388,7 +1500,8 @@ describe("practice page review preparation (C4-C)", () => {
 		const payload = api.generateLearningQuestion.mock.calls[0][1];
 		expect(payload).toMatchObject({
 			concept: "Python 闭包", concept_id: reviewConcept, kind: "free_recall",
-			allow_model_fallback: true,
+			// Model fallback defaults off until the learner explicitly opts in.
+			allow_model_fallback: false,
 		});
 		expect(payload.after_attempt_id).toBeUndefined();
 		// The due check is repeated immediately before generating.

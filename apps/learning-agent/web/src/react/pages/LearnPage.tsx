@@ -1,3 +1,4 @@
+import { sessionDisplayName } from "../session-display-name.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appStore } from "../../stores/app-store.js";
@@ -7,7 +8,7 @@ import { coursesStore } from "../../stores/courses-store.js";
 import { chatStore } from "../../stores/chat-store.js";
 import { learnWorkbenchStore } from "../../stores/learn-workbench-store.js";
 import { useStoreSnapshot } from "../hooks.js";
-import { Button, Dialog, Input } from "../ui/index.js";
+import { Button, Dialog, Input, Switch } from "../ui/index.js";
 import { LearningWorkspace, type LearningBlock, type LearningReadOnlyReason } from "../LearningWorkspace.js";
 import { CreateCourseDialog } from "../courses/CreateCourseDialog.js";
 import { navigate } from "../shell/navigation.js";
@@ -152,6 +153,7 @@ export function LearnPage() {
 	 */
 	const [verificationOffer, setVerificationOffer] = useState<VerificationOffer | null>(null);
 	const [actionName, setActionName] = useState("");
+	const [aiActionScope, setAiActionScope] = useState<string | null>(null);
 	const [actionNameConfirmed, setActionNameConfirmed] = useState(false);
 	const [actionBusy, setActionBusy] = useState(false);
 	const [actionError, setActionError] = useState<string | null>(null);
@@ -174,6 +176,8 @@ export function LearnPage() {
 		? { loading: false, failed: false, serverMessage: null, data: actionContextOverride }
 		: actionContext;
 	const actionData = effectiveActionContext.data?.status === "ok" ? effectiveActionContext.data : null;
+	const actionScope = JSON.stringify([learnAction, actionData?.course?.course_id]);
+	useEffect(() => { setAiActionScope(null); }, [actionScope]);
 	useEffect(() => {
 		setActionContextOverride(null);
 	}, [learnAction?.conceptId, learnAction?.action, learnAction?.courseId]);
@@ -723,7 +727,7 @@ export function LearnPage() {
 
 	/** One row, shared by the welcome history and the conversation sidebar. */
 	const renderSessionRow = (session: SessionMeta) => {
-		const name = session.name || t("learn.history.unnamed");
+		const name = sessionDisplayName(session, t("learn.history.unnamed"));
 		return (
 			<LearnSessionRow
 				key={session.id}
@@ -810,6 +814,10 @@ export function LearnPage() {
 	 * block; cancelling before this click sends no prompt and writes nothing.
 	 */
 	const startLearnAction = async () => {
+		if (aiActionScope !== actionScope) {
+			setActionError(t("materials.confirm"));
+			return;
+		}
 		const data = actionData;
 		if (!data?.course) return;
 		const label = (data.concept.name ?? actionName).trim();
@@ -883,7 +891,7 @@ export function LearnPage() {
 				// teaching turn. The server resolves it, records the turn and only
 				// then creates the invitation the card below reads back.
 				...(learnAction?.misconceptionId ? { misconception_id: learnAction.misconceptionId } : {}),
-			});
+			}, courseId);
 			// E5.1-R2: `send` resolves on failure too, and the learner may have
 			// switched course (or left and come back) while the turn was in flight.
 			// Only a persisted success that still owns this page may publish the
@@ -1005,12 +1013,21 @@ export function LearnPage() {
 				<WorkspaceNotice />
 				<section className="mla-chat-card mla-chat-card--welcome" aria-label={t("learn.welcome.aria")}>
 					<LearningWorkspace
+						materialCourseId={learnAction ? undefined : welcomeCourse?.course_id}
 						blocked={blocked}
 						creating={workbench.creating}
 						createError={workbench.error}
 						createConversation={() => learnWorkbenchStore.ensureConversation()}
 						welcome={learnAction ? (
 							<div className="mla-review-prep">
+								<div className="mla-inline mla-small">
+									<Switch checked={aiActionScope === actionScope} disabled={actionBusy}
+										aria-label={t("materials.useAI")} onChange={on => {
+											setAiActionScope(on ? actionScope : null);
+											setActionError(null);
+										}} />
+									{t("materials.useAI")}
+								</div>
 								<LearnActionPanel
 									intent={learnAction}
 									state={effectiveActionContext}
@@ -1196,6 +1213,7 @@ export function LearnPage() {
 					 * served to hide a higher-priority read-only state behind a
 					 * course notice — and with it, the edit controls.
 					 */
+					materialCourseId={conversationCourse?.course_id}
 					readOnly={readOnlySession}
 					blocked={blocked}
 					creating={workbench.creating}

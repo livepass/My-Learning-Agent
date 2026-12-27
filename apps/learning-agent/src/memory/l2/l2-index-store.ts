@@ -34,6 +34,7 @@ export interface L2PageDoc {
 
 /** Page metadata as read back from the index (no body-less variant needed at our scale). */
 export interface L2PageMeta {
+	contentHash?: string;
 	path: string;
 	title: string;
 	type: string;
@@ -290,7 +291,7 @@ export class L2IndexStore {
 		if (allowed && allowed.length === 0) return [];
 		const predicate = allowed ? this.scopePredicate("p", allowed) : null;
 		const rows = this.db
-			.prepare(`SELECT p.path, p.title, p.type, p.tags, p.source_ids, p.body FROM pages p${
+			.prepare(`SELECT p.path, p.title, p.type, p.tags, p.source_ids, p.body, p.content_hash FROM pages p${
 				predicate ? ` WHERE ${predicate.sql}` : ""
 			}`)
 			.all(...(predicate?.params ?? []));
@@ -301,13 +302,14 @@ export class L2IndexStore {
 			tags: parseJsonArray(r.tags),
 			sourceIds: parseJsonArray(r.source_ids),
 			body: String(r.body),
+			contentHash: String(r.content_hash ?? ""),
 		}));
 	}
 
 	/** All page metadata (incl. body) — used to build the query-time link graph. */
 	getAllPages(): L2PageMeta[] {
 		const rows = this.db
-			.prepare("SELECT path, title, type, tags, source_ids, body FROM pages")
+			.prepare("SELECT path, title, type, tags, source_ids, body, content_hash FROM pages")
 			.all();
 		return rows.map((r) => ({
 			path: String(r.path),
@@ -316,6 +318,7 @@ export class L2IndexStore {
 			tags: parseJsonArray(r.tags),
 			sourceIds: parseJsonArray(r.source_ids),
 			body: String(r.body),
+			contentHash: String(r.content_hash ?? ""),
 		}));
 	}
 

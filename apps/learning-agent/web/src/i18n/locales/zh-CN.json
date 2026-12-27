@@ -1,4 +1,28 @@
 {
+  "materials": {
+    "only": "仅根据课程材料",
+    "local": "查找原文只在本机进行。选择 AI 讲解会将关键词和最多三段教材摘录发给模型，可能计费。两者均不写入对话。",
+    "query": "输入原文中的连续关键词（2–200 字）",
+    "find": "查找原文",
+    "useAI": "允许 AI 对话使用模型知识",
+    "ai": "AI 生成 · 可能包含教材以外的内容",
+    "failed": "请求未完成，未展示讲解。请检查资料和模型状态。",
+    "confirm": "此教学操作需要模型，请先明确允许使用模型知识。",
+    "legacy": "缺少版本指纹，请重新上传原文件",
+    "ingest": "对话附件不会自动成为教材。请上传有文字层的文件，提取后需建立索引。可检索不代表本次已引用。",
+    "mixed": "允许无匹配时使用模型知识出题，题目会标明来源。",
+    "practice": "仅根据课程材料出题。匹配到原文后会将摘录发送给模型，引用不能保证每项结论正确。",
+    "lesson": "依据教材 AI 讲解",
+    "attribution": "AI 讲解 · 引文已与本次原文快照核对，解释请自行核实。",
+    "errors": {
+      "empty": "未找到可靠原文，请更换关键词或补充资料。未调用模型。",
+      "changed": "课程或教材不可用、版本已改变，结果已拦截，请重新查询。",
+      "l2_disabled": "课程检索不可用。未调用模型。",
+      "uncited": "材料不足或模型引用无法核对，本次讲解未采用。",
+      "not_ready": "模型未就绪，可先在本地查找原文。",
+      "failed": "模型未返回有效结果，请稍后重试。"
+    }
+  },
   "common": {
     "save": "保存",
     "cancel": "取消",
@@ -43,8 +67,8 @@
   },
   "desktop": {
     "closeDialog": {
-      "title": "关闭 My Learning Agent",
-      "message": "要如何关闭 My Learning Agent？",
+      "title": "关闭 LearnSpace",
+      "message": "要如何关闭 LearnSpace？",
       "detail": "选择“关闭窗口”会让应用继续在后台运行；选择“退出应用”会停止后台服务。勾选“记住我的选择”后，下次将直接使用该选择，也可以在设置 > 通用中修改。",
       "buttons": {
         "hide": "关闭窗口",
@@ -420,8 +444,10 @@
         "timeout": "调用超时，未能确认模型可用。",
         "aborted": "检测已取消。",
         "empty": "模型返回了空内容，未确认可用。",
-        "failed": "模型调用失败。"
-      }
+        "failed": "模型调用失败。",
+        "notConfigured": "尚未配置 AI 模型，请先完成模型设置。"
+      },
+      "notConfiguredHint": "尚未配置 AI 模型，请在下方添加模型服务。"
     },
     "magpie": {
       "title": "Magpie 网关接入",
@@ -1126,7 +1152,7 @@
       "basisLabel": "规划依据",
       "basisMaterial": "基于课程教材（每个任务都引用教材位置）",
       "basisModel": "基于模型一般知识（不引用教材）",
-      "noMaterial": "这门课程还没有可用的教材，只能按模型一般知识规划。",
+      "noMaterial": "请先上传可检索的教材，或主动选择使用模型一般知识。",
       "foundationOptional": "补充说明（可选）",
       "foundationPlaceholder": "例如：我已经会基础语法，想重点练装饰器与异步。",
       "generating": "正在生成…",
@@ -1297,6 +1323,19 @@
       "sourceRetried": "已重新解析该资料",
       "sourceBound": "资料已关联到课程",
       "sourceUnbound": "已解除资料与课程的关联（历史记录保留）"
+    },
+    "edit": {
+      "menuLabel": "编辑课程",
+      "title": "编辑课程",
+      "hint": "修改课程名称和说明，不会改变课程中的学习计划、对话与学习记录。",
+      "nameLabel": "课程名称",
+      "descriptionLabel": "课程说明（可选）",
+      "titleRequired": "请填写课程名称。",
+      "titleTooLong": "课程名称不能超过 120 个字符。",
+      "descriptionTooLong": "课程说明不能超过 4000 个字符。",
+      "cancel": "取消",
+      "saving": "正在保存…",
+      "submit": "保存修改"
     }
   },
   "practice": {
@@ -1492,6 +1531,7 @@
     },
     "page": {
       "backToLearn": "返回 AI 学习",
+      "currentCourse": "当前课程 · {{title}}",
       "subtitle": "把「看懂了」，变成一次能独立完成的回答。",
       "title": "练习与反馈"
     },
@@ -2160,7 +2200,9 @@
         "disconnected": "未连接",
         "loading": "正在读取模型…",
         "select": "选择模型",
-        "switchFailed": "模型切换失败，请重试。"
+        "switchFailed": "模型切换失败，请重试。",
+        "notConfigured": "尚未配置 AI 模型，请先完成模型设置后再开始学习。",
+        "openSettings": "前往模型设置"
       },
       "readOnly": {
         "course": "课程已归档，本次会话仅供查看。请在「系统设置 → 归档」恢复课程后再继续提问。",

@@ -90,6 +90,19 @@ export function TodayPage() {
 		void coursesStore.loadDaily();
 	}, []);
 
+	// T13: the default page's first data pass settled and the course surface is
+	// interactive (including the error/empty state, which is also interactive).
+	const t13ReportedRef = useRef(false);
+	useEffect(() => {
+		if (t13ReportedRef.current) return;
+		// Read the stores directly: the first render still sees the pre-load
+		// snapshot, while the load functions already flipped these flags true.
+		if (coursesStore.coursesLoading || coursesStore.dailyLoading || sessionsStore.isLoading || learnerStore.isLoading) return;
+		if (!coursesStore.daily && !coursesStore.coursesError && !coursesStore.dailyError) return;
+		t13ReportedRef.current = true;
+		window.innoDesktop?.reportStartupPhase?.("T13");
+	}, [courseState.coursesLoading, courseState.dailyLoading, sessionsLoading, profileLoading, courseState.daily, courseState.coursesError, courseState.dailyError]);
+
 	const visibleCourses = useMemo(
 		() => courseState.courses.filter((course) => course.status !== "archived"),
 		[courseState.courses],

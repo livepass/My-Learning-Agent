@@ -21,7 +21,13 @@ vi.mock("./open-with.js", async () => {
 });
 vi.mock("node:child_process", async () => {
 	const { spawnFakeChild } = await import("./desktop-test-doubles.js");
-	return { spawn: (command: string, args: string[], options: any) => spawnFakeChild(command, args, options) };
+	return {
+		spawn: (command: string, args: string[], options: any) => spawnFakeChild(command, args, options),
+		execFile: (_cmd: string, _args: string[], _opts: any, cb?: any) => {
+			const done = typeof _opts === "function" ? _opts : cb;
+			if (typeof done === "function") done(null, "", "");
+		},
+	};
 });
 vi.mock("node:net", async () => {
 	const { createFakeNetServer } = await import("./desktop-test-doubles.js");

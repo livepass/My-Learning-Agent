@@ -1,5 +1,6 @@
 import { EventEmitter } from "./event-emitter.js";
-import { streamChat, abortChat, getChatStatus, streamSessionEvents, submitChatQuestion, submitChatPermission, formatQuestionnaireAsPrompt } from "../api/chat.js";
+import { ApiError } from "../api/client.js";
+import { streamChat, abortChat, getChatStatus, streamSessionEvents, submitChatQuestion, submitChatPermission } from "../api/chat.js";
 import { getSession } from "../api/sessions.js";
 import type { InlineImage } from "../api/chat.js";
 import type { ChatAttachments, ChatMessage, ChatStreamEvent, ChatToolRecord, ChatTraceStep, PendingPermission, PendingQuestion, PermissionDecisionKind, QuestionnaireResult, StreamEventEnvelope, StreamSnapshot } from "../types/chat.js";
@@ -166,6 +167,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		branchMarkerId?: string;
 		/** E5.1: a retried recommendation turn keeps its validated action. */
 		learningAction?: LearningActionIntentInput;
+		modelCourseId?: string;
 	}>();
 
 	async send(
@@ -175,6 +177,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		attachments?: ChatAttachments,
 		branchMarkerId?: string,
 		learningAction?: LearningActionIntentInput,
+		modelCourseId?: string,
 	): Promise<ChatSendOutcome> {
 		if ((!prompt.trim() && !images?.length && !hasAttachmentFiles(attachments)) || this.isSending) {
 			this.lastSendResult = {
@@ -190,7 +193,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		const targetSessionId = sessionIdOverride === undefined
 			? sessionsStore.currentSessionId
 			: sessionIdOverride;
-		if (!targetSessionId || this.isSending) {
+		if (!targetSessionId || !modelCourseId || this.isSending) {
 			this.lastSendResult = {
 				attempted: false,
 				outcome: "skipped",
@@ -205,7 +208,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		this.lastSendOutcome = null;
 		this.lastTerminalCode = null;
 		this.currentSessionContext = targetSessionId;
-		this.retryInputBySession.set(targetSessionId, { prompt, images, attachments, branchMarkerId, learningAction });
+		this.retryInputBySession.set(targetSessionId, { prompt, images, attachments, branchMarkerId, learningAction, modelCourseId });
 		this.lastUserPrompt = prompt;
 		this.lastImages = images;
 		this.messages = [...this.messages, {
@@ -240,7 +243,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		this.emit("change", undefined);
 
 		try {
-			for await (const envelope of streamChat(prompt, targetSessionId, owner.clientRequestId, controller.signal, images, attachments, branchMarkerId, learningAction)) {
+			for await (const envelope of streamChat(prompt, targetSessionId, owner.clientRequestId, controller.signal, images, attachments, branchMarkerId, learningAction, modelCourseId)) {
 				await this._handleStreamEnvelope(owner, envelope);
 			}
 			if (this.owns(owner) && !owner.terminalEvent) {
@@ -248,6 +251,26 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 			}
 		} catch (err) {
 			if (this.owns(owner) && !owner.controller.signal.aborted && !owner.terminalEvent) {
+				// The backend preflight refused the turn because no real model is
+				// configured. Nothing was persisted: drop the optimistic user bubble,
+				// keep the draft (restored by the composer), and do not fabricate an
+				// assistant reply or a fake error message bubble.
+				if (err instanceof ApiError && err.status === 409 && err.data?.code === "model_not_configured") {
+					const message = typeof err.data.message === "string" && err.data.message
+						? err.data.message
+						: "尚未配置 AI 模型，请先完成模型设置后再开始学习。";
+					const transientIndex = this.messages.findLastIndex((item) => item.role === "user" && item.transient);
+					if (transientIndex >= 0) this.messages = this.messages.filter((_, index) => index !== transientIndex);
+					owner.terminalEvent = { type: "error", message, code: "model_not_configured", persisted: false };
+					this.lastSendOutcome = "error";
+					this.lastTerminalCode = "model_not_configured";
+					this.finalizeOwner(owner);
+					// finalizeOwner resets transient stream fields; keep the actionable
+					// configuration message visible on the composer.
+					this.streamingError = message;
+					this.emit("change", undefined);
+					return this.outcomeOf(owner);
+				}
 				const bound = await this.bindOwnerFromStatus(owner);
 				if (this.owns(owner)) {
 					if (!bound) {
@@ -410,7 +433,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		if (this.isSending || !this.currentSessionContext) return;
 		const input = this.retryInputBySession.get(this.currentSessionContext);
 		if (!input) return;
-		await this.send(input.prompt, input.images, undefined, input.attachments, input.branchMarkerId, input.learningAction);
+		await this.send(input.prompt, input.images, this.currentSessionContext, input.attachments, input.branchMarkerId, input.learningAction, input.modelCourseId);
 	}
 
 	/** Retry a failed event reconnect or final-history confirmation. */
@@ -839,7 +862,7 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		if (pending?.questionId !== questionId) return;
 		// Live cards take the scope from the active stream owner; restored cards
 		// (persisted across a restart) carry their own stale scope — the backend
-		// detects the dead turn and asks us to resend the answer as a new turn.
+		// detects the dead turn. Never auto-send it as another model request.
 		const sessionId = this.activeOwner?.sessionId ?? pending.sessionId;
 		const turnId = this.activeOwner?.turnId ?? pending.turnId;
 		if (!sessionId || !turnId) return;
@@ -867,12 +890,12 @@ export class ChatStoreImpl extends EventEmitter<ChatStoreEvents> {
 		try {
 			const response = await submitChatQuestion(sessionId, turnId, questionId, result);
 			if (response.expired) {
-				// The original turn is gone: consume the card and resubmit the
-				// answer as a normal user prompt so the agent resumes from the
-				// session history.
+				if (this.currentSessionContext !== sessionId) return;
+				// A stale card is not consent to a new paid general-knowledge
+				// turn. A cached retry may refer to a different learning mode.
 				this.pendingQuestion = null;
+				if (!result.cancelled) this.streamingError = "原对话已结束。请在当前课程重新选择模型模式后提交。";
 				this.emit("change", undefined);
-				await this.send(formatQuestionnaireAsPrompt(result));
 			}
 		} catch (err) {
 			if (!this.activeOwner || this.owns(this.activeOwner)) {

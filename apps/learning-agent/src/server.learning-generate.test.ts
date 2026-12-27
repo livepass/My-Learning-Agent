@@ -109,6 +109,9 @@ it("generates, persists and restores one question with its knowledge basis", asy
 	const created = await post("/api/sessions", {});
 	expect(created.status).toBe(201);
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "出题测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 
 	const init = await post(`/api/sessions/${id}/learning`, {});
 	expect(init.status).toBe(200);
@@ -165,6 +168,9 @@ it("generates, persists and restores one question with its knowledge basis", asy
 it("replays a repeated request without generating a second question", async () => {
 	const created = await post("/api/sessions", {});
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "出题测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 	await post(`/api/sessions/${id}/learning`, {});
 
 	const payload = { concept: "Python 闭包", request_id: "req_retry", expected_revision: 1, allow_model_fallback: true };
@@ -186,6 +192,9 @@ it("replays a repeated request without generating a second question", async () =
 it("rejects a stale revision and an invalid payload", async () => {
 	const created = await post("/api/sessions", {});
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "出题测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 	await post(`/api/sessions/${id}/learning`, {});
 
 	const stale = await post(`/api/sessions/${id}/learning/questions/generate`, {
@@ -207,6 +216,9 @@ it("rejects a stale revision and an invalid payload", async () => {
 it("restores the same question after a server restart", async () => {
 	const created = await post("/api/sessions", {});
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "出题测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 	await post(`/api/sessions/${id}/learning`, {});
 	const generated = await post(`/api/sessions/${id}/learning/questions/generate`, {
 		concept: "Python 闭包", request_id: "req_restart", expected_revision: 1, allow_model_fallback: true,

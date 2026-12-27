@@ -1,3 +1,4 @@
+import { resolveContainedPathAsync } from "../../utils/path-safety.js";
 import { basename, join } from "node:path";
 import { wikiPathJoin } from "./wiki-paths.js";
 import { currentWikiDate } from "./wiki-date.js";
@@ -423,7 +424,9 @@ export async function createSourcePageAsync(
 	sourceIdentity?: string,
 ): Promise<string> {
 	const page = renderSourcePage(entry, summaryBody, extractedPath, sourceIdentity);
-	await writeTextAsync(join(l2DataDir, page.path), page.content);
+	const target = await resolveContainedPathAsync(l2DataDir, page.path, true);
+	if (!target) throw new Error("Invalid L2 output path");
+	await writeTextAsync(target, page.content);
 	return page.path;
 }
 

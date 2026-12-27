@@ -1,0 +1,4 @@
+# Preserve original notice and evidence bytes, including upstream line endings.
+*.txt -text
+*.json -text
+*.cjs text eol=lf

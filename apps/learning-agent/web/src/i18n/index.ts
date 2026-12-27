@@ -36,6 +36,7 @@ type DesktopBridge = {
 	closeSearchWindow(): void;
 	openSearchResult(result: SearchResult): void;
 	onSearchNavigation(callback: (result: SearchResult) => void): () => void;
+	reportStartupPhase?(phase: "T12" | "T13"): void;
 };
 
 declare global {

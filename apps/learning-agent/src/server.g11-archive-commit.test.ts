@@ -140,7 +140,11 @@ afterAll(async () => {
 async function createSession(): Promise<string> {
 	const created = await post("/api/sessions");
 	expect(created.status).toBe(201);
-	return ((await created.json()) as { id: string }).id;
+	const id = ((await created.json()) as { id: string }).id;
+	const course = await post("/api/courses", { title: "归档并发测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
+	return id;
 }
 
 /** Create a session and initialise its B2 record at revision 1. */

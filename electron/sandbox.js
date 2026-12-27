@@ -31,10 +31,16 @@ import { dirname, isAbsolute, join, resolve, sep, win32 } from "node:path";
 export const SANDBOX_ROOT_ENV = "INNO_DESKTOP_SANDBOX_ROOT";
 export const SANDBOX_USERDATA_ENV = "INNO_DESKTOP_SANDBOX_USERDATA";
 export const SANDBOX_DOCUMENTS_ENV = "INNO_DESKTOP_SANDBOX_DOCUMENTS";
+export const SANDBOX_LEGACY_USERDATA_ENV = "INNO_DESKTOP_SANDBOX_LEGACY_USERDATA";
 
 /** Is any sandbox variable present (even malformed)? Presence alone triggers the guard. */
 export function isSandboxRequested(env) {
-	return [SANDBOX_ROOT_ENV, SANDBOX_USERDATA_ENV, SANDBOX_DOCUMENTS_ENV].some((name) => readEnv(env, name) !== "");
+	return [
+		SANDBOX_ROOT_ENV,
+		SANDBOX_USERDATA_ENV,
+		SANDBOX_DOCUMENTS_ENV,
+		SANDBOX_LEGACY_USERDATA_ENV,
+	].some((name) => readEnv(env, name) !== "");
 }
 
 /**
@@ -233,8 +239,9 @@ export function resolveSandboxPaths({ env = {}, appPath, resourcesPath, forbidde
 	const rootRaw = readEnv(env, SANDBOX_ROOT_ENV);
 	const userDataRaw = readEnv(env, SANDBOX_USERDATA_ENV);
 	const documentsRaw = readEnv(env, SANDBOX_DOCUMENTS_ENV);
+	const legacyUserDataRaw = readEnv(env, SANDBOX_LEGACY_USERDATA_ENV);
 
-	if (!rootRaw && !userDataRaw && !documentsRaw) return null;
+	if (!rootRaw && !userDataRaw && !documentsRaw && !legacyUserDataRaw) return null;
 
 	if (!rootRaw) {
 		throw new Error(`${SANDBOX_ROOT_ENV} is required when any sandbox path is set`);
@@ -274,6 +281,30 @@ export function resolveSandboxPaths({ env = {}, appPath, resourcesPath, forbidde
 		assertContainedFile(layout[key], root, key);
 	}
 
+	let legacyUserData = null;
+	if (legacyUserDataRaw) {
+		rejectExoticPath(legacyUserDataRaw, SANDBOX_LEGACY_USERDATA_ENV);
+		legacyUserData = requireRealDirectory(legacyUserDataRaw, SANDBOX_LEGACY_USERDATA_ENV);
+		if (!isInside(legacyUserData, root)) {
+			throw new Error(`${SANDBOX_LEGACY_USERDATA_ENV} must be inside ${SANDBOX_ROOT_ENV}`);
+		}
+		if (
+			normalize(legacyUserData) === normalize(userData)
+			|| normalize(legacyUserData) === normalize(documents)
+			|| isInside(legacyUserData, userData)
+			|| isInside(userData, legacyUserData)
+			|| isInside(legacyUserData, documents)
+			|| isInside(documents, legacyUserData)
+		) {
+			throw new Error(`${SANDBOX_LEGACY_USERDATA_ENV} must not overlap ${SANDBOX_USERDATA_ENV} or ${SANDBOX_DOCUMENTS_ENV}`);
+		}
+		for (const key of SANDBOX_DERIVED_KEYS) {
+			if (isInside(legacyUserData, layout[key]) || isInside(layout[key], legacyUserData)) {
+				throw new Error(`${SANDBOX_LEGACY_USERDATA_ENV} must not overlap derived sandbox directory ${key}`);
+			}
+		}
+	}
+
 	for (const guarded of [appPath, resourcesPath, ...forbiddenRoots]) {
 		if (!guarded) continue;
 		let real;
@@ -282,12 +313,16 @@ export function resolveSandboxPaths({ env = {}, appPath, resourcesPath, forbidde
 		} catch {
 			real = resolve(guarded);
 		}
-		if (isInside(userData, real) || isInside(real, userData) || isInside(root, real) || isInside(real, root)) {
+		if (
+			isInside(userData, real) || isInside(real, userData)
+			|| isInside(root, real) || isInside(real, root)
+			|| (legacyUserData && (isInside(legacyUserData, real) || isInside(real, legacyUserData)))
+		) {
 			throw new Error("sandbox path must not overlap the application, source or real user directory");
 		}
 	}
 
-	return { root, userData, documents, ...layout };
+	return { root, userData, documents, legacyUserData, ...layout };
 }
 
 /**
@@ -323,6 +358,10 @@ export function verifySandboxLayout(plan) {
 	requireRealDirectory(plan.documents, SANDBOX_DOCUMENTS_ENV);
 	if (!isInside(plan.userData, plan.root)) throw new Error(`${SANDBOX_USERDATA_ENV} must be inside ${SANDBOX_ROOT_ENV}`);
 	if (!isInside(plan.documents, plan.root)) throw new Error(`${SANDBOX_DOCUMENTS_ENV} must be inside ${SANDBOX_ROOT_ENV}`);
+	if (plan.legacyUserData) {
+		requireRealDirectory(plan.legacyUserData, SANDBOX_LEGACY_USERDATA_ENV);
+		if (!isInside(plan.legacyUserData, plan.root)) throw new Error(`${SANDBOX_LEGACY_USERDATA_ENV} must be inside ${SANDBOX_ROOT_ENV}`);
+	}
 	for (const key of SANDBOX_DERIVED_KEYS) {
 		assertContainedReal(plan[key], plan.root, key);
 	}
@@ -396,5 +435,6 @@ export function describeSandboxPlan(plan) {
 		`sandbox workspace  : ${plan.workspace}`,
 		`sandbox configFile : ${plan.configFile}`,
 		`sandbox uiState    : ${plan.uiState}`,
+		...(plan.legacyUserData ? [`sandbox legacyData : ${plan.legacyUserData}`] : []),
 	];
 }

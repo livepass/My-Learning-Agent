@@ -1,6 +1,7 @@
 import { readTextAsync } from "../storage/file-store.js";
 import { resolveContainedPathAsync } from "../utils/path-safety.js";
 import { readManifestAsync } from "../memory/l2/manifest-store.js";
+import { indexedPassage, materialMatch, verifiedPassage } from "../memory/l2/verified-passage.js";
 import { parseFrontmatter } from "../memory/l2/wiki-maintainer.js";
 import type { ManifestEntry } from "../memory/l2/types.js";
 import type { L2SearchResult } from "../memory/l2/l2-search.js";
@@ -45,7 +46,7 @@ const defaultDeps: Required<Omit<KnowledgeLookupDeps, "allowedSourceIds">> = {
 		// Wiki paths come from the manifest/search results, but a tampered or
 		// stale manifest entry must never let an arbitrary path escape the L2 dir.
 		// Resolve through the same symlink-aware containment check the indexer uses.
-		const abs = await resolveContainedPathAsync(l2DataDir, wikiPath);
+		const abs = await resolveContainedPathAsync(l2DataDir, wikiPath, true);
 		if (!abs) return null;
 		const text = await readTextAsync(abs, "");
 		return text ? text : null;
@@ -85,8 +86,9 @@ function candidateFrom(
 	pageText: string,
 	foundBy: "designated" | "retrieval",
 	score: number | null,
+	adopted?: string,
 ): KnowledgeCandidate | null {
-	const text = adoptableExcerpt(pageText);
+	const text = adopted ?? adoptableExcerpt(pageText);
 	if (!text) return null;
 	const review = reviewStatusOf(entry, pageText);
 	const assessment: KnowledgeAssessment = {
@@ -159,6 +161,7 @@ export async function resolveDesignation(
 	l2DataDir: string,
 	designation: { by: KnowledgeDesignationKind; value: string },
 	deps: KnowledgeLookupDeps = {},
+	query?: string,
 ): Promise<DesignationResolution> {
 	const d = { ...defaultDeps, ...deps };
 	const allowed = d.allowedSourceIds;
@@ -178,6 +181,15 @@ export async function resolveDesignation(
 		return { status: "not_found", candidates: [] };
 	}
 
+	if (allowed !== undefined && query !== undefined) {
+		const result = await retrievalCandidates(l2DataDir, query, {
+			...deps, allowedSourceIds: matched.map(entry => entry.id),
+		});
+		const candidates = result.candidates.filter(c => matched.some(entry => entry.id === c.provenance.source_id
+			&& entry.contentHash === c.provenance.original_content_hash))
+			.map(c => ({ ...c, found_by: "designated" as const }));
+		return candidates.length ? { status: "found", candidates } : { status: "unavailable", candidates: [] };
+	}
 	const candidates: KnowledgeCandidate[] = [];
 	let readFailure = false;
 	for (const entry of matched) {
@@ -243,9 +255,16 @@ export async function retrievalCandidates(
 		if (d.allowedSourceIds !== undefined && !d.allowedSourceIds.includes(result.sourceIds[0])) continue;
 		const entry = byId.get(result.sourceIds[0]);
 		if (!entry) continue;
+		if (d.allowedSourceIds !== undefined && (entry.status !== "indexed"
+			|| !entry.passagePages?.includes(result.path) || !result.via.includes("lexical") || !indexedPassage(entry, result))) continue;
 		const pageText = await d.page(l2DataDir, result.path);
 		if (!pageText) continue;
-		const candidate = candidateFrom(entry, result.path, pageText, "retrieval", result.score);
+		let adopted: string | undefined;
+		if (d.allowedSourceIds !== undefined) {
+			adopted = verifiedPassage(entry, result.path, pageText)?.text.slice(0, MAX_SNIPPET_CHARS);
+			if (!adopted || !materialMatch(adopted, query)) continue;
+		}
+		const candidate = candidateFrom(entry, result.path, pageText, "retrieval", result.score, adopted);
 		if (candidate) candidates.push(candidate);
 	}
 	return { candidates, status: candidates.length > 0 ? "ok" : "empty" };

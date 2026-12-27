@@ -185,12 +185,20 @@ describe("E4.8 — a new Web conversation needs a course", () => {
 		expect(created.status).toBe(201);
 		const { id } = await created.json() as { id: string };
 
-		const chat = await post("/api/chat", { sessionId: id, prompt: "没有课程也能聊天吗？" });
+		const missing = await post("/api/chat", { sessionId: id, prompt: "没有模式字段" });
+		expect(missing.status).toBe(400);
+		expect(await missing.json()).toMatchObject({ error: "knowledge_mode_required" });
+
+		const chat = await post("/api/chat", {
+			sessionId: id, course_id: "course_unbound_check", knowledge_mode: "model_knowledge", prompt: "没有课程也能聊天吗？",
+		});
 		expect(chat.status).toBe(409);
 		expect(await chat.json()).toMatchObject({ error: "course_required", category: "courses" });
 
 		const stream = await post("/api/chat/stream", {
 			sessionId: id,
+			course_id: "course_unbound_check",
+			knowledge_mode: "model_knowledge",
 			prompt: "流式也不行",
 			clientRequestId: "req_unbound_stream",
 		});
@@ -249,9 +257,13 @@ describe("E4.8a — course status gates chat writes", () => {
 		((await (await request(`/api/sessions/${encodeURIComponent(sessionId)}`)).json()) as { messageCount: number }).messageCount;
 
 	const chatBoth = async (sessionId: string) => {
-		const chat = await post("/api/chat", { sessionId, prompt: "这条消息不应该写进去" });
+		const chat = await post("/api/chat", {
+			sessionId, course_id: "course_status_check", knowledge_mode: "model_knowledge", prompt: "这条消息不应该写进去",
+		});
 		const stream = await post("/api/chat/stream", {
 			sessionId,
+			course_id: "course_status_check",
+			knowledge_mode: "model_knowledge",
 			prompt: "这条流式消息也不应该写进去",
 			clientRequestId: `req_${Math.random().toString(36).slice(2)}`,
 		});
@@ -264,7 +276,9 @@ describe("E4.8a — course status gates chat writes", () => {
 		const before = await messageCount(session.session_id);
 		const calls = chatCalls;
 
-		const chat = await post("/api/chat", { sessionId: session.session_id, prompt: "讲一下闭包" });
+		const chat = await post("/api/chat", {
+			sessionId: session.session_id, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "讲一下闭包",
+		});
 		expect(chat.status).toBe(200);
 		expect(await messageCount(session.session_id)).toBe(before + 2);
 		expect(chatCalls).toBe(calls + 1);
@@ -360,7 +374,9 @@ describe("E4.8a — unclassified Web history is read-only", () => {
 		const courseId = await createCourse("未归类来源课程");
 		const { session } = await startFree(courseId, "req_legacy_source");
 		const sessionId = session.session_id;
-		const chat = await post("/api/chat", { sessionId, prompt: "第一轮对话" });
+		const chat = await post("/api/chat", {
+			sessionId, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "第一轮对话",
+		});
 		expect(chat.status).toBe(200);
 
 		// Simulate a pre-E4.1 conversation: its messages exist, its binding does not.
@@ -382,11 +398,15 @@ describe("E4.8a — unclassified Web history is read-only", () => {
 			const calls = chatCalls;
 
 			// History is readable; a new turn is refused on both endpoints.
-			const refused = await post("/api/chat", { sessionId, prompt: "还能继续吗" });
+			const refused = await post("/api/chat", {
+				sessionId, course_id: courseId, knowledge_mode: "model_knowledge", prompt: "还能继续吗",
+			});
 			expect(refused.status).toBe(409);
 			expect(await refused.json()).toMatchObject({ error: "course_required" });
 			const stream = await post("/api/chat/stream", {
 				sessionId,
+				course_id: courseId,
+				knowledge_mode: "model_knowledge",
 				prompt: "流式也不行",
 				clientRequestId: "req_legacy_stream",
 			});
@@ -422,8 +442,8 @@ describe("E4.8a — unclassified Web history is read-only", () => {
 		const fromA = await startFree(a, "req_ab_a");
 		const fromB = await startFree(b, "req_ab_b");
 
-		const chatA = await post("/api/chat", { sessionId: fromA.session.session_id, prompt: "A 的问题" });
-		const chatB = await post("/api/chat", { sessionId: fromB.session.session_id, prompt: "B 的问题" });
+		const chatA = await post("/api/chat", { sessionId: fromA.session.session_id, course_id: a, knowledge_mode: "model_knowledge", prompt: "A 的问题" });
+		const chatB = await post("/api/chat", { sessionId: fromB.session.session_id, course_id: b, knowledge_mode: "model_knowledge", prompt: "B 的问题" });
 		expect(chatA.status).toBe(200);
 		expect(chatB.status).toBe(200);
 	});

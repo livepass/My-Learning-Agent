@@ -1,6 +1,6 @@
 {
-	"name": "Inno Agent",
-	"short_name": "Inno Agent",
+	"name": "LearnSpace",
+	"short_name": "LearnSpace",
 	"description": "Personal learning agent",
 	"start_url": "/",
 	"scope": "/",

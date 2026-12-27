@@ -579,6 +579,8 @@ describe("E5.2-B3-P2-R1 review verification", { timeout: 240_000 }, () => {
 		const taught = await post("/api/chat/stream", {
 			prompt: "请针对这条误区做一次针对性讲解。",
 			sessionId: session,
+			course_id: courseA,
+			knowledge_mode: "model_knowledge",
 			clientRequestId: "req_g05_teach",
 			learning_action: {
 				concept_id: CONCEPT_ACTIVE,

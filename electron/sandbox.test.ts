@@ -377,6 +377,29 @@ describe("layout preparation and environment", () => {
 		}
 		expect(() => verifySandboxLayout(plan)).toThrow(/symlink|junction|reparse/i);
 	});
+	it("accepts a valid INNO_DESKTOP_SANDBOX_LEGACY_USERDATA inside root and rejects outside or overlapping paths", async () => {
+		const env = await validEnv();
+		const legacy = await makeDir(root, "legacy-alpha");
+		const plan = resolveSandboxPaths({
+			env: { ...env, INNO_DESKTOP_SANDBOX_LEGACY_USERDATA: legacy },
+		})!;
+		expect(plan.legacyUserData).toBe(resolve(legacy));
+		expect(() => verifySandboxLayout(plan)).not.toThrow();
+
+		const outsideLegacy = await makeDir(outside, "legacy-alpha");
+		expect(() => resolveSandboxPaths({
+			env: { ...env, INNO_DESKTOP_SANDBOX_LEGACY_USERDATA: outsideLegacy },
+		})).toThrow(/inside/i);
+
+		const overlappingLegacy = await makeDir(env.INNO_DESKTOP_SANDBOX_USERDATA, "nested-legacy");
+		expect(() => resolveSandboxPaths({
+			env: { ...env, INNO_DESKTOP_SANDBOX_LEGACY_USERDATA: overlappingLegacy },
+		})).toThrow(/overlap/i);
+
+		expect(() => resolveSandboxPaths({
+			env: { ...env, INNO_DESKTOP_SANDBOX_LEGACY_USERDATA: env.INNO_DESKTOP_SANDBOX_DOCUMENTS },
+		})).toThrow(/overlap/i);
+	});
 });
 
 describe("isInside", () => {

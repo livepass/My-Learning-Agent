@@ -230,6 +230,44 @@ describe("profile page — course scope isolation (P2-7)", () => {
 		fireEvent.click(await screen.findByRole("option", { name }));
 	}
 
+	it.each(["light", "dark"])("labels same-name rows by binding and preserves scope and filters (%s)", async theme => {
+		document.documentElement.dataset.theme = theme;
+		try {
+			prepareScopes();
+			const profile = globalProfile();
+			const base = { ...profile.knowledge_states[0], domain: "general", concept_name: "变量" };
+			learnerApi.getLearnerProfile.mockResolvedValue({
+				...profile,
+				knowledge_states: [
+					{ ...base, course_id: "course_b", concept_id: "py_id", mastery: 0.0381 },
+					{ ...base, course_id: "course_a", concept_id: "math_id", mastery: 0.2761 },
+					{ ...base, course_id: "gone", concept_id: "missing_id", state_label: "stable" },
+					{ ...base, concept_id: "legacy_id", state_label: "stable" },
+				],
+			});
+			render(<ProfilePage />);
+			const rows = () => Array.from(document.querySelectorAll(".mla-knowledge-row__header"), el => el.textContent!);
+			await waitFor(() => expect(rows()[0]).toContain("课程 B"));
+			expect(rows()).toHaveLength(4);
+			expect(rows()[0]).toContain("4%");
+			expect(rows()[1]).toContain("课程 A");
+			expect(rows()[1]).toContain("28%");
+			expect(rows()[2]).toContain("课程暂不可用");
+			expect(rows()[3]).toContain("未归类");
+			expect(rows().every(text => text.includes("变量") && !text.includes("general"))).toBe(true);
+			// The weak-knowledge summary shows the same titles as the full rows.
+			for (const title of ["课程 A", "课程 B"]) expect(screen.getAllByText(title).length).toBeGreaterThanOrEqual(2);
+			fireEvent.click(screen.getByRole("button", { name: /^需要关注\s*2$/ }));
+			expect(rows()).toHaveLength(2);
+			await selectScope(await scopeTrigger(), "课程 A");
+			await screen.findByText("同义替换（A）");
+			expect(coursesApi.getCourseLearner).toHaveBeenCalledWith("course_a");
+			expect(screen.queryByText("变量")).toBeNull();
+		} finally {
+			document.documentElement.removeAttribute("data-theme");
+		}
+	});
+
 	it("C01 — opening 全部课程 shows the global record", async () => {
 		prepareScopes();
 		render(<ProfilePage />);

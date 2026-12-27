@@ -106,6 +106,7 @@ function dualModel(observations: unknown[]): ModelCompletion {
 function questionDeps(overrides: Partial<QuestionServiceDeps> = {}): QuestionServiceDeps {
 	return {
 		learningRecordStore: store,
+		courseId: "course_test",
 		l2DataDir: join(dir, "l2"),
 		l2Enabled: false,
 		search: null,

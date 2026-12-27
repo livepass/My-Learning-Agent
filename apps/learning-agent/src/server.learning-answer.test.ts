@@ -132,6 +132,9 @@ async function setupQuestion(): Promise<{ id: string; questionId: string; concep
 	const created = await post("/api/sessions", {});
 	expect(created.status).toBe(201);
 	const { id } = await created.json() as { id: string };
+	const course = await post("/api/courses", { title: "作答测试课程" });
+	const courseId = ((await course.json()) as { course_id: string }).course_id;
+	expect((await post(`/api/courses/${courseId}/sessions`, { session_id: id, task_id: null })).status).toBe(201);
 	await post(`/api/sessions/${id}/learning`, {});
 	const generated = await post(`/api/sessions/${id}/learning/questions/generate`, {
 		concept: "Python 闭包", request_id: "req_c2", expected_revision: 1, allow_model_fallback: true,

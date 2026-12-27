@@ -1,3 +1,4 @@
+import { sessionDisplayName } from "../../session-display-name.js";
 import { useTranslation } from "react-i18next";
 import { Archive, BookOpen, Loader2, MoreHorizontal, Trash2 } from "lucide-react";
 import type { SessionMeta } from "../../../api/sessions.js";
@@ -40,7 +41,7 @@ export function LearnSessionRow({
 	onDelete: () => void;
 }) {
 	const { t } = useTranslation();
-	const name = session.name || t("learn.history.unnamed");
+	const name = sessionDisplayName(session, t("learn.history.unnamed"));
 	const isFree = !session.course?.task_id;
 	return (
 		<div className="mla-session-row">

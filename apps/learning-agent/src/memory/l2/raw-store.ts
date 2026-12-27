@@ -1,3 +1,4 @@
+import { resolveContainedPathAsync } from "../../utils/path-safety.js";
 import { join, extname, basename } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { copyFileSync } from "node:fs";
@@ -56,9 +57,11 @@ export async function saveRawTextAsync(
 ): Promise<string> {
 	const date = new Date().toISOString().slice(0, 10);
 	const ext = sourceType === "markdown" ? "md" : "txt";
-	const filename = `${date}-${filenameBase(title)}-${randomUUID().slice(0, 6)}.${ext}`;
+	const filename = `${date}-${filenameBase(title)}-${randomUUID()}.${ext}`;
 	const relative = ["raw", TYPE_DIR_MAP[sourceType], filename].join("/");
-	await writeTextAsync(join(l2DataDir, relative), rawFrontmatter(content, sourceType, sourceUrl) + content);
+	const target = await resolveContainedPathAsync(l2DataDir, relative, true);
+	if (!target) throw new Error("Invalid L2 output path");
+	await writeTextAsync(target, rawFrontmatter(content, sourceType, sourceUrl) + content);
 	return relative;
 }
 
@@ -75,9 +78,11 @@ export async function saveRawBufferAsync(
 ): Promise<string> {
 	const date = new Date().toISOString().slice(0, 10);
 	const ext = extname(originalFileName).toLowerCase() || (sourceType === "pdf" ? ".pdf" : ".bin");
-	const filename = `${date}-${filenameBase(basename(title)) || "upload"}-${randomUUID().slice(0, 6)}${ext}`;
+	const filename = `${date}-${filenameBase(basename(title)) || "upload"}-${randomUUID()}${ext}`;
 	const relative = ["raw", TYPE_DIR_MAP[sourceType], filename].join("/");
-	await writeBinaryAsync(join(l2DataDir, relative), data);
+	const target = await resolveContainedPathAsync(l2DataDir, relative, true);
+	if (!target) throw new Error("Invalid L2 output path");
+	await writeBinaryAsync(target, data);
 	return relative;
 }
 

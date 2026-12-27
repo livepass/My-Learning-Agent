@@ -1,10 +1,12 @@
+import { readManifestAsync } from "../memory/l2/manifest-store.js";
 import { readTextAsync } from "../storage/file-store.js";
 import { resolveContainedPathAsync } from "../utils/path-safety.js";
+import { indexedPassage, materialMatch, sourceIntact, verifiedPassage } from "../memory/l2/verified-passage.js";
 import { canCommitNextQuestion, nextQuestionRejectionMessage, publicQuestion, validateQuestionDiagnosticBinding } from "./contracts.js";
 import { LearningRecordError, type LearningRecordStore } from "./record-store.js";
-import { selectKnowledgeSource, type KnowledgeCandidate, type KnowledgeSource } from "./knowledge-source.js";
-import { adoptableExcerpt, resolveDesignation, retrievalCandidates, type KnowledgeLookupDeps } from "./knowledge-lookup.js";
-import { generateQuestion, type GeneratedQuestion, type QuestionGenerationFailureCode } from "./question-generator.js";
+import { selectKnowledgeSource, type KnowledgeCandidate } from "./knowledge-source.js";
+import { resolveDesignation, retrievalCandidates, type KnowledgeLookupDeps } from "./knowledge-lookup.js";
+import { MAX_SNIPPET_CHARS, generateQuestion, type GeneratedQuestion, type QuestionGenerationFailureCode } from "./question-generator.js";
 import { requestFingerprint, type QuestionGenerationRequest } from "./question-request.js";
 import type { ModelCompletion } from "../shared/model-completion.js";
 import { questionContentFingerprint } from "../shared/question-content.js";
@@ -38,11 +40,15 @@ export interface QuestionServiceDeps {
 	 * evidence adapter later reads — never a client-supplied id.
 	 */
 	courseId?: string | null;
+	/** Session-bound subject for generation only. Never accepted from the request body. */
+	courseTitle?: string;
 	/**
 	 * Active L2 source ids of that course. `undefined` = unclassified legacy
-	 * session (global scope); `[]` = course with no material (no candidates).
+	 * session (no course evidence); `[]` = course with no material (no candidates).
 	 */
 	allowedSourceIds?: readonly string[];
+	courseStillCurrent?: () => Promise<boolean>;
+	sourceStillBound?: (id: string) => Promise<boolean>;
 	complete: ModelCompletion;
 	/** Runtime-reported identity, used only to decide model fallback. */
 	currentModel: () => LearningModelIdentity | null;
@@ -251,17 +257,25 @@ export async function generateAndCommitQuestion(
 	let candidates: KnowledgeCandidate[] = [];
 	// The server's scope always wins over an injected lookup default: a caller
 	// cannot accidentally widen retrieval by providing its own deps object.
-	const allowedSourceIds = deps.allowedSourceIds ?? deps.lookup?.allowedSourceIds;
+	// Never broaden an unbound session to the global archive. A model-only
+	// request still needs the learner's explicit consent.
+	const allowedSourceIds = deps.allowedSourceIds ?? deps.lookup?.allowedSourceIds ?? [];
+	if (!deps.courseId) return failure(409, "course_changed", "请在已绑定当前课程的会话中出题。");
+	if ((request.allow_model_fallback !== true || request.designated) && !allowedSourceIds.length) {
+		return failure(409, "no_knowledge_source", "请先为当前课程关联可检索的资料，或明确允许模型知识。");
+	}
+	const lookup = {
+		...deps.lookup, allowedSourceIds,
+		search: async (query: string) => deps.search && deps.l2Enabled
+			? await deps.search(query, { sourceIds: allowedSourceIds }) as L2SearchResult[] | null : null,
+	};
 	if (request.designated) {
 		// A designation that names a document we cannot read is "source
 		// unavailable", not "document not found" — the two must never be conflated
 		// or a broken read looks like an empty knowledge base.
 		let resolution;
 		try {
-			resolution = await resolveDesignation(deps.l2DataDir, request.designated, {
-				...deps.lookup,
-				...(allowedSourceIds !== undefined ? { allowedSourceIds } : {}),
-			});
+			resolution = await resolveDesignation(deps.l2DataDir, request.designated, lookup, conceptLabel);
 		} catch {
 			resolution = { status: "unavailable" as const, candidates: [] };
 		}
@@ -273,13 +287,8 @@ export async function generateAndCommitQuestion(
 		}
 		candidates = resolution.candidates;
 	} else if (deps.search && deps.l2Enabled) {
-		const retrieval = await retrievalCandidates(deps.l2DataDir, conceptLabel, {
-			...deps.lookup,
-			...(allowedSourceIds !== undefined ? { allowedSourceIds } : {}),
-			// The scope is pushed into the search itself (candidate filtering
-			// before ranking and graph expansion), not applied to the results.
-			search: (query: string) => deps.search!(query, allowedSourceIds !== undefined ? { sourceIds: allowedSourceIds } : undefined) as Promise<L2SearchResult[] | null>,
-		});
+		const retrieval = await retrievalCandidates(deps.l2DataDir, conceptLabel, lookup)
+			.catch(() => ({ status: "unavailable" as const, candidates: [] }));
 		if (retrieval.status === "unavailable") {
 			// A broken index must not be reported as "the knowledge base is empty".
 			return failure(503, "l2_unavailable", "知识库检索暂不可用，请稍后重试或指定资料。");
@@ -293,7 +302,7 @@ export async function generateAndCommitQuestion(
 			query: conceptLabel,
 			...(request.goal_id ? { goal_id: request.goal_id } : {}),
 			concept_id: request.concept_id,
-			allow_model_fallback: request.allow_model_fallback && !request.designated,
+			allow_model_fallback: request.allow_model_fallback === true && !request.designated,
 		},
 		candidates,
 		// Only needed when the selector actually falls back to model knowledge.
@@ -314,22 +323,55 @@ export async function generateAndCommitQuestion(
 			return failure(409, "designated_unavailable", "指定的资料内容已变化或无法读取，不能作为本次出题依据。");
 		}
 		if (selection.reason === "model_fallback_disallowed") {
-			return failure(422, "no_knowledge_source", "没有可用的知识依据，且未允许使用模型知识。");
+			return failure(422, "no_knowledge_source", "课程材料未命中，请使用原文关键词或补充已索引的资料。未请求模型。");
 		}
 		// model_identity_unavailable / no_matching_source
 		return failure(503, "model_not_ready", "模型尚未就绪，请先完成模型配置。");
 	}
 
 	// 5. Keep the adopted excerpt so history survives later L2 edits.
-	const adoptedText = selection.source.kind === "model_knowledge"
-		? undefined
-		: await readAdoptedText(deps, selection.source, candidates);
+	const source = selection.source;
+	const stale = new Error("material_changed");
+	let passageVersion: string | undefined;
+	const readCurrent = async () => {
+		if (source.kind === "model_knowledge") return undefined;
+		const { source_id: id, original_content_hash, source_identity } = source.provenance;
+		const path = source.snippet.page_path;
+		const entries = await (deps.lookup?.manifest ?? readManifestAsync)(deps.l2DataDir);
+		const entry = entries.find(e => e.id === id);
+		if (!entry || entry.contentHash !== original_content_hash || (entry.source.identity?.trim() || null) !== source_identity) throw stale;
+		if (!allowedSourceIds.includes(id) || !await sourceIntact(deps.l2DataDir, entry)) throw stale;
+		const version = JSON.stringify([entry.updatedAt, entry.uploadHash, entry.extractedHash, entry.passageHashes?.[path]]);
+		passageVersion ??= version;
+		if (version !== passageVersion) throw stale;
+		const hits = await lookup.search(conceptLabel);
+		if (!hits?.some(h => h.path === path && h.sourceIds.length === 1 && h.sourceIds[0] === id
+			&& h.via.includes("lexical") && indexedPassage(entry, h))) throw stale;
+		const abs = deps.lookup?.page ? null : await resolveContainedPathAsync(deps.l2DataDir, path, true);
+		const page = deps.lookup?.page ? await deps.lookup.page(deps.l2DataDir, path) : abs && await readTextAsync(abs, "");
+		const text = page && verifiedPassage(entry, path, page)?.text.slice(0, MAX_SNIPPET_CHARS);
+		if (!text || !materialMatch(text, conceptLabel) || !await deps.sourceStillBound?.(id)) throw stale;
+		return text;
+	};
+	const adoptedText = await readCurrent().catch(() => undefined);
+	if (source.kind !== "model_knowledge" && !adoptedText) {
+		return failure(409, "material_changed", "课程资料已变化、脱绑或不可检索，请重新选择。未请求模型。");
+	}
 
+	// Even explicit model-only generation must still target the same course.
+	// Report archive state with its own code instead of conflating it with a course change.
+	if (deps.sessionWritable && !await deps.sessionWritable()) {
+		return failure(409, "session_archived", "该会话已归档，仅供查看；恢复会话后才能继续出题。");
+	}
+	if (!deps.sessionExists(sessionId) || (deps.courseStillCurrent && !await deps.courseStillCurrent())) {
+		return failure(409, "course_changed", "当前会话所属课程已改变或不可用，未请求模型。");
+	}
 	// 6. Generate and validate. Any failure here writes nothing.
 	const generation = await generateQuestion(
 		{ complete: deps.complete, now: deps.now },
 		{
 			concept_label: conceptLabel,
+			course_title: deps.courseId ? deps.courseTitle : undefined,
 			concept_id: request.concept_id,
 			...(request.goal_id ? { goal_id: request.goal_id } : {}),
 			...(request.kind ? { kind: request.kind } : {}),
@@ -415,7 +457,16 @@ export async function generateAndCommitQuestion(
 		// writing wins, and this stale request publishes nothing.
 		...(repairOfferId ? { expectedRepairOfferId: repairOfferId } : {}),
 		sessionExists: () => deps.sessionExists(sessionId),
-		...(deps.sessionWritable ? { sessionWritable: deps.sessionWritable } : {}),
+		sessionWritable: async () => {
+			if (deps.sessionWritable && !await deps.sessionWritable()) return false;
+			if (deps.courseStillCurrent && !await deps.courseStillCurrent()) return false;
+			// After the store's replay check, while still inside its write boundary.
+			if (source.kind !== "model_knowledge") {
+				const current = await readCurrent().catch(() => undefined);
+				if (!current || current !== adoptedText) throw stale;
+			}
+			return true;
+		},
 	});
 	try {
 		const committed = deps.withWriteEligibilityLock ? await deps.withWriteEligibilityLock(commit) : await commit();
@@ -428,45 +479,11 @@ export async function generateAndCommitQuestion(
 			knowledge: committed.question.knowledge?.kind === "model_knowledge" ? "model_knowledge" : "l2_document",
 		};
 	} catch (err) {
+		if (err === stale) return failure(409, "material_changed", "生成时课程资料已变化或脱绑，本次题目未保存。");
 		return err instanceof LearningRecordError
 			? mapRecordError(err)
 			: failure(503, "learning_unavailable", "学习记录暂时不可用。");
 	}
-}
-
-/**
- * Read the exact excerpt the selection points at.
- *
- * Uses the same extractor the candidate builder used, so the text re-hashed by
- * `toStoredKnowledge` matches the snapshot the selection carries. A page that
- * changed between selection and commit therefore fails the comparison instead
- * of being bound to a stale identity.
- */
-async function readAdoptedText(
-	deps: QuestionServiceDeps,
-	source: KnowledgeSource,
-	candidates: readonly KnowledgeCandidate[],
-): Promise<string | undefined> {
-	if (source.kind === "model_knowledge") return undefined;
-	const candidate = candidates.find((item) => item.provenance.source_id === source.provenance.source_id
-		&& item.snippet.page_path === source.snippet.page_path
-		&& item.snippet.content_hash === source.snippet.content_hash);
-	if (!candidate) return undefined;
-	const read = deps.lookup?.page ?? defaultPageReader;
-	const text = await read(deps.l2DataDir, source.snippet.page_path);
-	if (!text) return undefined;
-	return adoptableExcerpt(text) ?? undefined;
-}
-
-async function defaultPageReader(l2DataDir: string, wikiPath: string): Promise<string | null> {
-	// The adopted excerpt must come from inside the L2 dir only. A stale manifest
-	// entry or a symlink planted under the wiki dir must never let a path escape
-	// to the host filesystem, so resolve through the symlink-aware containment
-	// check before reading.
-	const abs = await resolveContainedPathAsync(l2DataDir, wikiPath);
-	if (!abs) return null;
-	const text = await readTextAsync(abs, "");
-	return text ? text : null;
 }
 
 function toLearningQuestion(

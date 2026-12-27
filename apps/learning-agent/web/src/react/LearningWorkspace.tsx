@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { ArrowUp, ChevronDown, Copy, Pencil, Square } from "lucide-react";
+import { materialAnswer, type MaterialAnswer } from "../api/courses.js";
 import { MarkdownArtifact } from "./MarkdownArtifact.js";
 import { appStore } from "../stores/app-store.js";
 import { chatStore } from "../stores/chat-store.js";
@@ -21,6 +22,7 @@ import {
 } from "./ui/index.js";
 import { branchSessionBeforeMessage } from "../api/sessions.js";
 import { getLearningState } from "../api/learning.js";
+import { getModelStatus } from "../api/settings.js";
 import type { ChatAttachments, ChatMessage } from "../types/chat.js";
 import type { InnoModelInfo } from "../types/settings.js";
 import { navigate } from "./shell/navigation.js";
@@ -382,7 +384,73 @@ export interface LearningBlock {
 	onAction?: () => void;
 }
 
+function CourseExcerpts({ courseId, sessionId, disabled, onUseAI }: {
+	courseId: string; sessionId?: string; disabled: boolean; onUseAI: () => void;
+}) {
+	const { t } = useTranslation();
+	const [query, setQuery] = useState("");
+	const [answer, setAnswer] = useState<MaterialAnswer | null>(null);
+	const [failed, setFailed] = useState(false);
+	const [pending, setPending] = useState(false);
+	const lookup = async (mode: "lookup" | "lesson") => {
+		if (pending || disabled || query.trim().length < 2) return;
+		setPending(true);
+		setFailed(false);
+		setAnswer(null);
+		try {
+			const result = await materialAnswer(courseId, query.trim(), mode, sessionId);
+			if (result.course_id === courseId) setAnswer(result);
+			else setFailed(true);
+		} catch {
+			setFailed(true);
+		} finally {
+			setPending(false);
+		}
+	};
+	return (
+		<div className="mla-composer">
+			<div className="mla-composer-inner">
+				<strong>{t("materials.only")}</strong>
+				<span className="mla-small mla-muted">{t("materials.local")}</span>
+				<Textarea rows={1} maxLength={200} aria-label={t("materials.query")} placeholder={t("materials.query")}
+					value={query} disabled={pending || disabled} onChange={event => {
+						setQuery(event.target.value);
+						setAnswer(null);
+						setFailed(false);
+					}} />
+				<div className="mla-inline" style={{ flexWrap: "wrap" }}>
+					<Button size="xs" variant="primary" disabled={pending || disabled || query.trim().length < 2}
+						onClick={() => void lookup("lookup")}>{t("materials.find")}</Button>
+					<Button size="xs" disabled={pending || disabled || query.trim().length < 2}
+						onClick={() => void lookup("lesson")}>{t("materials.lesson")}</Button>
+					{pending ? <Spinner size={14} /> : null}
+					<Button size="xs" disabled={pending || disabled} onClick={onUseAI}>{t("materials.useAI")}</Button>
+				</div>
+				<div role="status" className="mla-small" style={{ maxHeight: "24vh", overflowY: "auto", overflowWrap: "anywhere" }}>
+					{failed ? t("materials.failed") : answer && answer.status !== "ok"
+						? t("materials.errors." + answer.status) : null}
+					{answer?.points?.length ? <strong>{t("materials.attribution")}</strong> : null}
+					{answer?.points?.map((point, index) => (
+						<div key={point.id + "/" + index}>
+							<p>[{point.id}] {point.explanation}</p>
+							<blockquote>{point.quote}</blockquote>
+						</div>
+					))}
+					{answer?.results.map(hit => (
+						<div key={hit.source_id + "/" + hit.ordinal}>
+							<strong>[{hit.id}] {hit.title} · {hit.source_id} · {hit.version} · #{hit.ordinal}
+								{hit.page_start ? " · P" + hit.page_start : ""} {hit.heading_path}</strong>
+							<p style={{ whiteSpace: "pre-wrap" }}>{hit.excerpt}</p>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
 export function LearningWorkspace({
+	materialCourseId,
 	readOnly = false,
 	blocked = null,
 	creating = false,
@@ -393,6 +461,7 @@ export function LearningWorkspace({
 	composerPlaceholder,
 	composerDisabled = false,
 }: {
+	materialCourseId?: string;
 	readOnly?: LearningReadOnlyReason | false;
 	/**
 	 * E4.8: shown instead of the composer when the workbench cannot accept a
@@ -454,6 +523,10 @@ export function LearningWorkspace({
 		error: settingsStore.error,
 	}));
 
+	const [aiScope, setAiScope] = useState<string | null>(null);
+	const scope = JSON.stringify([materialCourseId, welcome ? null : session.currentSessionId]);
+	const materialsOnly = Boolean(materialCourseId) && aiScope !== scope;
+	useEffect(() => { setAiScope(null); }, [scope]);
 	const [editing, setEditing] = useState<EditState | null>(null);
 	const [editDraft, setEditDraft] = useState("");
 	const [editError, setEditError] = useState("");
@@ -461,6 +534,7 @@ export function LearningWorkspace({
 	const [editSending, setEditSending] = useState(false);
 	const [blockedNotice, setBlockedNotice] = useState("");
 	const [modelError, setModelError] = useState("");
+	const [modelConfigNotice, setModelConfigNotice] = useState("");
 	const [copyState, setCopyState] = useState<CopyFeedback | null>(null);
 
 	const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -474,11 +548,19 @@ export function LearningWorkspace({
 	const model = modelState.settings?.defaultModel ?? "";
 	const modelSaving = modelState.saving;
 	const modelsLoading = modelState.loading || (!modelState.settings && !modelState.error);
+	const hasConfiguredModel = Boolean(modelState.settings)
+		&& models.some((item) => item.provider === provider && item.id === model);
 	const busy = chat.sending;
 
 	useEffect(() => {
 		if (!settingsStore.settings && !settingsStore.isLoading) void settingsStore.load();
 	}, []);
+
+	// A configuration prompt belongs to the unconfigured state only; once a
+	// model is saved (no restart needed) it clears itself.
+	useEffect(() => {
+		if (hasConfiguredModel) setModelConfigNotice("");
+	}, [hasConfiguredModel]);
 
 	useEffect(() => () => {
 		if (copyTimer.current) clearTimeout(copyTimer.current);
@@ -513,7 +595,27 @@ export function LearningWorkspace({
 	};
 
 	const send = async () => {
-		if (!draft.trim() || busy || modelSaving || editing || blocked || creating || composerDisabled) return;
+		if (materialsOnly || !draft.trim() || busy || modelSaving || editing || blocked || creating || composerDisabled) return;
+		const scopeCourse = learnWorkbenchStore.courseId;
+		const scopeSession = sessionsStore.currentSessionId;
+		const notConfiguredMessage = t("learn.workspace.model.notConfigured", "尚未配置 AI 模型，请先完成模型设置后再开始学习。");
+		// Fast local gate when the settings payload is already loaded. Before it
+		// loads (or if it failed) the backend preflight still refuses the turn
+		// without contacting any provider, and chatStore restores the draft.
+		if (modelState.settings && !hasConfiguredModel) {
+			try {
+				const status = await getModelStatus();
+				if (!status.configured) {
+					setModelConfigNotice(status.message || notConfiguredMessage);
+					return;
+				}
+			} catch {
+				setModelConfigNotice(notConfiguredMessage);
+				return;
+			}
+		}
+		if (scopeCourse !== learnWorkbenchStore.courseId || scopeSession !== sessionsStore.currentSessionId) return;
+		setModelConfigNotice("");
 		const prompt = draft;
 		stickToBottom.current = true;
 		appStore.setChatDraft("");
@@ -527,6 +629,12 @@ export function LearningWorkspace({
 		const restoreDraft = () => {
 			if (learnWorkbenchStore.courseId === courseBefore && sessionsStore.currentSessionId === sessionBefore) {
 				appStore.setChatDraft(prompt);
+			}
+		};
+		const handleSendOutcome = (outcome: Awaited<ReturnType<typeof chatStore.send>> | undefined) => {
+			if (outcome?.attempted && outcome.terminalCode === "model_not_configured") {
+				restoreDraft();
+				setModelConfigNotice(chatStore.streamingError || notConfiguredMessage);
 			}
 		};
 
@@ -547,7 +655,7 @@ export function LearningWorkspace({
 				// workbench or the open conversation moved while it was being
 				// created, the message is dropped instead of landing in the new one.
 				if (!learnWorkbenchStore.isCurrent(created.courseId, created.sessionId)) return;
-				await chatStore.send(prompt);
+				handleSendOutcome(await chatStore.send(prompt, undefined, sessionsStore.currentSessionId, undefined, undefined, undefined, materialCourseId));
 				return;
 			}
 			// Compatibility path for callers without a course-aware factory.
@@ -559,7 +667,7 @@ export function LearningWorkspace({
 			// Final re-check immediately before the write.
 			if (learnWorkbenchStore.courseId !== courseBefore) return;
 			if (sessionBefore && sessionsStore.currentSessionId !== sessionBefore) return;
-			await chatStore.send(prompt);
+			handleSendOutcome(await chatStore.send(prompt, undefined, sessionsStore.currentSessionId, undefined, undefined, undefined, materialCourseId));
 		} catch {
 			restoreDraft();
 		}
@@ -614,7 +722,7 @@ export function LearningWorkspace({
 	};
 
 	const sendEdit = async () => {
-		if (!editing || editSending || busy || modelSaving) return;
+		if (materialsOnly || !editing || editSending || busy || modelSaving) return;
 		const sessionId = sessionsStore.currentSessionId;
 		if (sessionId !== editing.sessionId) {
 			setEditError(t("learn.workspace.edit.sessionSwitchedSend"));
@@ -676,7 +784,7 @@ export function LearningWorkspace({
 			// The server verifies this branch marker in the queue slot that runs
 			// the prompt. If another request changed the conversation in between,
 			// the message is refused instead of being appended to the new context.
-			await chatStore.send(text, undefined, undefined, undefined, branchMarkerId);
+			await chatStore.send(text, undefined, sessionId, undefined, branchMarkerId, undefined, materialCourseId);
 			if (chatStore.lastSendOutcome !== "completed") {
 				setEditing((current) => current ? { ...current, branched: true, branchMarkerId } : current);
 				setEditError(chatStore.lastTerminalCode === "stale_branch"
@@ -773,7 +881,7 @@ export function LearningWorkspace({
 								</div>
 							);
 						}
-						const editable = !readOnly && isEditableUserMessage(message);
+						const editable = !materialsOnly && !readOnly && isEditableUserMessage(message);
 						return (
 							<div className="mla-message-user" key={key}>
 								<div className="mla-message-user-bubble">{message.content}</div>
@@ -790,6 +898,7 @@ export function LearningWorkspace({
 					}
 					return (
 						<article className="mla-message-assistant" key={key}>
+							<span className="mla-small mla-muted">{t("materials.ai")}</span>
 							<MarkdownArtifact content={message.content} streaming={chat.sending && isLast} />
 							{message.error ? (
 								<p role="alert" className="mla-small" style={{ margin: 0, color: "var(--inno-danger)" }}>
@@ -844,6 +953,19 @@ export function LearningWorkspace({
 				<p role="alert" className="mla-composer-notice">{blockedNotice}</p>
 			) : null}
 
+			{modelConfigNotice ? (
+				<div role="alert" className="mla-composer-notice mla-model-config-notice">
+					<span>{modelConfigNotice}</span>
+					<Button
+						size="xs"
+						variant="secondary"
+						onClick={() => navigate("settings", { history: "push", settingsTab: "models" })}
+					>
+						{t("learn.workspace.model.openSettings", "前往模型设置")}
+					</Button>
+				</div>
+			) : null}
+
 			{createError ? (
 				<p role="alert" className="mla-composer-notice">{createError}</p>
 			) : null}
@@ -866,8 +988,25 @@ export function LearningWorkspace({
 							? t("learn.workspace.readOnly.unclassified")
 							: t("learn.workspace.readOnly.course")}
 				</p>
+			) : materialsOnly && chat.sending ? (
+				<div className="mla-composer mla-inline">
+					<span>{t("materials.ai")}</span>
+					<Button size="xs" onClick={() => chatStore.cancel()}>{t("learn.workspace.send.stopTitle")}</Button>
+				</div>
+			) : materialsOnly && materialCourseId ? (
+				<CourseExcerpts key={scope} courseId={materialCourseId}
+					sessionId={welcome ? undefined : session.currentSessionId ?? undefined}
+					disabled={busy || creating || composerDisabled || Boolean(session.openingSessionId)}
+					onUseAI={() => setAiScope(scope)} />
 			) : (
 			<div className="mla-composer">
+				{materialCourseId ? (
+					<div className="mla-inline mla-small">
+						<span>{t("materials.ai")}</span>
+						<Button size="xs" disabled={busy || Boolean(editing) || creating}
+							onClick={() => setAiScope(null)}>{t("materials.only")}</Button>
+					</div>
+				) : null}
 				<div className="mla-composer-inner">
 					<Textarea
 						ref={normalTextareaRef}

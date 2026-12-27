@@ -493,9 +493,12 @@ describe("E5.2-B1-G11 final persistence window (R04/S07)", () => {
 			courseId: env.courseId,
 			allowedSourceIds: [],
 			sessionExists: () => true,
-			// The failure happens inside the commit, i.e. while the archive queue is
-			// held. If the queue tail were not rejection-safe this test would hang.
-			sessionWritable: async () => { throw new Error("commit boom"); },
+			// Pass the pre-model guard; throw inside the commit lock while the
+			// archive queue is held. If the queue tail were not rejection-safe this test would hang.
+			sessionWritable: (() => {
+				let checks = 0;
+				return async () => { if (++checks > 1) throw new Error("commit boom"); return true; };
+			})(),
 			withWriteEligibilityLock: withArchiveMetadataLock,
 		};
 		const failed = await generateAndCommitQuestion(deps, env.sessionId, request);

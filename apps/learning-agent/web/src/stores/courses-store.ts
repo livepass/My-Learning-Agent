@@ -941,11 +941,33 @@ class CoursesStoreImpl extends EventEmitter<CoursesStoreEvents> {
 	): Promise<boolean> {
 		const updated = await this.runWrite("update_course", () => apiUpdateCourse(courseId, patch), ok("course.success.updated"));
 		if (!updated) return false;
+		// Keep every surface that cached the old title/description in step
+		// without touching the course id or any related record: course list,
+		// today/daily snapshot, detail, the open learner panel, session rows
+		// (sessionsStore) and cached session->course strips.
+		const nextContexts = { ...this.sessionContexts };
+		let contextsChanged = false;
+		for (const [sessionId, entry] of Object.entries(nextContexts)) {
+			const context = entry.context;
+			if (context.unclassified || !context.course || context.course.course_id !== courseId) continue;
+			nextContexts[sessionId] = {
+				...entry,
+				context: {
+					...context,
+					course: { ...context.course, ...updated },
+				},
+			};
+			contextsChanged = true;
+		}
+		if (contextsChanged) this.sessionContexts = nextContexts;
 		await Promise.all([
 			this.loadCourses(),
 			this.courseScoped(courseId) ? this.loadDetail(courseId) : Promise.resolve(),
+			this.courseScoped(courseId) ? this.loadCourseLearner(courseId) : Promise.resolve(),
 			this.loadDaily(),
+			sessionsStore.refresh().catch(() => undefined),
 		]);
+		if (contextsChanged) this.notify();
 		return true;
 	}
 

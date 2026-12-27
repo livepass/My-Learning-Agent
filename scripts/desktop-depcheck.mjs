@@ -36,9 +36,13 @@
  * never modifies node_modules.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const require = createRequire(import.meta.url);
 
 export const IMPORTER_SEGMENTS = [
 	"node_modules", "@earendil-works", "pi-coding-agent", "dist", "utils", "syntax-highlight.js",
@@ -231,11 +235,89 @@ export function formatDependencySummary(result) {
 		+ ` (root highlight.js@${result.rootVersion ?? "absent"} present, not used); synthetic highlight ${result.highlight?.sample ?? 0} bytes`;
 }
 
+/**
+ * E5.3-A-R2.4 P5 — the packaged app is now an app.asar archive.
+ *
+ * Regular Node cannot resolve ESM specifiers from a path inside an asar, so
+ * the dependency-closure check extracts only the files it needs (the importer,
+ * the nested highlight.js package and the root highlight.js package.json) to a
+ * temporary directory and runs the same real resolver there. The temporary
+ * directory is removed afterwards; nothing in the package is modified.
+ */
+export function checkAsarDependencyClosure({ asarPath, nodePath = process.execPath }) {
+	const archive = resolve(asarPath);
+	let entries = [];
+	try {
+		const asar = require("@electron/asar");
+		entries = asar.listPackage(archive)
+			.map((entry) => entry.replace(/\\/g, "/").replace(/^\/+/, ""));
+		const importer = IMPORTER_SEGMENTS.join("/");
+		const nestedPrefix = "node_modules/@earendil-works/pi-coding-agent/node_modules/highlight.js/";
+		const rootPrefix = "node_modules/highlight.js/";
+		const isFileEntry = (entry) => {
+			try {
+				const stat = asar.statFile(archive, join(...entry.split("/")));
+				return stat && typeof stat.size === "number";
+			} catch {
+				return false;
+			}
+		};
+		const wanted = entries.filter((entry) =>
+			entry === importer
+			|| entry === "node_modules/@earendil-works/pi-coding-agent/package.json"
+			|| entry.startsWith(nestedPrefix)
+			|| entry === `${rootPrefix}package.json`).filter(isFileEntry);
+		const temp = mkdtempSync(join(tmpdir(), "e53-asar-depcheck-"));
+		try {
+			for (const entry of wanted) {
+				const segments = entry.split("/");
+				const destination = join(temp, ...segments);
+				mkdirSync(dirname(destination), { recursive: true });
+				// @electron/asar expects native path separators on Windows.
+				writeFileSync(destination, asar.extractFile(archive, join(...segments)));
+			}
+			const result = checkDependencyClosure({ appDir: temp, nodePath });
+			return { ...result, asar: true, asarPath: archive, asarEntries: entries.length };
+		} finally {
+			rmSync(temp, { recursive: true, force: true });
+		}
+	} catch (error) {
+		return {
+			ok: false,
+			problems: [`asar extraction failed: ${error instanceof Error ? error.message : String(error)}`],
+			appDir: archive,
+			asar: true,
+			asarPath: archive,
+			asarEntries: entries.length,
+			specifiers: 0,
+			rootVersion: null,
+			nestedDir: "",
+			nestedVersion: null,
+			resolvedVersions: {},
+			resolvedTo: "unknown",
+			highlight: null,
+		};
+	}
+}
+
 function main() {
 	const ROOT = resolve(process.argv[2] ?? ".");
-	const APP = join(ROOT, "dist-electron", "win-unpacked", "resources", "app");
-	const result = checkDependencyClosure({ appDir: APP });
-	process.stdout.write(`${formatDependencySummary(result)}\n`);
+	const RESOURCES = join(ROOT, "dist-electron", "win-unpacked", "resources");
+	const APP = join(RESOURCES, "app");
+	const ASAR = join(RESOURCES, "app.asar");
+	const result = existsSync(APP)
+		? checkDependencyClosure({ appDir: APP })
+		: existsSync(ASAR)
+			? checkAsarDependencyClosure({ asarPath: ASAR })
+			: {
+				ok: false,
+				problems: ["packaged app not found (resources/app or resources/app.asar)"],
+				specifiers: 0,
+				rootVersion: null,
+				nestedVersion: null,
+				highlight: null,
+			};
+	process.stdout.write(`${formatDependencySummary(result)}${result.asar ? ` [asar: ${result.asarEntries} entries]` : ""}\n`);
 	if (!result.ok) process.exitCode = 1;
 }
 

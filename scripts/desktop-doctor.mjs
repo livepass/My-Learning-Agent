@@ -35,7 +35,15 @@ function sha256(file) {
 	return createHash("sha256").update(readFileSync(file)).digest("hex");
 }
 
-lines.push("My Learning Agent — desktop preflight");
+const productName = (() => {
+	try {
+		const pkg = readJson("package.json");
+		return pkg.build?.productName || pkg.productName || "LearnSpace";
+	} catch {
+		return "LearnSpace";
+	}
+})();
+lines.push(`${productName} — desktop preflight`);
 lines.push("");
 
 // 1. Node -------------------------------------------------------------------

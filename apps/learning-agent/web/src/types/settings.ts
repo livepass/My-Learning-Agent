@@ -69,4 +69,12 @@ export interface InnoSettings {
 	ui?: { theme: string; closeBehavior: WindowCloseBehavior; mathSingleDollar: boolean };
 }
 
+export interface ModelConfigStatus {
+	configured: boolean;
+	code: "ok" | "model_not_configured";
+	message: string;
+	defaultProvider: string;
+	defaultModel: string;
+}
+
 export type PermissionPolicyMode = "default" | "auto" | "yolo";

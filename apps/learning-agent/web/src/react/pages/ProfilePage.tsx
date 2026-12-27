@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { KnowledgeCourseNames } from "../profile/KnowledgeSource.js";
 import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectOption, SelectTrigger, SelectValue } from "../ui/index.js";
@@ -59,6 +60,7 @@ function ProfilePageBody() {
 	 * away the response for a course the learner has left.
 	 */
 	const guard = useKnowledgeDraftGuard();
+	const courseNames = useMemo(() => new Map(courses.map(course => [course.course_id, course.title])), [courses]);
 	const changeScope = (value: string) => {
 		const next = value === "all" ? null : value;
 		if (next === selectedCourseId) return;
@@ -114,7 +116,11 @@ function ProfilePageBody() {
 				<p className="mla-small" style={{ margin: "0 0 12px", color: "var(--inno-danger)" }}>{courseErrorText(coursesError)}</p>
 			) : null}
 			<div className="mla-profile-body">
-				{selectedCourseId ? <CourseLearnerPanel courseId={selectedCourseId} /> : <LearnerProfilePanel />}
+				{selectedCourseId ? <CourseLearnerPanel courseId={selectedCourseId} /> : (
+					<KnowledgeCourseNames.Provider value={courseNames}>
+						<LearnerProfilePanel />
+					</KnowledgeCourseNames.Provider>
+				)}
 			</div>
 		</div>
 	);

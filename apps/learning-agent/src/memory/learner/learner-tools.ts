@@ -5,6 +5,7 @@ import { loadEvents, loadProfile, recordEventAndUpdateProfile } from "./profile-
 import { buildContextPack } from "./context-pack.js";
 import { patchProfile, updateProfile } from "./profile-updater.js";
 import { createLearningEvent } from "./types.js";
+import { deriveConceptId, isDerivedConceptId } from "../../shared/concept-id.js";
 import { createLearningEvidenceEvent } from "./evidence.js";
 import {
 	MisconceptionIdentityError,
@@ -13,7 +14,11 @@ import {
 import { projectLearnerKnowledge } from "./state-engine.js";
 import { loadPrerequisiteEdges } from "./prerequisite-store.js";
 import { evaluateTeachingEntry, formatTeachingEntryDecision } from "./teaching-entry-gate.js";
+import { ConceptScopeError, type ConceptScopeErrorCode } from "./concept-scope-error.js";
 import { logger } from "../../logger.js";
+import type { KnowledgeState, LearnerProfile, LearningEvent } from "./types.js";
+
+export { ConceptScopeError, type ConceptScopeErrorCode };
 
 // ============================================================================
 // TypeBox Schemas for complex types
@@ -109,6 +114,234 @@ function executingSessionId(ctx: unknown): string | undefined {
 	}
 }
 
+type TrustedEvidenceScope =
+	| { status: "course"; courseId: string }
+	| { status: "unclassified" };
+
+interface ConceptScopeViolation {
+	code: "CONCEPT_COURSE_MISMATCH" | "CONCEPT_UNCLASSIFIED_TARGET";
+	detail: string;
+}
+
+interface ConceptResolution {
+	conceptId: string;
+	conceptLabel?: string;
+	violation?: ConceptScopeViolation;
+}
+
+/**
+ * Resolve a display-name-shaped concept_id to an existing state's identity.
+ *
+ * E5.3-A-R2.4.1: matching is confined to the trusted course scope. The model
+ * occasionally passes `concept_id: "变量"` even when the L1 state's id is a
+ * derived hash; an exact, normalized match against exactly one existing
+ * state's `concept_name` in the SAME course reuses that identity. A state that
+ * already carries another course's attribution is never reused or silently
+ * rewritten: it becomes a deferred refusal. When the current course has no
+ * matching concept, the course-scoped identity mechanism derives a new, stable
+ * `concept_<hash>` identity (or accepts an explicit machine id from the server)
+ * so two courses never share a state.
+ */
+function normalizeConceptLabel(value: string): string {
+	return value.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function isExplicitConceptId(value: string): boolean {
+	const id = value.trim();
+	if (!id) return false;
+	if (isDerivedConceptId(id)) return true;
+	if (/^concept_[A-Za-z0-9_]+$/.test(id)) return true;
+	return /^[A-Za-z0-9][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/.test(id);
+}
+
+function conceptOwnershipViolation(
+	state: KnowledgeState,
+	scope: TrustedEvidenceScope,
+): ConceptScopeViolation | undefined {
+	const stored = typeof state.course_id === "string" ? state.course_id.trim() : "";
+	if (scope.status === "unclassified") {
+		if (stored) {
+			return {
+				code: "CONCEPT_COURSE_MISMATCH",
+				detail: "该知识点属于某门课程，未归类会话不能写入",
+			};
+		}
+		return undefined;
+	}
+	if (!stored) {
+		return {
+			code: "CONCEPT_UNCLASSIFIED_TARGET",
+			detail: "该知识点尚未形成课程归属，不能在课程会话中写入",
+		};
+	}
+	if (stored !== scope.courseId) {
+		return {
+			code: "CONCEPT_COURSE_MISMATCH",
+			detail: "该知识点属于另一门课程，不能在当前课程中写入",
+		};
+	}
+	return undefined;
+}
+
+/**
+ * Resolve the concept target for one evidence record inside a trusted scope.
+ *
+ * Pure over the supplied profile so the exact same check runs at commit time
+ * inside the learner-store critical section (see `validate`).
+ */
+function resolveExistingConceptIdAlias(
+	profile: LearnerProfile,
+	inputConceptId: string,
+	scope: TrustedEvidenceScope,
+): ConceptResolution {
+	const input = typeof inputConceptId === "string" ? inputConceptId.trim() : "";
+	if (!input) throw new ConceptScopeError("CONCEPT_INVALID", "知识点 ID 不能为空");
+
+	const exact = profile.knowledge_states.find((state) => state.concept_id === input);
+	if (exact) {
+		const violation = conceptOwnershipViolation(exact, scope);
+		return violation ? { conceptId: input, violation } : { conceptId: input };
+	}
+
+	const normalized = normalizeConceptLabel(input);
+	const scopedStates = profile.knowledge_states.filter((state) => {
+		const stored = typeof state.course_id === "string" ? state.course_id.trim() : "";
+		return scope.status === "unclassified" ? !stored : stored === scope.courseId;
+	});
+	const matches = normalized
+		? scopedStates.filter((state) => {
+			const name = state.concept_name?.trim() ?? "";
+			if (!name || name === state.concept_id || isDerivedConceptId(name)) return false;
+			return normalizeConceptLabel(name) === normalized;
+		})
+		: [];
+	if (matches.length > 1) {
+		throw new ConceptScopeError("CONCEPT_AMBIGUOUS", `当前范围内存在多个同名知识点「${input}」，无法确定复用对象`);
+	}
+	if (matches.length === 1) {
+		return { conceptId: matches[0]!.concept_id, conceptLabel: input };
+	}
+
+	if (isExplicitConceptId(input)) return { conceptId: input };
+
+	const conceptId = deriveConceptId(input, {
+		courseId: scope.status === "course" ? scope.courseId : undefined,
+	});
+	const derivedExisting = profile.knowledge_states.find((state) => state.concept_id === conceptId);
+	if (derivedExisting) {
+		const violation = conceptOwnershipViolation(derivedExisting, scope);
+		return violation ? { conceptId, conceptLabel: input, violation } : { conceptId, conceptLabel: input };
+	}
+	return { conceptId, conceptLabel: input };
+}
+
+type RefusalKind = "required" | "unavailable" | "unclassified";
+
+interface TrustedCourseResolution {
+	sessionId: string;
+	/** Never `unavailable`: that state is refused before returning. */
+	scope: Exclude<SessionCourseScope, { status: "unavailable" }>;
+	trustedScope: TrustedEvidenceScope;
+	resolvedCourseId?: string;
+	/** The authoritative resolver, reused for the commit-time re-check. */
+	resolve: (sessionId: string) => Promise<SessionCourseScope>;
+}
+
+/**
+ * E5.3-A-R2.4.2: the ONE trusted course resolution mechanism, shared by
+ * `record_learning_evidence` and every `record_learning_event` that can touch
+ * `knowledge_states`. The executing session comes from the runtime context
+ * and its course from the server-side binding; neither is a model claim.
+ * `refuse` only maps the refusal to another error family (misconception links
+ * keep their own codes); it never changes the resolution rules.
+ */
+async function resolveTrustedCourse(
+	ctx: unknown,
+	deps: LearnerToolDependencies,
+	refuse?: (kind: RefusalKind, message: string) => Error,
+): Promise<TrustedCourseResolution> {
+	const fail = (kind: RefusalKind, message: string): never => {
+		if (refuse) throw refuse(kind, message);
+		throw new ConceptScopeError(
+			kind === "required" ? "CONCEPT_SESSION_REQUIRED" : "CONCEPT_SESSION_UNAVAILABLE",
+			message,
+		);
+	};
+	const sessionId = executingSessionId(ctx);
+	if (!sessionId) return fail("required", "记录学习事件需要真实执行会话");
+	const resolve = deps.resolveSessionCourse;
+	if (!resolve) return fail("unavailable", "当前运行环境无法解析会话课程");
+	let scope: SessionCourseScope;
+	try {
+		scope = await resolve(sessionId);
+	} catch (err) {
+		logger.warn({ err, sessionId }, "learner: course scope resolution failed");
+		scope = { status: "unavailable" };
+	}
+	if (scope.status === "unavailable") return fail("unavailable", "会话课程归属暂时不可读，已拒绝写入");
+	return {
+		sessionId,
+		scope,
+		trustedScope: scope.status === "course"
+			? { status: "course", courseId: scope.courseId }
+			: { status: "unclassified" },
+		resolvedCourseId: scope.status === "course" ? scope.courseId : undefined,
+		resolve,
+	};
+}
+
+function scopeMatches(latest: SessionCourseScope, scope: SessionCourseScope): boolean {
+	return latest.status === scope.status
+		&& (latest.status !== "course"
+			|| (scope.status === "course" && latest.courseId === scope.courseId));
+}
+
+/** Re-resolve once inside the single-owner critical section. */
+function makeCommitScope(
+	resolve: (sessionId: string) => Promise<SessionCourseScope>,
+	sessionId: string,
+): () => Promise<SessionCourseScope> {
+	let validatedScope: SessionCourseScope | undefined;
+	return async () => {
+		if (validatedScope) return validatedScope;
+		try {
+			validatedScope = await resolve(sessionId);
+		} catch (err) {
+			logger.warn({ err, sessionId }, "learner: course scope resolution failed at commit");
+			validatedScope = { status: "unavailable" };
+		}
+		return validatedScope;
+	};
+}
+
+function evidenceScopeOf(scope: SessionCourseScope): TrustedEvidenceScope {
+	return scope.status === "course"
+		? { status: "course", courseId: scope.courseId }
+		: { status: "unclassified" };
+}
+
+/** Final concept check against the profile read inside the writer's mutex. */
+function assertFinalConceptTarget(
+	profile: LearnerProfile,
+	rawConceptInput: string,
+	scope: TrustedEvidenceScope,
+	expectedId: string,
+): void {
+	let finalTarget: ConceptResolution;
+	try {
+		finalTarget = resolveExistingConceptIdAlias(profile, rawConceptInput, scope);
+	} catch (err) {
+		if (err instanceof ConceptScopeError) throw err;
+		throw new ConceptScopeError("CONCEPT_TARGET_CHANGED", "知识点课程归属复核失败，已拒绝写入");
+	}
+	if (finalTarget.violation) {
+		throw new ConceptScopeError(finalTarget.violation.code, finalTarget.violation.detail);
+	}
+	if (finalTarget.conceptId !== expectedId) {
+		throw new ConceptScopeError("CONCEPT_TARGET_CHANGED", "知识点归属在提交前发生变化，已拒绝写入");
+	}
+}
+
 /**
  * Create the L1 learner tools.
  * The dataDir and learnerId are captured in closure. When `isEnabled` is
@@ -163,7 +396,7 @@ export function createLearnerTools(
 			] as const, { description: "Type of learning event" }),
 			context: Type.Object({
 				goal_id: Type.Optional(Type.String({ description: "Related goal ID" })),
-				concept_ids: Type.Optional(Type.Array(Type.String(), { description: "Related concept IDs" })),
+				concept_ids: Type.Optional(Type.Array(Type.String(), { description: "Related concept IDs — reuse the IDs shown in the learner context; never pass display names or reworded labels" })),
 				session_id: Type.Optional(Type.String({ description: "Current session ID" })),
 			}),
 				payload: Type.Record(Type.String(), Type.Unknown(), {
@@ -178,17 +411,81 @@ export function createLearnerTools(
 				}),
 			),
 		}),
-		async execute(_toolCallId, params) {
+		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			try {
 				if (isEnabled && !isEnabled()) return disabledResult();
+				const rawConceptIds = params.context?.concept_ids ?? [];
+				// E5.3-A-R2.4.2 P0-01/P0-02: every event that can create or update
+				// a knowledge state uses the same trusted course resolution as
+				// `record_learning_evidence`. Events with no concept targets (goal,
+				// preference declarations) do not touch knowledge_states, so a
+				// legacy runtime without a course resolver can still record them.
+				const needsCourse = rawConceptIds.length > 0;
+				let trusted: TrustedCourseResolution | undefined;
+				try {
+					trusted = await resolveTrustedCourse(ctx, deps);
+				} catch (err) {
+					if (needsCourse) throw err;
+					logger.warn({ err }, "learner: course scope unavailable for a stateless event");
+				}
+
+				const trustedScope = trusted?.trustedScope ?? { status: "unclassified" as const };
+				const resolutions: ConceptResolution[] = [];
+				if (needsCourse && trusted) {
+					const profileBefore = await loadProfile(dataDir);
+					for (const raw of rawConceptIds) {
+						const resolution = resolveExistingConceptIdAlias(profileBefore, raw, trustedScope);
+						// Collect first: one illegal target must reject the whole
+						// multi-concept event, never a partial commit.
+						resolutions.push(resolution);
+					}
+					for (const resolution of resolutions) {
+						if (resolution.violation) {
+							throw new ConceptScopeError(resolution.violation.code, resolution.violation.detail);
+						}
+					}
+				}
+				const conceptIds = resolutions.length
+					? Array.from(new Set(resolutions.map((item) => item.conceptId)))
+					: rawConceptIds;
+				const context: LearningEvent["context"] = {
+					...(params.context?.goal_id ? { goal_id: params.context.goal_id } : {}),
+					...(conceptIds.length ? { concept_ids: conceptIds } : {}),
+					...(trusted ? { session_id: trusted.sessionId } : {}),
+				};
 				const event = createLearningEvent(
 					learnerId,
 					params.event_type,
-					params.context,
+					context,
 					params.payload as Record<string, unknown>,
 					params.derived_signals,
 				);
-				const result = await recordEventAndUpdateProfile(dataDir, event);
+				if (trusted?.resolvedCourseId) event.course_id = trusted.resolvedCourseId;
+
+				const commitScope = trusted ? makeCommitScope(trusted.resolve, trusted.sessionId) : undefined;
+				const result = await recordEventAndUpdateProfile(dataDir, event, {
+					validate: async (profile) => {
+						if (!trusted || !commitScope) return;
+						const latest = await commitScope();
+						if (!scopeMatches(latest, trusted.scope)) {
+							throw new ConceptScopeError("CONCEPT_SESSION_CHANGED", "执行会话的课程归属已变化，已拒绝写入学习事件");
+						}
+						const latestScope = evidenceScopeOf(latest);
+						for (let index = 0; index < resolutions.length; index += 1) {
+							assertFinalConceptTarget(
+								profile,
+								rawConceptIds[index]!,
+								latestScope,
+								resolutions[index]!.conceptId,
+							);
+						}
+						// A resolved target may differ from the committed context
+						// only if the caller supplied no trusted scope (legacy path).
+						if (latest.status === "course" && event.course_id !== latest.courseId) {
+							throw new ConceptScopeError("CONCEPT_SESSION_CHANGED", "学习事件的课程归属在提交前发生变化，已拒绝写入");
+						}
+					},
+				});
 				const profile = result.profile;
 				const status = result.status === "duplicate"
 					? `学习事件已存在，未重复记录: ${result.event.event_id} (${event.event_type})`
@@ -219,7 +516,7 @@ export function createLearnerTools(
 		description:
 			"记录学生实际表现形成的结构化证据。用于诊断题、独立回忆、应用或迁移后的结果；讲解完成本身只能记录 exposure，不能当作掌握。不要用它猜测学生会不会。",
 		parameters: Type.Object({
-			concept_id: Type.String({ description: "Stable concept ID, e.g. physics.force_decomposition" }),
+			concept_id: Type.String({ description: "Stable concept ID from the learner context (e.g. concept_xxx or physics.force_decomposition). Reuse the ID already shown for this concept; never use a display name or a reworded label as a new concept_id." }),
 			kind: StringEnum([
 				"exposure",
 				"recognition",
@@ -248,73 +545,103 @@ export function createLearnerTools(
 		async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
 			try {
 				if (isEnabled && !isEnabled()) return disabledResult();
+				const misconceptionId = params.misconception_id;
+				const rawConceptInput = params.concept_id;
+
+				// E5.3-A-R2.4.1: every evidence record — not only misconception
+				// links — takes its course attribution from the actually executing
+				// session's server-side binding. A missing/unreadable binding fails
+				// closed; the model's own `session_id` / `course_id` claims are
+				// ignored and overwritten by the runtime facts below.
+				// E5.3-A-R2.4.2: the resolution itself now lives in the shared
+				// `resolveTrustedCourse`, used by both event tools.
+				const trusted = await resolveTrustedCourse(ctx, deps, misconceptionId
+					? (kind, message) => new MisconceptionIdentityError(
+						kind === "required" ? "MISCONCEPTION_SESSION_REQUIRED" : "MISCONCEPTION_SESSION_UNAVAILABLE",
+						kind === "unavailable" ? "会话课程归属暂时不可读，已拒绝关联" : message,
+					)
+					: undefined);
+				const { sessionId, scope } = trusted;
+				const { trustedScope, resolvedCourseId } = trusted;
+				const resolveSessionCourse = trusted.resolve;
+				if (scope.status === "unclassified" && misconceptionId) {
+					throw new MisconceptionIdentityError("MISCONCEPTION_COURSE_REQUIRED", "该会话尚未归属课程，不能写入误区关联");
+				}
+
+				// Resolve the concept identity inside the trusted scope. Existing
+				// states from another course (or classified states from an
+				// unclassified session) are refused at commit; a unique exact-name
+				// match in the same course reuses its stable id; a new label gets
+				// the course-scoped derived id.
+				const profileBefore = await loadProfile(dataDir);
+				const resolution = resolveExistingConceptIdAlias(profileBefore, rawConceptInput, trustedScope);
+				const conceptId = resolution.conceptId;
 				const event = createLearningEvidenceEvent(learnerId, {
 					...params,
+					concept_id: conceptId,
+					...(resolution.conceptLabel ? { concept_label: resolution.conceptLabel } : {}),
 					hint_level: (params.hint_level ?? 0) as 0 | 1 | 2 | 3,
 				});
-				// E5.2-B0-Final F01: a linked misconception must be tied to the
-				// session that is actually executing, and to that session's
-				// persisted course. The model's `session_id` / topic / claim cannot
-				// widen this: the evidence gets the server-resolved course and the
-				// runtime session, and the gate runs again at commit time.
-				let sessionId: string | undefined;
-				let resolvedCourseId: string | undefined;
-				if (params.misconception_id) {
-					sessionId = executingSessionId(ctx);
-					if (!sessionId) {
-						throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_REQUIRED", "关联误区需要真实执行会话");
-					}
-					if (!deps.resolveSessionCourse) {
-						throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_UNAVAILABLE", "当前运行环境无法解析会话课程");
-					}
-					const scope = await deps.resolveSessionCourse(sessionId);
-					if (scope.status === "unavailable") {
-						throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_UNAVAILABLE", "会话课程归属暂时不可读，已拒绝关联");
-					}
-					if (scope.status === "unclassified") {
-						throw new MisconceptionIdentityError("MISCONCEPTION_COURSE_REQUIRED", "该会话尚未归属课程，不能写入误区关联");
-					}
-					resolvedCourseId = scope.courseId;
-					event.evidence!.course_id = resolvedCourseId;
-					event.context.session_id = sessionId;
-					event.evidence!.session_id = sessionId;
-				}
+				event.context.session_id = sessionId;
+				event.evidence!.session_id = sessionId;
+				if (resolvedCourseId) event.evidence!.course_id = resolvedCourseId;
+				else delete event.evidence!.course_id;
+
 				// Deduplication, evidence projection and misconception transitions
 				// all happen inside the single owner commit; this tool must not
 				// write a second time or a crash between the two writes would lose
 				// part of the derived state.
+				const commitScope = makeCommitScope(resolveSessionCourse, sessionId);
 				const result = await recordEventAndUpdateProfile(dataDir, event, {
 					validate: async (profile, events) => {
-						if (!event.evidence?.misconception_id) return;
-						// Re-resolve at commit time: the binding may have changed while
-						// the tool was working. This is not cross-store atomicity, but
-						// it does reject a link whose course no longer matches.
-						const again = deps.resolveSessionCourse
-							? await deps.resolveSessionCourse(sessionId!)
-							: { status: "unavailable" as const };
-						if (again.status !== "course" || again.courseId !== resolvedCourseId) {
-							throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_CHANGED", "会话课程归属已变化，已拒绝关联");
+						const latest = await commitScope();
+						if (misconceptionId) {
+							// Re-resolve at commit time: the binding may have changed
+							// while the tool was working. This is not cross-store
+							// atomicity, but it does reject a link whose course no
+							// longer matches.
+							if (latest.status !== "course" || latest.courseId !== resolvedCourseId) {
+								throw new MisconceptionIdentityError("MISCONCEPTION_SESSION_CHANGED", "会话课程归属已变化，已拒绝关联");
+							}
+							// E5.2-B0-Closure C01: the agent does not re-implement any
+							// identity, ambiguity, course or provenance rule. It calls
+							// the same authoritative resolver B1/B3 will use, with the
+							// session's server-resolved course, and only
+							// `allow_unknown` (a history with no contradiction may still
+							// be linked).
+							const target = assertTrustedMisconceptionTarget(profile, {
+								misconception_id: misconceptionId,
+								concept_id: event.evidence!.concept_id,
+								course_id: resolvedCourseId,
+								provenance_policy: "allow_unknown",
+								events,
+							});
+							logger.info(
+								{ misconceptionId, status: target.status },
+								"misconception evidence linked",
+							);
 						}
-						// E5.2-B0-Closure C01: the agent does not re-implement any
-						// identity, ambiguity, course or provenance rule. It calls the
-						// same authoritative resolver B1/B3 will use, with the session's
-						// server-resolved course, and only `allow_unknown` (a history
-						// with no contradiction may still be linked).
-						const target = assertTrustedMisconceptionTarget(profile, {
-							misconception_id: event.evidence.misconception_id,
-							concept_id: event.evidence.concept_id,
-							course_id: resolvedCourseId,
-							provenance_policy: "allow_unknown",
-							events,
-						});
-						logger.info(
-							{ misconceptionId: event.evidence.misconception_id, status: target.status },
-							"misconception evidence linked",
+						const latestMatches = scopeMatches(latest, scope);
+						if (!latestMatches) {
+							throw new ConceptScopeError("CONCEPT_SESSION_CHANGED", "执行会话的课程归属已变化，已拒绝写入学习证据");
+						}
+						if (resolution.violation) {
+							throw new ConceptScopeError(resolution.violation.code, resolution.violation.detail);
+						}
+						// Final concept-scope check against the profile read inside
+						// the single-writer critical section: a new state, a name
+						// collision or a course attribution changed after the first
+						// read must not be committed under a stale target.
+						assertFinalConceptTarget(
+							profile,
+							rawConceptInput,
+							evidenceScopeOf(latest),
+							event.evidence!.concept_id,
 						);
 					},
 				});
 				const state = result.profile.knowledge_states
-					.find((item) => item.concept_id === params.concept_id);
+					.find((item) => item.concept_id === conceptId);
 
 				const evidenceId = result.event.evidence?.evidence_id;
 				const prefix = result.status === "duplicate"
