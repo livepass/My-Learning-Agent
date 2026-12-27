@@ -30,7 +30,13 @@ vi.mock("./open-with.js", async () => {
 });
 vi.mock("node:child_process", async () => {
 	const { spawnFakeChild } = await import("./desktop-test-doubles.js");
-	return { spawn: (command: string, args: string[], options: any) => spawnFakeChild(command, args, options) };
+	return {
+		spawn: (command: string, args: string[], options: any) => spawnFakeChild(command, args, options),
+		execFile: (_cmd: string, _args: string[], _opts: any, cb?: any) => {
+			const done = typeof _opts === "function" ? _opts : cb;
+			if (typeof done === "function") done(null, "", "");
+		},
+	};
 });
 vi.mock("node:net", async () => {
 	const { createFakeNetServer } = await import("./desktop-test-doubles.js");
@@ -681,7 +687,7 @@ describe("workspace selection (R2.2 P0-01)", () => {
 		const second = doubles.children[0];
 		expect(second.spawnArgs.options.env.INNO_WORKSPACE_SOURCE).toBe("user_data_fallback");
 		expect(second.spawnArgs.options.env.INNO_WORKSPACE_DIR).toBe(join(savedUserData, "workspace"));
-		expect(existsSync(join(validDocs, "My Learning Agent"))).toBe(false);
+		expect(existsSync(join(validDocs, "LearnSpace"))).toBe(false);
 	});
 
 	it("respects an explicit custom workspace from the environment", async () => {
@@ -697,5 +703,26 @@ describe("workspace selection (R2.2 P0-01)", () => {
 		} finally {
 			delete process.env.INNO_DESKTOP_WORKSPACE_DIR;
 		}
+	});
+
+	it("probes port 3000 explicitly on 127.0.0.1 to match server.ts bind host", async () => {
+		const listenHosts: Array<string | undefined> = [];
+		vi.doMock("node:net", async () => {
+			const { createFakeNetServer } = await import("./desktop-test-doubles.js");
+			return {
+				createServer: () => {
+					const srv = createFakeNetServer();
+					const origListen = srv.listen.bind(srv);
+					srv.listen = (port: number, hostOrCb?: any, maybeCb?: any) => {
+						listenHosts.push(typeof hostOrCb === "string" ? hostOrCb : undefined);
+						return origListen(port, hostOrCb, maybeCb);
+					};
+					return srv;
+				},
+			};
+		});
+		await bootMain();
+		expect(listenHosts.length).toBeGreaterThanOrEqual(1);
+		expect(listenHosts[0]).toBe("127.0.0.1");
 	});
 });

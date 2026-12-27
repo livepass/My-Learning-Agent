@@ -23,22 +23,22 @@ function preview(pkg) {
   };
 }
 
-test("LearnSpace preview changes filenames while retaining the established Windows identity", () => {
-  const next = structuredClone(current);
-  next.name = "learnspace";
-  next.version = "0.8.0-beta.1";
-  next.productName = next.build.productName = next.build.nsis.shortcutName = "LearnSpace";
-  next.build.nsis.artifactName = "LearnSpace-Setup-${version}-x64.${ext}";
-  const original = preview(current);
-  const candidate = preview(next);
-  assert.equal(original.id, "com.mylearningagent.desktop");
-  assert.equal(candidate.id, original.id);
-  assert.equal(candidate.guid, original.guid);
+test("LearnSpace uses the unified com.learnspace.desktop Windows identity distinct from Alpha", () => {
+  const alpha = structuredClone(current);
+  alpha.version = "0.8.0-alpha.6";
+  alpha.productName = alpha.build.productName = alpha.build.nsis.shortcutName = "My Learning Agent";
+  alpha.build.appId = "com.mylearningagent.desktop";
+  alpha.build.nsis.artifactName = "My-Learning-Agent-Setup-${version}-x64.${ext}";
+
+  const oldIdentity = preview(alpha);
+  const candidate = preview(current);
+
+  assert.equal(oldIdentity.id, "com.mylearningagent.desktop");
+  assert.equal(oldIdentity.guid, "07fc62f6-4396-5e45-9e6e-1077ee916183");
+  assert.equal(candidate.id, "com.learnspace.desktop");
+  assert.notEqual(candidate.guid, oldIdentity.guid);
   assert.equal(candidate.directory, "LearnSpace");
   assert.equal(candidate.executable, "LearnSpace.exe");
   assert.equal(candidate.installer, "LearnSpace-Setup-0.8.0-beta.1-x64.exe");
-  assert.equal(next.build.nsis.deleteAppDataOnUninstall, false);
-  // Negative control: replacing every old identifier would fork install identity.
-  next.build.appId = "invalid.example.preview";
-  assert.notEqual(preview(next).guid, candidate.guid);
+  assert.equal(current.build.nsis.deleteAppDataOnUninstall, false);
 });

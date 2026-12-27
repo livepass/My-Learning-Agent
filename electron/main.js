@@ -2,6 +2,7 @@ import { listFileApplications, openFileInApplication } from "./open-with.js";
 import { getWindowResizeBounds, WINDOW_RESIZE_EDGES } from "./window-resize.js";
 import {
   DESKTOP_HOME_DIR_NAME,
+  LEGACY_ALPHA_HOME_DIR_NAME,
   clampWindowBounds,
   defaultFirstRunConfig,
   importLegacyHome,
@@ -10,6 +11,12 @@ import {
   resolveDesktopServerScript,
   resolveTrayIconPath,
 } from "./desktop-runtime.js";
+import {
+  MIGRATION_MARKER_FILE,
+  inspectAlphaMigration,
+  recoverInterruptedMigration,
+  runAlphaMigration,
+} from "./learnspace-migration.js";
 import {
   SHUTDOWN_TIMEOUT_MS,
   classifyBackendShutdown,
@@ -705,15 +712,15 @@ function quitApplication() {
 }
 
 /**
- * Probe a port using the same wildcard bind as the HTTP server. The probe is
- * closed before returning; the server child receives the selected port and
- * owns the real listener.
+ * Probe a port on 127.0.0.1 to match apps/learning-agent/src/server.ts and
+ * portIsFree(). Probing without a host binds [::] on Windows, which misses an
+ * IPv4-only listener on 127.0.0.1 and causes server.js to collide on startup.
  */
 function probePort(port) {
   return new Promise((resolve, reject) => {
     const probe = createNetServer();
     probe.once("error", reject);
-    probe.listen(port, () => {
+    probe.listen(port, "127.0.0.1", () => {
       const address = probe.address();
       const selectedPort = address && typeof address === "object" ? address.port : port;
       probe.close((error) => {
@@ -1541,11 +1548,119 @@ function createTray() {
   tray.on("click", showMainWindow);
 }
 
+// ── Alpha (My Learning Agent) → LearnSpace 一次性校验迁移 ──────────────────
+async function offerAlphaMigration() {
+  // Recover any interrupted migration journal before classifying or booting.
+  try {
+    const recovery = await recoverInterruptedMigration({ targetHome: innoHome });
+    if (recovery.action !== "none") {
+      console.log("[migration] recovery=" + recovery.action);
+    }
+    if (recovery.action === "already_migrated" || recovery.action === "recovered_commit") {
+      return true;
+    }
+  } catch (error) {
+    console.warn("[migration] recovery failed", error?.code ?? "unknown");
+    return false;
+  }
+
+  // In sandbox mode never probe real %APPDATA%\My Learning Agent.
+  const sourceHome = sandboxPlan
+    ? sandboxPlan.legacyUserData
+    : app.isPackaged
+      ? join(dirname(innoHome), LEGACY_ALPHA_HOME_DIR_NAME)
+      : null;
+  if (!sourceHome) return false;
+
+  let inspection;
+  try {
+    inspection = await inspectAlphaMigration({ sourceHome, targetHome: innoHome });
+  } catch (error) {
+    console.warn("[migration] inspect failed", error?.code ?? "unknown");
+    return false;
+  }
+
+  if (inspection.state === "already_migrated") return true;
+  if (inspection.state !== "ready_to_offer") {
+    if (inspection.state === "conflict" || inspection.state === "unsafe_path") {
+      console.warn("[migration] skipped state=" + inspection.state + (inspection.reason ? " reason=" + inspection.reason : ""));
+    }
+    return false;
+  }
+
+  let choice = 1;
+  try {
+    const result = await dialog.showMessageBox({
+      type: "question",
+      title: "发现旧版 My Learning Agent 数据",
+      message: "检测到旧版 My Learning Agent 的学习数据",
+      detail: "LearnSpace 可以将课程、教材资料、学习记录、技能与模型配置只读复制到新目录，原目录保持完全不动。\n\n说明：\n• 浏览器本地主题与语言偏好需在新版重新设置；\n• 若存在系统加密凭据，可能需要重新输入；\n• 迁移校验通过并在 LearnSpace 确认课程完整后，您可手动卸载旧版“My Learning Agent”。",
+      buttons: ["迁移旧版数据", "全新开始（暂不迁移）"],
+      defaultId: 0,
+      cancelId: 1,
+      noLink: true,
+    });
+    choice = result.response;
+  } catch {
+    return false;
+  }
+  if (choice !== 0) return false;
+
+  while (true) {
+    try {
+      const outcome = await runAlphaMigration({ sourceHome, targetHome: innoHome });
+      if (outcome.migrated) {
+        console.log("[migration] completed files=" + outcome.marker.fileCount + " courses=" + outcome.marker.summary.courses);
+        return true;
+      }
+      if (outcome.reason === "locked") {
+        let retry = 1;
+        try {
+          const res = await dialog.showMessageBox({
+            type: "warning",
+            title: "旧版应用仍在运行或文件被锁定",
+            message: "请先退出旧版 My Learning Agent 后重试",
+            detail: "检测到旧版进程仍在运行或数据目录存在锁文件。为确保数据一致，迁移已暂停，未修改任何文件。",
+            buttons: ["重试", "取消（退出）"],
+            defaultId: 0,
+            cancelId: 1,
+            noLink: true,
+          });
+          retry = res.response;
+        } catch {
+          quitApplication();
+          return false;
+        }
+        if (retry === 0) continue;
+        quitApplication();
+        return false;
+      }
+      console.warn("[migration] not completed reason=" + outcome.reason);
+      return false;
+    } catch (error) {
+      console.error("[migration] failed code=" + (error?.code ?? "unknown"));
+      try {
+        await dialog.showMessageBox({
+          type: "error",
+          title: "数据迁移失败",
+          message: "无法完成从旧版 My Learning Agent 的数据迁移",
+          detail: "原目录未受任何影响。请检查磁盘空间与目录权限后重试。\n错误代码：" + (error?.code ?? "unknown"),
+          buttons: ["确定"],
+          noLink: true,
+        });
+      } catch { /* ignore */ }
+      return false;
+    }
+  }
+}
+
 // ── 旧数据导入（复制，不移动、不覆盖） ────────────────────────────────────────
 async function offerLegacyImport() {
   if (!app.isPackaged) return;
   // A sandbox run must not even look at the real legacy home.
   if (sandboxPlan) return;
+  // Mutually exclusive with Alpha → LearnSpace migration.
+  if (existsSync(join(innoHome, MIGRATION_MARKER_FILE))) return;
   let plan;
   try {
     plan = await planLegacyImport({ legacyDir: legacyHome, home: innoHome });
@@ -1580,20 +1695,23 @@ async function offerLegacyImport() {
 
 // ── 应用生命周期 ──────────────────────────────────────────────────────────────
 async function bootstrap() {
-  if (typeof app.setAppUserModelId === "function") app.setAppUserModelId("com.mylearningagent.desktop");
+  if (typeof app.setAppUserModelId === "function") app.setAppUserModelId("com.learnspace.desktop");
 
   // Order matters three ways:
   //   1. the tray and loading window exist before any modal, so a first launch
   //      never sits on a blank screen while a question waits for an answer;
-  //   2. the old-data question runs *before* the first-run config is written:
-  //      ensureConfig() creates config.json, which makes the new home look
-  //      already configured and would silently cancel the import forever;
+  //   2. Alpha → LearnSpace migration and legacy .inno-agent import run *before*
+  //      ensureConfig() creates config.json (which would mark target non-empty);
   //   3. the backend starts last, because copying files underneath a live
   //      backend would race it.
   createTray();
   openLoadingWindow();
 
-  await offerLegacyImport();
+  const alphaMigrated = await offerAlphaMigration();
+  if (isQuitting) return;
+  if (!alphaMigrated) {
+    await offerLegacyImport();
+  }
   ensureConfig();
   void startServer();
 }

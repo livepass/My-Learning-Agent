@@ -14,7 +14,10 @@ import { dirname, join } from "node:path";
  */
 
 /** Per-user data directory name. Install directory and user data stay apart. */
-export const DESKTOP_HOME_DIR_NAME = "My Learning Agent";
+export const DESKTOP_HOME_DIR_NAME = "LearnSpace";
+
+/** Previous Alpha per-user data directory name (read-only migration source). */
+export const LEGACY_ALPHA_HOME_DIR_NAME = "My Learning Agent";
 
 /**
  * First-run configuration.

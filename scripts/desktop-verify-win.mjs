@@ -34,7 +34,14 @@ const lines = [];
 
 const rootPkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8"));
 const version = rootPkg.version;
-const expectedInstaller = `My-Learning-Agent-Setup-${version}-x64.exe`;
+const productName = rootPkg.build?.productName || rootPkg.productName || "LearnSpace";
+const artifactTemplate = rootPkg.build?.nsis?.artifactName || `${productName.replace(/\s+/g, "-")}-Setup-\${version}-x64.\${ext}`;
+const expectedInstaller = artifactTemplate
+	.replaceAll("${version}", version)
+	.replaceAll("${ext}", "exe")
+	.replaceAll("${arch}", "x64")
+	.replaceAll("${productName}", productName)
+	.replaceAll("${name}", rootPkg.name || "");
 
 function ok(text) { lines.push(`  OK    ${text}`); }
 function bad(text) { failures.push(text); lines.push(`  FAIL  ${text}`); }
@@ -73,7 +80,7 @@ function countFiles(dir) {
 	return total;
 }
 
-lines.push("My Learning Agent — Windows artifact verification");
+lines.push(`${productName} — Windows artifact verification`);
 lines.push("");
 
 // 1. Installer ---------------------------------------------------------------
@@ -160,7 +167,7 @@ if (existsSync(UNPACKED)) {
 			const hit = archiveEntries.find((entry) => entry === prefix || entry.startsWith(`${prefix}/`));
 			if (hit) bad(`安装包包含不应分发的内容：${label}（app.asar:${hit}）`);
 		}
-		const oldInstaller = archiveEntries.find((entry) => /(^|\/)My-Learning-Agent-Setup-.*\.exe$/i.test(entry));
+		const oldInstaller = archiveEntries.find((entry) => /(^|\/)(My-Learning-Agent|LearnSpace)-Setup-.*\.exe$/i.test(entry));
 		if (oldInstaller) bad(`安装包包含旧版安装程序：app.asar:${oldInstaller}`);
 	} else {
 		for (const [relative, label] of forbidden) {
@@ -256,7 +263,7 @@ const unpackedFileCount = existsSync(join(RESOURCES, "app.asar.unpacked"))
 	? countFiles(join(RESOURCES, "app.asar.unpacked"))
 	: existsSync(APP_DIR) ? countFiles(APP_DIR) : 0;
 const manifest = {
-	name: "My Learning Agent",
+	name: productName,
 	version,
 	// `installerMtime` is the only build-time fact this script can observe. The
 	// two git fields describe the tree at *verification* time; neither may be
