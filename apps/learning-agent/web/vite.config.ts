@@ -124,6 +124,42 @@ function precompressStaticAssetsPlugin(thresholdBytes = 10 * 1024): Plugin {
 	};
 }
 
+// Worker builds use a separate Rollup graph. Share only the package keys,
+// never the plugin context, and emit one inventory after collecting both.
+const distributedPackages = new Set<string>();
+function recordModules(worker: boolean): Plugin {
+	return {
+		name: worker ? "record-worker-modules" : "record-distributed-modules",
+		buildStart() { if (!worker) distributedPackages.clear(); },
+		apply: "build",
+		generateBundle(_, bundle) {
+			// A production ASAR scan alone misses dependencies folded into browser chunks.
+			const keys = distributedPackages;
+			const collect = (id: string) => {
+				const file = id.replace(/^\0/, "").split("?")[0].replaceAll("\\", "/");
+				const normalized = file.replace(/^.*?(?=[A-Za-z]:\/)/, "");
+				const absolute = resolve(__dirname, normalized).replaceAll("\\", "/");
+				const dir = absolute.match(/^.*\/node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0];
+				if (!dir) return;
+				const prefix = monoRoot.replaceAll("\\", "/") + "/";
+				if (!dir.startsWith(prefix)) this.error("Untracked external package in browser build");
+				keys.add(dir.slice(prefix.length));
+			};
+			for (const output of Object.values(bundle)) {
+				if (output.type === "chunk") Object.keys(output.modules).forEach(collect);
+				else output.originalFileNames?.forEach(collect);
+			}
+			for (const id of this.getModuleIds()) if (/\.css(?:\?|$)/.test(id)) collect(id);
+			if (worker) return;
+			const modules = [...keys].sort().map(key => {
+				const { name, version } = JSON.parse(readFileSync(join(monoRoot, key, "package.json"), "utf8"));
+				return { key, name, version };
+			});
+			this.emitFile({ type: "asset", fileName: "third-party-modules.json", source: JSON.stringify(modules) });
+		},
+	};
+}
+
 export default defineConfig({
 	optimizeDeps: {
 		// Serve mini-lit as plain ESM so patchMiniLitMarkedPlugin's transform
@@ -149,6 +185,7 @@ export default defineConfig({
 		],
 	},
 	plugins: [
+		recordModules(false),
 		stubLmStudioPlugin,
 		patchMiniLitMarkedPlugin,
 		react(),
@@ -242,12 +279,15 @@ export default defineConfig({
 		},
 	},
 	worker: {
+		plugins: () => [recordModules(true)],
 		// BetterOffice 0.5.0 spawns its resident layout engine through
 		// `new Worker(new URL(...))`; code-splitting that worker requires ESM
 		// output (Vite's iife default cannot split chunks).
 		format: "es",
 	},
 	build: {
+		// Shipped fonts must remain byte-identifiable by the notice gate.
+		assetsInlineLimit: file => /\.(?:woff2?|ttf|otf|eot)$/i.test(file) ? false : undefined,
 		// DOCX's HarfBuzz WASM loader uses top-level await. The desktop shell
 		// and supported current browsers provide ES2022 module evaluation.
 		target: "es2022",

@@ -3,8 +3,8 @@
   "productName": "My Learning Agent",
   "version": "0.8.0-alpha.6",
   "private": true,
-  "description": "My Learning Agent: a local-first AI learning desktop application",
-  "author": "My Learning Agent contributors (based on Inno Agent, upstream)",
+  "description": "LearnSpace: a local-first AI learning desktop application",
+  "author": "LearnSpace contributors",
   "type": "module",
   "workspaces": [
     "apps/learning-agent",
@@ -27,16 +27,16 @@
     "desktop:dev": "npm run build && electron .",
     "desktop:build": "npm run build && node scripts/desktop-doctor.mjs",
     "desktop:pack:win": "npm run desktop:build && electron-builder --win --x64 --dir --publish never",
-    "desktop:dist:win": "npm run desktop:build && electron-builder --win nsis --x64 --publish never",
+    "desktop:dist:win": "npm run desktop:build && electron-builder --win nsis --x64 --publish never && npm run desktop:verify:win",
     "desktop:verify:win": "node scripts/desktop-verify-win.mjs"
   },
   "engines": {
-    "node": ">=20.6.0"
+    "node": "^20.19.0 || ^22.12.0 || >=24.0.0"
   },
   "build": {
     "appId": "com.mylearningagent.desktop",
     "productName": "My Learning Agent",
-    "copyright": "Copyright (c) 2026 My Learning Agent contributors. Based on Inno Agent (upstream).",
+    "copyright": "LearnSpace · See resources/LICENSE.txt and resources/THIRD-PARTY-NOTICES.txt",
     "directories": {
       "output": "dist-electron",
       "buildResources": "build"
@@ -187,6 +187,8 @@
     "xlsx": "file:./vendor/xlsx-0.20.3.tgz"
   },
   "overrides": {
+    "proxy-agent-negotiate": "1.1.1",
+    "tesseract.js@7.0.0": { "node-fetch@2.7.0": { "whatwg-url": "16.0.1" } },
     "rimraf": "6.1.2",
     "xlsx": "$xlsx"
   }

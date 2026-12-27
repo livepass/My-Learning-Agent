@@ -11,8 +11,8 @@
  *
  * E5.3-A-R2.4 (P5): the packaged app is an `app.asar` archive. Checks read
  * archive entries through @electron/asar (listing + targeted extraction), so
- * the same rules apply without unpacking 18k files to disk. A directory layout
- * is still accepted for older local builds.
+ * the same rules apply without unpacking 18k files to disk. An unpacked directory alone cannot
+ * satisfy the Windows license gate.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -29,6 +29,7 @@ const RESOURCES = join(UNPACKED, "resources");
 const APP_DIR = join(RESOURCES, "app");
 const ASAR_PATH = join(RESOURCES, "app.asar");
 const failures = [];
+let installerNoticeHashes = null;
 const lines = [];
 
 const rootPkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8"));
@@ -119,6 +120,15 @@ if (existsSync(UNPACKED)) {
 		ok("resources/LICENSE.txt 与项目 MIT 许可及原作者署名一致");
 	} catch {
 		bad("resources/LICENSE.txt 缺失、非普通文件或与项目 MIT 许可及署名不一致");
+	}
+	try {
+		const external = require("./third-party-notices.cjs")(ROOT, RESOURCES);
+		installerNoticeHashes = require("./installer-notices.cjs")(ROOT, installer, UNPACKED, external);
+		ok("第三方许可正文、索引和分发文件一致");
+	} catch (error) {
+		const detail = error instanceof Error && !/[A-Za-z]:[\\/]|\\\\/.test(error.message)
+			? error.message : "无法读取授权文件或归档";
+		bad("第三方许可校验失败 " + detail);
 	}
 	if (existsSync(join(RESOURCES, "icon.png"))) ok("托盘图标 resources/icon.png");
 	else bad("缺少 resources/icon.png（托盘与窗口图标会回退）");
@@ -274,6 +284,7 @@ const manifest = {
 	installer: existsSync(installer) ? expectedInstaller : null,
 	installerBytes: existsSync(installer) ? statSync(installer).size : 0,
 	installerSha256: installerHash || null,
+	installerNoticeHashes,
 	signature,
 	lockfileSha256: (() => {
 		const lock = join(ROOT, "package-lock.json");

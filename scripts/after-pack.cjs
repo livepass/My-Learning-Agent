@@ -19,7 +19,7 @@ const { join } = require("node:path");
  * E5.3-A-R2.4 (P5): with `asar: true`, the nested directory is included in the
  * archive through the explicit `files` {from,to} entry in package.json. This
  * hook verifies the nested copy is really inside `app.asar` and fails the build
- * loudly if a future config change drops it. With `asar: false` it keeps the
+ * loudly if a future config change drops it. On non-Windows builds without ASAR it keeps the
  * original copy-from-repo restoration path.
  */
 const NESTED_DIRECTORIES = [
@@ -35,7 +35,9 @@ exports.default = async function afterPack(context) {
   // Alpha.5 included Electron notices but omitted the upstream project MIT text.
   // Check the actual resource copy before a Windows installer can be produced.
   if (context.electronPlatformName === "win32") {
+    if (!existsSync(asarPath)) throw Error("Windows notice verification requires app.asar");
     require("./project-license.cjs")(repoRoot, resourcesDir);
+    require("./third-party-notices.cjs")(repoRoot, resourcesDir, true);
   }
 
   if (existsSync(asarPath)) {
