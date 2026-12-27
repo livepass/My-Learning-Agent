@@ -359,8 +359,11 @@ export async function generateAndCommitQuestion(
 	}
 
 	// Even explicit model-only generation must still target the same course.
-	if (!deps.sessionExists(sessionId) || (deps.sessionWritable && !await deps.sessionWritable())
-		|| (deps.courseStillCurrent && !await deps.courseStillCurrent())) {
+	// Report archive state with its own code instead of conflating it with a course change.
+	if (deps.sessionWritable && !await deps.sessionWritable()) {
+		return failure(409, "session_archived", "该会话已归档，仅供查看；恢复会话后才能继续出题。");
+	}
+	if (!deps.sessionExists(sessionId) || (deps.courseStillCurrent && !await deps.courseStillCurrent())) {
 		return failure(409, "course_changed", "当前会话所属课程已改变或不可用，未请求模型。");
 	}
 	// 6. Generate and validate. Any failure here writes nothing.

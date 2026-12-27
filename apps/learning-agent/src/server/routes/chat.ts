@@ -512,16 +512,30 @@ function createWorkspaceChangeMonitor(
  */
 // Only explicit general AI turns may enter the tool-enabled session runner.
 // Material-only requests have their own history-free, citation-checked route.
-async function allowGeneralChat(ctx: ChatRouteContext, res: ServerResponse, body: Record<string, unknown>): Promise<boolean> {
+// Keep field validation separate from course matching so lifecycle (404 /
+// session_deleting) and write-guard (session_archived / course_required /
+// course_paused / course_archived / course_completed / 503) errors are not
+// masked by a generic course_changed response.
+function requireGeneralChatFields(res: ServerResponse, body: Record<string, unknown>): boolean {
 	const allowed = new Set(["prompt", "sessionId", "clientRequestId", "images", "attachments",
 		"branchMarkerId", "learning_action", "knowledge_mode", "course_id"]);
 	if (!body || body.knowledge_mode !== "model_knowledge" || typeof body.course_id !== "string"
-		|| typeof body.sessionId !== "string" || !body.sessionId || Object.keys(body).some(key => !allowed.has(key))) {
+		|| !body.course_id.trim() || typeof body.sessionId !== "string" || !body.sessionId
+		|| Object.keys(body).some(key => !allowed.has(key))) {
 		json(res, 400, { error: "knowledge_mode_required", message: "请明确选择模型知识并指定课程和会话。仅教材讲解请使用课程材料入口。" });
 		return false;
 	}
-	const binding = await ctx.courseStore?.getSessionContext(body.sessionId);
-	if (!binding || binding.course.course_id !== body.course_id || binding.course.status !== "in_progress") {
+	return true;
+}
+
+async function verifyChatCourseMatch(
+	ctx: ChatRouteContext,
+	res: ServerResponse,
+	sessionId: string,
+	courseId: string,
+): Promise<boolean> {
+	const binding = await ctx.courseStore?.getSessionContext(sessionId);
+	if (!binding || binding.course.course_id !== courseId || binding.course.status !== "in_progress") {
 		json(res, 409, { error: "course_changed", message: "会话所属课程或状态已变化，请刷新。" });
 		return false;
 	}
@@ -627,7 +641,7 @@ export async function handleChatRoutes(
 	// --- Chat API ---
 	if (method === "POST" && url === "/api/chat") {
 		const body = (await readBody(req)) as Record<string, unknown>;
-		if (!await allowGeneralChat(ctx, res, body)) return true;
+		if (!requireGeneralChatFields(res, body)) return true;
 		const prompt = body.prompt as string | undefined;
 		if (!prompt) {
 			json(res, 400, { error: "Missing prompt" });
@@ -639,6 +653,7 @@ export async function handleChatRoutes(
 				img && typeof img.data === "string" && typeof img.mimeType === "string")
 			.map((img) => ({ type: "image" as const, data: img.data, mimeType: img.mimeType }));
 		const requestedSessionId = body.sessionId as string;
+		const requestedCourseId = body.course_id as string;
 		// E1.1: a replacement message may only be appended while the branch the
 		// client created is still the active head.
 		const branchMarkerId = typeof body.branchMarkerId === "string" && body.branchMarkerId.trim()
@@ -657,6 +672,7 @@ export async function handleChatRoutes(
 		const imageSessionId = requestedSessionId;
 		if (refuseUnconfiguredModel(ctx, res)) return true;
 		if (imageSessionId && await refusesChatWrite(ctx, imageSessionId, res)) return true;
+		if (!await verifyChatCourseMatch(ctx, res, requestedSessionId, requestedCourseId)) return true;
 		// E5.1: a recommendation-driven turn is validated before any model call.
 		// It must name its conversation explicitly: the runtime's "current"
 		// session is not a target a course-scoped action may rely on.
@@ -914,9 +930,10 @@ export async function handleChatRoutes(
 	// --- Chat Streaming (SSE) ---
 	if (method === "POST" && url === "/api/chat/stream") {
 		const body = (await readBody(req)) as Record<string, unknown>;
-		if (!await allowGeneralChat(ctx, res, body)) return true;
+		if (!requireGeneralChatFields(res, body)) return true;
 		const prompt = body.prompt as string | undefined;
 		const requestedSessionId = typeof body.sessionId === "string" ? body.sessionId : "";
+		const requestedCourseId = body.course_id as string;
 		const clientRequestId = typeof body.clientRequestId === "string" ? body.clientRequestId : "";
 		// Set only by the edit flow: the session branch this prompt belongs to.
 		const branchMarkerId = typeof body.branchMarkerId === "string" && body.branchMarkerId.trim()
@@ -948,6 +965,7 @@ export async function handleChatRoutes(
 			return true;
 		}
 		if (await refusesChatWrite(ctx, requestedSessionId, res)) return true;
+		if (!await verifyChatCourseMatch(ctx, res, requestedSessionId, requestedCourseId)) return true;
 		if (refuseUnconfiguredModel(ctx, res)) return true;
 		releaseQueueFromQuestionBlockedTurn(requestedSessionId);
 		// E5.1: the action is validated against this session's course and the

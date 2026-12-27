@@ -10,9 +10,11 @@ export function passageDigest(text: string): string {
 
 // Only the importer can seal a version. Never re-sign historical files on read.
 export function sealedSource(entry: ManifestEntry): boolean {
-	return entry.source.origin === "user_upload" && /^l2src_[a-z0-9_-]+$/i.test(entry.id)
+	// Historical manifest entries may omit `source` or `rawPath`; treat them as unsealed instead of throwing.
+	return entry.source?.origin === "user_upload" && /^l2src_[a-z0-9_-]+$/i.test(entry.id)
 		&& /^[a-f0-9]{64}$/.test(entry.uploadHash ?? "") && /^[a-f0-9]{64}$/.test(entry.extractedHash ?? "")
 		&& entry.extractedHash?.slice(0, 16) === entry.contentHash
+		&& typeof entry.rawPath === "string"
 		&& /^raw\/uploads\/[^/\\:]+[.](?:pdf|docx|txt|md|markdown|text)$/i.test(entry.rawPath)
 		&& /^extracted\/[^/\\:]+\.md$/i.test(entry.extractedPath ?? "");
 }
