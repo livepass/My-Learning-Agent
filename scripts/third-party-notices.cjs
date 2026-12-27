@@ -79,11 +79,19 @@ module.exports = function thirdParty(root, resources, write = false) {
     if (installed.name !== name || installed.version !== version) throw Error("Stale installation: " + key);
     const runtime = !lockPath;
     if (runtime && Object.hasOwn(exact, name) && version !== exact[name]) throw Error("Unreviewed runtime " + name);
-    const license = installed.license ?? lock[key].license;
+    const rev = pins.reviewed?.[name];
+    if (rev && (rev.version !== version || rev.integrity !== lock[key].integrity)) throw Error("Review license: " + key);
+    const declaredLicense = installed.license ?? lock[key].license;
+    const license = declaredLicense ?? rev?.license;
     const distribution = pins.distributions[name];
-    if (!families.has(license) || (lock[key].license && lock[key].license !== license)
+    const dualOr = license === "(MPL-2.0 OR Apache-2.0)" ? ["MPL-2.0", "Apache-2.0"] : null;
+    if ((!families.has(license) && !dualOr) || (lock[key].license && lock[key].license !== license)
+      || (declaredLicense && rev && rev.license !== declaredLicense)
       || (license.includes(" AND ") && !distribution)) throw Error("Review license: " + key);
     const item = { name, version, location, key, license, integrity: lock[key].integrity, notices: [] };
+    if (rev?.shipped) {
+      for (const [file, digest] of Object.entries(rev.shipped)) pinned(path.join(dir, file), digest);
+    }
     if (distribution) {
       if (distribution.version !== version) throw Error("Review assets: " + key);
       for (const [file, digest] of Object.entries(distribution.files)) {
@@ -105,6 +113,7 @@ module.exports = function thirdParty(root, resources, write = false) {
       }
     }
     let licensed = false;
+    const dualMatched = new Set();
     const files = fs.readdirSync(dir, { withFileTypes: true }).filter(f => f.isFile()).map(f => f.name).sort();
     for (const file of files) {
       if (!primary.test(file) && !supplemental.test(file)) continue;
@@ -112,8 +121,21 @@ module.exports = function thirdParty(root, resources, write = false) {
       if (runtime && paths.includes(location + "/" + file) && !extract(location + "/" + file).equals(data))
         throw Error("Packaged notice differs: " + location + "/" + file);
       const body = data.toString("utf8").replace(/\s+/g, " ");
-      if (primary.test(file) && families.get(license).every(marker => marker.test(body))) licensed = true;
+      if (primary.test(file)) {
+        if (dualOr) {
+          for (const branch of dualOr) {
+            if (families.get(branch).every(marker => marker.test(body))) dualMatched.add(branch);
+          }
+          if (dualOr.every(branch => dualMatched.has(branch))) licensed = true;
+        } else if (families.get(license).every(marker => marker.test(body))) {
+          licensed = true;
+        }
+      }
       add(item, key + "/" + file, data);
+    }
+    if (rev?.notices?.length) {
+      for (const file of rev.notices) local(item, file);
+      licensed = true;
     }
     for (const sub of ["licenses", "LICENSES"].filter(s => fs.readdirSync(dir).includes(s))) {
       const folder = path.join(dir, sub);

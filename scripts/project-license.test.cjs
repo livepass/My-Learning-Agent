@@ -21,6 +21,9 @@ test("missing, altered and jointly rewritten licenses are rejected before packag
   await writeFile(join(root, "LICENSE"), original);
   await writeFile(join(root, "LICENSE.electron.txt"), "Other license");
   assert.throws(() => verify(root, resources), /ENOENT/);
+  // Windows afterPack now requires app.asar before checking LICENSE.txt.
+  await assert.rejects(afterPack({ appOutDir: root, electronPlatformName: "win32" }), /requires app\.asar/);
+  await writeFile(join(resources, "app.asar"), "placeholder");
   await assert.rejects(afterPack({ appOutDir: root, electronPlatformName: "win32" }), /LICENSE\.txt/);
   await writeFile(copy, original);
   verify(root, resources);
