@@ -1,8 +1,8 @@
 # LearnSpace
 
-产品原名 My Learning Agent。已发布的 Windows 版 0.8.0-alpha.5 仍使用原名。桌面应用与运行目录将在 [E5.3-B](docs/e5/E5.3-B/README.md) 阶段统一更名。
+产品原名 My Learning Agent。已发布的 Windows 版 0.8.0-alpha.5 仍使用原名。开发分支已调整界面名称。安装标识与运行目录将在 [E5.3-B](docs/e5/E5.3-B/README.md) 阶段统一更名。
 
-一个**在本机运行的个人学习 Agent**（开发预览版）：用大模型陪你学习，把「出题 → 作答 → 评分 → 学习证据 → 掌握状态 → 复习」串成可追溯的闭环，并按课程组织资料、学习计划与长期记忆。数据全部留在本地，通过浏览器访问 `http://127.0.0.1:3000`，不提供公网服务。本发行版只保留学习运行模式，不含上游工作台能力。
+一个**在本机运行的个人学习 Agent**（开发预览版）：用大模型陪你学习，把「出题 → 作答 → 评分 → 学习证据 → 掌握状态 → 复习」串成可追溯的闭环，并按课程组织资料、学习计划与长期记忆。学习记录保存在本机。使用远程模型时，会向所选服务发送请求所需的对话、教材摘录或学习上下文。开发模式可通过浏览器访问 `http://127.0.0.1:3000`，不提供公网服务。本发行版只保留学习运行模式，不含上游工作台能力。
 
 ## 架构
 
@@ -22,7 +22,7 @@ npm workspaces 单体仓库，三个包：`apps/learning-agent`（Node.js / Type
 
 ## 快速开始
 
-需要 Node.js 22 或更新版本及 npm（L2 / L3 使用 Node 内置 `node:sqlite`；开发验证环境为 Windows / Node.js 24）。`xlsx` 依赖由本地 tarball 提供，`vendor/` 未纳入版本控制，克隆后需先下载：
+建议使用 Node.js 24 和 npm（L2 / L3 使用 Node 内置 `node:sqlite`；开发验证环境为 Windows / Node.js 24）。`xlsx` 依赖由本地 tarball 提供，`vendor/` 未纳入版本控制，克隆后需先下载：
 
 ```powershell
 git clone https://github.com/livepass/My-Learning-Agent.git
@@ -113,6 +113,6 @@ npx vitest run
 
 ## 来源与范围
 
-基于上游 Inno Agent，保留其 [MIT LICENSE](LICENSE) 与作者信息；工作区包名、部分内部模块与重型依赖沿用上游，完整依赖裁剪尚未完成，保留的内部代码不表示开放相应运行能力。
+本项目基于上游代码开发，保留 [MIT 许可及原始署名](LICENSE)。开发分支的 Windows 打包流程将第三方许可正文与索引置于资源目录。详见[许可与课程材料验收说明](docs/e5/E5.3-A/material-and-package-gates.md)。
 
-本仓库是当前源码快照，不包含开发历史、本机配置、学习数据或验证截图。API 密钥只保存在本机配置中；Electron 安装包已可构建但安装验收未执行，Docker 镜像与公网部署不在已验证发布范围。
+开发分支的改动尚未完成构建和安装验收。历史版本的验收记录见 [E5.3-A](docs/e5/E5.3-A/)。请勿提交本机配置、密钥或学习数据。
