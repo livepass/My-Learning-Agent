@@ -132,12 +132,13 @@ if (existsSync(UNPACKED)) {
 	}
 	try {
 		const external = require("./third-party-notices.cjs")(ROOT, RESOURCES);
+		const sources = require("./windows-native/run.cjs")("verify", RESOURCES);
 		// Verify the actual NSIS payload, including the renamed app and its icon license.
 		const sailLicense = "resources/SAILBOAT-LICENSE.txt";
 		if (!readFileSync(join(UNPACKED, sailLicense)).equals(readFileSync(join(ROOT, "build", "SAILBOAT-LICENSE.txt"))))
 			throw new Error("Sailboat license mismatch");
 		installerNoticeHashes = require("./installer-notices.cjs")(ROOT, installer, UNPACKED,
-			[...external, productName + ".exe", "resources/icon.png", sailLicense]);
+			[...external, ...sources, productName + ".exe", "resources/icon.png", sailLicense]);
 		ok("第三方许可正文、索引和分发文件一致");
 	} catch (error) {
 		const detail = error instanceof Error && !/[A-Za-z]:[\\/]|\\\\/.test(error.message)

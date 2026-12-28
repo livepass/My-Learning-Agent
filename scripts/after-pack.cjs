@@ -38,6 +38,8 @@ exports.default = async function afterPack(context) {
     if (!existsSync(asarPath)) throw Error("Windows notice verification requires app.asar");
     require("./project-license.cjs")(repoRoot, resourcesDir);
     require("./third-party-notices.cjs")(repoRoot, resourcesDir, true);
+    // License texts alone did not deliver the sources for the bundled native libraries.
+    require("./windows-native/run.cjs")("build", resourcesDir);
   }
 
   if (existsSync(asarPath)) {

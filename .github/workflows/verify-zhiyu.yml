@@ -1,0 +1,73 @@
+name: Verify Zhiyu Windows
+on:
+  push:
+    branches: [verify/zhiyu-windows]
+permissions:
+  contents: read
+concurrency:
+  group: zhiyu-windows-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'livepass/My-Learning-Agent' && !github.event.repository.private
+    runs-on: windows-2022
+    timeout-minutes: 85
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      npm_config_audit: 'false'
+      npm_config_fund: 'false'
+    steps:
+      - name: Require a disposable hosted Windows runner
+        run: |
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows') { throw 'Hosted Windows only' }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.14.0
+      - name: Prepare pinned inputs and build without publication
+        run: |
+          git worktree add --detach "$env:RUNNER_TEMP/beta" 056067a703494960d072a702e59c22a427c90ec1
+          if ($LASTEXITCODE) { throw 'Missing Beta.1' }
+          foreach ($root in @($env:GITHUB_WORKSPACE, "$env:RUNNER_TEMP/beta")) {
+            Push-Location $root
+            New-Item -ItemType Directory -Path vendor -Force | Out-Null
+            curl.exe -q --proto '=https' --proto-redir '=https' --retry 3 -fsSL https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz -o vendor/xlsx-0.20.3.tgz
+            if ($LASTEXITCODE -or (Get-FileHash vendor/xlsx-0.20.3.tgz).Hash -ne '8dc73fc3b00203e72d176e85b50938627c7b086e607c682e8d3c22c02bb99fe8') { throw 'SheetJS integrity' }
+            npm ci --ignore-scripts --no-audit --no-fund
+            if ($LASTEXITCODE) { throw 'npm ci failed' }
+            node node_modules/electron/install.js
+            if ($LASTEXITCODE) { throw 'Electron download failed' }
+            npm run desktop:dist:win
+            if ($LASTEXITCODE) { throw 'Packaging failed' }
+            $m = Get-Content dist-electron/build-manifest.json -Raw | ConvertFrom-Json
+            if ($m.workingTreeDirtyAtVerification -or $m.gitCommitAtVerification -ne (git rev-parse HEAD) -or (Get-FileHash "dist-electron/$($m.installer)").Hash -ne $m.installerSha256) { throw 'Source or installer mismatch' }
+            Write-Host "Verified $($m.gitCommitAtVerification) $($m.version) $($m.installerSha256) $($m.signature)"
+            Pop-Location
+          }
+      - name: Compile MSVC binding and substitute in isolated copy
+        id: msvc
+        continue-on-error: true
+        run: |
+          $resources = Resolve-Path dist-electron/win-unpacked/resources
+          $kit = Join-Path $env:RUNNER_TEMP 'native'
+          [IO.Compression.ZipFile]::ExtractToDirectory("$resources/NATIVE-SOURCES.zip",$kit)
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw 'Missing MSVC' }
+          Push-Location $kit
+          & cmd.exe /d /c "call `"$vs\VC\Auxiliary\Build\vcvars64.bat`" && call rebuild.cmd"
+          if ($LASTEXITCODE) { throw 'Rebuild failed' }
+          Get-FileHash out/libvips-cpp-8.17.3.dll | Format-List
+          node probe.cjs "$resources/app.asar.unpacked/node_modules/@img/sharp-win32-x64/lib" out/libvips-cpp-8.17.3.dll "$env:GITHUB_WORKSPACE/node_modules"
+          if ($LASTEXITCODE) { throw 'Substitution failed' }
+          Pop-Location
+      - name: Exercise NSIS installation, upgrade, restart and uninstall
+        run: ./scripts/windows-qa/install.ps1
+      - name: Enforce MSVC test
+        if: always() && steps.msvc.outcome != 'success'
+        run: throw 'MSVC validation not passed'
