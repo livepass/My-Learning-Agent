@@ -10,6 +10,61 @@ $installPath = Join-Path $env:LOCALAPPDATA 'Programs\LearnSpace'
 foreach ($path in @($key,$installPath,$homePath,"$env:APPDATA\知屿","$env:APPDATA\My Learning Agent","$HOME\.inno-agent")) {
     if (Test-Path -LiteralPath $path) { throw 'Not a clean Windows runner' }
 }
+# WScript can represent a non-ASCII target through the host ANSI code page.
+# Resolve the actual link using its Unicode interface and compare canonical paths.
+Add-Type -TypeDefinition @"
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+public static class NativeLink {
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    private class ShellLink { }
+    [ComImport, Guid("000214F9-0000-0000-C000-000000000046"),
+     InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IShellLinkW {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path,
+                     int size, IntPtr data, uint flags);
+    }
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    private static extern uint GetLongPathName(string input, StringBuilder result, uint capacity);
+    public static string FullName(string file) {
+        var path = new StringBuilder(32768);
+        var count = GetLongPathName(file, path, (uint)path.Capacity);
+        if (count == 0 || count >= path.Capacity) throw new Exception("Missing target: " + file);
+        return path.ToString();
+    }
+    public static string Target(string file) {
+        var link = new ShellLink();
+        try {
+            ((IPersistFile)link).Load(file, 0);
+            var target = new StringBuilder(32768);
+            ((IShellLinkW)link).GetPath(target, target.Capacity, IntPtr.Zero, 4);
+            return target.ToString();
+        } finally { Marshal.FinalReleaseComObject(link); }
+    }
+}
+"@
+$shortcutFailures = [Collections.Generic.List[string]]::new()
+function Test-InstalledShortcut([string]$folderName,[string]$name,[string]$expected) {
+    $folder = [Environment]::GetFolderPath($folderName)
+    $lnk = Join-Path $folder "$name.lnk"
+    try {
+        if (!(Test-Path -LiteralPath $lnk -PathType Leaf)) {
+            $links = @(Get-ChildItem -LiteralPath $folder -Filter '*.lnk' | Select-Object -ExpandProperty Name)
+            throw "Missing $name.lnk under $folderName. Found $($links -join ', ')"
+        }
+        $target = [NativeLink]::Target($lnk)
+        $legacyTarget = try { (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath } catch { 'Unavailable' }
+        Write-Host "Link $folderName/$name.lnk Unicode=[$target] WScript=[$legacyTarget] expected=[$expected]"
+        if ([NativeLink]::FullName($target) -ne [NativeLink]::FullName($expected)) { throw 'Incorrect shortcut destination' }
+        if ($name -eq '知屿' -and (Test-Path -LiteralPath (Join-Path $folder 'LearnSpace.lnk'))) { throw 'Stale Beta shortcut' }
+        Write-Host "PASS $folderName/$name.lnk"
+    } catch {
+        $shortcutFailures.Add("$folderName $name $($_.Exception.Message)")
+        Write-Warning $shortcutFailures[-1]
+    }
+}
 function Invoke-TestInstaller([string]$file) {
     $proc = Start-Process -FilePath $file -ArgumentList '/S','/currentuser' -WindowStyle Hidden -Wait -PassThru
     if ($proc.ExitCode -ne 0) { throw "NSIS exit $($proc.ExitCode)" }
@@ -30,15 +85,11 @@ function Install-VerifiedBuild([string]$root,[string]$name) {
             throw "Changed after NSIS installation: $relative"
         }
     }
-    $shell = New-Object -ComObject WScript.Shell
     foreach ($where in @('Desktop','Programs')) {
-        $folder = [Environment]::GetFolderPath($where)
-        $lnk = Join-Path $folder "$name.lnk"
-        if (!(Test-Path -LiteralPath $lnk) -or $shell.CreateShortcut($lnk).TargetPath -ne $app) { throw "Broken $where shortcut" }
-        if ($name -eq '知屿' -and (Test-Path -LiteralPath (Join-Path $folder 'LearnSpace.lnk'))) { throw 'Stale Beta shortcut' }
+        Test-InstalledShortcut $where $name $app
     }
     if ($name -eq '知屿' -and (Test-Path -LiteralPath "$installPath/LearnSpace.exe")) { throw 'Stale Beta executable' }
-    Write-Host "PASS identity, shortcuts, installed payload $name"
+    Write-Host "PASS identity and installed payload $name"
 }
 function Remove-TestInstall {
     $uninstaller = Join-Path $installPath 'Uninstall 知屿.exe'
@@ -65,3 +116,4 @@ $hash = (Get-FileHash -LiteralPath $index).Hash
 Remove-TestInstall
 if ((Get-FileHash -LiteralPath $index).Hash -ne $hash) { throw 'Index changed on uninstall' }
 Write-Host 'PASS preserved synthetic user data'
+if ($shortcutFailures.Count) { throw ($shortcutFailures -join ' / ') }
