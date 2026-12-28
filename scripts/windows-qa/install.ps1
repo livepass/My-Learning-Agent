@@ -99,10 +99,28 @@ function Remove-TestInstall {
     if ((Test-Path -LiteralPath $key) -or (Test-Path -LiteralPath "$installPath/知屿.exe")) { throw 'Uninstall failed' }
     Write-Host 'PASS uninstall'
 }
+$profileFailures = [Collections.Generic.List[string]]::new()
 function Invoke-CourseCheck([string]$mode) {
     node ./scripts/windows-qa/installed.cjs $mode
     if ($LASTEXITCODE) { throw "Installed runtime failed: $mode" }
-    if (Test-Path -LiteralPath "$env:APPDATA\知屿") { throw 'Unexpected separate data directory' }
+    # After upgrade the two Beta sources were readable, but the product-name
+    # directory existed. Check on-disk contents, not just directory creation.
+    foreach ($entry in @('config/config.json','data/l2/index.db','data/l2/manifest.jsonl')) {
+        $item = Get-Item -LiteralPath (Join-Path $homePath $entry) -Force
+        if ($item.PSIsContainer -or !$item.Length) { throw "Missing LearnSpace state: $entry" }
+    }
+    $extra = Join-Path $env:APPDATA '知屿'
+    if (Test-Path -LiteralPath $extra) {
+        $dir = Get-Item -LiteralPath $extra -Force
+        if (!$dir.PSIsContainer -or $dir.LinkType) { throw 'Unexpected product path' }
+        $items = @(Get-ChildItem -LiteralPath $extra -Force -Recurse)
+        Write-Host "Product folder after $mode contains $($items.Count) entries"
+        if ($items.Count) {
+            $items | Select-Object -First 20 | ForEach-Object { Write-Host ([IO.Path]::GetRelativePath($extra,$_.FullName)) }
+            $profileFailures.Add($mode)
+        }
+    }
+    Write-Host "PASS LearnSpace config, index and source manifest after $mode"
 }
 Install-VerifiedBuild $env:GITHUB_WORKSPACE '知屿'
 Remove-TestInstall
@@ -117,3 +135,4 @@ Remove-TestInstall
 if ((Get-FileHash -LiteralPath $index).Hash -ne $hash) { throw 'Index changed on uninstall' }
 Write-Host 'PASS preserved synthetic user data'
 if ($shortcutFailures.Count) { throw ($shortcutFailures -join ' / ') }
+if ($profileFailures.Count) { throw "Unexpected profile contents after $profileFailures" }
