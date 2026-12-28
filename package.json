@@ -1,7 +1,7 @@
 {
   "name": "my-learning-agent",
   "productName": "知屿",
-  "version": "0.8.0-rc.2",
+  "version": "0.8.0-rc.3",
   "private": true,
   "description": "知屿: a local-first AI learning desktop application",
   "author": "LearnSpace contributors",
