@@ -1,9 +1,9 @@
 {
   "name": "my-learning-agent",
-  "productName": "LearnSpace",
-  "version": "0.8.0-beta.1",
+  "productName": "知屿",
+  "version": "0.8.0-rc.2",
   "private": true,
-  "description": "LearnSpace: a local-first AI learning desktop application",
+  "description": "知屿: a local-first AI learning desktop application",
   "author": "LearnSpace contributors",
   "type": "module",
   "workspaces": [
@@ -35,7 +35,7 @@
   },
   "build": {
     "appId": "com.learnspace.desktop",
-    "productName": "LearnSpace",
+    "productName": "知屿",
     "copyright": "LearnSpace · See resources/LICENSE.txt and resources/THIRD-PARTY-NOTICES.txt",
     "directories": {
       "output": "dist-electron",
@@ -47,6 +47,7 @@
     ],
     "npmRebuild": false,
     "extraResources": [
+      { "from": "build/SAILBOAT-LICENSE.txt", "to": "SAILBOAT-LICENSE.txt" },
       {
         "from": "LICENSE",
         "to": "LICENSE.txt"
@@ -122,12 +123,12 @@
       ]
     },
     "dmg": {
-      "title": "LearnSpace"
+      "title": "知屿"
     },
     "linux": {
       "icon": "build/icon.png",
       "category": "Education",
-      "artifactName": "${name}-${version}-${arch}.${ext}",
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
       "target": [
         {
           "target": "AppImage",
@@ -150,18 +151,19 @@
       ]
     },
     "nsis": {
+      "include": "build/installer.nsh",
       "oneClick": false,
       "perMachine": false,
       "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "LearnSpace",
+      "shortcutName": "知屿",
       "deleteAppDataOnUninstall": false,
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeaderIcon": "build/icon.ico",
-      "artifactName": "LearnSpace-Setup-${version}-x64.${ext}"
+      "artifactName": "知屿-Setup-${version}-x64.${ext}"
     },
     "msi": {
       "oneClick": false,

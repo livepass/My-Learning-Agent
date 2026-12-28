@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { ArrowUp, ChevronDown, Copy, Pencil, Square } from "lucide-react";
@@ -384,7 +385,8 @@ export interface LearningBlock {
 	onAction?: () => void;
 }
 
-function CourseExcerpts({ courseId, sessionId, disabled, onUseAI }: {
+function CourseExcerpts({ courseId, sessionId, disabled, onUseAI, sheetHost }: {
+	sheetHost: HTMLDivElement | null;
 	courseId: string; sessionId?: string; disabled: boolean; onUseAI: () => void;
 }) {
 	const { t } = useTranslation();
@@ -407,6 +409,39 @@ function CourseExcerpts({ courseId, sessionId, disabled, onUseAI }: {
 			setPending(false);
 		}
 	};
+	const sheet = answer && answer.results.length > 0 ? (
+		<article className="mla-material-sheet" aria-label={t("materials.excerpts")}>
+			<h2>{query.trim()}</h2>
+			{answer.status === "ok" && answer.points?.length ? (
+				<>
+					<p className="mla-small mla-muted">{t("materials.attribution")}</p>
+					{answer.points.map((point, index) => (
+						<div key={point.id + "/" + index}>
+							<p>[{point.id}] {point.explanation}</p>
+							<blockquote>{point.quote}</blockquote>
+						</div>
+					))}
+				</>
+			) : null}
+			<h3>{t("materials.excerpts")}</h3>
+			{answer.results.map(hit => (
+				<section key={hit.source_id + "/" + hit.ordinal}>
+					<strong>[{hit.id}] {hit.title} · #{hit.ordinal}
+						{hit.page_start ? " · P" + hit.page_start : ""} {hit.heading_path}</strong>
+					<p>{hit.excerpt}</p>
+					<details className="mla-small mla-muted">
+						<summary>{t("materials.fingerprint")}</summary>
+						{hit.source_id} · {hit.version}
+					</details>
+				</section>
+			))}
+		</article>
+	) : null;
+	// Keep lookup state scoped to this course/session. The sheet is transient
+	// and must never be appended to chat history or carried to another course.
+	useLayoutEffect(() => {
+		if (answer?.results.length) sheetHost?.scrollIntoView?.({ block: "start" });
+	}, [answer, sheetHost]);
 	return (
 		<div className="mla-composer">
 			<div className="mla-composer-inner">
@@ -426,24 +461,11 @@ function CourseExcerpts({ courseId, sessionId, disabled, onUseAI }: {
 					{pending ? <Spinner size={14} /> : null}
 					<Button size="xs" disabled={pending || disabled} onClick={onUseAI}>{t("materials.useAI")}</Button>
 				</div>
-				<div role="status" className="mla-small" style={{ maxHeight: "24vh", overflowY: "auto", overflowWrap: "anywhere" }}>
+				<div role="status" className="mla-small">
 					{failed ? t("materials.failed") : answer && answer.status !== "ok"
 						? t("materials.errors." + answer.status) : null}
-					{answer?.points?.length ? <strong>{t("materials.attribution")}</strong> : null}
-					{answer?.points?.map((point, index) => (
-						<div key={point.id + "/" + index}>
-							<p>[{point.id}] {point.explanation}</p>
-							<blockquote>{point.quote}</blockquote>
-						</div>
-					))}
-					{answer?.results.map(hit => (
-						<div key={hit.source_id + "/" + hit.ordinal}>
-							<strong>[{hit.id}] {hit.title} · {hit.source_id} · {hit.version} · #{hit.ordinal}
-								{hit.page_start ? " · P" + hit.page_start : ""} {hit.heading_path}</strong>
-							<p style={{ whiteSpace: "pre-wrap" }}>{hit.excerpt}</p>
-						</div>
-					))}
 				</div>
+				{sheetHost && sheet ? createPortal(sheet, sheetHost) : null}
 			</div>
 		</div>
 	);
@@ -526,7 +548,9 @@ export function LearningWorkspace({
 	const [aiScope, setAiScope] = useState<string | null>(null);
 	const scope = JSON.stringify([materialCourseId, welcome ? null : session.currentSessionId]);
 	const materialsOnly = Boolean(materialCourseId) && aiScope !== scope;
-	useEffect(() => { setAiScope(null); }, [scope]);
+	// Reset before paint so a delayed effect cannot erase the first opt-in
+	// for the new session. The scope comparison still gates every render.
+	useLayoutEffect(() => { setAiScope(null); }, [scope]);
 	const [editing, setEditing] = useState<EditState | null>(null);
 	const [editDraft, setEditDraft] = useState("");
 	const [editError, setEditError] = useState("");
@@ -538,6 +562,7 @@ export function LearningWorkspace({
 	const [copyState, setCopyState] = useState<CopyFeedback | null>(null);
 
 	const scrollRef = useRef<HTMLDivElement | null>(null);
+	const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null);
 	const stickToBottom = useRef(true);
 	const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const composerRef = useAutoGrow(draft);
@@ -947,8 +972,11 @@ export function LearningWorkspace({
 						/>
 					</div>
 				) : null}
+				<div className="mla-sheet-host" ref={setSheetHost} />
 			</div>
 
+			<div className="mla-tutor-panel">
+			<div className="mla-tutor-title"><img src="/icons/icon-192.png" width="28" height="28" alt="" />{t("zhiyu.coach")}</div>
 			{blockedNotice ? (
 				<p role="alert" className="mla-composer-notice">{blockedNotice}</p>
 			) : null}
@@ -994,7 +1022,7 @@ export function LearningWorkspace({
 					<Button size="xs" onClick={() => chatStore.cancel()}>{t("learn.workspace.send.stopTitle")}</Button>
 				</div>
 			) : materialsOnly && materialCourseId ? (
-				<CourseExcerpts key={scope} courseId={materialCourseId}
+				<CourseExcerpts sheetHost={sheetHost} key={scope} courseId={materialCourseId}
 					sessionId={welcome ? undefined : session.currentSessionId ?? undefined}
 					disabled={busy || creating || composerDisabled || Boolean(session.openingSessionId)}
 					onUseAI={() => setAiScope(scope)} />
@@ -1072,6 +1100,7 @@ export function LearningWorkspace({
 				</div>
 			</div>
 			)}
+			</div>
 		</div>
 	);
 }

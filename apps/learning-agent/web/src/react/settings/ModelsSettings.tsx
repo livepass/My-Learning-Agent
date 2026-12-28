@@ -42,7 +42,7 @@ export function ModelsSettings({ settings }: { settings: InnoSettings }) {
 
 			<CurrentModelCard settings={settings} />
 
-			<div>
+			<div className="mla-settings-card mla-model-config">
 				<Tabs
 					id={TABS_ID}
 					value={channel}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertCircle, Plus } from "lucide-react";
+import { AlertCircle, Plus, History, ListChecks, Lightbulb, ChevronRight, CalendarDays } from "lucide-react";
 import { currentLocale } from "../../i18n/index.js";
 import type { CourseDailyPlan, DailyPlanItem } from "../../api/courses.js";
 import type { LearningRecommendation } from "../../types/learner.js";
@@ -8,7 +8,7 @@ import { learnerStore } from "../../stores/learner-store.js";
 import { sessionsStore } from "../../stores/sessions-store.js";
 import { coursesStore } from "../../stores/courses-store.js";
 import { useStoreSnapshot } from "../hooks.js";
-import { Button } from "../ui/index.js";
+import { Button, Dialog } from "../ui/index.js";
 import { navigate } from "../shell/navigation.js";
 import { isActionableReviewDue } from "../../utils/review-eligibility.js";
 import { isDailyVisible } from "../../utils/session-visibility.js";
@@ -74,6 +74,7 @@ export function TodayPage() {
 		feedback: coursesStore.feedback,
 	}));
 
+	const [agenda, setAgenda] = useState(false);
 	const [createOpen, setCreateOpen] = useState(false);
 	const [pendingTask, setPendingTask] = useState<{ courseId: string; taskId: string } | null>(null);
 	const [pendingResume, setPendingResume] = useState<string | null>(null);
@@ -297,6 +298,13 @@ export function TodayPage() {
 	const openArchive = () => navigate("settings", { history: "push", settingsTab: "archive" });
 
 	const now = new Date();
+	// Count visible conversations by local creation date. A chat is not proof
+	// of an independent attempt, and a calendar day need not span 24 hours.
+	const week = Array.from({ length: 7 }, (_, index) => {
+		const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6 + index);
+		return { day, count: visibleSessions.filter(s => new Date(s.createdAt).toDateString() === day.toDateString()).length };
+	});
+	const maxCount = Math.max(1, ...week.map(day => day.count));
 	const dateText = `${now.toLocaleDateString(currentLocale(), { year: "numeric", month: "long", day: "numeric" })} · ${now.toLocaleDateString(currentLocale(), { weekday: "long" })}`;
 
 	const reviewPanel = (
@@ -335,11 +343,12 @@ export function TodayPage() {
 				<WorkspaceNotice />
 				<div className="mla-today-head">
 					<div>
-						<h1>{t("today.header.title")}</h1>
 						<p>{dateText}</p>
+						<h1>{t("today.header.title")}</h1>
 					</div>
+					<div className="mla-inline">
 					<Button
-						variant="primary"
+						variant={primaryCourse ? "secondary" : "primary"}
 						size="sm"
 						onClick={openCreate}
 						aria-label={t("today.courses.create")}
@@ -348,8 +357,42 @@ export function TodayPage() {
 						<Plus size={14} aria-hidden="true" />
 						<span className="mla-today-create-label">{t("today.courses.create")}</span>
 					</Button>
+					{primaryCourse && !mainPending && !coursesFailed && !dailyFailed && (
+						<Button variant="primary" aria-label={t("zhiyu.plan")} onClick={() => setAgenda(true)}>
+							<CalendarDays size={16} /><span className="mla-today-create-label">{t("zhiyu.plan")}</span>
+						</Button>
+					)}
+					</div>
 				</div>
 
+				{primaryCourse && !mainPending && !coursesFailed && !dailyFailed && (
+					<div className="mla-metrics">
+						<Button variant="ghost" onClick={() => setAgenda(true)}>
+							<ListChecks /><span>{t("zhiyu.tasks")}<strong>{taskRefs.length}</strong></span><ChevronRight />
+						</Button>
+						<Button variant="ghost" onClick={() => document.getElementById("today-reviews-title")?.scrollIntoView({ block: "center" })}>
+							<History /><span>{t("zhiyu.reviews")}<strong>{profile && !profileError ? dueReviews.length : "—"}</strong></span><ChevronRight />
+						</Button>
+						<Button variant="ghost" onClick={() => navigate("profile", { history: "push" })}>
+							<Lightbulb /><span>{t("zhiyu.issues")}<strong>{profile && !profileError
+								? profile.misconceptions.filter(item => item.status !== "resolved").length : "—"}</strong></span><ChevronRight />
+						</Button>
+					</div>
+				)}
+				{agenda && <Dialog label={t("zhiyu.plan")} className="mla-dialog" onClose={() => setAgenda(false)}>
+					<div className="mla-dialog-body">
+						<h2>{t("zhiyu.plan")}</h2>
+						{taskRefs.length === 0 && <p>{t("today.hero.noTasksReason")}</p>}
+						{taskRefs.map(({ item, plan }) => (
+							<div className="mla-agenda-row" key={plan.course_id + item.task_id}>
+								<div><span className="mla-small mla-muted">{courseTitleById.get(plan.course_id)}</span>
+									<p>{item.title}</p></div>
+								<Button size="xs" onClick={() => { setAgenda(false); openCourse(plan.course_id); }}>{t("course.card.view")}</Button>
+							</div>
+						))}
+						<Button onClick={() => setAgenda(false)}>{t("common.close")}</Button>
+					</div>
+				</Dialog>}
 				{mainPending ? (
 					<TodaySkeleton />
 				) : coursesFailed ? (
@@ -432,6 +475,8 @@ export function TodayPage() {
 					</div>
 				) : null}
 
+				<div className="mla-today-next">
+				<div className="mla-next-list">
 				{restTaskRefs.length > 0 && !mainPending && !coursesFailed && !noCourses && !dailyFailed ? (
 					<section className="mla-today-section" aria-labelledby="today-remaining-title">
 						<div className="mla-today-section-head">
@@ -476,6 +521,23 @@ export function TodayPage() {
 					<div className="mla-today-reviews-standalone">{reviewPanel}</div>
 				)}
 
+				</div>
+				<div className="mla-next-list">
+						{!sessionsLoading && visibleSessions.length > 0 && (
+							<section className="mla-footprint">
+								<h2>{t("zhiyu.footprint")}</h2>
+								<p className="mla-small mla-muted">{t("zhiyu.recent")}</p>
+								<div className="mla-week">
+									{week.map(({ day, count }, index) => (
+										<div key={day.toDateString()}>
+											<span>{count}</span>
+											<i aria-hidden="true" style={{ height: (count / maxCount * 76) + "px" }} />
+											<span>{index === 6 ? t("zhiyu.today") : day.toLocaleDateString(currentLocale(), { weekday: "short" })}</span>
+										</div>
+									))}
+								</div>
+							</section>
+						)}
 				<TodayAdvice
 					snapshot={recommendations}
 					loading={recommendationsLoading}
@@ -484,6 +546,8 @@ export function TodayPage() {
 					onOpen={openRecommendation}
 				/>
 
+				</div>
+				</div>
 				<div className={`mla-today-lower${visibleCourses.length === 0 ? " mla-today-lower--solo" : ""}`}>
 					{visibleCourses.length > 0 ? (
 						<TodayCourses

@@ -1,5 +1,25 @@
 {
+  "zhiyu": {
+    "motto": "让每一次学习，都有方向。",
+    "courses": "我的课程",
+    "collapse": "收起侧栏",
+    "expand": "展开侧栏",
+    "tasks": "今日任务",
+    "reviews": "到期复习",
+    "issues": "待解决误区",
+    "footprint": "学习足迹",
+    "recent": "近七天新建的学习会话",
+    "read": "阅读模式",
+    "chat": "对话模式",
+    "coach": "AI 导师",
+    "history": "历史对话",
+    "mode": "学习视图",
+    "plan": "今日计划",
+    "today": "今天"
+  },
   "materials": {
+    "excerpts": "教材原文",
+    "fingerprint": "来源与版本指纹",
     "only": "仅根据课程材料",
     "local": "查找原文只在本机进行。选择 AI 讲解会将关键词和最多三段教材摘录发给模型，可能计费。两者均不写入对话。",
     "query": "输入原文中的连续关键词（2–200 字）",
@@ -67,8 +87,8 @@
   },
   "desktop": {
     "closeDialog": {
-      "title": "关闭 LearnSpace",
-      "message": "要如何关闭 LearnSpace？",
+      "title": "关闭{{product}}",
+      "message": "要如何关闭{{product}}？",
       "detail": "选择“关闭窗口”会让应用继续在后台运行；选择“退出应用”会停止后台服务。勾选“记住我的选择”后，下次将直接使用该选择，也可以在设置 > 通用中修改。",
       "buttons": {
         "hide": "关闭窗口",

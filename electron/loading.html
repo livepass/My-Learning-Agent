@@ -1,47 +1,18 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <title>LearnSpace 启动中…</title>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+  <title>知屿 · 正在启动</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      height: 100vh;
-      background: #0f1117;
-      color: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-    }
-    .logo {
-      font-size: 48px;
-      font-weight: 700;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .subtitle {
-      font-size: 15px;
-      color: #64748b;
-      letter-spacing: 0.05em;
-    }
-    .spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid #1e293b;
-      border-top-color: #6366f1;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    body { margin:0; overflow:hidden; background:#0b1029; color:#cedafa; font:12px "Microsoft YaHei UI",sans-serif; }
+    canvas { width:100vw; height:100vh; display:block; }
+    p { position:absolute; bottom:8%; width:100%; margin:0; text-align:center; letter-spacing:.1em; }
   </style>
+  <script defer src="./loading.js"></script>
 </head>
 <body>
-  <div class="logo">LearnSpace</div>
-  <div class="subtitle">正在启动服务…</div>
-  <div class="spinner"></div>
+  <canvas width="800" height="560" aria-label="知屿 · 让每一次学习，都有方向。"></canvas>
+  <p role="status">正在启动本地服务…</p>
 </body>
 </html>

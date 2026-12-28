@@ -423,7 +423,7 @@ export function TodayEmpty({
 	return (
 		<div className="mla-today-empty">
 			<span className="mla-today-empty-icon">
-				{archived ? <Archive size={22} aria-hidden="true" /> : <BookOpen size={22} aria-hidden="true" />}
+				{archived ? <Archive size={22} aria-hidden="true" /> : <img src="/icons/icon-192.png" alt="" width="64" height="64" />}
 			</span>
 			<h2>{archived ? t("today.courses.allArchived") : t("today.courses.emptyTitle")}</h2>
 			<p>{archived ? t("today.courses.allArchivedHint") : t("today.courses.emptyHint")}</p>

@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "../../i18n/index.js";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getWikiStats } from "../../api/wiki.js";
@@ -26,6 +27,10 @@ export function AboutSettings() {
 
 	return (
 		<SettingsSection title={t("settings.tabs.about")} description={t("settings.sections.about.desc", "服务状态与存储统计")}>
+			<div className="mla-identity">
+				<img src="/icons/icon-192.png" width="72" height="72" alt="" />
+				<div><strong>{PRODUCT_NAME}</strong><p>{t("zhiyu.motto")}</p></div>
+			</div>
 			{/*
 			 * E4.8c: the 64px navigation rail has no room for prose, so the two
 			 * notes that used to sit in the sidebar (what the data is, where it is

@@ -1,12 +1,12 @@
 {
-	"name": "LearnSpace",
-	"short_name": "LearnSpace",
-	"description": "Personal learning agent",
+	"name": "知屿",
+	"short_name": "知屿",
+	"description": "知屿 · 让每一次学习，都有方向。",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
-	"background_color": "#f6f8fa",
-	"theme_color": "#f6f8fa",
+	"background_color": "#f4f6fc",
+	"theme_color": "#f4f6fc",
 	"icons": [
 		{
 			"src": "/icons/icon-192.png",

@@ -228,7 +228,7 @@ function assertContainedFile(path, root, label) {
  *   forbiddenRoots?: Array<string | undefined | null>
  * }} [options]
  * @returns {{
- *   root: string, userData: string, documents: string, sessionData: string,
+ *   root: string, userData: string, documents: string, sessionData: string, legacyUserData: string | null,
  *   temp: string, home: string, appData: string, localAppData: string,
  *   config: string, data: string, learner: string, l2: string, l3: string,
  *   logs: string, sessions: string, skills: string, workspace: string,
@@ -330,13 +330,17 @@ export function resolveSandboxPaths({ env = {}, appPath, resourcesPath, forbidde
  * none of them resolves elsewhere. Called by main.js after the root itself was
  * proven real, and by nothing else. Returns the plan for chaining.
  */
-export function prepareSandboxDirectories(plan) {
+export function prepareSandboxDirectories(plan, { profile = !plan?.legacyUserData } = {}) {
 	if (!plan) throw new Error("sandbox plan is required");
 	mkdirSync(plan.sessionData, { recursive: true });
 	mkdirSync(plan.temp, { recursive: true });
 	mkdirSync(plan.home, { recursive: true });
 	mkdirSync(plan.appData, { recursive: true });
 	mkdirSync(plan.localAppData, { recursive: true });
+	// Pre-creating data/l2 makes an empty migration target look occupied.
+	// Only prepare Chromium paths before the explicit Alpha migration choice.
+	// Verification also checks absent paths through their nearest ancestor.
+	if (!profile) return verifySandboxLayout(plan);
 	mkdirSync(plan.config, { recursive: true });
 	mkdirSync(plan.data, { recursive: true });
 	mkdirSync(plan.learner, { recursive: true });

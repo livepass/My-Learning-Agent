@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ──────────────────────────────────────────────────────────────────────────────
-# scripts/build-linux.sh  —  My Learning Agent 本地 Linux 打包脚本
+# scripts/build-linux.sh  —  知屿 本地 Linux 打包脚本
 #
 # 用法：
 #   ./scripts/build-linux.sh                   # 打包 AppImage（默认）

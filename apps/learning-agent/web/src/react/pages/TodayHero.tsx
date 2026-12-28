@@ -200,27 +200,27 @@ export function TodayHero({
 
 function HeroArt() {
 	return (
-		<svg viewBox="0 0 320 132" fill="none">
+		<svg viewBox="0 0 360 166" fill="none" stroke="currentColor">
 			<defs>
-				<linearGradient id="todayHeroCurve" x1="0" y1="0" x2="320" y2="132" gradientUnits="userSpaceOnUse">
-					<stop stopColor="#fff" stopOpacity=".9" />
-					<stop offset="1" stopColor="#fff" stopOpacity=".28" />
+				<pattern id="zhiyu-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+					<path d="M24 0H0V24" opacity=".18" />
+				</pattern>
+				<linearGradient id="zhiyu-horizon" x2="0" y2="1">
+					<stop stopColor="currentColor" stopOpacity=".18" />
+					<stop offset="1" stopColor="currentColor" stopOpacity="0" />
 				</linearGradient>
 			</defs>
-			<path d="M8 22h304M8 66h304M8 110h304" stroke="#fff" strokeOpacity=".12" strokeDasharray="3 5" />
-			<path
-				d="M18 18c42 2 52 58 84 72 30 13 44-14 66-32 22-18 34-30 56-24 24 6 34 30 60 34"
-				stroke="url(#todayHeroCurve)"
-				strokeWidth="2"
-				strokeLinecap="round"
-			/>
-			<circle cx="18" cy="18" r="4" fill="#fff" fillOpacity=".9" />
-			<circle cx="102" cy="90" r="3.2" fill="#fff" fillOpacity=".75" />
-			<circle cx="168" cy="58" r="3.2" fill="#fff" fillOpacity=".75" />
-			<circle cx="224" cy="34" r="3.2" fill="#fff" fillOpacity=".75" />
-			<circle cx="284" cy="68" r="5" fill="#fff" />
-			<circle cx="284" cy="68" r="11" stroke="#fff" strokeOpacity=".4" />
-			<path d="M284 84v26" stroke="#fff" strokeOpacity=".35" strokeDasharray="3 4" />
+			<rect width="360" height="166" fill="url(#zhiyu-grid)" stroke="none" />
+			<path d="M6 12Q180 272 354 12V166H6Z" fill="url(#zhiyu-horizon)" stroke="none" />
+			{[0, 1, 2, 3, 4, 5].map(n => (
+				<path key={n} d={`M6 ${12+n*18}Q180 ${272-n*18} 354 ${12+n*18}`} opacity={n ? .14 : .95} strokeWidth={n ? 1 : 2} />
+			))}
+			<g stroke="var(--inno-hero-point)" fill="var(--inno-hero-point)">
+				<path d="M34 50L82 101L118 125L143 136L162 141L180 142" strokeWidth="2" fill="none" />
+				{[[34,50],[82,101],[118,125],[143,136],[162,141],[180,142]].map(([cx,cy]) => (
+					<circle key={cx} cx={cx} cy={cy} r="3" />
+				))}
+			</g>
 		</svg>
 	);
 }

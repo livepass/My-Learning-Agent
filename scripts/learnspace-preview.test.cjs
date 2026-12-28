@@ -23,7 +23,7 @@ function preview(pkg) {
   };
 }
 
-test("LearnSpace uses the unified com.learnspace.desktop Windows identity distinct from Alpha", () => {
+test("Zhiyu retains the Beta.1 com.learnspace.desktop Windows identity distinct from Alpha", () => {
   const alpha = structuredClone(current);
   alpha.version = "0.8.0-alpha.6";
   alpha.productName = alpha.build.productName = alpha.build.nsis.shortcutName = "My Learning Agent";
@@ -37,8 +37,14 @@ test("LearnSpace uses the unified com.learnspace.desktop Windows identity distin
   assert.equal(oldIdentity.guid, "07fc62f6-4396-5e45-9e6e-1077ee916183");
   assert.equal(candidate.id, "com.learnspace.desktop");
   assert.notEqual(candidate.guid, oldIdentity.guid);
-  assert.equal(candidate.directory, "LearnSpace");
-  assert.equal(candidate.executable, "LearnSpace.exe");
-  assert.equal(candidate.installer, "LearnSpace-Setup-0.8.0-beta.1-x64.exe");
+  assert.equal(candidate.guid, "3ef91912-d5d7-58e8-a15c-867351656a76");
+  // Check both the builder fallback and our explicit NSIS header override.
+  assert.equal(candidate.directory, "my-learning-agent");
+  assert.equal(current.build.nsis.include, "build/installer.nsh");
+  const header = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", current.build.nsis.include), "utf8");
+  assert.match(header, /^!define \/redef APP_FILENAME "LearnSpace"\r?$/m);
+  assert.equal(current.build.nsis.shortcutName, "知屿");
+  assert.equal(candidate.executable, "知屿.exe");
+  assert.equal(candidate.installer, "知屿-Setup-" + current.version + "-x64.exe");
   assert.equal(current.build.nsis.deleteAppDataOnUninstall, false);
 });

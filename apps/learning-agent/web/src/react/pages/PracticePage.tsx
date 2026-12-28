@@ -1732,7 +1732,7 @@ export function PracticePage() {
 						</section>
 					) : null}
 
-					<section className="mla-card" aria-labelledby="practice-feedback">
+					<section className="mla-card mla-practice-evidence" aria-labelledby="practice-feedback">
 						<div className="mla-card-header">
 							<h2 id="practice-feedback">{t("practice.evidence.title")}</h2>
 							{attemptCompleted ? (

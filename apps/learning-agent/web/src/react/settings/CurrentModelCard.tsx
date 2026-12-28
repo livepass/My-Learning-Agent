@@ -5,7 +5,8 @@ import { verifyCurrentModel, type ModelVerifyResult } from "../../api/settings.j
 import { settingsStore } from "../../stores/settings-store.js";
 import type { InnoModelInfo, InnoSettings } from "../../types/settings.js";
 import { useStoreSnapshot } from "../hooks.js";
-import { IconButton, Select, SelectContent, SelectOption, SelectTrigger, SelectValue } from "../ui/index.js";
+import { ProviderIcon } from "./AddProviderWizard.js";
+import { Button, Select, SelectContent, SelectOption, SelectTrigger, SelectValue } from "../ui/index.js";
 import { SettingsCard } from "./primitives.js";
 import { decodeModelKey, encodeModelKey, formatTokens } from "./shared.js";
 import { findPreset } from "./provider-presets.js";
@@ -115,8 +116,10 @@ export function CurrentModelCard({ settings }: { settings: InnoSettings }) {
 		: "";
 
 	return (
-		<SettingsCard>
+		<SettingsCard className="mla-model-highlight">
 			<div className="flex flex-wrap items-start justify-between gap-4">
+				<div className="mla-current-vendor">
+				{current && findPreset(current.provider) ? <ProviderIcon providerId={current.provider} size={40} /> : null}
 				<div className="min-w-0">
 					<h3 className="text-xs font-medium text-[var(--inno-text-muted)]">{t("settings.models.currentModel", "当前模型")}</h3>
 					{current ? (
@@ -143,6 +146,7 @@ export function CurrentModelCard({ settings }: { settings: InnoSettings }) {
 					)}
 				</div>
 
+				</div>
 				<div className="flex flex-wrap items-center gap-2">
 					<Select
 						value={current ? encodeModelKey(current.provider, current.id) : ""}
@@ -170,7 +174,7 @@ export function CurrentModelCard({ settings }: { settings: InnoSettings }) {
 						</SelectContent>
 					</Select>
 					<ReadinessChip readiness={readiness} />
-					<IconButton
+					<Button variant="primary"
 						size="sm"
 						aria-label={t("settings.models.verifyAction", "重新检测当前模型")}
 						title={t("settings.models.verifyAction", "重新检测当前模型")}
@@ -178,7 +182,8 @@ export function CurrentModelCard({ settings }: { settings: InnoSettings }) {
 						onClick={() => void handleVerify()}
 					>
 						<RefreshCw size={14} className={readiness.state === "checking" ? "animate-spin" : ""} />
-					</IconButton>
+					{t("settings.models.verifyAction", "重新检测当前模型")}
+					</Button>
 				</div>
 			</div>
 

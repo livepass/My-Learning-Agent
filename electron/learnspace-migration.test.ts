@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { prepareSandboxDirectories, resolveSandboxPaths } from "./sandbox.js";
 import { CourseStore } from "../apps/learning-agent/src/courses/course-store.js";
 import {
   MIGRATION_JOURNAL_FILE,
@@ -107,6 +108,42 @@ async function seedAlphaHome(base = sourceHome) {
 }
 
 describe("learnspace-migration", () => {
+  it("leaves the target available for an explicit migration after sandbox startup", async () => {
+    await seedAlphaHome();
+    const documents = join(tempBase, "Documents");
+    await mkdir(targetHome);
+    await mkdir(documents);
+    const plan = resolveSandboxPaths({ env: {
+      INNO_DESKTOP_SANDBOX_ROOT: tempBase,
+      INNO_DESKTOP_SANDBOX_DOCUMENTS: documents,
+      INNO_DESKTOP_SANDBOX_USERDATA: targetHome,
+      INNO_DESKTOP_SANDBOX_LEGACY_USERDATA: sourceHome,
+    } })!;
+    prepareSandboxDirectories(plan);
+    expect((await inspectAlphaMigration({ sourceHome, targetHome })).state).toBe("ready_to_offer");
+    expect(existsSync(plan.sessionData)).toBe(true);
+    const result = await runAlphaMigration({ sourceHome, targetHome, isSourceProcessRunning: async () => false });
+    expect(result.migrated).toBe(true);
+    prepareSandboxDirectories(plan, { profile: true });
+    expect(existsSync(plan.logs)).toBe(true);
+    expect((await inspectAlphaMigration({ sourceHome, targetHome })).state).toBe("already_migrated");
+  });
+
+  it("preserves a real target conflict when a sandbox supplies an Alpha source", async () => {
+    await seedAlphaHome();
+    const documents = join(tempBase, "Documents");
+    await mkdir(documents);
+    await writeJson(join(targetHome, "data", "learner", "existing.json"), { test: true });
+    const plan = resolveSandboxPaths({ env: {
+      INNO_DESKTOP_SANDBOX_ROOT: tempBase,
+      INNO_DESKTOP_SANDBOX_DOCUMENTS: documents,
+      INNO_DESKTOP_SANDBOX_USERDATA: targetHome,
+      INNO_DESKTOP_SANDBOX_LEGACY_USERDATA: sourceHome,
+    } })!;
+    prepareSandboxDirectories(plan);
+    expect((await inspectAlphaMigration({ sourceHome, targetHome })).state).toBe("conflict");
+  });
+
   it("reports no_source on a fresh install", async () => {
     const res = await inspectAlphaMigration({ sourceHome, targetHome });
     expect(res.state).toBe("no_source");

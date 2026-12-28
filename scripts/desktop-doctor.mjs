@@ -38,9 +38,9 @@ function sha256(file) {
 const productName = (() => {
 	try {
 		const pkg = readJson("package.json");
-		return pkg.build?.productName || pkg.productName || "LearnSpace";
+		return pkg.build?.productName || pkg.productName || "知屿";
 	} catch {
-		return "LearnSpace";
+		return "知屿";
 	}
 })();
 lines.push(`${productName} — desktop preflight`);

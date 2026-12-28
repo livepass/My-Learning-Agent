@@ -49,6 +49,7 @@ vi.mock("../../api/learning.js", async () => {
 
 const coursesApi = vi.hoisted(() => ({
 	listCourses: vi.fn(),
+	materialAnswer: vi.fn(),
 	createCourse: vi.fn(),
 	getSessionCourseContext: vi.fn(),
 	startCourseLearning: vi.fn(),
@@ -248,6 +249,25 @@ describe("learn action entry (E5.1)", () => {
 		expect(sendSpy).not.toHaveBeenCalled();
 	});
 
+	it("drops consent given before course resolution and keeps the first click for the resolved scope", async () => {
+		let resolve!: (data: ReturnType<typeof actionContext>) => void;
+		learnerApi.getLearningActionContext.mockReturnValueOnce(new Promise(done => { resolve = done; }));
+		setUrl(ACTION_URL);
+		render(<LearnPage />);
+		const permission = () => screen.getByRole("switch", { name: "允许 AI 对话使用模型知识" });
+		fireEvent.click(permission());
+		await act(async () => { resolve(actionContext()); });
+		const start = await screen.findByRole("button", { name: /开始针对性学习/ });
+		expect(permission().getAttribute("aria-checked")).toBe("false");
+		fireEvent.click(start);
+		expect(coursesApi.startCourseLearning).not.toHaveBeenCalled();
+		expect(sendSpy).not.toHaveBeenCalled();
+		fireEvent.click(permission());
+		expect(permission().getAttribute("aria-checked")).toBe("true");
+		fireEvent.click(start);
+		await waitFor(() => expect(sendSpy).toHaveBeenCalledTimes(1));
+	});
+
 	it("starts the course conversation and sends the targeted teaching turn only on confirmation", async () => {
 		setUrl(ACTION_URL);
 		render(<LearnPage />);
@@ -330,6 +350,28 @@ describe("learn action entry (E5.1)", () => {
 		expect(intent?.misconceptionId).toBeUndefined();
 	});
 
+
+	it("keeps material evidence outside the chat log and clears it when the query changes", async () => {
+		setUrl("page=learn&session=s_new.jsonl");
+		sessionsStore.currentSessionId = "s_new.jsonl";
+		coursesApi.materialAnswer.mockResolvedValueOnce({
+			status: "ok", course_id: "course_english",
+			results: [{ id: "S1", source_id: "source_en", ordinal: 2, version: "v1", title: "词汇", excerpt: "词汇摘录" }],
+		});
+		render(<LearnPage />);
+		const query = await screen.findByRole("textbox", { name: /输入原文中的连续关键词/ });
+		fireEvent.change(query, { target: { value: "词汇" } });
+		fireEvent.click(screen.getByRole("button", { name: "查找原文" }));
+		const excerpt = await screen.findByText("词汇摘录");
+		expect(excerpt.closest(".mla-chat-scroll")).toBeTruthy();
+		expect(excerpt.closest(".mla-message-assistant")).toBeNull();
+		fireEvent.click(screen.getByText("对话模式"));
+		expect(screen.getByText("词汇摘录")).toBe(excerpt);
+		expect(coursesApi.materialAnswer).toHaveBeenCalledTimes(1);
+		expect(sendSpy).not.toHaveBeenCalled();
+		fireEvent.change(query, { target: { value: "新词" } });
+		expect(screen.queryByText("词汇摘录")).toBeNull();
+	});
 
 	it("does not show the verification offer for an ordinary teaching conversation", async () => {
 		setUrl("page=learn&session=s_new.jsonl");

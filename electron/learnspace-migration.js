@@ -274,6 +274,7 @@ async function findLockFiles(dir, depth = 0) {
  * Strictly read-only quiescence check: never opens any file in `sourceHome`
  * with write access. Checks running Alpha process plus `*.lock` /
  * `*.writer.lock` files under `config/` and `data/`.
+ * @param {{ sourceHome: string, isSourceProcessRunning?: (sourceHome: string) => Promise<boolean> }} options
  */
 export async function checkSourceQuiescence({ sourceHome, isSourceProcessRunning = detectRunningAlphaProcess }) {
   if (await isSourceProcessRunning(sourceHome)) {
@@ -471,6 +472,10 @@ function buildRedactedMarker({ at, fileCount, totalBytes, summary }) {
 /**
  * Execute a strictly read-only, whitelist-copied, SHA-256 + domain verified,
  * journal-committed migration from Alpha (`My Learning Agent`) to LearnSpace.
+ * @param {{ sourceHome: string, targetHome: string, now?: () => Date,
+ *   isSourceProcessRunning?: (sourceHome: string) => Promise<boolean>,
+ *   fsOps?: { copyFile?: typeof copyFile, rename?: typeof rename, writeFile?: typeof writeFile }
+ * }} options
  */
 export async function runAlphaMigration({
   sourceHome,

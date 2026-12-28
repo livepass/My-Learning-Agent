@@ -1,5 +1,5 @@
 import { sessionDisplayName } from "../session-display-name.js";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { appStore } from "../../stores/app-store.js";
 import { learningStore } from "../../stores/learning-store.js";
@@ -8,7 +8,7 @@ import { coursesStore } from "../../stores/courses-store.js";
 import { chatStore } from "../../stores/chat-store.js";
 import { learnWorkbenchStore } from "../../stores/learn-workbench-store.js";
 import { useStoreSnapshot } from "../hooks.js";
-import { Button, Dialog, Input, Switch } from "../ui/index.js";
+import { Button, Dialog, Input, SegmentedControl, Switch } from "../ui/index.js";
 import { LearningWorkspace, type LearningBlock, type LearningReadOnlyReason } from "../LearningWorkspace.js";
 import { CreateCourseDialog } from "../courses/CreateCourseDialog.js";
 import { navigate } from "../shell/navigation.js";
@@ -87,7 +87,7 @@ export function LearnPage() {
 	const sessionContexts = useStoreSnapshot(coursesStore, () => coursesStore.sessionContexts);
 
 	const [createOpen, setCreateOpen] = useState(false);
-	const [showHistory, setShowHistory] = useState(false);
+	const [welcomeHistory, setWelcomeHistory] = useState(false);
 	const [showUnclassified, setShowUnclassified] = useState(false);
 	/**
 	 * E4.9g-P2-3: which conversation the learning-context sheet belongs to.
@@ -177,7 +177,9 @@ export function LearnPage() {
 		: actionContext;
 	const actionData = effectiveActionContext.data?.status === "ok" ? effectiveActionContext.data : null;
 	const actionScope = JSON.stringify([learnAction, actionData?.course?.course_id]);
-	useEffect(() => { setAiActionScope(null); }, [actionScope]);
+	// A passive reset can run after the first click on a newly resolved course
+	// and undo that explicit choice. Clear the old scope before interaction.
+	useLayoutEffect(() => { setAiActionScope(null); }, [actionScope]);
 	useEffect(() => {
 		setActionContextOverride(null);
 	}, [learnAction?.conceptId, learnAction?.action, learnAction?.courseId]);
@@ -360,6 +362,8 @@ export function LearnPage() {
 	}, []);
 	const narrowViewport = viewport.narrow;
 	const historyIsDrawer = viewport.drawer;
+	const [mode, setMode] = useState<"read" | "chat">("read");
+	const [showHistory, setShowHistory] = useState(false);
 	/**
 	 * A drawer that is open when the window grows into the permanent rail must
 	 * not leave a stray backdrop behind: the class that shows it is meaningless
@@ -692,13 +696,13 @@ export function LearnPage() {
 	/** Back to the course picker; closes the open conversation without deleting it. */
 	const goHome = () => {
 		setMobileNavOpen(false);
-		setShowHistory(false);
+		setWelcomeHistory(false);
 		if (learnWorkbenchStore.courseId) learnWorkbenchStore.selectCourse(null);
 		else learnWorkbenchStore.beginConversation();
 	};
 
 	const chooseCourse = (targetCourseId: string) => {
-		setShowHistory(false);
+		setWelcomeHistory(false);
 		learnWorkbenchStore.selectCourse(targetCourseId);
 	};
 
@@ -972,13 +976,13 @@ export function LearnPage() {
 			sessions={sessions}
 			courseConversations={courseConversations}
 			unclassifiedSessions={unclassifiedSessions}
-			showHistory={showHistory}
+			showHistory={welcomeHistory}
 			showUnclassified={showUnclassified}
 			archiveEntryCount={archiveEntryCount}
 			onSelectCourse={chooseCourse}
 			onCreateCourse={() => setCreateOpen(true)}
 			onRetryCourses={() => void coursesStore.loadCourses()}
-			onToggleHistory={() => setShowHistory((value) => !value)}
+			onToggleHistory={() => setWelcomeHistory((value) => !value)}
 			onToggleUnclassified={() => setShowUnclassified((value) => !value)}
 			onOpenArchive={openArchive}
 			onSwitchCourse={goHome}
@@ -1123,7 +1127,7 @@ export function LearnPage() {
 	) : null;
 
 	return (
-		<div className={`mla-learn${historyIsDrawer && mobileNavOpen ? " mla-learn--nav-open" : ""}`}>
+		<div data-mode={mode} data-history={!historyIsDrawer && showHistory} className={`mla-learn${historyIsDrawer && mobileNavOpen ? " mla-learn--nav-open" : ""}`}>
 			<button
 				type="button"
 				className="mla-learn-nav-backdrop"
@@ -1160,6 +1164,17 @@ export function LearnPage() {
 			/>
 
 			<section className="mla-chat-card" aria-label={t("learn.sidebar.chatAria")}>
+				<div className="mla-view-controls">
+					<SegmentedControl<"read" | "chat">
+						value={mode} onValueChange={setMode} ariaLabel={t("zhiyu.mode")}
+						items={[{ value: "read", label: t("zhiyu.read") }, { value: "chat", label: t("zhiyu.chat") }]}
+					/>
+					{!historyIsDrawer && mode === "read" && (
+						<Button size="xs" variant="ghost" aria-expanded={showHistory} onClick={() => setShowHistory(open => !open)}>
+							{t("zhiyu.history")}
+						</Button>
+					)}
+				</div>
 				<LearnCourseBar
 					course={barCourse}
 					courses={activeCourses}

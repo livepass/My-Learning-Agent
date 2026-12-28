@@ -9,25 +9,25 @@
 
 /* ─── Light (default) ─── */
 :root[data-theme="light"] {
-	--inno-background: #ffffff;
-	--inno-surface: #ffffff;
-	--inno-surface-muted: #f1f4f9;
-	--inno-surface-raised: #fbfcfe;
-	--inno-sidebar-bg: #f8fafd;
+	--inno-background: #fff;
+	--inno-surface: #fff;
+	--inno-surface-muted: #f4f6fc;
+	--inno-surface-raised: #f9faff;
+	--inno-sidebar-bg: #fff;
 	--inno-sidebar-expanded-bg: #f8fafd;
 	--inno-sidebar-preview-bg: #f5f7fa;
-	--inno-sidebar-active: #dde3ea;
-	--inno-chat-bg: #ffffff;
+	--inno-sidebar-active: #edf0ff;
+	--inno-chat-bg: #fff;
 	--inno-window-chrome-bg: #f8fafd;
-	--inno-workspace-bg: #f8fafd;
-	--inno-workspace-chrome: #f1f4f9;
-	--inno-border: #e5e9f0;
-	--inno-border-strong: #d5dae2;
-	--inno-text: #1f1f1f;
-	--inno-text-muted: #444746;
-	--inno-text-subtle: #5f6368;
-	--inno-accent: #0b57d0;
-	--inno-accent-soft: #e8f0fe;
+	--inno-workspace-bg: #f4f6fc;
+	--inno-workspace-chrome: #edf0ff;
+	--inno-border: #e2e7f2;
+	--inno-border-strong: #c8d1e7;
+	--inno-text: #162344;
+	--inno-text-muted: #41506d;
+	--inno-text-subtle: #5e6d8a;
+	--inno-accent: #4051c9;
+	--inno-accent-soft: #edf0ff;
 	--inno-tech: #0b57d0;
 	--inno-success: #137333;
 	--inno-warning: #b06000;
@@ -41,52 +41,55 @@
 	--inno-grid-color: rgba(31, 35, 40, 0.025);
 
 	/* Brand & decorative tokens (InnoSpark harness) */
-	--inno-brand-1: #6b93ff;
+	--inno-brand-1: #8798ff;
 	--inno-brand-2: #584cff;
 	/* Today (B) — decorative course covers, hero surface and loading skeleton.
 	   These are never used for status or actions. */
-	--inno-cover-1: #4f46e5;
-	--inno-cover-2: #0f8a80;
-	--inno-cover-3: #a86412;
-	--inno-hero-from: #372cba;
-	--inno-hero-to: #7361e6;
+	--inno-cover-1: #4254cf;
+	--inno-cover-2: #167e79;
+	--inno-cover-3: #b85924;
+	--inno-hero-from: #3143b0;
+	--inno-hero-to: #515fe1;
 	--inno-skeleton-base: #e4e8ef;
 	--inno-skeleton-hi: #f7f8fa;
-	--inno-user-bubble-bg: #e9eef6;
-	--inno-card-bg: #ffffff;
-	--inno-chip-bg: #f1f4f9;
-	--inno-primary-bg: #1f1f1f;
-	--inno-primary-fg: #ffffff;
-	--inno-primary-bg-hover: #000000;
-	--inno-send-bg: #1f1f1f;
-	--inno-send-fg: #ffffff;
-	--inno-send-bg-hover: #000000;
+	--inno-user-bubble-bg: #edf0ff;
+	--inno-card-bg: #fff;
+	--inno-chip-bg: #edf0ff;
+	--inno-primary-bg: #3e4dce;
+	--inno-primary-fg: #fff;
+	--inno-primary-bg-hover: #3442b7;
+	--inno-send-bg: #3e4dce;
+	--inno-send-fg: #fff;
+	--inno-send-bg-hover: #3442b7;
 	--inno-shadow-composer: 0 1px 3px rgba(60, 64, 67, 0.18), 0 4px 12px rgba(60, 64, 67, 0.10);
+	--inno-hero-ink: #fff;
+	--inno-hero-point: #ffdb86;
+	--inno-mentor: #216550;
 	color-scheme: light;
 }
 
 /* ─── Dark ─── */
 :root[data-theme="dark"] {
-	--inno-background: #171717;
-	--inno-surface: #303030;
-	--inno-surface-muted: #3a3a3a;
-	--inno-surface-raised: #383838;
-	--inno-sidebar-bg: #202020;
+	--inno-background: #1a2236;
+	--inno-surface: #1a2236;
+	--inno-surface-muted: #202a40;
+	--inno-surface-raised: #171e2e;
+	--inno-sidebar-bg: #171e2e;
 	--inno-sidebar-expanded-bg: #252525;
 	--inno-sidebar-preview-bg: #202020;
 	--inno-sidebar-rail-bg: #282828;
-	--inno-sidebar-active: #3a3a3a;
-	--inno-chat-bg: #171717;
+	--inno-sidebar-active: #293254;
+	--inno-chat-bg: #1a2236;
 	--inno-window-chrome-bg: #282828;
-	--inno-workspace-bg: #202020;
-	--inno-workspace-chrome: #2c2c2c;
-	--inno-border: #3b3b3b;
-	--inno-border-strong: #555555;
-	--inno-text: #ececec;
-	--inno-text-muted: #c5c5c5;
-	--inno-text-subtle: #979797;
-	--inno-accent: #aecbfa;
-	--inno-accent-soft: #2d333c;
+	--inno-workspace-bg: #101420;
+	--inno-workspace-chrome: #171e2e;
+	--inno-border: #303a52;
+	--inno-border-strong: #465475;
+	--inno-text: #edf2ff;
+	--inno-text-muted: #c3cee7;
+	--inno-text-subtle: #adb9d3;
+	--inno-accent: #b2beff;
+	--inno-accent-soft: #293254;
 	--inno-tech: #aecbfa;
 	--inno-success: #8bd3a0;
 	--inno-warning: #f7bd55;
@@ -101,24 +104,27 @@
 	--inno-grid-color: rgba(255, 255, 255, 0.035);
 
 	/* Brand & decorative tokens (InnoSpark harness) */
-	--inno-brand-1: #8ab4f8;
+	--inno-brand-1: #6274e6;
 	--inno-brand-2: #c58af9;
 	/* Today (B) — dark counterparts; covers stay distinguishable from surfaces. */
-	--inno-cover-1: #6d63d8;
-	--inno-cover-2: #178f85;
-	--inno-cover-3: #a86d22;
-	--inno-hero-from: #2f2780;
-	--inno-hero-to: #5b4bd0;
+	--inno-cover-1: #4957ca;
+	--inno-cover-2: #166c69;
+	--inno-cover-3: #994924;
+	--inno-hero-from: #242f85;
+	--inno-hero-to: #4451ca;
 	--inno-skeleton-base: #24282e;
 	--inno-skeleton-hi: #30363e;
-	--inno-user-bubble-bg: #303030;
-	--inno-card-bg: #2a2a2a;
-	--inno-chip-bg: #383838;
-	--inno-primary-bg: #e6e9ed;
-	--inno-primary-fg: #1d2024;
-	--inno-primary-bg-hover: #ffffff;
-	--inno-send-bg: #e8eaed;
-	--inno-send-fg: #1d2024;
-	--inno-send-bg-hover: #ffffff;
+	--inno-user-bubble-bg: #293254;
+	--inno-card-bg: #1a2236;
+	--inno-chip-bg: #293254;
+	--inno-primary-bg: #4958dd;
+	--inno-primary-fg: #fff;
+	--inno-primary-bg-hover: #5463e5;
+	--inno-send-bg: #4958dd;
+	--inno-send-fg: #fff;
+	--inno-send-bg-hover: #5463e5;
+	--inno-hero-ink: #fff;
+	--inno-hero-point: #ffdb86;
+	--inno-mentor: #8cd6bc;
 	color-scheme: dark;
 }

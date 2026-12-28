@@ -140,6 +140,15 @@ function userDataHome() {
   return join(homedir(), DESKTOP_HOME_DIR_NAME);
 }
 
+// Electron derives both paths from productName. Keep the Beta.1 profile
+// before requesting the single-instance lock, without touching sandbox or custom paths.
+if (!sandboxPlan && app.getPath("userData") === join(app.getPath("appData"), "知屿")) {
+  const stableHome = join(app.getPath("appData"), DESKTOP_HOME_DIR_NAME);
+  const defaultSession = app.getPath("sessionData") === app.getPath("userData");
+  mkdirSync(stableHome, { recursive: true });
+  app.setPath("userData", stableHome);
+  if (defaultSession) app.setPath("sessionData", stableHome);
+}
 const innoHome = userDataHome();
 const configDir = join(innoHome, "config");
 const configPath = join(configDir, "config.json");
@@ -317,8 +326,8 @@ ipcMain.handle("inno-set-theme-preference", (event, preference) => {
 });
 
 let closeDialogCopy = {
-  title: "关闭 LearnSpace",
-  message: "要如何关闭 LearnSpace？",
+  title: "关闭知屿",
+  message: "要如何关闭知屿？",
   detail: "选择“关闭窗口”会让应用继续在后台运行；选择“退出应用”会停止后台服务。勾选“记住我的选择”后，下次将直接使用该选择，也可以在设置 > 通用中修改。",
   buttons: {
     hide: "关闭窗口",
@@ -501,12 +510,13 @@ function openSearchWindow(theme = "light") {
   }
 
   const window = new BrowserWindow({
+    icon: resolveTrayIconPath({ isDev, resourcesPath: process.resourcesPath, moduleDir: __dirname }),
     width: 800,
     height: 640,
     center: true,
     minWidth: 560,
     minHeight: 420,
-    title: "LearnSpace Search",
+    title: "知屿 · 搜索",
     modal: false,
     titleBarStyle: process.platform === "darwin" ? "hidden" : undefined,
     trafficLightPosition: process.platform === "darwin" ? { x: 16, y: 12 } : undefined,
@@ -649,11 +659,12 @@ ipcMain.handle("inno-window-width-capacity", (event, side) => {
 function openLoadingWindow() {
   if (loadingWindow && !loadingWindow.isDestroyed()) return;
   loadingWindow = new BrowserWindow({
+    icon: resolveTrayIconPath({ isDev, resourcesPath: process.resourcesPath, moduleDir: __dirname }),
     width: 400,
     height: 280,
     resizable: false,
     frame: false,
-    backgroundColor: "#0f1117",
+    backgroundColor: "#0b1029",
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
   loadingWindow.loadFile(join(__dirname, "loading.html"));
@@ -831,12 +842,13 @@ function openMainWindow() {
   const bounds = restoredWindowBounds();
 
   mainWindow = new BrowserWindow({
+    icon: resolveTrayIconPath({ isDev, resourcesPath: process.resourcesPath, moduleDir: __dirname }),
     ...bounds,
     // Match the 560px chat minimum plus the persistent 52px desktop rail.
     // The old native 800px floor blocked shrinking before renderer layout ran.
     minWidth: 612,
     minHeight: 600,
-    title: "LearnSpace",
+    title: "知屿",
     // Keep the macOS traffic lights, but let the renderer own the area below
     // them so the app no longer gets the separate native title-bar strip.
     titleBarStyle: process.platform === "darwin" ? "hidden" : undefined,
@@ -1093,7 +1105,7 @@ async function reportStartupFailure(message) {
   try {
     const result = await dialog.showMessageBox({
       type: "error",
-      title: "LearnSpace 启动失败",
+      title: "知屿启动失败",
       message: "本地学习服务未能启动",
       detail: `${message}\n\n日志目录：${logsDir}`,
       buttons: ["重试", "打开日志目录", "退出应用"],
@@ -1537,12 +1549,12 @@ function createTray() {
     return;
   }
   tray = new Tray(image);
-  tray.setToolTip("LearnSpace");
+  tray.setToolTip("知屿");
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: "打开 LearnSpace", click: showMainWindow },
+      { label: "打开知屿", click: showMainWindow },
       { type: "separator" },
-      { label: "退出", click: () => quitApplication() },
+      { label: "退出知屿", click: () => quitApplication() },
     ]),
   );
   tray.on("click", showMainWindow);
@@ -1594,7 +1606,7 @@ async function offerAlphaMigration() {
       type: "question",
       title: "发现旧版 My Learning Agent 数据",
       message: "检测到旧版 My Learning Agent 的学习数据",
-      detail: "LearnSpace 可以将课程、教材资料、学习记录、技能与模型配置只读复制到新目录，原目录保持完全不动。\n\n说明：\n• 浏览器本地主题与语言偏好需在新版重新设置；\n• 若存在系统加密凭据，可能需要重新输入；\n• 迁移校验通过并在 LearnSpace 确认课程完整后，您可手动卸载旧版“My Learning Agent”。",
+      detail: "知屿可以将课程、教材资料、学习记录、技能与模型配置只读复制到新目录，原目录保持完全不动。\n\n说明：\n• 浏览器本地主题与语言偏好需在新版重新设置；\n• 若存在系统加密凭据，可能需要重新输入；\n• 迁移校验通过并在知屿确认课程完整后，您可手动卸载旧版“My Learning Agent”。",
       buttons: ["迁移旧版数据", "全新开始（暂不迁移）"],
       defaultId: 0,
       cancelId: 1,
@@ -1712,6 +1724,8 @@ async function bootstrap() {
   if (!alphaMigrated) {
     await offerLegacyImport();
   }
+  // Complete deferred sandbox setup after migration or an explicit decline.
+  if (sandboxPlan?.legacyUserData) prepareSandboxDirectories(sandboxPlan, { profile: true });
   ensureConfig();
   void startServer();
 }

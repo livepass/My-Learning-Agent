@@ -1,5 +1,25 @@
 {
+  "zhiyu": {
+    "motto": "Find your direction, one lesson at a time.",
+    "courses": "My courses",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "tasks": "Today’s tasks",
+    "reviews": "Due reviews",
+    "issues": "Open misconceptions",
+    "footprint": "Activity",
+    "recent": "New learning sessions over the last seven days",
+    "read": "Reading",
+    "chat": "Chat",
+    "coach": "AI tutor",
+    "history": "History",
+    "mode": "Learning view",
+    "plan": "Daily plan",
+    "today": "Today"
+  },
   "materials": {
+    "excerpts": "Source excerpts",
+    "fingerprint": "Source and version fingerprint",
     "only": "Course materials only",
     "local": "Lookup stays local. An AI lesson sends your keyword and up to three excerpts to the model and may incur costs. Neither is added to chat.",
     "query": "Exact phrase from the text (2–200 characters)",
@@ -67,8 +87,8 @@
   },
   "desktop": {
     "closeDialog": {
-      "title": "Close LearnSpace",
-      "message": "How would you like to close LearnSpace?",
+      "title": "Close {{product}}",
+      "message": "How would you like to close {{product}}?",
       "detail": "Choose “Close window” to keep the app running in the background, or “Quit app” to stop the background service. Check “Remember my choice” to use it next time. You can change it later in Settings > General.",
       "buttons": {
         "hide": "Close window",

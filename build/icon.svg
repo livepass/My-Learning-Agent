@@ -1,17 +1,25 @@
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <clipPath id="squircle">
-      <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#squircle)">
-    <rect x="0" y="0" width="1024" height="1024" fill="#ffffff"/>
-    <rect x="0" y="0" width="1024" height="1024" fill="none" stroke="#e2e8f0" stroke-width="16"/>
-  </g>
-  <text x="512" y="512"
-        font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif"
-        font-size="460" font-weight="700"
-        fill="#1e293b"
-        text-anchor="middle" dominant-baseline="central"
-        letter-spacing="-10">IA</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 40 40">
+<title>知屿</title>
+<!-- lucide-react v1.17.0
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. -->
+<defs><linearGradient id="sea" x2="1" y2="1"><stop stop-color="#697aff"/><stop offset="1" stop-color="#3440c7"/></linearGradient></defs>
+<rect width="40" height="40" rx="12.4" fill="url(#sea)"/>
+<g transform="translate(7 7) scale(1.083333)" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6">
+<path d="M10 2v15" fill="none"/>
+<path d="M7 22a4 4 0 0 1-4-4 1 1 0 0 1 1-1h16a1 1 0 0 1 1 1 4 4 0 0 1-4 4z" fill="#adf2ff" stroke="#adf2ff"/>
+<path d="M9.159 2.46a1 1 0 0 1 1.521-.193l9.977 8.98A1 1 0 0 1 20 13H4a1 1 0 0 1-.824-1.567z" fill="white" fill-opacity=".26"/>
+</g></svg>

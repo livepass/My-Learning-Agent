@@ -34,7 +34,7 @@ const lines = [];
 
 const rootPkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8"));
 const version = rootPkg.version;
-const productName = rootPkg.build?.productName || rootPkg.productName || "LearnSpace";
+const productName = rootPkg.build?.productName || rootPkg.productName || "知屿";
 const artifactTemplate = rootPkg.build?.nsis?.artifactName || `${productName.replace(/\s+/g, "-")}-Setup-\${version}-x64.\${ext}`;
 const expectedInstaller = artifactTemplate
 	.replaceAll("${version}", version)
@@ -112,6 +112,8 @@ if (existsSync(UNPACKED)) {
 
 	const runtimeFiles = [
 		"electron/main.js",
+		"electron/loading.html",
+		"electron/loading.js",
 		"electron/preload.cjs",
 		"apps/learning-agent/dist/server.js",
 		"apps/learning-agent/web/dist/index.html",
@@ -130,7 +132,12 @@ if (existsSync(UNPACKED)) {
 	}
 	try {
 		const external = require("./third-party-notices.cjs")(ROOT, RESOURCES);
-		installerNoticeHashes = require("./installer-notices.cjs")(ROOT, installer, UNPACKED, external);
+		// Verify the actual NSIS payload, including the renamed app and its icon license.
+		const sailLicense = "resources/SAILBOAT-LICENSE.txt";
+		if (!readFileSync(join(UNPACKED, sailLicense)).equals(readFileSync(join(ROOT, "build", "SAILBOAT-LICENSE.txt"))))
+			throw new Error("Sailboat license mismatch");
+		installerNoticeHashes = require("./installer-notices.cjs")(ROOT, installer, UNPACKED,
+			[...external, productName + ".exe", "resources/icon.png", sailLicense]);
 		ok("第三方许可正文、索引和分发文件一致");
 	} catch (error) {
 		const detail = error instanceof Error && !/[A-Za-z]:[\\/]|\\\\/.test(error.message)
@@ -167,7 +174,7 @@ if (existsSync(UNPACKED)) {
 			const hit = archiveEntries.find((entry) => entry === prefix || entry.startsWith(`${prefix}/`));
 			if (hit) bad(`安装包包含不应分发的内容：${label}（app.asar:${hit}）`);
 		}
-		const oldInstaller = archiveEntries.find((entry) => /(^|\/)(My-Learning-Agent|LearnSpace)-Setup-.*\.exe$/i.test(entry));
+		const oldInstaller = archiveEntries.find((entry) => /(^|\/)(My-Learning-Agent|LearnSpace|知屿)-Setup-.*\.exe$/i.test(entry));
 		if (oldInstaller) bad(`安装包包含旧版安装程序：app.asar:${oldInstaller}`);
 	} else {
 		for (const [relative, label] of forbidden) {
@@ -232,16 +239,22 @@ if (existsSync(UNPACKED)) {
 // 5. Signature status --------------------------------------------------------
 let signature = "unsigned";
 try {
-	const output = execFileSync("powershell", [
+	// Windows PowerShell cannot load its signature cmdlet from an inherited
+	// PowerShell 7 module path. Scope the inbox module directory to this probe.
+	const ps = join(process.env.SystemRoot, "System32", "WindowsPowerShell", "v1.0");
+	const output = execFileSync(join(ps, "powershell.exe"), [
 		"-NoProfile", "-NonInteractive", "-Command",
-		`(Get-AuthenticodeSignature -LiteralPath '${installer.replace(/'/g, "''")}').Status`,
-	], { encoding: "utf-8", timeout: 60_000 }).trim();
+		"(Get-AuthenticodeSignature -LiteralPath $env:INSTALLER_TO_CHECK -ErrorAction Stop).Status",
+	], {
+		env: { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, PSModulePath: join(ps, "Modules"), INSTALLER_TO_CHECK: installer },
+		windowsHide: true, encoding: "utf-8", timeout: 60_000,
+	}).trim();
 	if (output) signature = output;
 } catch {
 	signature = "unknown";
 }
 if (signature === "Valid") ok("数字签名：Valid");
-else warn(`数字签名：${signature}（内部 Alpha 包，Windows 可能显示安全提示）`);
+else warn(`数字签名：${signature}（内部候选包，Windows 可能显示安全提示）`);
 
 // 6. Manifests ---------------------------------------------------------------
 // The Git state below is read at *verification* time and is named as such. It

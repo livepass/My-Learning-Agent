@@ -126,6 +126,23 @@ function deferred<T = any>() {
 
 const mainWindows = () => doubles.windows;
 
+describe("知屿 desktop profile identity", () => {
+	it("retains the Beta.1 profile and its default browser session across a display rename", async () => {
+		doubles.appPaths.set("appData", tempBase);
+		doubles.appPaths.set("userData", join(tempBase, "知屿"));
+		doubles.appPaths.set("sessionData", join(tempBase, "知屿"));
+		await bootMain();
+		expect(doubles.setPaths.get("userData")).toBe(join(tempBase, "LearnSpace"));
+		expect(doubles.setPaths.get("sessionData")).toBe(join(tempBase, "LearnSpace"));
+	});
+
+	it("keeps explicitly configured paths", async () => {
+		await bootMain();
+		expect(doubles.setPaths.has("userData")).toBe(false);
+		expect(doubles.setPaths.has("sessionData")).toBe(false);
+	});
+});
+
 describe("bootstrap readiness gate (P2)", () => {
 	it("normal startup: probes ownership, then opens the main window on the child's port", async () => {
 		const fetchMock = await bootMain();

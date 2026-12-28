@@ -5,6 +5,7 @@ import en from "./locales/en.json";
 import type { FileApplications } from "../../../src/shared/desktop-files.js";
 import type { SearchResult } from "../../../src/shared/search.js";
 
+export const PRODUCT_NAME = "知屿";
 const STORAGE_KEY = "inno.locale";
 type SupportedLocale = "zh-CN" | "en";
 
@@ -89,7 +90,12 @@ export function setLocale(lng: "zh-CN" | "en"): void {
 function syncDesktopCloseDialogCopy(locale: SupportedLocale): void {
 	if (typeof window === "undefined") return;
 	const resources = locale === "en" ? en : zhCN;
-	window.innoDesktop?.setCloseDialogCopy(resources.desktop.closeDialog);
+	const copy = resources.desktop.closeDialog;
+	window.innoDesktop?.setCloseDialogCopy({
+		...copy,
+		title: copy.title.replace("{{product}}", PRODUCT_NAME),
+		message: copy.message.replace("{{product}}", PRODUCT_NAME),
+	});
 }
 
 	syncDesktopCloseDialogCopy(getInitialLocale());

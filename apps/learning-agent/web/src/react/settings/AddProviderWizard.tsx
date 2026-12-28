@@ -260,11 +260,11 @@ export function AddProviderWizard({ providers }: { providers: Record<string, Inn
 							{t("settings.models.addProvider", "新增模型厂商")}
 						</Button>
 					</div>
-					<div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+					<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 						{BRAND_PRESETS.map((p) => (
 							<button
 								key={p.id}
-								className="flex items-center gap-3 rounded-lg border border-[var(--inno-border)] bg-[var(--inno-surface)] px-4 py-3.5 text-left transition-colors hover:border-[var(--inno-accent)] hover:bg-[var(--inno-surface-muted)]"
+								className="flex items-center gap-3 rounded-xl border border-[var(--inno-border)] bg-[var(--inno-surface)] px-4 py-5 text-left transition-colors hover:border-[var(--inno-accent)] hover:bg-[var(--inno-surface-muted)]"
 								onClick={() => selectPreset(p)}
 							>
 								<ProviderIcon providerId={p.id} size={32} />
